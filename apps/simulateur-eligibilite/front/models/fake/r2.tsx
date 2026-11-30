@@ -10,7 +10,7 @@
 import type { ReactNode } from "react";
 import { SANS_COMMANDE } from "../../../core/models/fake/cibles/evaluation";
 import type { Cibles } from "../../../core/models/fake/cibles/noms";
-import type { LuParLeResultat } from "../../../core/models/fake/r2/r2";
+import type { LuParLeResultat } from "../../../core/models/fake/r2/r2.service";
 import {
   Disclosure,
   type FirstResult,

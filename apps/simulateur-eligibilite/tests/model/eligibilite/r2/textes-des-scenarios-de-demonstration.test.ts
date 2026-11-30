@@ -32,11 +32,11 @@ import type {
   AcceptedIssueId,
   OrientedIssueId,
 } from "../../../../core/models/eligibilite/cibles/issue.vo";
-import { texteDeLaFichePositive } from "../../../../core/models/eligibilite/r2/acceptee/texte";
-import { sansBlancsDeTrop } from "../../../../core/models/eligibilite/r2/blocs/sans-blancs-de-trop";
-import { texteDuPrescripteur } from "../../../../core/models/eligibilite/r2/orientee/texte";
-import type { Trace } from "../../../../core/models/eligibilite/r2/r2";
-import { texteDeLaFicheNegative } from "../../../../core/models/eligibilite/r2/refusee/texte";
+import { TexteAcceptee } from "../../../../core/models/eligibilite/r2/acceptee/texte.service";
+import { TexteOrientee } from "../../../../core/models/eligibilite/r2/orientee/texte.service";
+import type { Trace } from "../../../../core/models/eligibilite/r2/r2.types";
+import { TexteRefusee } from "../../../../core/models/eligibilite/r2/refusee/texte.service";
+import { SansBlancsDeTrop } from "../../../../core/models/eligibilite/r2/textes/sans-blancs-de-trop.service";
 import { type Changements, faitsDuCas } from "../cibles/faits-de-l-oracle";
 import DEMONSTRATION from "../cibles/scenarios-de-demonstration.json" with {
   type: "json",
@@ -85,7 +85,7 @@ function attenduDe(scenario: Scenario): unknown {
 }
 
 function sansBlancs(valeur: unknown): unknown {
-  if (typeof valeur === "string") return sansBlancsDeTrop(valeur);
+  if (typeof valeur === "string") return SansBlancsDeTrop.texte(valeur);
   if (Array.isArray(valeur)) return valeur.map(sansBlancs);
   if (valeur === null || typeof valeur !== "object") return valeur;
   return Object.fromEntries(
@@ -98,13 +98,13 @@ function texteDe(scenario: Scenario): unknown {
   const trace = traceDe(scenario);
   if (scenario.template === "patient-positive") {
     const issue = scenario.issue as AcceptedIssueId;
-    return fichePositive(texteDeLaFichePositive(catalogue, trace, issue));
+    return fichePositive(TexteAcceptee.fiche(catalogue, trace, issue));
   }
   if (scenario.template === "patient-negative") {
-    return ficheNegative(texteDeLaFicheNegative(catalogue, trace));
+    return ficheNegative(TexteRefusee.fiche(catalogue, trace));
   }
   const issue = scenario.issue as OrientedIssueId;
-  return prescripteur(texteDuPrescripteur(catalogue, issue, trace));
+  return prescripteur(TexteOrientee.page(catalogue, issue, trace));
 }
 
 function traceDe(scenario: Scenario): Trace {
@@ -127,7 +127,7 @@ function changementsDe(id: string): Changements {
   );
 }
 
-type FichePositive = NonNullable<ReturnType<typeof texteDeLaFichePositive>>;
+type FichePositive = NonNullable<ReturnType<typeof TexteAcceptee.fiche>>;
 
 function fichePositive(texte: FichePositive | undefined) {
   if (!texte) return undefined;
@@ -174,7 +174,7 @@ function lignesDe(blocs: Blocs): string[] {
     .filter((ligne) => ligne !== "");
 }
 
-function ficheNegative(texte: ReturnType<typeof texteDeLaFicheNegative>) {
+function ficheNegative(texte: ReturnType<typeof TexteRefusee.fiche>) {
   const { consignes } = texte;
   return {
     title: texte.titreDuPatient,
@@ -190,7 +190,7 @@ function ficheNegative(texte: ReturnType<typeof texteDeLaFicheNegative>) {
   };
 }
 
-function prescripteur(texte: ReturnType<typeof texteDuPrescripteur>) {
+function prescripteur(texte: ReturnType<typeof TexteOrientee.page>) {
   return {
     prescriberTitle: texte.titre,
     practitionerIntro: texte.introduction ?? null,

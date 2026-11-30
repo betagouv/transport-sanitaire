@@ -4,7 +4,7 @@
 import type {
   BlocDeConsigne as Bloc,
   Puce,
-} from "../../../../../core/models/eligibilite/r2/blocs/blocs-de-consigne";
+} from "../../../../../core/models/eligibilite/r2/textes/blocs-de-consigne.types";
 import { TexteEnrichi } from "./TexteEnrichi";
 
 export function BlocDeConsigne({ bloc }: { bloc: Bloc }) {

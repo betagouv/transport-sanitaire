@@ -4,7 +4,7 @@
 // l'éditeur et de ses aperçus PDF.
 
 import { describe, expect, it } from "vitest";
-import { codesDeLAccord } from "../../../../../core/models/eligibilite/r2/blocs/fondement-de-l-accord-prealable";
+import { FondementDeLAccordPrealable } from "../../../../../core/models/eligibilite/r2/textes/fondement-de-l-accord-prealable.service";
 import {
   ciblesValant,
   type ValeursDesCibles,
@@ -101,7 +101,9 @@ describe("la justification suit l'ensemble exact des motifs établis", () => {
 
   it("lit les codes dans l'ordre L, S, V, C, N", () => {
     expect(
-      codesDeLAccord(ciblesValant(motifs(["N", "C", "V", "S", "L"]))),
+      FondementDeLAccordPrealable.codes(
+        ciblesValant(motifs(["N", "C", "V", "S", "L"])),
+      ),
     ).toEqual(["L", "S", "V", "C", "N"]);
   });
 

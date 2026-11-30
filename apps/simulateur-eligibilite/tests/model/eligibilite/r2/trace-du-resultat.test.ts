@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from "vitest";
 import { CIBLES_ENUMEREES } from "../../../../core/models/eligibilite/cibles/noms";
-import { R2 } from "../../../../core/models/eligibilite/r2/r2";
+import { R2 } from "../../../../core/models/eligibilite/r2/r2.service";
 import { SEEDS } from "../../../../core/models/eligibilite/seeds-catalogue";
 import {
   BRANCARD_20_KM,

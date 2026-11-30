@@ -1,9 +1,9 @@
 // Les textes de R2 tels que l'écran les attend : le catalogue de l'éditeur
-// (`core/models/eligibilite/r2/catalogue.ts`), chargé une fois par session, ou
+// (`R2.catalogue`), chargé une fois par session, ou
 // l'échec de son chargement.
 
-import type { CatalogueResultats } from "../../../../../core/models/eligibilite/r2/blocs/forme-du-catalogue";
-import { catalogueResultats } from "../../../../../core/models/eligibilite/r2/catalogue";
+import { R2 } from "../../../../../core/models/eligibilite/r2/r2.service";
+import type { CatalogueResultats } from "../../../../../core/models/eligibilite/r2/textes/catalogue.types";
 
 /** Le catalogue chargé, ou l'échec du chargement : le réseau peut manquer. */
 export type Chargement =
@@ -16,7 +16,7 @@ export type Chargement =
  * oublié, pour que l'affichage suivant retente le chargement.
  */
 export function catalogueDeLaSession(): Promise<Chargement> {
-  attente ??= catalogueResultats().then(
+  attente ??= R2.catalogue().then(
     (catalogue) => ({ catalogue }),
     () => {
       attente = undefined;

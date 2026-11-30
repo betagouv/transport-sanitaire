@@ -7,13 +7,13 @@
 
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { catalogueResultats } from "../../../../../core/models/eligibilite/r2/catalogue";
+import { R2 } from "../../../../../core/models/eligibilite/r2/r2.service";
 import { SEEDS } from "../../../../../core/models/eligibilite/seeds-catalogue";
 import { pageDeR2 } from "../../../../../front/models/eligibilite/r2/r2";
 import { SheetViewer } from "../../../../../front/socle/simulateur";
 import { lectureDe, type Reponses } from "../../p2/reponses-de-la-permission";
 
-await catalogueResultats();
+await R2.catalogue();
 
 // Affiche la feuille du résultat de la seed dans la liseuse, et donne le titre
 // de la page.

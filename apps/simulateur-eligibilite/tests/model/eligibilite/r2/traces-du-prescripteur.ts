@@ -10,8 +10,8 @@ import {
   FAITS,
   type Faits,
 } from "../../../../core/models/eligibilite/faits/noms";
-import type { Precisions } from "../../../../core/models/eligibilite/r2/blocs/precisions";
-import type { Trace } from "../../../../core/models/eligibilite/r2/r2";
+import type { Trace } from "../../../../core/models/eligibilite/r2/r2.types";
+import type { Precisions } from "../../../../core/models/eligibilite/r2/textes/precisions.types";
 import {
   Cible,
   Fait,

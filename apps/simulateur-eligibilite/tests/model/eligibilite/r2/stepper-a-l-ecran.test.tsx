@@ -6,7 +6,7 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
-import { catalogueResultats } from "../../../../core/models/eligibilite/r2/catalogue";
+import { R2 } from "../../../../core/models/eligibilite/r2/r2.service";
 import { SEEDS } from "../../../../core/models/eligibilite/seeds-catalogue";
 import type { Seed } from "../../../../core/socle/simulation";
 import { model } from "../../../../front/models/eligibilite";
@@ -19,7 +19,7 @@ import { PATIENT_SEUL } from "../p2/reponses-de-la-permission";
 
 // Le catalogue des textes est chargé une fois : la première fiche n'attend
 // pas ses 900 ko.
-await catalogueResultats();
+await R2.catalogue();
 
 beforeEach(() => RattachementSessionService.ranger(null));
 

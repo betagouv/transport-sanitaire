@@ -3,20 +3,19 @@
 // ici.
 
 import { describe, expect, it } from "vitest";
-import { catalogueResultats } from "../../../../../core/models/eligibilite/r2/catalogue";
-import { R2 } from "../../../../../core/models/eligibilite/r2/r2";
-import { texteDeLaFicheNegative } from "../../../../../core/models/eligibilite/r2/refusee/texte";
+import { R2 } from "../../../../../core/models/eligibilite/r2/r2.service";
+import { TexteRefusee } from "../../../../../core/models/eligibilite/r2/refusee/texte.service";
 import { SEEDS } from "../../../../../core/models/eligibilite/seeds-catalogue";
 import { lectureDe } from "../../p2/reponses-de-la-permission";
 import { trace } from "../traces-du-prescripteur";
 
-const catalogue = await catalogueResultats();
+const catalogue = await R2.catalogue();
 
 const seed = SEEDS.find(({ id }) => id === "issue-non-eligible");
 if (!seed) throw new Error("Seed inconnue : issue-non-eligible");
 
 describe("le texte de la seed issue-non-eligible", () => {
-  const texte = texteDeLaFicheNegative(
+  const texte = TexteRefusee.fiche(
     catalogue,
     R2.of(lectureDe(seed.answers)).trace,
   );
@@ -83,7 +82,7 @@ describe("les parties facultatives du catalogue", () => {
         },
       },
     };
-    const { consignes } = texteDeLaFicheNegative(avec, trace({}));
+    const { consignes } = TexteRefusee.fiche(avec, trace({}));
     expect(consignes.sousTitre).toBe("Un sous-titre");
   });
 });

@@ -4,7 +4,10 @@
 import { decisionEngine } from "../../../../core/models/eligibilite/cibles/evaluation";
 import type { Cibles } from "../../../../core/models/eligibilite/cibles/noms";
 import type { Questions } from "../../../../core/models/eligibilite/questions/reponses";
-import { type Lecture, R2 } from "../../../../core/models/eligibilite/r2/r2";
+import {
+  type Lecture,
+  R2,
+} from "../../../../core/models/eligibilite/r2/r2.service";
 import {
   Questionnaire,
   type Reading,

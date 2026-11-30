@@ -3,14 +3,11 @@
 
 import { describe, expect, it } from "vitest";
 import type { Faits } from "../../../../../core/models/eligibilite/faits/noms";
-import {
-  raisonNonEligible,
-  texteDeLaRaison,
-} from "../../../../../core/models/eligibilite/r2/blocs/raison-non-eligible";
-import { catalogueResultats } from "../../../../../core/models/eligibilite/r2/catalogue";
+import { R2 } from "../../../../../core/models/eligibilite/r2/r2.service";
+import { RaisonsNonEligibles } from "../../../../../core/models/eligibilite/r2/textes/raison-non-eligible.service";
 import { faux, trace } from "../traces-du-prescripteur";
 
-const { issues } = await catalogueResultats();
+const { issues } = await R2.catalogue();
 const issue = issues.ISSUE_NON_ELIGIBLE;
 
 const AUCUN_MOTIF = {
@@ -21,7 +18,10 @@ const AUCUN_MOTIF = {
 describe("la variante d'une série à 50 km ou moins (TXT-SERIE-COURTE-001)", () => {
   const texteDeLaSerie = (faits: Partial<Faits>) => {
     const serie = trace(AUCUN_MOTIF, faits, { repeatedTripsPlanned: true });
-    return texteDeLaRaison(raisonNonEligible(issue, serie), serie);
+    return RaisonsNonEligibles.texte(
+      RaisonsNonEligibles.retenue(issue, serie),
+      serie,
+    );
   };
   const NON_QUALIFIANTE = { fait_serie_qualifiante: faux };
 
@@ -41,6 +41,8 @@ describe("la variante d'une série à 50 km ou moins (TXT-SERIE-COURTE-001)", ()
 
   it("ne crée pas la raison de la série : la distance seule ne suffit pas", () => {
     const courte = trace(AUCUN_MOTIF, { fait_distance_plus_50: faux }, {});
-    expect(raisonNonEligible(issue, courte).id).toBe("AUCUN_GENERIQUE");
+    expect(RaisonsNonEligibles.retenue(issue, courte).id).toBe(
+      "AUCUN_GENERIQUE",
+    );
   });
 });

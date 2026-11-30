@@ -4,17 +4,17 @@
 // part (`acceptee/`, `refusee/`, `orientee/`).
 
 import { beforeAll, describe, expect, it } from "vitest";
-import { catalogueResultats } from "../../../../core/models/eligibilite/r2/catalogue";
-import { R2, type ResultatR2 } from "../../../../core/models/eligibilite/r2/r2";
+import { R2 } from "../../../../core/models/eligibilite/r2/r2.service";
+import type { ResultatR2 } from "../../../../core/models/eligibilite/r2/r2.types";
 import { SEEDS } from "../../../../core/models/eligibilite/seeds-catalogue";
 import { Cible } from "../../../../core/socle/decision-engine";
 import { lectureDe, type Reponses } from "../p2/reponses-de-la-permission";
 
-type Catalogue = Awaited<ReturnType<typeof catalogueResultats>>;
+type Catalogue = Awaited<ReturnType<typeof R2.catalogue>>;
 
 let catalogue: Catalogue;
 beforeAll(async () => {
-  catalogue = await catalogueResultats();
+  catalogue = await R2.catalogue();
 });
 
 describe("le résultat de R2, un cas par membre", () => {

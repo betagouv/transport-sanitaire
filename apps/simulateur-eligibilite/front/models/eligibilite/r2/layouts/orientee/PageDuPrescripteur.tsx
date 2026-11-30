@@ -7,7 +7,7 @@
 import type {
   ElementDuPourquoi,
   TexteDuPrescripteur,
-} from "../../../../../../core/models/eligibilite/r2/orientee/texte";
+} from "../../../../../../core/models/eligibilite/r2/orientee/texte.types";
 import { NumberedCards, Panel } from "../../../../../socle";
 
 export function PageDuPrescripteur({ texte }: { texte: TexteDuPrescripteur }) {

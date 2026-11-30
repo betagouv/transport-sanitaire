@@ -3,15 +3,13 @@
 
 import type { AcceptedIssueId } from "../../../../../core/models/eligibilite/cibles/issue.vo";
 import type { Faits } from "../../../../../core/models/eligibilite/faits/noms";
-import {
-  type TexteDeLaFichePositive,
-  texteDeLaFichePositive,
-} from "../../../../../core/models/eligibilite/r2/acceptee/texte";
-import { catalogueResultats } from "../../../../../core/models/eligibilite/r2/catalogue";
-import type { Trace } from "../../../../../core/models/eligibilite/r2/r2";
+import { TexteAcceptee } from "../../../../../core/models/eligibilite/r2/acceptee/texte.service";
+import type { TexteDeLaFichePositive } from "../../../../../core/models/eligibilite/r2/acceptee/texte.types";
+import { R2 } from "../../../../../core/models/eligibilite/r2/r2.service";
+import type { Trace } from "../../../../../core/models/eligibilite/r2/r2.types";
 import { trace, type ValeursDesCibles } from "../traces-du-prescripteur";
 
-export const catalogue = await catalogueResultats();
+export const catalogue = await R2.catalogue();
 export const pmt = catalogue.issues.ISSUE_PMT;
 export const dapSansUrgence = catalogue.issues.ISSUE_DAP_SANS_URGENCE;
 export const dapUrgence = catalogue.issues.ISSUE_DAP_URGENCE_ATTESTEE;
@@ -37,7 +35,7 @@ export const fiche = (
   ajouts: Ajouts = {},
   issue: AcceptedIssueId = "ISSUE_PMT",
 ): TexteDeLaFichePositive | undefined =>
-  texteDeLaFichePositive(catalogue, tracer(cibles, ajouts), issue);
+  TexteAcceptee.fiche(catalogue, tracer(cibles, ajouts), issue);
 
 export const puces = (texte: TexteDeLaFichePositive | undefined) =>
   texte?.consignes.etapes
