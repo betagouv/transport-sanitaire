@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { SEEDS } from "../../../../core/models/eligibilite/seeds-catalogue";
 import { model } from "../../../../front/models/eligibilite";
 import { RattachementSessionService } from "../../../../front/socle/rattachement";
+import { casDUsageDuCerfa } from "../../../socle/cerfa/generer-le-cerfa";
 import { ouvrirLeSimulateur } from "../../../socle/simulateur/questionnaire";
 import { completerP3 } from "../completer-p3";
 import { MODELE_AUX_GABARITS_DU_DISQUE } from "../modele-aux-gabarits-du-disque";
@@ -74,6 +75,7 @@ async function jusquAQ35() {
   const user = await ouvrirLeSimulateur({
     modele: MODELE_AUX_GABARITS_DU_DISQUE,
     seeds: SEED,
+    cerfa: casDUsageDuCerfa(),
   });
   await user.click(await screen.findByRole("button", { name: "Seeds" }));
   await user.click(

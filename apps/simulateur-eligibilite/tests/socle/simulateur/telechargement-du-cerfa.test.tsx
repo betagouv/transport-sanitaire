@@ -2,6 +2,7 @@ import { resolveObjectURL } from "node:buffer";
 import { screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Model } from "../../../front/socle/model.types";
+import { casDUsageDuCerfa } from "../cerfa/generer-le-cerfa";
 import { drawnOn } from "../cerfa/pdf-aplati";
 import { auGabarit, gabaritRetenu } from "./gabarit-retenu";
 import { allerAuCerfa, bouton, ouvrirLeSimulateur } from "./questionnaire";
@@ -13,6 +14,11 @@ import { ecouterLesTelechargements } from "./telechargements";
 // après qu'on a quitté le résultat ne sort pas.
 
 type User = Awaited<ReturnType<typeof ouvrirLeSimulateur>>;
+
+// Ce fichier porte sur le PDF que l'écran produit : il prend le vrai.
+const ouvrirLeSimulateurAuVraiPdf = (
+  options: Parameters<typeof ouvrirLeSimulateur>[0] = {},
+) => ouvrirLeSimulateur({ cerfa: casDUsageDuCerfa(), ...options });
 
 const TELECHARGER = "Télécharger le bon de commande";
 const IMPRIMER = "Imprimer le bon de commande";
@@ -30,7 +36,7 @@ afterEach(() => {
 
 describe("le second résultat", () => {
   it("porte le titre que le modèle donne à la préconisation", async () => {
-    const user = await ouvrirLeSimulateur();
+    const user = await ouvrirLeSimulateurAuVraiPdf();
     await allerAuCerfa(user);
 
     expect(
@@ -45,7 +51,7 @@ describe("le second résultat", () => {
 describe("le cerfa", () => {
   it("se télécharge rempli et aplati, sous un nom daté", async () => {
     vi.setSystemTime(new Date("2026-10-14T10:00:00Z"));
-    const user = await ouvrirLeSimulateur();
+    const user = await ouvrirLeSimulateurAuVraiPdf();
     await allerAuCerfa(user);
 
     const pdf = await telecharger(user);
@@ -58,7 +64,7 @@ describe("le cerfa", () => {
   });
 
   it("propose « Imprimer » avant « Télécharger », dans l'ordre où ils s'empilent", async () => {
-    const user = await ouvrirLeSimulateur();
+    const user = await ouvrirLeSimulateurAuVraiPdf();
     await allerAuCerfa(user);
 
     const imprimer = await genere(IMPRIMER);
@@ -70,7 +76,7 @@ describe("le cerfa", () => {
   });
 
   it("s'imprime tel qu'il se télécharge", async () => {
-    const user = await ouvrirLeSimulateur();
+    const user = await ouvrirLeSimulateurAuVraiPdf();
     await allerAuCerfa(user);
 
     const imprime = await imprimer(user);
@@ -81,7 +87,7 @@ describe("le cerfa", () => {
 
   it("garde la date du jour où le complément a été validé", async () => {
     vi.setSystemTime(new Date("2026-10-14T10:00:00Z"));
-    const user = await ouvrirLeSimulateur();
+    const user = await ouvrirLeSimulateurAuVraiPdf();
     await allerAuCerfa(user);
     vi.setSystemTime(new Date("2026-10-15T10:00:00Z"));
 
@@ -93,7 +99,7 @@ describe("le cerfa", () => {
 
   it("prend la date du jour quand le complément est validé à nouveau", async () => {
     vi.setSystemTime(new Date("2026-10-14T10:00:00Z"));
-    const user = await ouvrirLeSimulateur();
+    const user = await ouvrirLeSimulateurAuVraiPdf();
     await allerAuCerfa(user);
     vi.setSystemTime(new Date("2026-10-15T10:00:00Z"));
     await user.click(bouton("Précédent"));
@@ -105,7 +111,7 @@ describe("le cerfa", () => {
   });
 
   it("qui ne se génère pas le dit, à la place du texte du résultat", async () => {
-    const user = await ouvrirLeSimulateur({ modele: sansGabarit() });
+    const user = await ouvrirLeSimulateurAuVraiPdf({ modele: sansGabarit() });
     await allerAuCerfa(user);
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -117,7 +123,7 @@ describe("le cerfa", () => {
 
   it("dit qu'il se génère, et ne montre le texte du résultat qu'une fois prêt", async () => {
     const gabarit = gabaritRetenu();
-    const user = await ouvrirLeSimulateur({
+    const user = await ouvrirLeSimulateurAuVraiPdf({
       modele: auGabarit(gabarit.charge),
     });
     await allerAuCerfa(user);
@@ -135,7 +141,7 @@ describe("le cerfa", () => {
 
   it("dit « Préparation du PDF » sur « Télécharger » tant qu'il se génère", async () => {
     const gabarit = gabaritRetenu();
-    const user = await ouvrirLeSimulateur({
+    const user = await ouvrirLeSimulateurAuVraiPdf({
       modele: auGabarit(gabarit.charge),
     });
     await allerAuCerfa(user);
@@ -148,7 +154,7 @@ describe("le cerfa", () => {
 
   it("qui a échoué se génère à la nouvelle tentative, puis montre le texte du résultat", async () => {
     const gabarit = gabaritRetenu({ echoueDAbord: true });
-    const user = await ouvrirLeSimulateur({
+    const user = await ouvrirLeSimulateurAuVraiPdf({
       modele: auGabarit(gabarit.charge),
     });
     await allerAuCerfa(user);
@@ -169,7 +175,7 @@ describe("le cerfa", () => {
 
   it("ne sort pas si l'on quitte le résultat pendant une nouvelle tentative", async () => {
     const gabarit = gabaritRetenu({ echoueDAbord: true });
-    const user = await ouvrirLeSimulateur({
+    const user = await ouvrirLeSimulateurAuVraiPdf({
       modele: auGabarit(gabarit.charge),
     });
     await allerAuCerfa(user);

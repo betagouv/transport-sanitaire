@@ -45,23 +45,30 @@ describe("l'adresse de la page", () => {
   it("donne le rang de la page ouverte", async () => {
     const user = await ouvrirLeSimulateur();
     await question(BOISSON);
-    expect(adresse()).toBe("#/etape/1");
+    await waitFor(() => expect(adresse()).toBe("#/etape/1"));
 
     await user.click(radio("Un thé"));
 
     await question(ACCOMPAGNEMENTS);
-    expect(adresse()).toBe("#/etape/2");
+    await waitFor(() => expect(adresse()).toBe("#/etape/2"));
   });
 
   it("revient en arrière, puis en avant, par les boutons du navigateur", async () => {
     await choisirUnThe();
 
+    // L'adresse s'écrit dans un effet, et `popstate` puis `hashchange` suivent
+    // un même geste : la page peut se remonter, ou l'adresse s'écrire, un
+    // instant après qu'on l'a trouvée. On la relit jusqu'à ce qu'elle tienne.
     window.history.back();
-    expect(await question(BOISSON)).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole("group", BOISSON)).toBeInTheDocument(),
+    );
     expect(radio("Un thé")).toBeChecked();
 
     window.history.forward();
-    expect(await question(ACCOMPAGNEMENTS)).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole("group", ACCOMPAGNEMENTS)).toBeInTheDocument(),
+    );
   });
 
   it("refusée, revient à la page ouverte", async () => {
@@ -81,7 +88,7 @@ describe("l'adresse de la page", () => {
 
     expect(await question(BOISSON)).toBeInTheDocument();
     expect(radio("Un thé")).not.toBeChecked();
-    expect(adresse()).toBe("#/etape/1");
+    await waitFor(() => expect(adresse()).toBe("#/etape/1"));
   });
 
   it("ne compte pas d'évènement", async () => {
@@ -105,7 +112,7 @@ describe("une correction", () => {
     await user.click(await screen.findByLabelText("En espèces"));
 
     await user.click(screen.getByRole("link", { name: "Revoir la livraison" }));
-    expect(adresse()).toBe("#/etape/1?retour=2");
+    await waitFor(() => expect(adresse()).toBe("#/etape/1?retour=2"));
     await user.click(await screen.findByLabelText("En point relais"));
     await user.click(bouton("Suivant"));
     await user.click(await screen.findByRole("button", { name: "Suivant" }));
