@@ -41,6 +41,11 @@ export type {
 } from "./model.types";
 export { referentielDuServeur } from "./rattachement";
 export { ServerApiClient } from "./server-api";
+export {
+  PaperPdfAdapter,
+  type SheetUseCases,
+  sheetUseCases,
+} from "./simulateur";
 export { ApplyThemeService, HostThemeService } from "./theme";
 export {
   Disclosure,

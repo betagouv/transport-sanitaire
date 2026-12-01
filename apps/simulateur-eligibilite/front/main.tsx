@@ -45,6 +45,7 @@ createRoot(racine).render(
       referentiel={container.referentiel}
       analytics={container.analytics}
       cerfa={container.cerfa}
+      sheet={container.sheet}
     />
   </StrictMode>,
 );

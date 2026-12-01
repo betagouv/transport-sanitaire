@@ -164,6 +164,11 @@ manque à son contrat s'ajoute à l'index. Les tests d'un module
     (`tests/modules-d-adaptateur.ts`), avec son paquet : `server/grist`,
     `server/journal` et `server/postgres` portent un `.adapter.ts` à côté de fichiers du
     domaine que d'autres importent, et n'en sont pas.
+  - Un module peut masquer **plusieurs paquets** : la déclaration en liste autant
+    que le port en a besoin. La fiche du patient en masque deux, `modern-screenshot`
+    (la photo) et `pdf-lib` (le PDF), derrière un seul port : l'appelant demande un
+    PDF, pas deux bibliothèques. Deux modules, deux ports, quand deux appelants
+    ne demandent pas la même chose.
 - Le domaine du journal et celui de la mesure d'audience sont plus stricts : ils
   n'importent qu'entre eux et `shared/`. Seule exception : un type du métier,
   par un `import type` d'un `.types.ts` de `core/`.

@@ -9,10 +9,12 @@ import type { AnalyticsUseCases } from "../../../front/socle/analytics";
 import { App } from "../../../front/socle/app";
 import type { CerfaUseCases } from "../../../front/socle/cerfa";
 import type { FirstResult, Model } from "../../../front/socle/model.types";
+import type { SheetUseCases } from "../../../front/socle/simulateur";
 import { snapshotReferentiel } from "../../../shared/snapshot-referentiel.adapter";
 import { casDUsageDuCerfaFactice } from "../cerfa/pdf-factice";
 import { modeleDeTest, seulModele } from "../modele-de-test";
 import { seRattacher } from "../se-rattacher";
+import { casDUsageDeLaFeuilleFactice } from "./pdf-factice-de-la-feuille";
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -21,8 +23,9 @@ type User = ReturnType<typeof userEvent.setup>;
  * par la `structure` donnée. Les tests tournent en local : les developer tools
  * sont ouverts, sauf `developerTools: false`, qui montre l'app comme sur un
  * build de production. Ni la mesure d'audience ni le journal ne reçoivent
- * rien, sauf avec `analytics`. Le PDF du cerfa est factice, sauf avec `cerfa` :
- * seuls les tests qui portent sur le PDF le demandent. `strictMode` monte l'app
+ * rien, sauf avec `analytics`. Le PDF du cerfa est factice, sauf avec `cerfa`,
+ * et celui de la feuille, sauf avec `sheet` : seuls les tests qui portent sur
+ * le PDF le demandent. `strictMode` monte l'app
  * comme `main.tsx` : React y rejoue chaque effet.
  */
 export async function ouvrirLeSimulateur(
@@ -34,6 +37,7 @@ export async function ouvrirLeSimulateur(
     analytics?: AnalyticsUseCases;
     strictMode?: boolean;
     cerfa?: CerfaUseCases;
+    sheet?: SheetUseCases;
   } = {},
 ): Promise<User> {
   const user = userEvent.setup();
@@ -44,6 +48,7 @@ export async function ouvrirLeSimulateur(
       developerTools={options.developerTools}
       analytics={options.analytics}
       cerfa={options.cerfa ?? casDUsageDuCerfaFactice()}
+      sheet={options.sheet ?? casDUsageDeLaFeuilleFactice()}
     />
   );
   render(options.strictMode ? <StrictMode>{app}</StrictMode> : app);

@@ -7,7 +7,7 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { MeasureOnPaperService } from "./measure-on-paper.service";
-import type { NotPrinting, PrintLayout } from "./slice-into-pages";
+import type { NotPrinting, PrintLayout } from "./print-layout.types";
 
 type PaperPrint = {
   /** La mise en page que la feuille porte, le temps d'une impression. */
