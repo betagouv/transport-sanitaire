@@ -1,36 +1,22 @@
-// Des faits aux cibles : la commande (`commande.service.ts`) et une mise en
-// garde que des règles publicodes décident, par le moteur de décision du socle,
-// câblé ici. Elle ne décide rien du transport.
+// Des faits aux cibles : le calcul du modèle de démonstration
+// (`cibles-de-la-commande.service.ts`), câblé sur le moteur de décision du
+// socle et sur les règles de la mise en garde.
 
 import { PublicodesDecisionEngine } from "../../../socle/decision-engine/publicodes-decision-engine.adapter.ts";
-import { Cible } from "../../../socle/index.ts";
-import type { Faits } from "../faits/noms.constants.ts";
-import { Commande } from "./commande.service.ts";
-import type { Cibles } from "./noms.types.ts";
+import { CiblesDeLaCommande } from "./cibles-de-la-commande.service.ts";
 
 /**
- * La commande se calcule en code, mais se lit comme toute cible.
+ * Les cibles de faits donnés. Le moteur ne reçoit pas un fait absent : avec du
+ * lait et un citron à décider au service, la mise en garde reste indéfinie.
+ * Sans lait, elle est décidée, citron connu ou non.
  */
-export function cibles({ boisson, accompagnements, ...connus }: Faits): Cibles {
-  return {
-    commande: Cible.of(Commande.de(boisson, accompagnements)),
-    ...miseEnGarde.cibles(connus),
-  };
-}
-
-// ---- implémentation ----
-
-// Les règles de la mise en garde. Le moteur ne reçoit pas un fait absent : avec
-// du lait et un citron à décider au service, la cible reste indéfinie. Sans
-// lait, elle est décidée, citron connu ou non.
-const miseEnGarde = new PublicodesDecisionEngine<
-  Pick<Faits, "lait" | "citron">,
-  Pick<Cibles, "lait_tourne">
->(
-  {
-    lait: { titre: "Du lait est demandé" },
-    citron: { titre: "Du citron est demandé" },
-    lait_tourne: { "toutes ces conditions": ["lait", "citron"] },
-  },
-  ["lait_tourne"],
+export const CIBLES_DE_LA_COMMANDE = new CiblesDeLaCommande(
+  new PublicodesDecisionEngine(
+    {
+      lait: { titre: "Du lait est demandé" },
+      citron: { titre: "Du citron est demandé" },
+      lait_tourne: { "toutes ces conditions": ["lait", "citron"] },
+    },
+    ["lait_tourne"],
+  ),
 );

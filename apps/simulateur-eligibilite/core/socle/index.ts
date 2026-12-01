@@ -12,6 +12,7 @@ export {
 } from "./cerfa/index.ts";
 export {
   Cible,
+  type DecisionEngine,
   type DecisionGraphData,
   Fait,
   FaitCatalogue,

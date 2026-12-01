@@ -6,7 +6,10 @@ import { existsSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
-import { estSansRole, exporteUnTypeOuUneClasse } from "./fichiers-sans-role";
+import {
+  estSansRole,
+  exporteAutreChoseQueDesConstantes,
+} from "./fichiers-sans-role";
 import { exportsQuiNeSontPasDesConditions } from "./inspection-des-conditions";
 import { astDe, racine, sources } from "./inspection-des-sources";
 
@@ -64,15 +67,15 @@ describe("un fichier dit son rôle par son suffixe", () => {
     ).toEqual([]);
   });
 
-  it("un fichier sans rôle n'exporte ni type ni classe", () => {
+  it("un fichier sans rôle n'exporte que des constantes", () => {
     const fautifs = sources(...GARDES)
       .filter(estSansRole)
-      .filter(exporteUnTypeOuUneClasse);
+      .filter(exporteAutreChoseQueDesConstantes);
     expect(
       fautifs,
       "Un fichier de `SANS_ROLE` déclare des valeurs du modèle (QUAL-018). " +
-        "Un type exporté va dans un `.types.ts`, une classe dans le fichier " +
-        "de son rôle (`.service.ts`, `.factory.ts`, `.vo.ts`).",
+        "Un type exporté va dans un `.types.ts`, une classe ou une fonction " +
+        "dans le fichier de son rôle (`.service.ts`, `.factory.ts`, `.vo.ts`).",
     ).toEqual([]);
   });
 
