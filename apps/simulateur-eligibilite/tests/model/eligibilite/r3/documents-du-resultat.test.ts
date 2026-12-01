@@ -4,7 +4,7 @@
 // `s3139h-rempli.test.ts`.
 
 import { describe, expect, it } from "vitest";
-import { R3 } from "../../../../core/models/eligibilite/r3/r3";
+import { R3 } from "../../../../core/models/eligibilite/r3/r3.service";
 import { ENDROITS } from "../../../../front/models/eligibilite/r3/documents";
 import { lu } from "../r2/traces-du-prescripteur";
 

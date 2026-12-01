@@ -4,7 +4,7 @@
 // (Q2.1.g) retire le séjour, sans rappel (TS1012-01).
 
 import { describe, expect, it } from "vitest";
-import type { Questions } from "../../../../core/models/eligibilite/questions/reponses";
+import type { Questions } from "../../../../core/models/eligibilite/questions/reponses.types";
 import {
   CONSULTATION,
   faits,

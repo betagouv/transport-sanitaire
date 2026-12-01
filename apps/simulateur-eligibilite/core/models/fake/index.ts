@@ -8,12 +8,13 @@ import { cibles } from "./cibles/evaluation.ts";
 import type { Cibles } from "./cibles/noms.types.ts";
 import { CATALOGUE_DES_FAITS } from "./faits/index.ts";
 import type { Faits } from "./faits/noms.constants.ts";
-import { faits } from "./faits/preconisation.ts";
+import { FaitsDesReponses } from "./faits/preconisation.service.ts";
 import { COMMANDE } from "./questions/p1/partie-1.constants.ts";
 import { COMPLEMENT } from "./questions/p2/partie-2.constants.ts";
-import type { Questions } from "./questions/reponses.ts";
+import type { Questions } from "./questions/reponses.types.ts";
 import { type LuParLeResultat, R2 } from "./r2/r2.service.ts";
-import { type DtosDesDocuments, R3 } from "./r3/r3.ts";
+import { R3 } from "./r3/r3.service.ts";
+import type { DtosDesDocuments } from "./r3/r3.types.ts";
 
 export const model = CoreModelFactory.define<
   Questions,
@@ -23,7 +24,11 @@ export const model = CoreModelFactory.define<
   ValueOf<typeof R3.lit>,
   DtosDesDocuments
 >({
-  preconisation: { faits, cibles, reads: CATALOGUE_DES_FAITS.reads },
+  preconisation: {
+    faits: FaitsDesReponses.de,
+    cibles,
+    reads: CATALOGUE_DES_FAITS.reads,
+  },
   questionnaire: [COMMANDE],
   complement: COMPLEMENT,
   seeds: () => import("./seeds-catalogue.ts").then((m) => m.SEEDS),

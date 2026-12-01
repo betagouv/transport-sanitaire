@@ -8,7 +8,7 @@
 // `8_BRANCARDAGE`.
 
 import { describe, expect, it } from "vitest";
-import type { Questions } from "../../../../core/models/eligibilite/questions/reponses";
+import type { Questions } from "../../../../core/models/eligibilite/questions/reponses.types";
 import { TexteAcceptee } from "../../../../core/models/eligibilite/r2/acceptee/texte.service";
 import { R2 } from "../../../../core/models/eligibilite/r2/r2.service";
 import { Simulation } from "../../../../core/socle/simulation";

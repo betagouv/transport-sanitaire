@@ -5,7 +5,7 @@
 // `questions/question.ts` : un fait ne lit pas de cible.
 
 import { ReadingFactory } from "../../../socle/index.ts";
-import type { Questions } from "../questions/reponses.ts";
+import type { Questions } from "../questions/reponses.types.ts";
 import type { Faits } from "./noms.constants.ts";
 
 const given = new ReadingFactory<Questions, Faits>();

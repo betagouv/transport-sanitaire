@@ -36,24 +36,12 @@ import {
   CerfaDtoService,
   type CerfaMapping,
 } from "../../../socle/index.ts";
-import type { Cibles, IssueId } from "../cibles/noms.constants.ts";
+import type { IssueId } from "../cibles/noms.constants.ts";
 import { given } from "../questions/reponses.ts";
-import { type DtoS3138g, VERS_LA_PMT } from "./s3138g.ts";
-import { type DtoS3139h, VERS_LA_DAP } from "./s3139h.ts";
-import { type DtoS3141, VERS_LE_S3141 } from "./s3141.ts";
-
-/** Les supports qui ont un document à compléter. */
-export type Support = Exclude<
-  NonNullable<Cibles["cible_support_id"]["value"]>,
-  "AUCUN"
->;
-
-/** Le DTO de chaque document, par son support : ce que l'écran doit placer. */
-export type DtosDesDocuments = {
-  readonly S3138g: DtoS3138g;
-  readonly S3139h: DtoS3139h;
-  readonly S3141: DtoS3141;
-};
+import type { DtosDesDocuments, Support } from "./r3.types.ts";
+import { VERS_LA_PMT } from "./s3138g.ts";
+import { VERS_LA_DAP } from "./s3139h.ts";
+import { VERS_LE_S3141 } from "./s3141.ts";
 
 const SUPPORT = given.cible("cible_support_id");
 const ISSUE = given.cible("cible_issue_id");
@@ -89,36 +77,44 @@ const BOUTONS: Partial<Record<IssueId, string>> = {
   ISSUE_DAP_ETRANGER_A_EXAMINER: "Compléter la demande d’examen",
 };
 
-export const R3 = {
+export class R3 {
   /** Le texte de R3 ne lit rien des réponses : le document les porte. */
-  lit: given.all({}),
+  static readonly lit = given.all({});
+
   /** Les valeurs de chaque document, par son support. */
-  valeurs: {
+  static readonly valeurs = {
     S3138g: VERS_LA_PMT,
     S3139h: VERS_LA_DAP,
     S3141: VERS_LE_S3141,
-  } satisfies { [Key in Support]: CerfaMapping<DtosDesDocuments[Key]> },
+  } satisfies { [Key in Support]: CerfaMapping<DtosDesDocuments[Key]> };
+
   /** Le support du document que cette préconisation complète. `null` : aucun. */
-  document: SUPPORT.computeWith(DOCUMENTS, ({ value: support }, documents) =>
-    support == null || support === "AUCUN" ? null : documents[support],
-  ),
+  static readonly document = SUPPORT.computeWith(
+    DOCUMENTS,
+    ({ value: support }, documents) =>
+      support == null || support === "AUCUN" ? null : documents[support],
+  );
+
   /**
    * La précision de l'urgence s'écrit telle que saisie : Q3.5 a un compteur,
    * mesuré sur le document (T06, R04).
    */
-  mesurees: { "Q3.5": "urgence_precision" },
+  static readonly mesurees = { "Q3.5": "urgence_precision" };
+
   /** Le titre de R3, selon le document que la préconisation complète. */
-  titre: ISSUE.compute(
+  static readonly titre = ISSUE.compute(
     ({ value: issue }) => (issue && TITRES[issue]) ?? PRESCRIPTION,
-  ),
+  );
+
   /** Le libellé de l'action qui complète. `null` retire le bouton. */
-  boutonDeDepart: ISSUE.compute(
+  static readonly boutonDeDepart = ISSUE.compute(
     ({ value: issue }) => (issue && BOUTONS[issue]) ?? null,
-  ),
+  );
+
   /** Le texte de R3, le même pour chaque document (`r3Text`). */
-  texte:
-    "Le document est prêt à être imprimé. Complétez les données manquantes, faites-le signer puis remettez-le au patient.",
-};
+  static readonly texte =
+    "Le document est prêt à être imprimé. Complétez les données manquantes, faites-le signer puis remettez-le au patient.";
+}
 
 // ---- implémentation ----
 

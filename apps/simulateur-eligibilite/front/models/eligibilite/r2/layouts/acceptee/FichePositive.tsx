@@ -18,7 +18,7 @@ import {
   SheetFollowUp,
 } from "../../../../../socle";
 import { BlocDeConsigne } from "../../components/BlocDeConsigne";
-import { illustrationDuMode } from "../../components/illustrations-des-modes";
+import { IllustrationsDesModes } from "../../components/illustrations-des-modes.service";
 import { TexteEnrichi } from "../../components/TexteEnrichi";
 
 export function FichePositive({ texte }: { texte: TexteDeLaFichePositive }) {
@@ -61,7 +61,7 @@ function Cartes({ cartes }: { cartes: readonly CarteAffichee[] }) {
         cards={cartes.map((carte, rang) => ({
           title: carte.titre,
           text: carte.texte,
-          image: illustrationDuMode(rang),
+          image: IllustrationsDesModes.duRang(rang),
           selected: carte.retenue,
         }))}
         selectedLabel="Votre situation"

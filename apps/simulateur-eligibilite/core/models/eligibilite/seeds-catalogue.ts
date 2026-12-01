@@ -21,7 +21,7 @@
 
 import type { Seed } from "../../socle/index.ts";
 import type { Cibles } from "./cibles/noms.constants.ts";
-import type { Questions } from "./questions/reponses.ts";
+import type { Questions } from "./questions/reponses.types.ts";
 
 const TRAJET_COURT = {
   "Q2.3.1": "1_CINQUANTE_KM_OU_MOINS",

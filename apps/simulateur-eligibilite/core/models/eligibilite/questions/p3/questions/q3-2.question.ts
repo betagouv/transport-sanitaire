@@ -1,8 +1,8 @@
-// Q3.2 : le lieu de départ (`lieu.ts`).
+// Q3.2 : le lieu de départ (`lieu.factory.ts`).
 
-import { lieuDeDepart } from "./lieu.ts";
+import { LieuFactory } from "./lieu.factory.ts";
 
-export const Q3_2 = lieuDeDepart({
+export const Q3_2 = LieuFactory.deDepart({
   categorie: "Quel est le lieu de départ ?",
   adresse: "Adresse du lieu de départ",
   rappel: "Lieu de départ",

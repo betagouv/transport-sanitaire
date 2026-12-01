@@ -2,7 +2,7 @@
 // Elles ne se lisent que sous les issues orientées.
 
 import type { Reading } from "../../../../socle/index.ts";
-import type { Questions } from "../../questions/reponses.ts";
+import type { Questions } from "../../questions/reponses.types.ts";
 import {
   type Entrees,
   PrecisionsFactory,

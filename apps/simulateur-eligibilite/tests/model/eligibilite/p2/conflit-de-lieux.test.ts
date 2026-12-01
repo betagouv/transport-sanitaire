@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 import { ConflitDeLieux } from "../../../../core/models/eligibilite/questions/p2/lieux/conflit-de-lieux.service";
-import type { Questions } from "../../../../core/models/eligibilite/questions/reponses";
+import type { Questions } from "../../../../core/models/eligibilite/questions/reponses.types";
 import { Simulation } from "../../../../core/socle/simulation";
 import { model } from "../../../../front/models/eligibilite";
 import { posee, type Reponses } from "./reponses-du-transfert";

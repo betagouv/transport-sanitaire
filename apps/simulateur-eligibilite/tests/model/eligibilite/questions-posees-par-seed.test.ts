@@ -3,7 +3,7 @@
 // parcours : elle se justifie par ce que montre le résultat.
 
 import { describe, expect, it } from "vitest";
-import type { Questions } from "../../../core/models/eligibilite/questions/reponses";
+import type { Questions } from "../../../core/models/eligibilite/questions/reponses.types";
 import type { Answers } from "../../../core/socle/questionnaire-engine";
 import { Simulation } from "../../../core/socle/simulation";
 import { model } from "../../../front/models/eligibilite";

@@ -1,14 +1,10 @@
-// Les réponses du modèle : le type de la réponse de chaque question, sous
-// l'identifiant que l'éditeur lui donne, tiré des parties. Les faits, R2, R3
-// et les seeds les lisent ainsi, par identifiant, avec `given`.
+// Les lectures des réponses du modèle (`reponses.types.ts`) : les faits, R2, R3
+// et les seeds les lisent par identifiant, avec `given`.
 
-import { type AnswersOf, ReadingFactory } from "../../../socle/index.ts";
+import { ReadingFactory } from "../../../socle/index.ts";
 import type { Cibles } from "../cibles/noms.constants.ts";
 import type { Faits } from "../faits/noms.constants.ts";
-import type { COMPLEMENT } from "./p3/partie-3.constants.ts";
-import type { PARTS } from "./questionnaire.constants.ts";
-
-export type Questions = AnswersOf<(typeof PARTS)[number] | typeof COMPLEMENT>;
+import type { Questions } from "./reponses.types.ts";
 
 /**
  * Les entrées des lectures du modèle : `given.question("Q1.1").answer()`,

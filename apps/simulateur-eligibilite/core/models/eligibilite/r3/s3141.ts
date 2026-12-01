@@ -11,49 +11,15 @@
 
 import type { CerfaMapping } from "../../../socle/index.ts";
 import { given } from "../questions/reponses.ts";
-import { ACCIDENT, type Accident } from "./rubriques/accident.rubrique.ts";
-import {
-  BENEFICIAIRE,
-  type Beneficiaire,
-} from "./rubriques/beneficiaire.rubrique.ts";
-import {
-  EXONERATION,
-  type Exoneration,
-} from "./rubriques/exoneration.rubrique.ts";
-import { LIENS, type Liens } from "./rubriques/liens.rubrique.ts";
-import { MODE, type Mode } from "./rubriques/mode.rubrique.ts";
-import {
-  PRESCRIPTION,
-  type Prescription,
-} from "./rubriques/prescription.rubrique.ts";
+import { ACCIDENT } from "./rubriques/accident.rubrique.ts";
+import { BENEFICIAIRE } from "./rubriques/beneficiaire.rubrique.ts";
+import { EXONERATION } from "./rubriques/exoneration.rubrique.ts";
+import { LIENS } from "./rubriques/liens.rubrique.ts";
+import { MODE } from "./rubriques/mode.rubrique.ts";
+import { PRESCRIPTION } from "./rubriques/prescription.rubrique.ts";
 import type { Rubrique } from "./rubriques/rubrique.types.ts";
-import { TRAJET, type Trajet } from "./rubriques/trajet.rubrique.ts";
-
-/**
- * La permission : depuis quand le patient est hospitalisé (Q2.8.1), et, pour
- * plusieurs permissions, leur nombre mensuel de trajets (Q3.1.3) et la fin de
- * leur période (Q2.8.6). Une seule permission laisse ces deux-là vides : ce
- * n'est pas une fréquence.
- */
-type Permission = {
-  /** `AAAA-MM-JJ`. */
-  readonly debut_hospitalisation?: string;
-  readonly nombre?: string;
-  /** `AAAA-MM-JJ`. */
-  readonly periode_fin?: string;
-};
-
-export type DtoS3141 = {
-  fields: Accident &
-    Beneficiaire &
-    Permission &
-    Mode &
-    Liens &
-    Trajet &
-    Exoneration &
-    Prescription;
-  drawings: Record<never, never>;
-};
+import { TRAJET } from "./rubriques/trajet.rubrique.ts";
+import type { DtoS3141, Permission } from "./s3141.types.ts";
 
 const PERMISSION: Rubrique<Permission> = {
   debut_hospitalisation: given

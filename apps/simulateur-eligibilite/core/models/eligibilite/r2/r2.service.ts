@@ -27,7 +27,7 @@ import {
   ORIENTED_ISSUES,
   REFUSED_ISSUES,
 } from "../cibles/issue.vo.ts";
-import { dansLeCircuit } from "../questions/p2/questions/q2-2-1-indication.ts";
+import { dansLeCircuit } from "../questions/p2/conditions/dans-le-circuit.condition.ts";
 import { given } from "../questions/reponses.ts";
 import { PRECISIONS_DE_LA_FICHE_POSITIVE } from "./acceptee/precisions.constants.ts";
 import { TexteAcceptee } from "./acceptee/texte.service.ts";
