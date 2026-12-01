@@ -21,7 +21,7 @@
 }
 
 /* Sur deux pages, la zone des dessins prend la place que la première laisse
-   libre ; la pagination en décide la hauteur (slice-into-pages.ts). */
+   libre ; la pagination en décide la hauteur (sheet-pagination.service.ts). */
 .socle-sheet[data-paper] .socle-illustrated-cards__media {
   height: var(--socle-sheet-illustration-zone, 37mm);
 }

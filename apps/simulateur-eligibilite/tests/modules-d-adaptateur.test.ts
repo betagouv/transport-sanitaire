@@ -8,7 +8,6 @@ import {
   contratDe,
   estDansLeModule,
   MODULES_D_ADAPTATEUR,
-  PDF_LIB_DE_LA_FICHE,
   pointDEntree,
 } from "./modules-d-adaptateur";
 
@@ -84,15 +83,20 @@ describe("un module d'adaptateur", () => {
   });
 
   it("seul son module importe son paquet", () => {
-    const fautifs = MODULES_D_ADAPTATEUR.flatMap((module) =>
+    // Un paquet peut être masqué par plusieurs modules (`pdf-lib`, par celui du
+    // cerfa et par celui de la fiche) : chacun a le droit de l'importer.
+    const paquets = new Set(MODULES_D_ADAPTATEUR.flatMap((m) => m.paquets));
+    const fautifs = [...paquets].flatMap((paquet) =>
       sources(...RACINES)
-        .filter((f) => !estDansLeModule(module, f))
-        .filter((f) => !PDF_LIB_DE_LA_FICHE.includes(f))
-        .flatMap((f) =>
-          paquetsDe(f)
-            .filter((paquet) => module.paquets.includes(paquet))
-            .map((paquet) => `${f} → ${paquet}`),
-        ),
+        .filter(
+          (f) =>
+            !MODULES_D_ADAPTATEUR.some(
+              (module) =>
+                module.paquets.includes(paquet) && estDansLeModule(module, f),
+            ),
+        )
+        .filter((f) => paquetsDe(f).includes(paquet))
+        .map((f) => `${f} → ${paquet}`),
     );
     expect(
       fautifs,

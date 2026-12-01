@@ -13,7 +13,7 @@ import { useSheetDownload } from "./download-the-sheet.hook";
 import assuranceMaladie from "./logos/assurance-maladie.svg";
 import ministere from "./logos/ministere-de-la-sante.svg";
 import { usePaperPrint } from "./print-the-sheet.hook";
-import { paperAttributes } from "./slice-into-pages";
+import { SheetPaginationService } from "./sheet-pagination.service";
 import "./sheet-viewer.css";
 import "./sheet-viewer-narrow.css";
 import "./sheet-numbered-steps.css";
@@ -39,7 +39,7 @@ export function SheetViewer({
           aria-label="Fiche explicative patient"
           className="socle-sheet"
           ref={article}
-          {...paperAttributes(layout)}
+          {...SheetPaginationService.paperAttributes(layout)}
         >
           <Logos />
           <h2 className="socle-sheet__title">{sheet.title}</h2>

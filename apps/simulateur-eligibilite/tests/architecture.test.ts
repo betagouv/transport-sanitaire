@@ -197,14 +197,15 @@ describe("invariants métier", () => {
   it("seule la photo de la feuille importe modern-screenshot", () => {
     const fautifs = sources("front", "core").filter(
       (f) =>
-        f !== "front/socle/simulateur/sheet/photograph-a-page.ts" &&
+        f !==
+          "front/socle/simulateur/sheet/paper-pdf/photograph-a-page.service.ts" &&
         texteDe(f).includes('"modern-screenshot"'),
     );
     expect(
       fautifs,
       "modern-screenshot photographie la feuille pour son PDF, derrière un " +
-        "seul fichier : `front/socle/simulateur/sheet/photograph-a-page.ts`, qui le charge " +
-        "à la demande. Passe par lui : l'outil se remplace alors en un endroit.",
+        "seul fichier : `front/socle/simulateur/sheet/paper-pdf/photograph-a-page.service.ts`, " +
+        "que son module charge à la demande. Passe par lui : l'outil se remplace alors en un endroit.",
     ).toEqual([]);
   });
 

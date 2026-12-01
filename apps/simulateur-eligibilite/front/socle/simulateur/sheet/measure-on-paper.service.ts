@@ -1,19 +1,19 @@
 // La mesure de la feuille sur sa mise en page d'impression, et non sur son
 // aspect d'écran. Une copie de la feuille passe en papier (`data-paper`) hors
 // de l'écran, à la largeur utile d'une A4 : ses hauteurs donnent la
-// pagination (`slice-into-pages.ts`). La feuille affichée ne bouge pas. Le
+// pagination (`sheet-pagination.service.ts`). La feuille affichée ne bouge pas. Le
 // bouton « Imprimer » attend d'abord les polices et les dessins ; `beforeprint`
 // ne peut rien attendre et mesure tout de suite. Le PDF pose la même copie,
 // à la mise en page retenue, et la photographie.
 
-import {
-  type MeasuredIllustration,
-  type NoDrawing,
-  type NoFollowUp,
-  type NotPrinting,
-  type PrintLayout,
-  printLayoutOf,
-} from "./slice-into-pages";
+import type {
+  MeasuredIllustration,
+  NoDrawing,
+  NoFollowUp,
+  NotPrinting,
+  PrintLayout,
+} from "./print-layout.types";
+import { SheetPaginationService } from "./sheet-pagination.service";
 
 /** La copie en papier, et où son bloc de suivi commence, en millimètres. */
 export type PaperCopy = {
@@ -49,7 +49,7 @@ export class MeasureOnPaperService {
     const host = this.#paperHost(null);
     try {
       const copy = host.firstElementChild as HTMLElement;
-      return printLayoutOf({
+      return SheetPaginationService.printLayoutOf({
         ...MeasureOnPaperService.#heightsOf(copy),
         illustrations: this.#illustrationsOf(copy),
       });

@@ -39,6 +39,7 @@ const GARDES = [
   "front/socle/analytics",
   "front/socle/cerfa",
   "front/socle/server-api",
+  "front/socle/simulateur/sheet",
   ...dossiersGardesDesModeles(),
 ];
 

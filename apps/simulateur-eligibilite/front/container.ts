@@ -15,10 +15,13 @@ import {
   DiscardingAudience,
   loadMatomo,
   MatomoAudience,
+  PaperPdfAdapter,
   PdfLibCerfaAdapter,
   referentielDuServeur,
   ServerApiClient,
   ServerJournal,
+  type SheetUseCases,
+  sheetUseCases,
   VERSION_APP,
 } from "./socle";
 
@@ -28,6 +31,7 @@ export type Container = {
   serverApi: ServerApiClient;
   analytics: AnalyticsUseCases;
   cerfa: CerfaUseCases;
+  sheet: SheetUseCases;
   referentiel: AppProps["referentiel"];
 };
 
@@ -41,6 +45,7 @@ export function createContainer(): Container {
       app_version: VERSION_APP,
     }),
     cerfa: cerfaUseCases(new PdfLibCerfaAdapter()),
+    sheet: sheetUseCases(new PaperPdfAdapter()),
     referentiel: referentielDuServeur(serverApi),
   };
 }

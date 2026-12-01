@@ -20,6 +20,11 @@ export const MODULES_D_ADAPTATEUR: readonly ModuleDAdaptateur[] = [
     adaptateur: "pdf-lib-cerfa.adapter.ts",
     paquets: ["pdf-lib"],
   },
+  {
+    dossier: "front/socle/simulateur/sheet/paper-pdf",
+    adaptateur: "paper-pdf.adapter.ts",
+    paquets: ["modern-screenshot", "pdf-lib"],
+  },
 ];
 
 // Le port d'un module et ce qui le décrit, à côté de lui : ses types et ses
@@ -40,9 +45,3 @@ export const estUnImportDuPaquetDeSonModule = (
   fichier: string,
   paquet: string | undefined,
 ) => paquet !== undefined && moduleDe(fichier)?.paquets.includes(paquet);
-
-// Exemption provisoire : le PDF de la fiche importe encore `pdf-lib` sans
-// passer par un port. Il aura son module d'adaptateur dans la PR qui le porte.
-export const PDF_LIB_DE_LA_FICHE = [
-  "front/socle/simulateur/sheet/assemble-the-pdf.ts",
-];
