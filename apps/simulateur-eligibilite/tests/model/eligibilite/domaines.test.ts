@@ -22,7 +22,7 @@ const R3 = [`${METIER}/r3`, `${ECRAN}/r3`];
 const FAITS = `${METIER}/faits`;
 // L'évaluation des faits impose la complétude de P1 et de P2 : elle lit leurs
 // pages. Les faits eux-mêmes ne lisent aucune partie.
-const EVALUATION_DES_FAITS = `${FAITS}/preconisation.ts`;
+const EVALUATION_DES_FAITS = `${FAITS}/preconisation.service.ts`;
 const RUBRIQUES = R3.map((dossier) => `${dossier}/rubriques`);
 // Chaque cerfa rempli a deux pieds : ses valeurs au métier (un fichier), ses
 // endroits à l'écran (un dossier). Un fichier se désigne sans son extension,

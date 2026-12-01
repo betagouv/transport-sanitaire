@@ -1,7 +1,7 @@
 // Le catalogue des faits : un fichier `.fait.ts` par fait sous `faits/`, qui
 // porte son nom sans `fait_`. On y lit tout ce que vaut un fait, sans chercher ailleurs.
 // Autour d'eux, l'étape : `noms.constants.ts` les nomme, `index.ts` les assemble,
-// `preconisation.ts` les évalue, et `communs.ts` tient ce que plusieurs lisent.
+// `preconisation.service.ts` les évalue, et `communs.ts` tient ce que plusieurs lisent.
 
 import { basename } from "node:path";
 import ts from "typescript";
@@ -10,9 +10,12 @@ import { FAITS } from "../../../../core/models/eligibilite/faits/noms.constants"
 import { astDe, sources, texteDe } from "../../../inspection-des-sources";
 
 const DOSSIER = "core/models/eligibilite/faits";
-const ETAPE = ["noms.constants", "index", "preconisation", "communs"].map(
-  (fichier) => `${DOSSIER}/${fichier}.ts`,
-);
+const ETAPE = [
+  "noms.constants",
+  "index",
+  "preconisation.service",
+  "communs",
+].map((fichier) => `${DOSSIER}/${fichier}.ts`);
 
 const sansPrefixe = (fait: string) => fait.replace(/^fait_/, "");
 const fichierDe = (fait: string) =>

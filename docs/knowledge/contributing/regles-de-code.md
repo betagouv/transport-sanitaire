@@ -599,9 +599,11 @@ vivent dans `core/models/`, où aucun paquet ne s'importe. Un `.schema.ts` n'est
 Un hook ne porte aucune règle (QUAL-019).
 Un service qui touche le navigateur n'est appelé que par l'écran (un composant, un hook) ou un assembleur, jamais par une entité, un objet-valeur ou un use case.
 
-Un fichier qui n'a aucun rôle de la table (un utilitaire d'écran, une table de
-valeurs qui n'est pas une liste fermée, la déclaration d'un modèle qui n'est ni un fait ni une question) reste sans
-suffixe. Le suffixe `.adapter` suppose un port : sans port à satisfaire, le fichier n'est pas un adaptateur, sauf l'adaptateur de démarrage, que seul un assembleur lit, une fois (`server/configuration.adapter.ts`).
+Un fichier qui n'a aucun rôle de la table reste sans suffixe : la déclaration
+d'un modèle qui n'est ni un fait ni une question (une lecture, la table d'un
+cerfa, le catalogue de seeds), ou des valeurs qui ne sont pas une liste fermée.
+Il ne déclare que des valeurs : un type exporté va dans un `.types.ts`, un
+calcul dans la classe d'un `.service.ts`, ce qui bâtit dans une `.factory.ts`. Le suffixe `.adapter` suppose un port : sans port à satisfaire, le fichier n'est pas un adaptateur, sauf l'adaptateur de démarrage, que seul un assembleur lit, une fois (`server/configuration.adapter.ts`).
 
 **Exemples**
 
@@ -619,7 +621,7 @@ question/question.ts
 ```
 
 *Gardé par* `tests/roles-par-suffixe.test.ts › un fichier dit son rôle par son
-suffixe`, dans `apps/simulateur-eligibilite`. La garde couvre `core/`, `front/`, `server/` et `shared/`. Ce qui n'a aucun rôle de la table se nomme un par un dans la garde (`SANS_ROLE`), avec ce qu'il porte : un nouveau fichier sans suffixe y est refusé. Un `.fait.ts` ne vit que dans un `faits/`, un `.question.ts` que dans un `questions/` de `core/models/`, un `.condition.ts` que dans un `conditions/` d'une partie, un `.rubrique.ts` que dans un `r3/rubriques/`. Que
+suffixe`, dans `apps/simulateur-eligibilite`. La garde couvre `core/`, `front/`, `server/` et `shared/`. Ce qui n'a aucun rôle de la table se nomme un par un dans `tests/fichiers-sans-role.ts` (`SANS_ROLE`), avec ce qu'il déclare : un nouveau fichier sans suffixe y est refusé, et un fichier de la liste n'exporte ni type ni classe. Un `.fait.ts` ne vit que dans un `faits/`, un `.question.ts` que dans un `questions/` de `core/models/`, un `.condition.ts` que dans un `conditions/` d'une partie, un `.rubrique.ts` que dans un `r3/rubriques/`. Que
 le hook ne porte aucune règle est du jugement.
 
 *Aucune garde.* Pour la limite d'un service qui touche le navigateur : la garde devrait distinguer deux sortes de services, et le suffixe ne le dit pas.

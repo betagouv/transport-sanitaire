@@ -14,7 +14,7 @@ import {
 } from "../../../../core/models/eligibilite/r2/r2.service";
 import type { ResultatR2 } from "../../../../core/models/eligibilite/r2/r2.types";
 import type { FirstResult } from "../../../socle";
-import { catalogueDeLaSession } from "./components/textes-de-l-editeur";
+import { TextesDeLEditeur } from "./components/textes-de-l-editeur.service";
 import { pageAcceptee } from "./layouts/acceptee/page";
 import { pageOrientee } from "./layouts/orientee/page";
 import { pageRefusee } from "./layouts/refusee/page";
@@ -28,7 +28,7 @@ export function pageDeR2(lecture: Lecture): FirstResult | Promise<FirstResult> {
   const r2 = R2.of(lecture);
   const sansCatalogue = r2.sansCatalogue;
   if (sansCatalogue) return pageDuResultat(sansCatalogue);
-  return catalogueDeLaSession().then((chargement) =>
+  return TextesDeLEditeur.catalogueDeLaSession().then((chargement) =>
     "echec" in chargement
       ? CHARGEMENT_EN_ECHEC
       : pageDuResultat(r2.resultat(chargement.catalogue)),

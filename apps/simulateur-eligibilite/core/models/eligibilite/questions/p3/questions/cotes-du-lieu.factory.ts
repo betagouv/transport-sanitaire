@@ -15,36 +15,35 @@ import type {
   Placement,
 } from "../lieux/cotes-de-q26.types.ts";
 import { RolesDansLeSens } from "../lieux/roles-dans-le-sens.service.ts";
+import type { Cote, SansCote } from "./cotes-du-lieu.types.ts";
 
+/** Les côtés qu'une structure de Q2.6 peut prendre sur le trajet. */
 const COTES = {
   "1_DEPART": "Au départ",
   "2_ARRIVEE": "À l’arrivée",
   "3_LES_DEUX": "Au départ et à l’arrivée",
-} as const;
+} as const satisfies Record<Cote, string>;
 
-type Cote = keyof typeof COTES;
-
-/** La question de côté n'a pas de réponse. */
-type SansCote = undefined;
-
-/**
- * Les deux questions de côté, et le choix des lieux une fois répondues. Celle
- * de l'EHPAD lit celle de l'USLD : deux natures ne se placent pas au même lieu.
- */
-export function cotesDesStructures(categories: Reading<Choix>) {
-  const usld = coteDeLUsld(possibles("4_USLD", categories));
-  const avecUsld = avecLeCote(
-    "4_USLD",
-    categories,
-    given.question(usld).answer().compute(placementDe),
-  );
-  const ehpad = coteDeLEhpad(possibles("3_EHPAD", avecUsld));
-  const choix = avecLeCote(
-    "3_EHPAD",
-    avecUsld,
-    given.question(ehpad).answer().compute(placementDe),
-  );
-  return { usld, ehpad, choix };
+export class CotesDuLieuFactory {
+  /**
+   * Les deux questions de côté, et le choix des lieux une fois répondues. Celle
+   * de l'EHPAD lit celle de l'USLD : deux natures ne se placent pas au même lieu.
+   */
+  static cotesDesStructures(categories: Reading<Choix>) {
+    const usld = coteDeLUsld(possibles("4_USLD", categories));
+    const avecUsld = avecLeCote(
+      "4_USLD",
+      categories,
+      given.question(usld).answer().compute(placementDe),
+    );
+    const ehpad = coteDeLEhpad(possibles("3_EHPAD", avecUsld));
+    const choix = avecLeCote(
+      "3_EHPAD",
+      avecUsld,
+      given.question(ehpad).answer().compute(placementDe),
+    );
+    return { usld, ehpad, choix };
+  }
 }
 
 // ---- implémentation ----

@@ -12,7 +12,9 @@ const DESSINS = [vehiculePersonnel, vslOuTaxi, ambulance];
 /** Une carte en trop, qui n'a pas de dessin. */
 type SansDessin = undefined;
 
-/** Le dessin de la carte de ce rang ; une carte en trop n'en a pas. */
-export function illustrationDuMode(rang: number): string | SansDessin {
-  return DESSINS[rang];
+export class IllustrationsDesModes {
+  /** Le dessin de la carte de ce rang ; une carte en trop n'en a pas. */
+  static duRang(rang: number): string | SansDessin {
+    return DESSINS[rang];
+  }
 }

@@ -10,14 +10,13 @@
 // c'est l'ordre de l'écran, sauf quand le catalogue en donne un autre (Q1.3).
 //
 // Une question lit celles d'avant par leur objet : `given.question(Q1_1)`. Le
-// type `Questions` se tire des parties (`reponses.ts`) : le lire ici tournerait
+// type `Questions` se tire des parties (`reponses.types.ts`) : le lire ici tournerait
 // en rond.
 //
 // Une garde ne lit jamais la complétude de P1 ni de P2 : la constater pose les
 // questions, donc lit leurs gardes. Le catalogue la laisse inconnue.
 
 import {
-  type QuestionContext,
   QuestionFactory,
   type ReadByObject,
   ReadingFactory,
@@ -26,12 +25,6 @@ import { decisionEngine } from "../cibles/evaluation.ts";
 import type { Cibles } from "../cibles/noms.constants.ts";
 import { CATALOGUE_DES_FAITS } from "../faits/index.ts";
 import type { Faits } from "../faits/noms.constants.ts";
-
-/** La réponse qui le dirait n'est pas donnée : on ne le sait pas encore. */
-export type Inconnu = undefined;
-
-/** Ce que lit une condition déclarée hors de son constructeur. */
-export type Context = QuestionContext<ReadByObject, Cibles, Faits>;
 
 /**
  * Les entrées des conditions : `given.question(Q1_1).answer()`,

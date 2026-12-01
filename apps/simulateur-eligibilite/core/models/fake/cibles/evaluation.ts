@@ -1,9 +1,11 @@
-// Des faits aux cibles : la commande, en une phrase, et une mise en garde que
-// des règles publicodes décident. Elle ne décide rien du transport.
+// Des faits aux cibles : la commande (`commande.service.ts`) et une mise en
+// garde que des règles publicodes décident, par le moteur de décision du socle,
+// câblé ici. Elle ne décide rien du transport.
 
 import { PublicodesDecisionEngine } from "../../../socle/decision-engine/publicodes-decision-engine.adapter.ts";
 import { Cible } from "../../../socle/index.ts";
 import type { Faits } from "../faits/noms.constants.ts";
+import { Commande } from "./commande.service.ts";
 import type { Cibles } from "./noms.types.ts";
 
 /**
@@ -11,20 +13,12 @@ import type { Cibles } from "./noms.types.ts";
  */
 export function cibles({ boisson, accompagnements, ...connus }: Faits): Cibles {
   return {
-    commande: Cible.of(commandeDe(boisson, accompagnements)),
+    commande: Cible.of(Commande.de(boisson, accompagnements)),
     ...miseEnGarde.cibles(connus),
   };
 }
 
-/** La commande d'un questionnaire où rien n'est demandé. */
-export const SANS_COMMANDE = "aucune";
-
 // ---- implémentation ----
-
-function commandeDe(boisson: string | null, avec: readonly string[]) {
-  if (boisson === null) return SANS_COMMANDE;
-  return avec.length > 0 ? `${boisson}, ${avec.join(" et ")}` : boisson;
-}
 
 // Les règles de la mise en garde. Le moteur ne reçoit pas un fait absent : avec
 // du lait et un citron à décider au service, la cible reste indéfinie. Sans

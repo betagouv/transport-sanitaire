@@ -14,9 +14,9 @@ import {
   type ValidatedAnswers,
 } from "../../../socle/index.ts";
 import { P1 } from "../questions/p1/partie-1.constants.ts";
+import { CircuitDePrescription } from "../questions/p2/circuit-de-prescription.service.ts";
 import { P2 } from "../questions/p2/partie-2.constants.ts";
-import { horsCircuit } from "../questions/p2/questions/q2-2-1-indication.ts";
-import type { Questions } from "../questions/reponses.ts";
+import type { Questions } from "../questions/reponses.types.ts";
 import { CATALOGUE_DES_FAITS } from "./index.ts";
 import { type Faits, PAS_ENCORE_ETABLI } from "./noms.constants.ts";
 
@@ -25,35 +25,36 @@ import { type Faits, PAS_ENCORE_ETABLI } from "./noms.constants.ts";
 const P1_SEULE = new Questionnaire<Questions>(P1.pages);
 const P1_ET_P2 = new Questionnaire<Questions>([...P1.pages, ...P2.pages]);
 
-/** Les faits qu'impose la décision, que le catalogue ne calcule pas. */
-export const FAITS_IMPOSES = ["fait_p1_complete", "fait_p2_complete"] as const;
+export class FaitsDesReponses {
+  /** Les faits qu'impose la décision, que le catalogue ne calcule pas. */
+  static readonly IMPOSES = ["fait_p1_complete", "fait_p2_complete"] as const;
 
-/**
- * Ce que lit chaque fait. La complétude lit ses parties : leurs questions, et
- * ce que lisent leurs gardes. Hors du circuit, P2 lit Q2.2.1.indication, une
- * de ses questions.
- */
-export const LECTURES_DES_FAITS = CATALOGUE_DES_FAITS.readsWith({
-  fait_p1_complete: P1_SEULE.reads,
-  fait_p2_complete: P1_ET_P2.reads,
-});
-
-export function faits(
-  answers: GivenAnswers<Questions>,
-  validated: ValidatedAnswers<Questions>,
-  relevance?: Relevance,
-): Faits {
-  return CATALOGUE_DES_FAITS.read(validated, {
-    fait_p1_complete: p1Complete(answers, relevance),
-    fait_p2_complete: p2Complete(answers, validated, relevance),
+  /**
+   * Ce que lit chaque fait. La complétude lit ses parties : leurs questions, et
+   * ce que lisent leurs gardes. Hors du circuit, P2 lit Q2.2.1.indication, une
+   * de ses questions.
+   */
+  static readonly LECTURES = CATALOGUE_DES_FAITS.readsWith({
+    fait_p1_complete: P1_SEULE.reads,
+    fait_p2_complete: P1_ET_P2.reads,
   });
-}
 
-/** Les faits de ces questions validées, sauf ceux qu'impose la décision. */
-export function faitsSansLaDecision(
-  validated: ValidatedAnswers<Questions>,
-): Faits {
-  return CATALOGUE_DES_FAITS.read(validated);
+  /** Les faits de ces réponses, complétude comprise. */
+  static de(
+    answers: GivenAnswers<Questions>,
+    validated: ValidatedAnswers<Questions>,
+    relevance?: Relevance,
+  ): Faits {
+    return CATALOGUE_DES_FAITS.read(validated, {
+      fait_p1_complete: p1Complete(answers, relevance),
+      fait_p2_complete: p2Complete(answers, validated, relevance),
+    });
+  }
+
+  /** Les faits de ces questions validées, sauf ceux qu'impose la décision. */
+  static sansLaDecision(validated: ValidatedAnswers<Questions>): Faits {
+    return CATALOGUE_DES_FAITS.read(validated);
+  }
 }
 
 // ---- implémentation ----
@@ -75,7 +76,7 @@ function p2Complete(
   relevance?: Relevance,
 ): Fait {
   const complete = avec(P1_ET_P2, relevance).readWith(answers).isComplete();
-  return !horsCircuit(validated) && complete
+  return !CircuitDePrescription.estQuitte(validated) && complete
     ? Fait.oui("Toutes les questions de P1 et de P2 ont leur réponse.")
     : Fait.inconnu(PAS_ENCORE_ETABLI);
 }

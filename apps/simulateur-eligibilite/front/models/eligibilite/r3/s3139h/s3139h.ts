@@ -25,7 +25,7 @@
 // | `acc`, `ac ad`, `motif`, `date avis`, `date avis ad` | à la caisse, pages 2 et 3 |
 // | `raison soc`, `adresse`, `num ident`, `fait à`, `date fait` | au transporteur, page 4 |
 
-import type { DtoS3139h } from "../../../../../core/models/eligibilite/r3/s3139h";
+import type { DtoS3139h } from "../../../../../core/models/eligibilite/r3/s3139h.types";
 import {
   type Cerfa,
   CerfaFactory,

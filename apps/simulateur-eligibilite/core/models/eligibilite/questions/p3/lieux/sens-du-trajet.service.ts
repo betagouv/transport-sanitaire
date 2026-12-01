@@ -5,7 +5,8 @@
 
 import type { AnswerOf, GivenAnswer } from "../../../../../socle/index.ts";
 import { Q2_13_SENS } from "../../p2/questions/q2-13.question.ts";
-import { given, type Inconnu } from "../../question.ts";
+import { given } from "../../question.ts";
+import type { Inconnu } from "../../question.types.ts";
 import { Q3_1_2 } from "../questions/q3-1-2.question.ts";
 
 type Sens = AnswerOf<typeof Q3_1_2>;

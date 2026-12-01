@@ -7,7 +7,7 @@
 // Le lieu de vie d'une permission n'est pas présumé domicile : il se choisit.
 
 import type { AnswerOf } from "../../../../../socle/index.ts";
-import type { Inconnu } from "../../question.ts";
+import type { Inconnu } from "../../question.types.ts";
 import type { Q2_6 } from "../questions/q2-6.question.ts";
 import { NATURES_DU_LIEU, type Nature } from "./natures-du-lieu.constants.ts";
 import type { Entrees } from "./roles-des-lieux.types.ts";

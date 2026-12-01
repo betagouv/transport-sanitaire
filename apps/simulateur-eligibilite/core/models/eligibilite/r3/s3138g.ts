@@ -8,62 +8,20 @@
 
 import type { CerfaMapping } from "../../../socle/index.ts";
 import { given } from "../questions/reponses.ts";
-import { ACCIDENT, type Accident } from "./rubriques/accident.rubrique.ts";
-import {
-  BENEFICIAIRE,
-  type Beneficiaire,
-} from "./rubriques/beneficiaire.rubrique.ts";
-import {
-  CENTRE_DE_REFERENCE,
-  type CentreDeReference,
-} from "./rubriques/centre-de-reference.rubrique.ts";
-import {
-  EXONERATION,
-  type Exoneration,
-} from "./rubriques/exoneration.rubrique.ts";
-import { MODE, type Mode } from "./rubriques/mode.rubrique.ts";
-import { MOTIFS, type Motifs } from "./rubriques/motifs.rubrique.ts";
-import { NOMBRE, type Nombre } from "./rubriques/nombre.rubrique.ts";
-import {
-  PRECISION_DE_L_URGENCE,
-  type PrecisionDeLUrgence,
-} from "./rubriques/precision-de-l-urgence.rubrique.ts";
-import {
-  PRESCRIPTION,
-  type Prescription,
-} from "./rubriques/prescription.rubrique.ts";
+import { ACCIDENT } from "./rubriques/accident.rubrique.ts";
+import { BENEFICIAIRE } from "./rubriques/beneficiaire.rubrique.ts";
+import { CENTRE_DE_REFERENCE } from "./rubriques/centre-de-reference.rubrique.ts";
+import { EXONERATION } from "./rubriques/exoneration.rubrique.ts";
+import { MODE } from "./rubriques/mode.rubrique.ts";
+import { MOTIFS } from "./rubriques/motifs.rubrique.ts";
+import { NOMBRE } from "./rubriques/nombre.rubrique.ts";
+import { PRECISION_DE_L_URGENCE } from "./rubriques/precision-de-l-urgence.rubrique.ts";
+import { PRESCRIPTION } from "./rubriques/prescription.rubrique.ts";
 import type { Rubrique } from "./rubriques/rubrique.types.ts";
-import {
-  TEXTE_MEDICAL,
-  type TexteMedical,
-} from "./rubriques/texte-medical.rubrique.ts";
-import { TRAJET, type Trajet } from "./rubriques/trajet.rubrique.ts";
-import { URGENCE, type Urgence } from "./rubriques/urgence.rubrique.ts";
-
-/**
- * Les soins de pension militaire : Oui s'ils sont établis, Non s'ils sont
- * écartés en Q2.2.1, rien sinon.
- */
-type Pension = {
-  readonly pension_militaire_oui: boolean;
-  readonly pension_militaire_non: boolean;
-};
-
-export type DtoS3138g = {
-  fields: Accident &
-    Beneficiaire &
-    Motifs &
-    Mode &
-    Trajet &
-    Nombre &
-    Urgence &
-    TexteMedical &
-    CentreDeReference &
-    Exoneration &
-    Pension &
-    Prescription;
-  drawings: PrecisionDeLUrgence;
-};
+import { TEXTE_MEDICAL } from "./rubriques/texte-medical.rubrique.ts";
+import { TRAJET } from "./rubriques/trajet.rubrique.ts";
+import { URGENCE } from "./rubriques/urgence.rubrique.ts";
+import type { DtoS3138g, Pension } from "./s3138g.types.ts";
 
 const pension = given.cible("cible_situation_pension_militaire");
 

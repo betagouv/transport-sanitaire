@@ -5,8 +5,8 @@
 
 import type { Seed } from "../../socle/index.ts";
 import type { Cibles } from "./cibles/noms.types.ts";
-import { dayFromToday } from "./jour.ts";
-import type { Questions } from "./questions/reponses.ts";
+import { Jour } from "./jour.service.ts";
+import type { Questions } from "./questions/reponses.types.ts";
 
 // Une commande qui passe le premier résultat, pour ouvrir le complément.
 const CAFE_SUCRE = {
@@ -55,7 +55,7 @@ const COMPLETE = {
   accompagnements: ["lait", "sucre"],
   nom: "Mme Martin",
   retrait: "sur-place",
-  jour: dayFromToday(1),
+  jour: Jour.dansNJours(1),
   remarque: "Sans mousse, s'il vous plaît.",
 } as const;
 

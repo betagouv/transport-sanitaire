@@ -21,7 +21,8 @@ import { Q2_2_1_CADRE } from "../../p2/questions/q2-2-1-cadre.question.ts";
 import { Q2_5 } from "../../p2/questions/q2-5.question.ts";
 import { Q2_6 } from "../../p2/questions/q2-6.question.ts";
 import { Q2_13_DEPART, Q2_13_SENS } from "../../p2/questions/q2-13.question.ts";
-import { given, type Inconnu } from "../../question.ts";
+import { given } from "../../question.ts";
+import type { Inconnu } from "../../question.types.ts";
 import { Q3_1_2 } from "../questions/q3-1-2.question.ts";
 import type {
   Entrees,

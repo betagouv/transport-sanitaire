@@ -6,7 +6,7 @@
 // Les pages sont lues comme l'écran les lit, filtrage par le graphe compris.
 
 import { describe, expect, it } from "vitest";
-import type { Questions } from "../../../../core/models/eligibilite/questions/reponses";
+import type { Questions } from "../../../../core/models/eligibilite/questions/reponses.types";
 import {
   type Answers,
   Questionnaire,
