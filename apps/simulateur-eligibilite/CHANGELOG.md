@@ -7,6 +7,72 @@ commit lui-même.
 Le simulateur affiche en bas de page la version qu'il exécute, le commit déployé
 et la version du modèle de règles.
 
+## [1.3.1](https://github.com/betagouv/transport-sanitaire/releases/tag/simulateur-eligibilite%401.3.1), 1 décembre 2026
+
+Une version de rangement : rien ne change à l'écran. Le résultat (R2, R3) et la
+pertinence des questions descendent dans le métier, chaque fichier dit son rôle
+par son suffixe, et la documentation est relue contre le code. 39 commits
+depuis la 1.3.0.
+
+### TL;DR
+
+- Aucun changement pour le prescripteur : mêmes questions, mêmes résultats, même CERFA.
+- Le métier (`core/`) calcule seul les résultats et la pertinence des questions, sans l'écran : une API pourrait les renvoyer tels quels.
+- Le PDF du CERFA passe derrière un port, et `pdf-lib` reste chargé à la demande.
+- TypeScript passe en 7.0.2 : le typecheck à froid du simulateur tombe de 16,4 s à 2,4 s.
+- Les `AGENTS.md` sont générés depuis les README, les règles et les ADR ; les ADR de forme du code deviennent des règles ARCH-*.
+
+### ✨ Nouveautés
+
+- [727cddd](https://github.com/betagouv/transport-sanitaire/commit/727cddd) : ajoute au dépôt un tableau de bord minimal, déployé à part par `DEPLOY_APP` ; le simulateur reste l'app construite par défaut, et seul son README en parle.
+
+### ♻️ Sous le capot
+
+- [33f4666](https://github.com/betagouv/transport-sanitaire/commit/33f4666) : suit le renommage de l'app `data-analyzer` en `datahub` dans les chemins que le simulateur cite.
+- [3b7149d](https://github.com/betagouv/transport-sanitaire/commit/3b7149d) : passe la vérification de la CI étape par étape (lint, typecheck, knip, test, build), pour qu'un échec se lise d'un coup d'œil.
+- [037a865](https://github.com/betagouv/transport-sanitaire/commit/037a865) : suit la réduction de `tsp` à cinq commandes : les actions du simulateur se lancent par `pnpm --filter simulateur-eligibilite <script>`.
+- [8fec408](https://github.com/betagouv/transport-sanitaire/commit/8fec408) : monte 16 dépendances en version mineure, dont React 19.3.1, Express 5.3.0, publicodes 1.10.4 et le DSFR React 1.36.1 ; les tests chargent leurs seeds avant les `describe`, comme Biome 2.6.8 le demande.
+- [f0703f8](https://github.com/betagouv/transport-sanitaire/commit/f0703f8) : retire du dépôt l'extension `glossaire-notion`, qui n'est plus utilisée ; le simulateur garde ses dépendances React du catalogue.
+- [a5eccd9](https://github.com/betagouv/transport-sanitaire/commit/a5eccd9) : génère l'`AGENTS.md` du simulateur depuis son README et ses règles par `pnpm agents` ; ce qu'il portait seul est rangé dans ces sources.
+- [cc3b7c0](https://github.com/betagouv/transport-sanitaire/commit/cc3b7c0) : fait échouer le lint sur tout avertissement Biome : une règle est une erreur, ou éteinte avec sa raison.
+- [c40a396](https://github.com/betagouv/transport-sanitaire/commit/c40a396) : laisse le domaine de `server/` importer la bibliothèque standard `node:*`, et retire le port qui n'existait que pour une comparaison du journal.
+- [acb2e98](https://github.com/betagouv/transport-sanitaire/commit/acb2e98) : monte TypeScript en 7.0.2 ; les gardes qui lisent l'arbre du code restent sur TypeScript 6, la version 7 ne se chargeant plus comme une bibliothèque.
+- [8f7c68c](https://github.com/betagouv/transport-sanitaire/commit/8f7c68c) : retire des commentaires les renvois au journal des décisions clos, aux ADR supprimés et aux issues GitHub ; la raison reste sur place.
+- [182f156](https://github.com/betagouv/transport-sanitaire/commit/182f156) : nomme le rôle de 19 fichiers par leur suffixe : 14 hooks de l'écran, les adaptateurs et le contrôleur du rattachement, le calcul du parcours ALD.
+- [af47c3f](https://github.com/betagouv/transport-sanitaire/commit/af47c3f) : sépare les hooks et les services du front : avancement automatique, placement sous une réponse, premier résultat et parcours ALD ont chacun leur fichier.
+- [57b1434](https://github.com/betagouv/transport-sanitaire/commit/57b1434) : ajoute les suffixes `.constants.ts` et `.schema.ts`, et sépare le contrat du modèle de sa fabrique.
+- [41b72fb](https://github.com/betagouv/transport-sanitaire/commit/41b72fb) : sépare le port du référentiel de son snapshot figé ; le formulaire de rattachement reçoit toujours son référentiel de l'écran.
+- [db5e6af](https://github.com/betagouv/transport-sanitaire/commit/db5e6af) : fait de la fabrique du modèle une classe, comme les deux autres fabriques.
+- [fd1dab1](https://github.com/betagouv/transport-sanitaire/commit/fd1dab1) : découpe la configuration du serveur par rôle, ajoute le suffixe `.middleware.ts` pour la garde de l'API et sépare l'assemblage des cas d'usage de la mesure d'audience de sa partie React.
+- [89636dd](https://github.com/betagouv/transport-sanitaire/commit/89636dd) : donne le suffixe `.fait.ts` aux 66 faits et `.question.ts` aux 55 questions des modèles.
+- [2181739](https://github.com/betagouv/transport-sanitaire/commit/2181739) : range sous `.service.ts` les utilitaires de l'écran (défiler, imprimer, télécharger, mesurer, appliquer un thème) et ceux du questionnaire et du rattachement, écrits en classes.
+- [2c861f7](https://github.com/betagouv/transport-sanitaire/commit/2c861f7) : donne un suffixe à ce qui, dans le CERFA, n'écrit pas le PDF : types, fabrique, services et constantes.
+- [4e808c1](https://github.com/betagouv/transport-sanitaire/commit/4e808c1) : remonte dans le métier le besoin du prescripteur (Q0.1) et la composition du transport ; les codes envoyés au journal des parcours ne changent pas.
+- [43ab468](https://github.com/betagouv/transport-sanitaire/commit/43ab468) : déplace vers le métier les 37 fichiers de R2 et de R3 qui ne font que lire et choisir un texte ; seul le rendu reste à l'écran.
+- [098be26](https://github.com/betagouv/transport-sanitaire/commit/098be26) : descend dans le métier les valeurs du CERFA prérempli (R3) : choix du document, valeurs de chaque cerfa, rubrique d'urgence.
+- [ca685ce](https://github.com/betagouv/transport-sanitaire/commit/ca685ce) : fait du premier résultat (R2) une donnée du métier, sérialisable en JSON, que l'écran ne fait plus que mettre en page.
+- [25b8111](https://github.com/betagouv/transport-sanitaire/commit/25b8111) : porte les résultats et la pertinence des questions dans le contrat du métier : sous Node, le modèle ne pose plus de question que l'écran saute.
+- [1fe6c05](https://github.com/betagouv/transport-sanitaire/commit/1fe6c05) : porte le PDF du CERFA derrière un port : remplir, aplatir et mesurer ne citent plus `pdf-lib`, qui reste hors du chunk d'entrée.
+- [39e7bba](https://github.com/betagouv/transport-sanitaire/commit/39e7bba) : donne un suffixe de rôle aux rubriques du CERFA, aux conditions et aux parties du modèle.
+- [29c97c0](https://github.com/betagouv/transport-sanitaire/commit/29c97c0) : donne un rôle à chaque fichier du premier résultat (R2), et garde les suffixes dans le `r2/` de chaque modèle.
+
+### ✅ Tests
+
+- [1c09345](https://github.com/betagouv/transport-sanitaire/commit/1c09345) : étend à `front/`, `server/` et `shared/` la garde « seul un adaptateur importe un paquet ».
+- [ae68b12](https://github.com/betagouv/transport-sanitaire/commit/ae68b12) : donne un PDF factice aux tests d'écran qui ne portent pas sur le PDF : la suite n'échoue plus une fois sur trois sur un chargement de `pdf-lib` interrompu.
+
+### 📝 Documentation
+
+- [87b820c](https://github.com/betagouv/transport-sanitaire/commit/87b820c) : refait les liens de commit du journal des versions après la réécriture de l'historique, qui a changé les sha de 433 commits.
+- [a6ba1eb](https://github.com/betagouv/transport-sanitaire/commit/a6ba1eb) : clôt le journal des décisions de la v10 : une décision courante vit dans le message du commit et le ticket Notion, un ADR ne s'écrit que si elle est coûteuse à défaire.
+- [de17010](https://github.com/betagouv/transport-sanitaire/commit/de17010) : écrit dans le dépôt des règles restées orales : ce qui va dans le socle, les maquettes de l'éditeur qui font foi pour l'aspect, pas de test d'absence.
+- [a237db7](https://github.com/betagouv/transport-sanitaire/commit/a237db7) : ramène les skills à trois ; l'ordre pour brancher un fait, une cible ou une question et les règles d'une seed passent dans la documentation du simulateur.
+- [b943a8e](https://github.com/betagouv/transport-sanitaire/commit/b943a8e) : recentre l'`AGENTS.md` du simulateur sur ce que le code ne dit pas, et range le texte strict dans le glossaire.
+- [331e93d](https://github.com/betagouv/transport-sanitaire/commit/331e93d) : supprime quatorze ADR périmés ou dits ailleurs, et décrit en une page ce que le journal des parcours reçoit.
+- [70e2463](https://github.com/betagouv/transport-sanitaire/commit/70e2463) : écrit les 22 ADR de forme du code en dix règles ARCH-*, chacune gardée par un test.
+- [2f80be2](https://github.com/betagouv/transport-sanitaire/commit/2f80be2) : relit les pages du simulateur contre le code : la quarantaine du journal vit dans PostgreSQL, et le README se resserre sur ce qu'on installe, lance et déploie.
+- [61d0836](https://github.com/betagouv/transport-sanitaire/commit/61d0836) : lève la réserve sur l'anonymisation de l'IP par Matomo, que le porteur a vérifiée, et retire les dernières mentions de `features.md`.
+
 ## [1.3.0](https://github.com/betagouv/transport-sanitaire/releases/tag/simulateur-eligibilite%401.3.0), 18 novembre 2026
 
 Le journal des parcours passe de Grist à PostgreSQL, avec une lecture ouverte
