@@ -5,6 +5,8 @@
 
 import { type RefObject, useRef, useState } from "react";
 import { DownloadAPdfService, PdfFileName, useShown } from "../../cerfa";
+import type { SheetUseCases } from "./container";
+import { useSheetUseCases } from "./sheet-use-cases-in-the-tree.hook";
 
 /** Où en est le téléchargement. */
 export type DownloadStatus = "idle" | "preparing" | "failed";
@@ -13,11 +15,12 @@ export function useSheetDownload(sheet: RefObject<HTMLElement | null>) {
   const [status, setStatus] = useState<DownloadStatus>("idle");
   const preparing = useRef(false);
   const shown = useShown();
+  const useCases = useSheetUseCases();
   const save = async () => {
     if (preparing.current || !sheet.current) return;
     preparing.current = true;
     setStatus("preparing");
-    const pdf = await prepared(sheet.current);
+    const pdf = await prepared(useCases, sheet.current);
     preparing.current = false;
     if (!shown.current) return;
     if (pdf !== FAILED) {
@@ -34,10 +37,13 @@ export function useSheetDownload(sheet: RefObject<HTMLElement | null>) {
 const FAILED = "failed";
 
 // Une préparation qui ne rejette jamais : son échec est un état de l'écran.
-async function prepared(sheet: HTMLElement): Promise<Blob | typeof FAILED> {
+async function prepared(
+  useCases: SheetUseCases | null,
+  sheet: HTMLElement,
+): Promise<Blob | typeof FAILED> {
   try {
-    const { sheetPdf } = await import("./make-the-sheet-pdf");
-    return await sheetPdf(sheet);
+    if (!useCases) throw new Error("Aucun cas d'usage de la feuille.");
+    return await useCases.makeTheSheetPdf.execute(sheet);
   } catch (cause) {
     console.error("[feuille] PDF impossible.", cause);
     return FAILED;

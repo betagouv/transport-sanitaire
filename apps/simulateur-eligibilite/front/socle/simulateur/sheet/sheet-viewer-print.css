@@ -57,7 +57,7 @@
     break-inside: avoid;
   }
 
-  /* Les sauts que la pagination mesurée a retenus (slice-into-pages.ts). Sur
+  /* Les sauts que la pagination mesurée a retenus (sheet-pagination.service.ts). Sur
      deux pages, la seconde s'ouvre au bloc de suivi, et seulement alors
      (§9.3). Plus haut qu'une page, il suit les cartes sans saut et se coupe :
      rendu insécable, il laisserait une page blanche ou une troisième page.

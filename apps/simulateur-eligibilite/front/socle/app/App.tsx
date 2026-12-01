@@ -17,6 +17,7 @@ import {
 import type { Model } from "../model.types";
 import { RattachementScreen } from "../rattachement";
 import { SeedsScreen } from "../seeds";
+import { type SheetUseCases, SheetUseCasesProvider } from "../simulateur";
 import { Container } from "../ui";
 import {
   type ModelChoice,
@@ -35,6 +36,8 @@ type Props = ScreensProps & {
   analytics?: AnalyticsUseCases;
   /** La génération du cerfa et la mesure de ses textes. Absents, il ne se génère pas. */
   cerfa?: CerfaUseCases;
+  /** Le PDF de la feuille à remettre. Absents, il ne se télécharge pas. */
+  sheet?: SheetUseCases;
 };
 
 type ScreensProps = Pick<
@@ -55,11 +58,13 @@ type ScreensProps = Pick<
   developerTools?: boolean;
 };
 
-export function App({ analytics, cerfa, ...screens }: Props) {
+export function App({ analytics, cerfa, sheet, ...screens }: Props) {
   return (
     <AnalyticsProvider value={analytics ?? null}>
       <CerfaUseCasesProvider value={cerfa ?? null}>
-        <Screens {...screens} />
+        <SheetUseCasesProvider value={sheet ?? null}>
+          <Screens {...screens} />
+        </SheetUseCasesProvider>
       </CerfaUseCasesProvider>
     </AnalyticsProvider>
   );

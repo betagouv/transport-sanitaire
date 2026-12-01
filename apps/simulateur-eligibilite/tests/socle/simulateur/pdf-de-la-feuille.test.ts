@@ -14,12 +14,15 @@ import {
   PDFRawStream,
 } from "pdf-lib";
 import { describe, expect, it } from "vitest";
-import { paperPdf } from "../../../front/socle/simulateur/sheet/assemble-the-pdf";
+import { PaperPdfAdapter } from "../../../front/socle/simulateur/sheet/paper-pdf/paper-pdf.adapter";
 
 describe("le PDF de la feuille", () => {
   it("a une A4 par page", async () => {
     const pdf = await relu(
-      await paperPdf([page({ height: 170 }), page({ height: 160 })]),
+      await new PaperPdfAdapter().assemble([
+        page({ height: 170 }),
+        page({ height: 160 }),
+      ]),
     );
 
     expect(pdf.getPages().map((a4) => arrondi(a4.getSize()))).toEqual([
@@ -29,7 +32,9 @@ describe("le PDF de la feuille", () => {
   });
 
   it("pose chaque image aux marges des gabarits, à la hauteur de sa tranche", async () => {
-    const pdf = await relu(await paperPdf([page({ height: 170 })]));
+    const pdf = await relu(
+      await new PaperPdfAdapter().assemble([page({ height: 170 })]),
+    );
 
     // 190 mm de large et 170 mm de haut, à 10 mm du bord gauche et à
     // 297 − 9 − 170 = 118 mm du bas.
