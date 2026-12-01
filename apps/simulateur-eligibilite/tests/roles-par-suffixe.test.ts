@@ -6,59 +6,9 @@ import { existsSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
+import { estSansRole, exporteUnTypeOuUneClasse } from "./fichiers-sans-role";
 import { exportsQuiNeSontPasDesConditions } from "./inspection-des-conditions";
 import { astDe, racine, sources } from "./inspection-des-sources";
-
-// Ce qui n'a aucun rôle de la table, et reste sans suffixe (QUAL-018). Chacun se
-// nomme ici, un par un, avec ce qu'il porte : un nouveau fichier sans rôle n'y
-// entre pas par mégarde.
-const SANS_ROLE = [
-  // le besoin dit en Q0.1 : une lecture des réponses
-  /^core\/models\/[^/]+\/besoin\.ts$/,
-  // le moteur de décision du modèle, branché sur ses règles
-  /^core\/models\/[^/]+\/cibles\/evaluation\.ts$/,
-  // les lectures et les règles que plusieurs faits partagent
-  /^core\/models\/[^/]+\/faits\/communs\.ts$/,
-  // des réponses aux faits : des fonctions libres, pas encore une classe
-  /^core\/models\/[^/]+\/faits\/preconisation\.ts$/,
-  // le contrat que toutes les questions d'un modèle bâtissent, et les réponses
-  // qu'il en tire
-  /^core\/models\/[^/]+\/questions\/(question|reponses)\.ts$/,
-  // trois fichiers de P3 qui bâtissent des questions de lieu sans en être une
-  "core/models/eligibilite/questions/p3/questions/champs-du-lieu.ts",
-  "core/models/eligibilite/questions/p3/questions/cotes-du-lieu.ts",
-  "core/models/eligibilite/questions/p3/questions/lieu.ts",
-  // les deux lectures de l'indication, que R2 et la partie 2 lisent aussi
-  "core/models/eligibilite/questions/p2/questions/q2-2-1-indication.ts",
-  // le second résultat, et ce que dit chacun de ses documents
-  /^core\/models\/[^/]+\/r3\/r3\.ts$/,
-  "core/models/eligibilite/r3/s3138g.ts",
-  "core/models/eligibilite/r3/s3139h.ts",
-  "core/models/eligibilite/r3/s3141.ts",
-  "core/models/fake/r3/bon-de-commande.ts",
-  // deux fonctions libres du modèle de démonstration, pas encore des classes
-  "core/models/fake/jour.ts",
-  "core/models/fake/r3/adresse.ts",
-  // les situations de référence : une table de valeurs, pas une liste fermée
-  /^core\/models\/[^/]+\/seeds-catalogue\.ts$/,
-  // ce que le modèle de l'éditeur déclare à l'écran : l'avis, l'indicateur
-  // d'ALD, les codes du résultat
-  "front/models/eligibilite/avis.ts",
-  "front/models/eligibilite/codes-du-resultat.ts",
-  "front/models/eligibilite/indicateur-ald.ts",
-  // deux utilitaires d'écran du premier résultat
-  "front/models/eligibilite/r2/components/illustrations-des-modes.ts",
-  "front/models/eligibilite/r2/components/textes-de-l-editeur.ts",
-  // où chaque entrée d'un document s'écrit dans son gabarit
-  "front/models/eligibilite/r3/documents.ts",
-  "front/models/eligibilite/r3/rubriques/urgence.ts",
-  "front/models/eligibilite/r3/s3138g/s3138g.ts",
-  "front/models/eligibilite/r3/s3139h/s3139h.ts",
-  "front/models/eligibilite/r3/s3141/s3141.ts",
-  "front/models/fake/bon-de-commande.ts",
-  // la version et le commit que le build inscrit
-  "front/socle/deployed-version.ts",
-];
 
 // La règle vaut pour tout le simulateur.
 const GARDES = ["core", "front", "server", "shared"];
@@ -103,16 +53,26 @@ describe("un fichier dit son rôle par son suffixe", () => {
         !ASSEMBLEURS_DU_SERVEUR.includes(f) &&
         !estUnComposant(f) &&
         !ROLE.test(f) &&
-        !SANS_ROLE.some((exception) =>
-          typeof exception === "string" ? exception === f : exception.test(f),
-        ),
+        !estSansRole(f),
     );
     expect(
       fautifs,
       "Un fichier dit son rôle par son suffixe (QUAL-018) : " +
         `${ROLES.map((role) => `\`.${role}.ts\``).join(", ")}. Seuls ` +
         "un `index.ts`, un `container.ts`, `server/app.ts` et `server/server.ts` s'en passent. Un fichier sans rôle en mélange plusieurs : " +
-        "range chaque morceau dans le fichier du rôle qu'il tient. S'il n'a aucun rôle de la table, nomme-le dans `SANS_ROLE`, avec ce qu'il porte.",
+        "range chaque morceau dans le fichier du rôle qu'il tient. S'il n'a aucun rôle de la table, nomme-le dans `SANS_ROLE` (`tests/fichiers-sans-role.ts`), avec ce qu'il déclare.",
+    ).toEqual([]);
+  });
+
+  it("un fichier sans rôle n'exporte ni type ni classe", () => {
+    const fautifs = sources(...GARDES)
+      .filter(estSansRole)
+      .filter(exporteUnTypeOuUneClasse);
+    expect(
+      fautifs,
+      "Un fichier de `SANS_ROLE` déclare des valeurs du modèle (QUAL-018). " +
+        "Un type exporté va dans un `.types.ts`, une classe dans le fichier " +
+        "de son rôle (`.service.ts`, `.factory.ts`, `.vo.ts`).",
     ).toEqual([]);
   });
 

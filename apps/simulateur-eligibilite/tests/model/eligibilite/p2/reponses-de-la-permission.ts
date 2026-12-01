@@ -3,7 +3,7 @@
 
 import { decisionEngine } from "../../../../core/models/eligibilite/cibles/evaluation";
 import type { Cibles } from "../../../../core/models/eligibilite/cibles/noms.constants";
-import type { Questions } from "../../../../core/models/eligibilite/questions/reponses";
+import type { Questions } from "../../../../core/models/eligibilite/questions/reponses.types";
 import {
   type Lecture,
   R2,

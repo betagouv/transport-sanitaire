@@ -5,7 +5,8 @@
 // de P2.
 
 import { Q2_13_SENS } from "../../p2/questions/q2-13.question.ts";
-import { type Context, question } from "../../question.ts";
+import { question } from "../../question.ts";
+import type { Context } from "../../question.types.ts";
 import { pmtOuDap } from "../conditions/supports-du-complement.condition.ts";
 import { SensDuTrajet } from "../lieux/sens-du-trajet.service.ts";
 import { Q3_1_2 } from "./q3-1-2.question.ts";

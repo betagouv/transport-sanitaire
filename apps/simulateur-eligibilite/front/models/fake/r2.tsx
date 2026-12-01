@@ -8,7 +8,7 @@
 // bleu et un encadré blanc.
 
 import type { ReactNode } from "react";
-import { SANS_COMMANDE } from "../../../core/models/fake/cibles/evaluation";
+import { Commande } from "../../../core/models/fake/cibles/commande.service";
 import type { Cibles } from "../../../core/models/fake/cibles/noms.types";
 import type { LuParLeResultat } from "../../../core/models/fake/r2/r2.service";
 import {
@@ -30,7 +30,7 @@ import verreGlace from "./illustrations/verre-glace.svg";
 export function pageDeR2({
   reading,
 }: ResultatProps<LuParLeResultat>): FirstResult {
-  if (reading.commande.is(SANS_COMMANDE)) return RIEN_A_SERVIR;
+  if (reading.commande.is(Commande.AUCUNE)) return RIEN_A_SERVIR;
   return {
     title: "La commande est prête à être complétée",
     intro: `Commande : ${reading.commande.value}.`,

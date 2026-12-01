@@ -8,18 +8,14 @@ import { BESOIN } from "./besoin.ts";
 import { decisionEngine } from "./cibles/evaluation.ts";
 import type { Cibles } from "./cibles/noms.constants.ts";
 import type { Faits } from "./faits/noms.constants.ts";
-import {
-  FAITS_IMPOSES,
-  faits,
-  faitsSansLaDecision,
-  LECTURES_DES_FAITS,
-} from "./faits/preconisation.ts";
+import { FaitsDesReponses } from "./faits/preconisation.service.ts";
 import { COMPLEMENT } from "./questions/p3/partie-3.constants.ts";
 import { PARTS } from "./questions/questionnaire.constants.ts";
-import type { Questions } from "./questions/reponses.ts";
+import type { Questions } from "./questions/reponses.types.ts";
 import { type Lecture, R2 } from "./r2/r2.service.ts";
 import type { ResultatR2 } from "./r2/r2.types.ts";
-import { type DtosDesDocuments, R3 } from "./r3/r3.ts";
+import { R3 } from "./r3/r3.service.ts";
+import type { DtosDesDocuments } from "./r3/r3.types.ts";
 import graphe from "./rules/regles.graphe.json" with { type: "json" };
 
 const GRAPHE = graphe as DecisionGraphData;
@@ -34,17 +30,17 @@ export const model = CoreModelFactory.define<
   ResultatR2
 >({
   preconisation: {
-    faits,
+    faits: FaitsDesReponses.de,
     cibles: (faits) => decisionEngine.cibles(faits),
-    reads: LECTURES_DES_FAITS,
+    reads: FaitsDesReponses.LECTURES,
   },
   questionnaire: PARTS,
   complement: COMPLEMENT,
   seeds: () => import("./seeds-catalogue.ts").then((m) => m.SEEDS),
   decision: {
     graph: GRAPHE,
-    imposed: FAITS_IMPOSES,
-    faits: faitsSansLaDecision,
+    imposed: FaitsDesReponses.IMPOSES,
+    faits: FaitsDesReponses.sansLaDecision,
   },
   result: { reading: R2.lit, compute: R2.calcul },
   cerfa: {

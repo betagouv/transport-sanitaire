@@ -5,7 +5,7 @@
 // Aucune situation de P2 ne fait de la maternité le départ ou l'arrivée : son
 // nom et son adresse se demandent toujours. Un hébergement du dispositif qui
 // est déjà l'un des deux lieux garde ceux de Q3.2 ou Q3.3, où son nom devient
-// obligatoire (`champs-du-lieu.ts`, TS1016-05).
+// obligatoire (`champs-du-lieu.factory.ts`, TS1016-05).
 
 import { question } from "../../question.ts";
 import {

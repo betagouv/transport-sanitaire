@@ -8,7 +8,7 @@
 // avant tout téléchargement. Le nom du client n'a pas de champ : il se dessine
 // dans son cadre.
 
-import type { BonDeCommande } from "../../../core/models/fake/r3/bon-de-commande";
+import type { BonDeCommande } from "../../../core/models/fake/r3/bon-de-commande.types";
 import { type Cerfa, CerfaFactory, templateAt } from "../../socle";
 import gabarit from "./bon-de-commande.pdf?url";
 

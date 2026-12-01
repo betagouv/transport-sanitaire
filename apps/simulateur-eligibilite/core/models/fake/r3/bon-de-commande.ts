@@ -1,28 +1,14 @@
-// Le bon de commande du modèle de démonstration : son DTO, et comment la
-// commande se traduit en DTO. Où chaque entrée va dans le gabarit est dans
-// `front/models/fake/bon-de-commande.ts`.
+// Le bon de commande du modèle de démonstration : comment la commande se
+// traduit en DTO (`bon-de-commande.types.ts`). Où chaque entrée va dans le
+// gabarit est dans `front/models/fake/bon-de-commande.ts`.
 //
-// Le DTO parle en mots clairs (`avec_lait`). Les instructions sont suivies de
-// la remarque.
+// Les instructions sont suivies de la remarque.
 
 import type { CerfaMapping, GivenAnswer } from "../../../socle/index.ts";
-import type { Questions } from "../questions/reponses.ts";
 import { given } from "../questions/reponses.ts";
-import { enUneLigne } from "./adresse.ts";
-
-export type BonDeCommande = {
-  fields: {
-    commande: string;
-    nombre_de_tasses: string;
-    date: string;
-    adresse_de_facturation?: string;
-    avec_lait: boolean;
-    avec_sucre: boolean;
-    avec_citron: boolean;
-    instructions?: string;
-  };
-  drawings: { au_nom_de?: string };
-};
+import type { Questions } from "../questions/reponses.types.ts";
+import { Adresse } from "./adresse.service.ts";
+import type { BonDeCommande } from "./bon-de-commande.types.ts";
 
 export const VERS_LE_BON_DE_COMMANDE: CerfaMapping<BonDeCommande> = {
   fields: {
@@ -30,7 +16,7 @@ export const VERS_LE_BON_DE_COMMANDE: CerfaMapping<BonDeCommande> = {
     nombre_de_tasses: reponse("quantite").compute(({ value }) => String(value)),
     date: given.today().compute((jour) => enFrancais(jour.day() ?? "")),
     adresse_de_facturation: reponse("adresse").compute((adresse) =>
-      adresse.hasAnswer() ? enUneLigne(adresse.value) : undefined,
+      adresse.hasAnswer() ? Adresse.enUneLigne(adresse.value) : undefined,
     ),
     avec_lait: given.fait("lait").isOui(),
     avec_sucre: reponse("accompagnements").checked("sucre"),

@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import { model as metier } from "../../../core/models/eligibilite";
-import type { Questions } from "../../../core/models/eligibilite/questions/reponses";
+import type { Questions } from "../../../core/models/eligibilite/questions/reponses.types";
 import type { Answers } from "../../../core/socle/questionnaire-engine";
 import {
   EstablishAPreconisation,

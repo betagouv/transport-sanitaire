@@ -17,7 +17,7 @@
 // | `raison sociale VSL`, `adresse VSL`, `fait à`, `date1`, `n° ident` | au transporteur, page 4 |
 // | Engagement maternité | « hors remplissage » pour l'éditeur |
 
-import type { DtoS3138g } from "../../../../../core/models/eligibilite/r3/s3138g";
+import type { DtoS3138g } from "../../../../../core/models/eligibilite/r3/s3138g.types";
 import {
   type Cerfa,
   CerfaFactory,

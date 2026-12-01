@@ -1,8 +1,8 @@
 // Le second résultat du modèle de démonstration (R3) à l'écran : la commande
 // complétée, et son bon de commande. Ce que R3 dit est du métier :
-// `core/models/fake/r3/r3.ts`.
+// `core/models/fake/r3/r3.service.ts`.
 
-import type { R3 as METIER } from "../../../core/models/fake/r3/r3";
+import type { R3 as METIER } from "../../../core/models/fake/r3/r3.service";
 import type { ValueOf } from "../../../core/socle";
 import type { ResultatProps } from "../../socle";
 import { BON_DE_COMMANDE } from "./bon-de-commande";

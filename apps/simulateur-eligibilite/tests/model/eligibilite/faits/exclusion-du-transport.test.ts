@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 import { model } from "../../../../core/models/eligibilite";
 import { decisionEngine } from "../../../../core/models/eligibilite/cibles/evaluation";
 import type { Faits } from "../../../../core/models/eligibilite/faits/noms.constants";
-import type { Questions } from "../../../../core/models/eligibilite/questions/reponses";
+import type { Questions } from "../../../../core/models/eligibilite/questions/reponses.types";
 import { Fait } from "../../../../core/socle";
 import type { Answers } from "../../../../core/socle/questionnaire-engine";
 import { EstablishAPreconisation } from "../../../../core/socle/simulation";

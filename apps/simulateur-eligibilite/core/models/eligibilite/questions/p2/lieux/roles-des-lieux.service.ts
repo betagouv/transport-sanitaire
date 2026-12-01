@@ -8,7 +8,7 @@
 // transfert, se choisit parmi celles qu'elle permet. Deux rôles qui se
 // contredisent se refusent.
 
-import type { Inconnu } from "../../question.ts";
+import type { Inconnu } from "../../question.types.ts";
 import { NATURES_DU_LIEU, type Nature } from "./natures-du-lieu.constants.ts";
 import type {
   Entrees,

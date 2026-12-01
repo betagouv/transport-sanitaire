@@ -8,7 +8,7 @@
 // l'écrire, un endroit sans valeur ne compile pas, et un support sans cerfa non
 // plus.
 
-import type { DtosDesDocuments } from "../../../../core/models/eligibilite/r3/r3";
+import type { DtosDesDocuments } from "../../../../core/models/eligibilite/r3/r3.types";
 import type { Cerfa } from "../../../socle";
 import { S3138G } from "./s3138g/s3138g";
 import { S3139H } from "./s3139h/s3139h";

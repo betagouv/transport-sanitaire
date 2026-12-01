@@ -21,7 +21,7 @@
 // plutôt les états dans sa copie (`remplir-tiers-s3141.mjs`) ; le cerfa sort
 // aplati, et seule la case visible compte.
 
-import type { DtoS3141 } from "../../../../../core/models/eligibilite/r3/s3141";
+import type { DtoS3141 } from "../../../../../core/models/eligibilite/r3/s3141.types";
 import {
   type Cerfa,
   CerfaFactory,

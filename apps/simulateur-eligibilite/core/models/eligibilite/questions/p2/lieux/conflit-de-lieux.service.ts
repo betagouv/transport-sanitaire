@@ -18,7 +18,8 @@ import type {
   Reading,
   Revisit,
 } from "../../../../../socle/index.ts";
-import { given, type Inconnu } from "../../question.ts";
+import { given } from "../../question.ts";
+import type { Inconnu } from "../../question.types.ts";
 import { RolesDesLieux } from "./roles-des-lieux.service.ts";
 import type { Entrees, Lues, Orientation } from "./roles-des-lieux.types.ts";
 

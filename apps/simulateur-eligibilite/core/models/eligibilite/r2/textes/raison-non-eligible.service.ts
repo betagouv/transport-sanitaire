@@ -13,7 +13,7 @@
 // codée, elle ne devient jamais vraie, et la raison n'est donc jamais choisie. Elle déclare ce qu'elle lit des cibles et
 // des faits (`ce-que-lit-un-bloc.types.ts`).
 
-import type { Inconnu } from "../../questions/question.ts";
+import type { Inconnu } from "../../questions/question.types.ts";
 import { given } from "../../questions/reponses.ts";
 import type { IssueNegative } from "./catalogue.types.ts";
 import { CeQueLitUnBlocFactory } from "./ce-que-lit-un-bloc.factory.ts";
