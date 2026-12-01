@@ -1,5 +1,5 @@
 // Le résultat de l'éligibilité (R2) à l'écran : il reçoit le `ResultatR2` que
-// le métier calcule (`core/models/eligibilite/r2/r2.ts`) et en fait la page
+// le métier calcule (`core/models/eligibilite/r2/r2.service.ts`) et en fait la page
 // que le socle compose. Un cas, une page ; un cas ajouté au métier sans page
 // ne compile pas.
 //
@@ -11,8 +11,8 @@
 import {
   type Lecture,
   R2,
-  type ResultatR2,
-} from "../../../../core/models/eligibilite/r2/r2";
+} from "../../../../core/models/eligibilite/r2/r2.service";
+import type { ResultatR2 } from "../../../../core/models/eligibilite/r2/r2.types";
 import type { FirstResult } from "../../../socle";
 import { catalogueDeLaSession } from "./components/textes-de-l-editeur";
 import { pageAcceptee } from "./layouts/acceptee/page";

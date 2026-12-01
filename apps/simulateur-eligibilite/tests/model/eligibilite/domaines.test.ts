@@ -42,10 +42,11 @@ const CAS_DE_R2 = ["acceptee", "refusee", "orientee"].map((cas) => [
   `${ECRAN}/r2/layouts/${cas}`,
 ]);
 const DOSSIERS_DES_CAS = CAS_DE_R2.flat();
-// Ce que les cas partagent : les blocs au métier, les composants à l'écran.
-const BLOCS_DE_R2 = [`${METIER}/r2/blocs`, `${ECRAN}/r2/components`];
-// La racine de R2 au métier assemble ses cas et ses blocs en un `ResultatR2`.
-const RACINE_DE_R2 = `${METIER}/r2/r2`;
+// Ce que les cas partagent : les textes au métier, les composants à l'écran.
+const BLOCS_DE_R2 = [`${METIER}/r2/textes`, `${ECRAN}/r2/components`];
+// La racine de R2 au métier assemble ses cas et ses textes en un `ResultatR2` :
+// son service les assemble, ses types disent ce qu'il porte.
+const RACINE_DE_R2 = [`${METIER}/r2/r2.service`, `${METIER}/r2/r2.types`];
 
 // Un dossier contient ce qui commence par son chemin suivi d'un « / ». Un
 // fichier ne contient que lui, avec ou sans son extension.
@@ -98,7 +99,7 @@ describe("les domaines du modèle de l'éditeur", () => {
       croisements,
       "Les cas acceptée, refusée et orientée lisent chacun leurs textes " +
         "dans le catalogue. Ce qu'ils partagent (la page de la fiche, le " +
-        "texte enrichi, les précisions) est un bloc de `r2/blocs/` au métier, " +
+        "texte enrichi, les précisions) est un texte de `r2/textes/` au métier, " +
         "ou un composant de `r2/components/` à l'écran.",
     ).toEqual([]);
   });
@@ -107,14 +108,14 @@ describe("les domaines du modèle de l'éditeur", () => {
     expect(
       franchissements(
         [
-          `${METIER}/r2/blocs`,
+          `${METIER}/r2/textes`,
           ...DOSSIERS_DES_CAS.filter((dossier) => dossier.startsWith(METIER)),
         ],
-        dans(RACINE_DE_R2),
+        dans(...RACINE_DE_R2),
       ),
-      "`r2.ts` choisit le cas et assemble ses blocs : un bloc ou un cas du " +
-        "métier qui l'importerait en dépendrait en retour. Ce qu'ils " +
-        "partagent est un bloc de `r2/blocs/`.",
+      "`r2.service.ts` choisit le cas et assemble ses textes : un texte ou un " +
+        "cas du métier qui l'importerait en dépendrait en retour. Ce qu'ils " +
+        "partagent est un texte de `r2/textes/`.",
     ).toEqual([]);
   });
 
@@ -122,7 +123,7 @@ describe("les domaines du modèle de l'éditeur", () => {
     expect(
       franchissements(BLOCS_DE_R2, dans(...DOSSIERS_DES_CAS)),
       "Un bloc se lit sur la trace, sans savoir quel cas l'affiche : " +
-        "`r2.ts` choisit le cas au métier, `r2.tsx` lui donne sa page, le cas " +
+        "`r2.service.ts` choisit le cas au métier, `r2.tsx` lui donne sa page, le cas " +
         "assemble ses blocs et ses composants.",
     ).toEqual([]);
   });

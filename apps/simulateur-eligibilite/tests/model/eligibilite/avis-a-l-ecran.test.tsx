@@ -6,7 +6,7 @@
 
 import { screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { catalogueResultats } from "../../../core/models/eligibilite/r2/catalogue";
+import { R2 } from "../../../core/models/eligibilite/r2/r2.service";
 import { SEEDS } from "../../../core/models/eligibilite/seeds-catalogue";
 import { model } from "../../../front/models/eligibilite";
 import type { Model } from "../../../front/socle/model.types";
@@ -17,7 +17,7 @@ import { MODELE_AUX_GABARITS_DU_DISQUE } from "./modele-aux-gabarits-du-disque";
 
 // Le catalogue des textes et celui des seeds sont chargés une fois : la
 // première fiche n'attend pas leurs 900 ko.
-await catalogueResultats();
+await R2.catalogue();
 await model.core.seeds();
 
 // Le § 2.3 de `REFERENTIEL/03` de la v10.1.4 : le libellé et l'adresse.

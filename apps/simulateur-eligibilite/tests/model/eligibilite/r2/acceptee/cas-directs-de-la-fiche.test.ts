@@ -14,12 +14,9 @@
 // le contexte ALD ou mineur propre à cette issue.
 
 import { describe, expect, it } from "vitest";
-import {
-  type TexteDeLaFichePositive,
-  texteDeLaFichePositive,
-} from "../../../../../core/models/eligibilite/r2/acceptee/texte";
-import { catalogueResultats } from "../../../../../core/models/eligibilite/r2/catalogue";
-import { R2 } from "../../../../../core/models/eligibilite/r2/r2";
+import { TexteAcceptee } from "../../../../../core/models/eligibilite/r2/acceptee/texte.service";
+import type { TexteDeLaFichePositive } from "../../../../../core/models/eligibilite/r2/acceptee/texte.types";
+import { R2 } from "../../../../../core/models/eligibilite/r2/r2.service";
 import { lienAld } from "../../p1/lien-ald";
 import {
   ciblesDe,
@@ -27,7 +24,7 @@ import {
   type Reponses,
 } from "../../p2/reponses-de-la-permission";
 
-const catalogue = await catalogueResultats();
+const catalogue = await R2.catalogue();
 
 const BESOIN: Reponses = {
   "Q0.1": "1_VERIFIER",
@@ -55,7 +52,7 @@ const AVEC_UN_PROCHE = (
 });
 
 const fiche = (reponses: Reponses): TexteDeLaFichePositive | undefined => {
-  return texteDeLaFichePositive(
+  return TexteAcceptee.fiche(
     catalogue,
     R2.of(lectureDe(reponses)).trace,
     "ISSUE_PMT",
@@ -202,7 +199,7 @@ const demande = (reponses: Reponses) => {
   }
   return {
     issue,
-    texte: texteDeLaFichePositive(
+    texte: TexteAcceptee.fiche(
       catalogue,
       R2.of(lectureDe(reponses)).trace,
       issue,

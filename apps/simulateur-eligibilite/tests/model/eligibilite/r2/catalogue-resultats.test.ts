@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { CIBLES_ENUMEREES } from "../../../../core/models/eligibilite/cibles/noms";
-import { catalogueResultats } from "../../../../core/models/eligibilite/r2/catalogue";
+import { R2 } from "../../../../core/models/eligibilite/r2/r2.service";
 
 const rules = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -18,19 +18,19 @@ const lire = (fichier: string) => readFileSync(join(rules, fichier));
 
 describe("le catalogue des textes de R2", () => {
   it("porte la version des règles", async () => {
-    const { packageVersion } = await catalogueResultats();
+    const { packageVersion } = await R2.catalogue();
     expect(packageVersion).toBe(lire("VERSION").toString().trim());
   });
 
   it("porte l'empreinte des règles recopiées", async () => {
-    const { modelSha256 } = await catalogueResultats();
+    const { modelSha256 } = await R2.catalogue();
     expect(modelSha256).toBe(
       createHash("sha256").update(lire("regles.publicodes")).digest("hex"),
     );
   });
 
   it("a des textes pour chaque issue du modèle", async () => {
-    const { issues } = await catalogueResultats();
+    const { issues } = await R2.catalogue();
     expect(Object.keys(issues).sort()).toEqual(
       [...CIBLES_ENUMEREES.cible_issue_id].sort(),
     );

@@ -10,9 +10,9 @@ import { exportsQuiNeSontPasDesConditions } from "./inspection-des-conditions";
 import { astDe, racine, sources } from "./inspection-des-sources";
 
 // Ce qui suit la règle dans chaque modèle de `core/models/`, quand il l'a : les
-// rubriques de son cerfa, et ses questions. Le reste du modèle y passera à son
-// tour.
-const DOSSIERS_DES_MODELES = ["r3/rubriques", "questions"];
+// rubriques de son cerfa, ses questions, et son premier résultat. Le reste du
+// modèle y passera à son tour.
+const DOSSIERS_DES_MODELES = ["r3/rubriques", "questions", "r2"];
 
 // Ce que `questions/` garde encore sans suffixe : des fichiers qui ne sont ni une
 // question ni une condition, et que le chantier n'a pas traités. Chacun se

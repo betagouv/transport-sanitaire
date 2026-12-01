@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from "vitest";
 import { model } from "../../../../core/models/eligibilite";
-import { R2 } from "../../../../core/models/eligibilite/r2/r2";
+import { R2 } from "../../../../core/models/eligibilite/r2/r2.service";
 import { Questionnaire } from "../../../../core/socle/questionnaire-engine";
 import { lectureDe, type Reponses } from "./reponses-de-la-permission";
 

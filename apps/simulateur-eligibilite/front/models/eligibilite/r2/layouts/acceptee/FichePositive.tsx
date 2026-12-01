@@ -8,9 +8,9 @@
 import type {
   PartieTerrestre,
   TexteDeLaFichePositive,
-} from "../../../../../../core/models/eligibilite/r2/acceptee/texte";
-import type { CarteAffichee } from "../../../../../../core/models/eligibilite/r2/blocs/cartes-et-badges";
-import type { Consignes } from "../../../../../../core/models/eligibilite/r2/blocs/consignes-du-modus";
+} from "../../../../../../core/models/eligibilite/r2/acceptee/texte.types";
+import type { CarteAffichee } from "../../../../../../core/models/eligibilite/r2/textes/cartes-et-badges.types";
+import type { Consignes } from "../../../../../../core/models/eligibilite/r2/textes/consignes-du-modus.types";
 import {
   IllustratedCards,
   NumberedSteps,

@@ -5,16 +5,12 @@
 // du catalogue de l'éditeur.
 
 import { describe, expect, it } from "vitest";
-import {
-  codesDeContexte,
-  motifAdministratif,
-  phraseDuContexte,
-} from "../../../../../core/models/eligibilite/r2/blocs/contexte-du-resultat";
-import type { Precisions } from "../../../../../core/models/eligibilite/r2/blocs/precisions";
-import { catalogueResultats } from "../../../../../core/models/eligibilite/r2/catalogue";
+import { R2 } from "../../../../../core/models/eligibilite/r2/r2.service";
+import { ContexteDuResultat } from "../../../../../core/models/eligibilite/r2/textes/contexte-du-resultat.service";
+import type { Precisions } from "../../../../../core/models/eligibilite/r2/textes/precisions.types";
 import { trace, type ValeursDesCibles } from "../traces-du-prescripteur";
 
-const { issues } = await catalogueResultats();
+const { issues } = await R2.catalogue();
 const pmt = issues.ISSUE_PMT;
 
 const H: ValeursDesCibles = {
@@ -28,15 +24,13 @@ const M: ValeursDesCibles = { cible_mineur_ald_non_exonerante_reconnue: true };
 const B: ValeursDesCibles = { cible_mode_ambulance: true };
 
 const phrase = (cibles: ValeursDesCibles, precisions: Precisions = {}) =>
-  phraseDuContexte(pmt, trace(cibles, {}, precisions));
+  ContexteDuResultat.phrase(pmt, trace(cibles, {}, precisions));
 
 describe("les codes de contexte", () => {
   it("ne se posent que sur une cible prouvée", () => {
-    expect(codesDeContexte(trace({ ...H, ...A, ...B }).cibles)).toEqual([
-      "H",
-      "A",
-      "B",
-    ]);
+    expect(
+      ContexteDuResultat.codes(trace({ ...H, ...A, ...B }).cibles),
+    ).toEqual(["H", "A", "B"]);
   });
 
   it("n'en posent aucun quand les cibles sont fausses ou inconnues", () => {
@@ -45,7 +39,7 @@ describe("les codes de contexte", () => {
       cible_situation_at_mp: null,
       cible_mode_ambulance: undefined,
     }).cibles;
-    expect(codesDeContexte(cibles)).toEqual([]);
+    expect(ContexteDuResultat.codes(cibles)).toEqual([]);
   });
 });
 
@@ -122,7 +116,9 @@ describe("la phrase du contexte", () => {
 
 describe("le motif administratif", () => {
   it("suit les mêmes codes que la phrase", () => {
-    expect(motifAdministratif(pmt, trace({ ...A, ...B }))).toBe(
+    expect(
+      ContexteDuResultat.motifAdministratif(pmt, trace({ ...A, ...B })),
+    ).toBe(
       "un transport lié à votre maladie de longue durée reconnue par l’Assurance Maladie, en ambulance pour répondre à votre état de santé",
     );
   });
@@ -131,13 +127,18 @@ describe("le motif administratif", () => {
   // transport » (TS1014-J02).
   it("remplit le lexique administratif de la dialyse", () => {
     expect(
-      motifAdministratif(pmt, trace(H, {}, { hospitalisation: "H-SEANCE-HE" })),
+      ContexteDuResultat.motifAdministratif(
+        pmt,
+        trace(H, {}, { hospitalisation: "H-SEANCE-HE" }),
+      ),
     ).toBe(
       "un transport lié à une séance de dialyse, prise en compte comme une hospitalisation",
     );
   });
 
   it("n'existe pas quand rien n'est prouvé", () => {
-    expect(motifAdministratif(pmt, trace({}))).toBeUndefined();
+    expect(
+      ContexteDuResultat.motifAdministratif(pmt, trace({})),
+    ).toBeUndefined();
   });
 });

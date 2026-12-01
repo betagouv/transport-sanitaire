@@ -3,7 +3,7 @@
 // sections que le catalogue montre, et le nom de la page, celui du gabarit de
 // l'éditeur (TS1014-TERMINOLOGIE-PRESCRIPTEUR).
 
-import type { ResultatR2 } from "../../../../../../core/models/eligibilite/r2/r2";
+import type { ResultatR2 } from "../../../../../../core/models/eligibilite/r2/r2.types";
 import type { FirstResult } from "../../../../../socle";
 import { PageDuPrescripteur } from "./PageDuPrescripteur";
 

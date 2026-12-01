@@ -17,8 +17,8 @@ import {
 import { COMPLEMENT } from "./questions/p3/partie-3.constants.ts";
 import { PARTS } from "./questions/questionnaire.constants.ts";
 import type { Questions } from "./questions/reponses.ts";
-import { resultatDeR2 } from "./r2/calcul-du-resultat.ts";
-import { type Lecture, R2, type ResultatR2 } from "./r2/r2.ts";
+import { type Lecture, R2 } from "./r2/r2.service.ts";
+import type { ResultatR2 } from "./r2/r2.types.ts";
 import { type DtosDesDocuments, R3 } from "./r3/r3.ts";
 import graphe from "./rules/regles.graphe.json" with { type: "json" };
 
@@ -46,7 +46,7 @@ export const model = CoreModelFactory.define<
     imposed: FAITS_IMPOSES,
     faits: faitsSansLaDecision,
   },
-  result: { reading: R2.lit, compute: resultatDeR2 },
+  result: { reading: R2.lit, compute: R2.calcul },
   cerfa: {
     document: R3.document,
     values: R3.valeurs,

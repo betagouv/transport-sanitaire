@@ -3,7 +3,7 @@
 // patient est une feuille, que le socle pose dans sa liseuse, sous ses logos.
 // Son pied invite le patient à donner son avis, par courriel (TS1014-J01).
 
-import type { FeuilleDuPatient } from "../../../../../core/models/eligibilite/r2/r2";
+import type { FeuilleDuPatient } from "../../../../../core/models/eligibilite/r2/r2.types";
 import type { FirstResult, Sheet } from "../../../../socle";
 
 export function pageDeLaFeuille(

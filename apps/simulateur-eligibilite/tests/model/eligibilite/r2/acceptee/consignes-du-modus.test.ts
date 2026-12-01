@@ -3,8 +3,8 @@
 // particularités de ceux de l'éditeur.
 
 import { describe, expect, it } from "vitest";
-import { consignesDuModus } from "../../../../../core/models/eligibilite/r2/blocs/consignes-du-modus";
-import { segmentsDuTexte } from "../../../../../core/models/eligibilite/r2/blocs/segments-du-texte";
+import { ConsignesDuModus } from "../../../../../core/models/eligibilite/r2/textes/consignes-du-modus.service";
+import { SegmentsDuTexte } from "../../../../../core/models/eligibilite/r2/textes/segments-du-texte.service";
 
 const MODUS = [
   "Une prescription va vous être remise.",
@@ -23,7 +23,7 @@ const MODUS = [
 ].join("<br>");
 
 describe("les consignes du modus", () => {
-  const consignes = consignesDuModus(
+  const consignes = ConsignesDuModus.de(
     MODUS,
     "un transport lié à votre maladie",
     ["Aide professionnelle pour se déplacer"],
@@ -70,7 +70,7 @@ describe("les consignes du modus", () => {
   });
 
   it("retire la clause du motif quand la trace n'en établit aucun", () => {
-    const sans = consignesDuModus(MODUS, undefined, []);
+    const sans = ConsignesDuModus.de(MODUS, undefined, []);
     expect(JSON.stringify(sans)).not.toContain("au titre d");
     expect(JSON.stringify(sans)).toContain(
       "que le transport sera pris en charge",
@@ -79,14 +79,14 @@ describe("les consignes du modus", () => {
 
   it("retire la puce des besoins quand il n'y a aucun badge", () => {
     expect(
-      JSON.stringify(consignesDuModus(MODUS, "un motif", [])),
+      JSON.stringify(ConsignesDuModus.de(MODUS, "un motif", [])),
     ).not.toContain("besoins particuliers");
   });
 });
 
 describe("le gras qui se ferme après un saut de ligne", () => {
   it("sort le saut de ligne du titre d'étape", () => {
-    const consignes = consignesDuModus(
+    const consignes = ConsignesDuModus.de(
       "Introduction<br>**2. Comment être remboursé ?<br>**Texte.",
       undefined,
       [],
@@ -101,7 +101,7 @@ describe("le gras qui se ferme après un saut de ligne", () => {
 
 describe("les segments d'un texte", () => {
   it("sépare le gras et les liens", () => {
-    expect(segmentsDuTexte("a **b** [c](https://d.fr/) e")).toMatchObject([
+    expect(SegmentsDuTexte.de("a **b** [c](https://d.fr/) e")).toMatchObject([
       { texte: "a ", gras: false },
       { texte: "b", gras: true },
       { texte: " ", gras: false },
@@ -111,7 +111,7 @@ describe("les segments d'un texte", () => {
   });
 
   it("ne lit comme lien que http et https", () => {
-    const segments = segmentsDuTexte("[x](javascript:alert(1))");
+    const segments = SegmentsDuTexte.de("[x](javascript:alert(1))");
     expect(segments.every(({ lien }) => lien === undefined)).toBe(true);
   });
 });

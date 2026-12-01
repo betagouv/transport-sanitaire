@@ -3,22 +3,22 @@
 // avec les seuls faits et cibles qu'une condition des règles lit.
 
 import { describe, expect, it } from "vitest";
-import type { IssuePrescripteur } from "../../../../../core/models/eligibilite/r2/blocs/forme-du-catalogue";
-import type { Precisions } from "../../../../../core/models/eligibilite/r2/blocs/precisions";
+import { R2 } from "../../../../../core/models/eligibilite/r2/r2.service";
+import type { Trace } from "../../../../../core/models/eligibilite/r2/r2.types";
+import type { IssuePrescripteur } from "../../../../../core/models/eligibilite/r2/textes/catalogue.types";
+import type { Precisions } from "../../../../../core/models/eligibilite/r2/textes/precisions.types";
 import {
   type IssueDuPrescripteur,
-  scenariosDuPrescripteur,
-} from "../../../../../core/models/eligibilite/r2/blocs/scenarios-du-prescripteur";
-import { catalogueResultats } from "../../../../../core/models/eligibilite/r2/catalogue";
-import { R2, type Trace } from "../../../../../core/models/eligibilite/r2/r2";
+  ScenariosDuPrescripteur,
+} from "../../../../../core/models/eligibilite/r2/textes/scenarios-du-prescripteur.service";
 import { SEEDS } from "../../../../../core/models/eligibilite/seeds-catalogue";
 
-type LuParLesScenarios = Parameters<typeof scenariosDuPrescripteur>[2];
+type LuParLesScenarios = Parameters<typeof ScenariosDuPrescripteur.de>[2];
 
 import { lectureDe } from "../../p2/reponses-de-la-permission";
 import { faux, trace, vrai } from "../traces-du-prescripteur";
 
-const { issues } = await catalogueResultats();
+const { issues } = await R2.catalogue();
 
 const traceDeLaSeed = (id: string): LuParLesScenarios => {
   const seed = SEEDS.find((candidate) => candidate.id === id);
@@ -27,7 +27,7 @@ const traceDeLaSeed = (id: string): LuParLesScenarios => {
 };
 
 const ids = (issue: IssueDuPrescripteur, depuis: LuParLesScenarios) =>
-  scenariosDuPrescripteur(issue, issues[issue], depuis).map(({ id }) => id);
+  ScenariosDuPrescripteur.de(issue, issues[issue], depuis).map(({ id }) => id);
 
 describe("les scénarios des seeds", () => {
   it("prend le scénario de l'oracle pour l'établissement", () => {
@@ -132,7 +132,7 @@ describe("le contexte prouvé choisit le scénario le plus précis", () => {
       ...issues.ISSUE_CONVOCATION,
       scenarios: [inactif, ...issues.ISSUE_CONVOCATION.scenarios],
     } as IssuePrescripteur;
-    const choisis = scenariosDuPrescripteur(
+    const choisis = ScenariosDuPrescripteur.de(
       "ISSUE_CONVOCATION",
       issue,
       trace({}, {}, { convocationContext: { kind: "control" } }),

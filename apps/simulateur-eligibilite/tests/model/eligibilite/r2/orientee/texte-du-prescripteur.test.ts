@@ -7,20 +7,19 @@ import {
   ORIENTED_ISSUES,
   type OrientedIssueId,
 } from "../../../../../core/models/eligibilite/cibles/issue.vo";
-import { catalogueResultats } from "../../../../../core/models/eligibilite/r2/catalogue";
-import { texteDuPrescripteur } from "../../../../../core/models/eligibilite/r2/orientee/texte";
-import { R2 } from "../../../../../core/models/eligibilite/r2/r2";
+import { TexteOrientee } from "../../../../../core/models/eligibilite/r2/orientee/texte.service";
+import { R2 } from "../../../../../core/models/eligibilite/r2/r2.service";
 import { SEEDS } from "../../../../../core/models/eligibilite/seeds-catalogue";
 import { lectureDe } from "../../p2/reponses-de-la-permission";
 import { faux, trace, vrai } from "../traces-du-prescripteur";
 
-const catalogue = await catalogueResultats();
+const catalogue = await R2.catalogue();
 
 const texteDeLaSeed = (id: string, issue: OrientedIssueId) => {
   const seed = SEEDS.find((candidate) => candidate.id === id);
   if (!seed) throw new Error(`Seed inconnue : ${id}`);
   const depuis = R2.of(lectureDe(seed.answers)).trace;
-  return texteDuPrescripteur(catalogue, issue, depuis);
+  return TexteOrientee.page(catalogue, issue, depuis);
 };
 
 describe("le texte des seeds", () => {
@@ -172,7 +171,7 @@ describe("le texte des seeds", () => {
 
 describe("le texte de repli", () => {
   it("garde le repli de l'établissement quand le contexte manque", () => {
-    const texte = texteDuPrescripteur(
+    const texte = TexteOrientee.page(
       catalogue,
       "ISSUE_ETABLISSEMENT",
       trace({}),
@@ -204,7 +203,7 @@ describe("le texte de la caisse quand plusieurs points sont ouverts", () => {
       issues: { ...catalogue.issues, ISSUE_CAISSE: { ...caisse, whyTitles } },
     };
     const titreDuPourquoi = (...points: Parameters<typeof trace>) =>
-      texteDuPrescripteur(autre, "ISSUE_CAISSE", trace(...points)).pourquoi
+      TexteOrientee.page(autre, "ISSUE_CAISSE", trace(...points)).pourquoi
         ?.titre;
     expect(titreDuPourquoi(appareillage)).toBe("Un point");
     expect(titreDuPourquoi(appareillage, htnm)).toBe("Des points");
@@ -213,7 +212,7 @@ describe("le texte de la caisse quand plusieurs points sont ouverts", () => {
   // Trois points ouverts.
   it("donne l'introduction pour plusieurs points, puis chaque scénario", () => {
     const trois = trace(appareillage, { ...htnm, fait_motif_samsah: vrai });
-    const texte = texteDuPrescripteur(catalogue, "ISSUE_CAISSE", trois);
+    const texte = TexteOrientee.page(catalogue, "ISSUE_CAISSE", trois);
     expect(texte.titre).toBe(PLUSIEURS_POINTS);
     expect(texte.introduction).toBe(
       "Plusieurs points restent à confirmer auprès de l’Assurance Maladie avant de déterminer la prise en charge de ce transport. Les éléments établis du dossier restent pris en compte ; aucune conclusion n’est déduite des informations manquantes.",
@@ -234,7 +233,7 @@ describe("le texte de la caisse quand plusieurs points sont ouverts", () => {
   // Les règles disent la caisse sans qu'un point se relise : le catalogue n'a
   // aucun texte à montrer, et rien n'est inventé. Le titre seul reste.
   it("ne montre que le titre quand aucun point ne se relit", () => {
-    expect(texteDuPrescripteur(catalogue, "ISSUE_CAISSE", trace({}))).toEqual({
+    expect(TexteOrientee.page(catalogue, "ISSUE_CAISSE", trace({}))).toEqual({
       motifs: [],
       titre: "Un point précis reste à vérifier auprès de l’Assurance Maladie",
       questions: [],

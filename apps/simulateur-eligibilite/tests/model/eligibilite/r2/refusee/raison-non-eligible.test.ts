@@ -4,16 +4,15 @@
 
 import { describe, expect, it } from "vitest";
 import type { Faits } from "../../../../../core/models/eligibilite/faits/noms";
-import type { Precisions } from "../../../../../core/models/eligibilite/r2/blocs/precisions";
-import { raisonNonEligible } from "../../../../../core/models/eligibilite/r2/blocs/raison-non-eligible";
-import { catalogueResultats } from "../../../../../core/models/eligibilite/r2/catalogue";
-import { R2 } from "../../../../../core/models/eligibilite/r2/r2";
+import { R2 } from "../../../../../core/models/eligibilite/r2/r2.service";
+import type { Precisions } from "../../../../../core/models/eligibilite/r2/textes/precisions.types";
+import { RaisonsNonEligibles } from "../../../../../core/models/eligibilite/r2/textes/raison-non-eligible.service";
 import { SEEDS } from "../../../../../core/models/eligibilite/seeds-catalogue";
 import { Fait } from "../../../../../core/socle";
 import { ciblesDe, lectureDe } from "../../p2/reponses-de-la-permission";
 import { faux, trace, vrai } from "../traces-du-prescripteur";
 
-const { issues } = await catalogueResultats();
+const { issues } = await R2.catalogue();
 const issue = issues.ISSUE_NON_ELIGIBLE;
 
 const AUCUN_MOTIF = {
@@ -22,7 +21,7 @@ const AUCUN_MOTIF = {
 } as const;
 
 const raisonDe = (precisions: Precisions, faits: Partial<Faits> = {}) =>
-  raisonNonEligible(issue, trace(AUCUN_MOTIF, faits, precisions)).id;
+  RaisonsNonEligibles.retenue(issue, trace(AUCUN_MOTIF, faits, precisions)).id;
 
 const ALD = { aldRecognized: true, aldRelated: true } as const;
 
@@ -90,7 +89,9 @@ describe("la raison que la trace prouve", () => {
         },
       },
     );
-    expect(raisonNonEligible(issue, exclusion).id).toBe("TRANSPORT_EXCLU");
+    expect(RaisonsNonEligibles.retenue(issue, exclusion).id).toBe(
+      "TRANSPORT_EXCLU",
+    );
   });
 });
 
@@ -151,7 +152,9 @@ describe("un fait absent n'est jamais « non »", () => {
       ...trace(AUCUN_MOTIF, {}, precisions),
       sejourReel: true,
     } as const;
-    expect(raisonNonEligible(issue, avecSejour).id).toBe("AUCUN_GENERIQUE");
+    expect(RaisonsNonEligibles.retenue(issue, avecSejour).id).toBe(
+      "AUCUN_GENERIQUE",
+    );
   });
 });
 
@@ -162,7 +165,9 @@ describe("les raisons qui ne sont pas de cette trace", () => {
       {},
       { careFamily: 1 },
     );
-    expect(raisonNonEligible(issue, ailleurs).id).toBe("AUCUN_GENERIQUE");
+    expect(RaisonsNonEligibles.retenue(issue, ailleurs).id).toBe(
+      "AUCUN_GENERIQUE",
+    );
   });
 
   it("ne prend jamais une raison inactive", () => {
@@ -174,7 +179,9 @@ describe("les raisons qui ne sont pas de cette trace", () => {
       {},
       { careFamily: 1 },
     );
-    expect(raisonNonEligible(issue, inactive).id).toBe("AUCUN_GENERIQUE");
+    expect(RaisonsNonEligibles.retenue(issue, inactive).id).toBe(
+      "AUCUN_GENERIQUE",
+    );
   });
 
   it("lit le code de raison que les règles donnent, quand il est là", () => {
@@ -183,7 +190,9 @@ describe("les raisons qui ne sont pas de cette trace", () => {
       {},
       { careFamily: 1 },
     );
-    expect(raisonNonEligible(issue, autre).id).toBe("AUCUN_GENERIQUE");
+    expect(RaisonsNonEligibles.retenue(issue, autre).id).toBe(
+      "AUCUN_GENERIQUE",
+    );
   });
 });
 
@@ -197,7 +206,10 @@ describe("de bout en bout, par les réponses", () => {
     const cibles = ciblesDe(answers);
     return {
       issue: cibles.cible_issue_id.value,
-      raison: raisonNonEligible(issue, R2.of(lectureDe(answers)).trace).id,
+      raison: RaisonsNonEligibles.retenue(
+        issue,
+        R2.of(lectureDe(answers)).trace,
+      ).id,
     };
   };
 

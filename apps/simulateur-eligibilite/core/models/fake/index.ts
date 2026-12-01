@@ -12,7 +12,7 @@ import { faits } from "./faits/preconisation.ts";
 import { COMMANDE } from "./questions/p1/partie-1.constants.ts";
 import { COMPLEMENT } from "./questions/p2/partie-2.constants.ts";
 import type { Questions } from "./questions/reponses.ts";
-import { type LuParLeResultat, R2 } from "./r2/r2.ts";
+import { type LuParLeResultat, R2 } from "./r2/r2.service.ts";
 import { type DtosDesDocuments, R3 } from "./r3/r3.ts";
 
 export const model = CoreModelFactory.define<
