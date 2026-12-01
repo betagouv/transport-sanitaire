@@ -111,7 +111,7 @@ Dossier : `docs/knowledge/adr`
 | QUAL-015 | Une suppression nomme sa règle et sa raison | Biome (`suppressions/parse`, `suppressions/unused`), garde seulement la présence d'une raison, pas son contenu |
 | QUAL-016 | Dossiers et fichiers en kebab-case, sauf un composant React | `lisibilite.test.ts` |
 | QUAL-017 | Un retour qui peut manquer nomme son absence | `lisibilite.test.ts` |
-| QUAL-018 | Un fichier dit son rôle par son suffixe | `roles-par-suffixe.test.ts` (les dossiers qui la suivent déjà) |
+| QUAL-018 | Un fichier dit son rôle par son suffixe | `roles-par-suffixe.test.ts` |
 | QUAL-019 | Hors de React, une notion est une classe | aucune |
 | QUAL-020 | Pas de test d'absence | aucune |
 

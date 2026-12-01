@@ -56,7 +56,7 @@ import { mineurSoinsProlongesReconnus } from "./mineur-soins-prolonges-reconnus.
 import { motifCamsp } from "./motif-camsp.fait.ts";
 import { motifPension } from "./motif-pension.fait.ts";
 import { motifSamsah } from "./motif-samsah.fait.ts";
-import { FAITS, type Faits } from "./noms.ts";
+import { FAITS, type Faits } from "./noms.constants.ts";
 import { p1Complete } from "./p1-complete.fait.ts";
 import { p2Complete } from "./p2-complete.fait.ts";
 import { partageIncompatible } from "./partage-incompatible.fait.ts";

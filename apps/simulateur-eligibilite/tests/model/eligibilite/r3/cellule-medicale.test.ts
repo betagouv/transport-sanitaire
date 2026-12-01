@@ -6,7 +6,7 @@
 // (`consigne-du-mineur.test.ts`).
 
 import { describe, expect, it } from "vitest";
-import type { Faits } from "../../../../core/models/eligibilite/faits/noms";
+import type { Faits } from "../../../../core/models/eligibilite/faits/noms.constants";
 import { Fait } from "../../../../core/socle";
 import { CerfaDtoService } from "../../../../core/socle/cerfa";
 import type { BoundCerfa, Overflowing } from "../../../../front/socle/cerfa";

@@ -5,9 +5,9 @@ import {
   PublicodesDecisionEngine,
   type Rules,
 } from "../../../socle/decision-engine/publicodes-decision-engine.adapter.ts";
-import type { Faits } from "../faits/noms.ts";
+import type { Faits } from "../faits/noms.constants.ts";
 import rules from "../rules/regles.json" with { type: "json" };
-import { CIBLES, type Cibles } from "./noms.ts";
+import { CIBLES, type Cibles } from "./noms.constants.ts";
 
 /**
  * Toutes les cibles, une seule cible, et les cibles lues à la demande, de

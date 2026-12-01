@@ -23,9 +23,9 @@ import {
   ReadingFactory,
 } from "../../../socle/index.ts";
 import { decisionEngine } from "../cibles/evaluation.ts";
-import type { Cibles } from "../cibles/noms.ts";
+import type { Cibles } from "../cibles/noms.constants.ts";
 import { CATALOGUE_DES_FAITS } from "../faits/index.ts";
-import type { Faits } from "../faits/noms.ts";
+import type { Faits } from "../faits/noms.constants.ts";
 
 /** La réponse qui le dirait n'est pas donnée : on ne le sait pas encore. */
 export type Inconnu = undefined;

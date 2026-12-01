@@ -3,8 +3,8 @@
 // (`TraceDe`, dans `ce-que-lit-un-bloc.types.ts`).
 
 import { Reading } from "../../../../socle/index.ts";
-import type { Cibles } from "../../cibles/noms.ts";
-import type { Faits } from "../../faits/noms.ts";
+import type { Cibles } from "../../cibles/noms.constants.ts";
+import type { Faits } from "../../faits/noms.constants.ts";
 import { given } from "../../questions/reponses.ts";
 import type { CibleNom, FaitNom, Lu } from "./ce-que-lit-un-bloc.types.ts";
 

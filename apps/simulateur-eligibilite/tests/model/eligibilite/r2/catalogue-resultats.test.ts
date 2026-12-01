@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { CIBLES_ENUMEREES } from "../../../../core/models/eligibilite/cibles/noms";
+import { CIBLES_ENUMEREES } from "../../../../core/models/eligibilite/cibles/noms.constants";
 import { R2 } from "../../../../core/models/eligibilite/r2/r2.service";
 
 const rules = join(

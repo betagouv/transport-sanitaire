@@ -11,7 +11,7 @@ import {
 import {
   CIBLES_ENUMEREES,
   type IssueId,
-} from "../../../../core/models/eligibilite/cibles/noms";
+} from "../../../../core/models/eligibilite/cibles/noms.constants";
 import { Cible } from "../../../../core/socle";
 
 const familleDe = (issue: Issue) => [

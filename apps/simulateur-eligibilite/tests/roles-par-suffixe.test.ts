@@ -2,23 +2,25 @@
 // dans `architecture.test.ts`, chaque règle donne son pourquoi dans son message
 // d'échec.
 
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { exportsQuiNeSontPasDesConditions } from "./inspection-des-conditions";
 import { astDe, racine, sources } from "./inspection-des-sources";
 
-// Ce qui suit la règle dans chaque modèle de `core/models/`, quand il l'a : les
-// rubriques de son cerfa, ses questions, et son premier résultat. Le reste du
-// modèle y passera à son tour.
-const DOSSIERS_DES_MODELES = ["r3/rubriques", "questions", "r2"];
-
-// Ce que `questions/` garde encore sans suffixe : des fichiers qui ne sont ni une
-// question ni une condition, et que le chantier n'a pas traités. Chacun se
-// nomme ici, un par un : un nouveau fichier sans rôle n'y entre pas par
-// mégarde.
-const SANS_SUFFIXE_POUR_L_INSTANT = [
+// Ce qui n'a aucun rôle de la table, et reste sans suffixe (QUAL-018). Chacun se
+// nomme ici, un par un, avec ce qu'il porte : un nouveau fichier sans rôle n'y
+// entre pas par mégarde.
+const SANS_ROLE = [
+  // le besoin dit en Q0.1 : une lecture des réponses
+  /^core\/models\/[^/]+\/besoin\.ts$/,
+  // le moteur de décision du modèle, branché sur ses règles
+  /^core\/models\/[^/]+\/cibles\/evaluation\.ts$/,
+  // les lectures et les règles que plusieurs faits partagent
+  /^core\/models\/[^/]+\/faits\/communs\.ts$/,
+  // des réponses aux faits : des fonctions libres, pas encore une classe
+  /^core\/models\/[^/]+\/faits\/preconisation\.ts$/,
   // le contrat que toutes les questions d'un modèle bâtissent, et les réponses
   // qu'il en tire
   /^core\/models\/[^/]+\/questions\/(question|reponses)\.ts$/,
@@ -28,20 +30,38 @@ const SANS_SUFFIXE_POUR_L_INSTANT = [
   "core/models/eligibilite/questions/p3/questions/lieu.ts",
   // les deux lectures de l'indication, que R2 et la partie 2 lisent aussi
   "core/models/eligibilite/questions/p2/questions/q2-2-1-indication.ts",
+  // le second résultat, et ce que dit chacun de ses documents
+  /^core\/models\/[^/]+\/r3\/r3\.ts$/,
+  "core/models/eligibilite/r3/s3138g.ts",
+  "core/models/eligibilite/r3/s3139h.ts",
+  "core/models/eligibilite/r3/s3141.ts",
+  "core/models/fake/r3/bon-de-commande.ts",
+  // deux fonctions libres du modèle de démonstration, pas encore des classes
+  "core/models/fake/jour.ts",
+  "core/models/fake/r3/adresse.ts",
+  // les situations de référence : une table de valeurs, pas une liste fermée
+  /^core\/models\/[^/]+\/seeds-catalogue\.ts$/,
+  // ce que le modèle de l'éditeur déclare à l'écran : l'avis, l'indicateur
+  // d'ALD, les codes du résultat
+  "front/models/eligibilite/avis.ts",
+  "front/models/eligibilite/codes-du-resultat.ts",
+  "front/models/eligibilite/indicateur-ald.ts",
+  // deux utilitaires d'écran du premier résultat
+  "front/models/eligibilite/r2/components/illustrations-des-modes.ts",
+  "front/models/eligibilite/r2/components/textes-de-l-editeur.ts",
+  // où chaque entrée d'un document s'écrit dans son gabarit
+  "front/models/eligibilite/r3/documents.ts",
+  "front/models/eligibilite/r3/rubriques/urgence.ts",
+  "front/models/eligibilite/r3/s3138g/s3138g.ts",
+  "front/models/eligibilite/r3/s3139h/s3139h.ts",
+  "front/models/eligibilite/r3/s3141/s3141.ts",
+  "front/models/fake/bon-de-commande.ts",
+  // la version et le commit que le build inscrit
+  "front/socle/deployed-version.ts",
 ];
 
-// Ce qui suit déjà la règle. Un dossier s'ajoute ici quand il y est passé.
-const GARDES = [
-  "core/socle",
-  "server/grist",
-  "server/journal",
-  "server/postgres",
-  "front/socle/analytics",
-  "front/socle/cerfa",
-  "front/socle/server-api",
-  "front/socle/simulateur/sheet",
-  ...dossiersGardesDesModeles(),
-];
+// La règle vaut pour tout le simulateur.
+const GARDES = ["core", "front", "server", "shared"];
 
 // Un composant React (`.tsx`) n'a pas de suffixe de rôle : QUAL-018 ne vaut pas
 // pour lui.
@@ -50,6 +70,7 @@ const estUnComposant = (fichier: string) => fichier.endsWith(".tsx");
 // Un fichier qui assemble les classes d'une racine ne porte pas un rôle : il les
 // branche, comme un `index.ts` les réexporte.
 const ASSEMBLEURS = ["index.ts", "container.ts"];
+const ASSEMBLEURS_DU_SERVEUR = ["server/app.ts", "server/server.ts"];
 
 const ROLES = [
   "entity",
@@ -79,9 +100,10 @@ describe("un fichier dit son rôle par son suffixe", () => {
     const fautifs = sources(...GARDES).filter(
       (f) =>
         !ASSEMBLEURS.includes(basename(f)) &&
+        !ASSEMBLEURS_DU_SERVEUR.includes(f) &&
         !estUnComposant(f) &&
         !ROLE.test(f) &&
-        !SANS_SUFFIXE_POUR_L_INSTANT.some((exception) =>
+        !SANS_ROLE.some((exception) =>
           typeof exception === "string" ? exception === f : exception.test(f),
         ),
     );
@@ -89,8 +111,8 @@ describe("un fichier dit son rôle par son suffixe", () => {
       fautifs,
       "Un fichier dit son rôle par son suffixe (QUAL-018) : " +
         `${ROLES.map((role) => `\`.${role}.ts\``).join(", ")}. Seuls ` +
-        "un `index.ts` et un `container.ts` s'en passent. Un fichier sans rôle en mélange plusieurs : " +
-        "range chaque morceau dans le fichier du rôle qu'il tient.",
+        "un `index.ts`, un `container.ts`, `server/app.ts` et `server/server.ts` s'en passent. Un fichier sans rôle en mélange plusieurs : " +
+        "range chaque morceau dans le fichier du rôle qu'il tient. S'il n'a aucun rôle de la table, nomme-le dans `SANS_ROLE`, avec ce qu'il porte.",
     ).toEqual([]);
   });
 
@@ -207,15 +229,6 @@ describe("un fichier dit son rôle par son suffixe", () => {
 });
 
 // ---- implémentation ----
-
-// Les dossiers des modèles de `core/models/` qui suivent déjà la règle.
-function dossiersGardesDesModeles(): string[] {
-  return readdirSync(join(racine, "core/models"))
-    .flatMap((modele) =>
-      DOSSIERS_DES_MODELES.map((dossier) => `core/models/${modele}/${dossier}`),
-    )
-    .filter((dossier) => existsSync(join(racine, dossier)));
-}
 
 // Des types, et une seule constante annotée `Rubrique<…>`. Le privé est libre.
 function neDeclareQuUneRubrique(source: ts.SourceFile): boolean {

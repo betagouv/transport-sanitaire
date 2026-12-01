@@ -3,7 +3,7 @@
 // réponses possibles proposées, et les faits qu'elles établissent.
 
 import { model } from "../../../../core/models/eligibilite";
-import type { Faits } from "../../../../core/models/eligibilite/faits/noms";
+import type { Faits } from "../../../../core/models/eligibilite/faits/noms.constants";
 import type { Questions } from "../../../../core/models/eligibilite/questions/reponses";
 import {
   type Answers,

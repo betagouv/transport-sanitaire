@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from "vitest";
 import { decisionEngine } from "../../../../core/models/eligibilite/cibles/evaluation";
-import type { Cibles } from "../../../../core/models/eligibilite/cibles/noms";
+import type { Cibles } from "../../../../core/models/eligibilite/cibles/noms.constants";
 import {
   ABSENTS,
   ALD,

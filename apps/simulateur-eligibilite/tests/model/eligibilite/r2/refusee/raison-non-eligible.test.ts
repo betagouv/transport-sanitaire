@@ -3,7 +3,7 @@
 // jamais « non ».
 
 import { describe, expect, it } from "vitest";
-import type { Faits } from "../../../../../core/models/eligibilite/faits/noms";
+import type { Faits } from "../../../../../core/models/eligibilite/faits/noms.constants";
 import { R2 } from "../../../../../core/models/eligibilite/r2/r2.service";
 import type { Precisions } from "../../../../../core/models/eligibilite/r2/textes/precisions.types";
 import { RaisonsNonEligibles } from "../../../../../core/models/eligibilite/r2/textes/raison-non-eligible.service";

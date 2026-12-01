@@ -132,7 +132,7 @@ manque à son contrat s'ajoute à l'index. Les tests d'un module
   porte du serveur), le `.middleware.ts` (un middleware de `server/` : il importe
   Express et ses greffons), le `.client.ts` (l'accès à l'extérieur) et le `.schema.ts`
   (une validation zod : il importe `zod`, et aucun autre paquet). Un fichier
-  sans suffixe hors de `core/` n'est pas jugé : il n'a pas encore de rôle.
+  sans suffixe hors de `core/` n'est pas jugé : il n'a aucun rôle de la table (QUAL-018).
 - Dans `front/`, un `.types.ts` peut faire un `import type` de `react`, et de
   `react` seulement : le contrat `Model` porte des composants React, et son
   couplage à React est normal côté écran. Un import de valeur reste refusé.

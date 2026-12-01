@@ -7,7 +7,7 @@
 
 import { ReadingFactory, uneRegle } from "../../../socle/index.ts";
 import type { Questions } from "../questions/reponses.ts";
-import type { Faits } from "./noms.ts";
+import type { Faits } from "./noms.constants.ts";
 
 /** Les entrées d'un fait : `given.question("Q2.5").answer()`, `given.fait(nom)`. */
 export const given = new ReadingFactory<Questions, Faits>();

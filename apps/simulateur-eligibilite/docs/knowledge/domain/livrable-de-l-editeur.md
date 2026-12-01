@@ -47,7 +47,7 @@ Le reste du paquet est **retranscrit** dans le code, selon les règles du dépô
 
 | Pièce du paquet | Ce qu'elle devient |
 |---|---|
-| le dictionnaire des cibles, les faits que les règles reçoivent | `core/models/eligibilite/cibles/noms.ts` et `faits/noms.ts` |
+| le dictionnaire des cibles, les faits que les règles reçoivent | `core/models/eligibilite/cibles/noms.constants.ts` et `faits/noms.constants.ts` |
 | le catalogue des questions, leurs options et leurs libellés | un fichier `.question.ts` par question, sous `questions/p1/`, `p2/`, `p3/` (`questions/qN-N.question.ts`) |
 | le contrat réponses/faits (`CONTRAT_REPONSES_FAITS.json` et les contrats qui le précisent) | un fichier `.fait.ts` par fait, sous `faits/` |
 | l'oracle, dans le dossier `tests/` du paquet | `tests/model/eligibilite/`, en faits et en réponses |
@@ -58,8 +58,8 @@ Le reste du paquet est **retranscrit** dans le code, selon les règles du dépô
 1. Lis ce que dit le paquet, mot pour mot : la règle du YAML, puis la ligne
    de `CONTRAT_REPONSES_FAITS.json`, de `dictionnaire_cibles.json` ou de
    `CATALOGUE_COMPLET_QUESTIONS.md`.
-2. Déclare le nom, à son rang dans les règles : `FAITS` (`faits/noms.ts`) ou
-   `CIBLES` (`cibles/noms.ts`). Ces listes typent le modèle, et
+2. Déclare le nom, à son rang dans les règles : `FAITS` (`faits/noms.constants.ts`) ou
+   `CIBLES` (`cibles/noms.constants.ts`). Ces listes typent le modèle, et
    `tests/model/eligibilite/rules/declarations.test.ts` les compare au YAML. Une
    réponse possible se déclare dans sa question : son numéro du catalogue, puis
    son sens (`"2_AVEC_UN_PROCHE"`).

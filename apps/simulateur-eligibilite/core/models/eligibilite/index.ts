@@ -6,8 +6,8 @@
 import { CoreModelFactory, type DecisionGraphData } from "../../socle/index.ts";
 import { BESOIN } from "./besoin.ts";
 import { decisionEngine } from "./cibles/evaluation.ts";
-import type { Cibles } from "./cibles/noms.ts";
-import type { Faits } from "./faits/noms.ts";
+import type { Cibles } from "./cibles/noms.constants.ts";
+import type { Faits } from "./faits/noms.constants.ts";
 import {
   FAITS_IMPOSES,
   faits,

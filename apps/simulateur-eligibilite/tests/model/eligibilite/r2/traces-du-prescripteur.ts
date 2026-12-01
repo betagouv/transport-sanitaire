@@ -5,11 +5,11 @@
 import {
   CIBLES,
   type Cibles,
-} from "../../../../core/models/eligibilite/cibles/noms";
+} from "../../../../core/models/eligibilite/cibles/noms.constants";
 import {
   FAITS,
   type Faits,
-} from "../../../../core/models/eligibilite/faits/noms";
+} from "../../../../core/models/eligibilite/faits/noms.constants";
 import type { Trace } from "../../../../core/models/eligibilite/r2/r2.types";
 import type { Precisions } from "../../../../core/models/eligibilite/r2/textes/precisions.types";
 import {

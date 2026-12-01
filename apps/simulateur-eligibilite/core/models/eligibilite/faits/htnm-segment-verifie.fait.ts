@@ -8,7 +8,7 @@
 
 import { unFait } from "../../../socle/index.ts";
 import { given } from "./communs.ts";
-import { PAS_ENCORE_ETABLI } from "./noms.ts";
+import { PAS_ENCORE_ETABLI } from "./noms.constants.ts";
 
 export const htnmSegmentVerifie = unFait("fait_htnm_segment_verifie")
   .nonSi(

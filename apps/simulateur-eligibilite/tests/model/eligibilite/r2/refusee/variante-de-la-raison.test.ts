@@ -2,7 +2,7 @@
 // donne, la trace dit si sa situation est prouvée.
 
 import { describe, expect, it } from "vitest";
-import type { Faits } from "../../../../../core/models/eligibilite/faits/noms";
+import type { Faits } from "../../../../../core/models/eligibilite/faits/noms.constants";
 import { R2 } from "../../../../../core/models/eligibilite/r2/r2.service";
 import { RaisonsNonEligibles } from "../../../../../core/models/eligibilite/r2/textes/raison-non-eligible.service";
 import { faux, trace } from "../traces-du-prescripteur";

@@ -56,8 +56,8 @@ const RACINES = ["core", "front", "server", "shared"];
 // importe Express et zod à la porte du serveur, un middleware (`.middleware.ts`)
 // importe Express et ses greffons, un client (`.client.ts`) est
 // l'accès à l'extérieur, une validation (`.schema.ts`) importe zod, et lui
-// seul. Un fichier sans suffixe hors de `core/` n'a pas de
-// rôle (QUAL-018 ne vaut que pour certains dossiers) : il n'est pas jugé.
+// seul. Un fichier sans suffixe hors de `core/` n'a aucun rôle
+// de la table (QUAL-018) : il n'est pas jugé.
 const SANS_PAQUET_PARTOUT = ["core"];
 const SANS_PAQUET_DANS_LE_DOMAINE = ["front", "server", "shared"];
 

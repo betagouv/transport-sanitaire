@@ -4,7 +4,7 @@
 // résultat. L'écran des seeds l'affiche, et le test de conformité la rejoue.
 
 import type { Seed } from "../../socle/index.ts";
-import type { Cibles } from "./cibles/noms.ts";
+import type { Cibles } from "./cibles/noms.types.ts";
 import { dayFromToday } from "./jour.ts";
 import type { Questions } from "./questions/reponses.ts";
 
