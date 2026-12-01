@@ -160,9 +160,9 @@ describe("le lexique de l'accord préalable", () => {
     ["CAMSP", "dans un Centre d’Action Médico-Sociale Précoce (CAMSP)."],
     ["CMPP", "dans un Centre Médico-Psycho-Pédagogique (CMPP)."],
   ] as const)("CAMSP ou CMPP : la précision %s", (camspType, fin) => {
-    expect(demande(CAMSP, { precisions: { camspType } })?.raison).toMatch(
-      new RegExp(`${fin.replace(/[()]/g, "\\$&")}$`),
-    );
+    expect(
+      demande(CAMSP, { precisions: { camspType } })?.raison?.endsWith(fin),
+    ).toBe(true);
   });
 
   it("ambulance sans avion ni bateau : le contexte n'en dit rien", () => {
