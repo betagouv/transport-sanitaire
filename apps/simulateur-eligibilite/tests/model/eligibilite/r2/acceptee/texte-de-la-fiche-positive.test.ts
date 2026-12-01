@@ -4,7 +4,7 @@
 // recopiés du catalogue de l'éditeur, que l'on ne relit pas ici.
 
 import { describe, expect, it } from "vitest";
-import { CIBLES_ENUMEREES } from "../../../../../core/models/eligibilite/cibles/noms";
+import { CIBLES_ENUMEREES } from "../../../../../core/models/eligibilite/cibles/noms.constants";
 import type { ValeursDesCibles } from "../traces-du-prescripteur";
 import {
   AMBULANCE,

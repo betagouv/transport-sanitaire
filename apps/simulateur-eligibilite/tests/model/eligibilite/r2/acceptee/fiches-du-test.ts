@@ -2,7 +2,7 @@
 // écrites à la main, et la lecture de la fiche qu'elles donnent.
 
 import type { AcceptedIssueId } from "../../../../../core/models/eligibilite/cibles/issue.vo";
-import type { Faits } from "../../../../../core/models/eligibilite/faits/noms";
+import type { Faits } from "../../../../../core/models/eligibilite/faits/noms.constants";
 import { TexteAcceptee } from "../../../../../core/models/eligibilite/r2/acceptee/texte.service";
 import type { TexteDeLaFichePositive } from "../../../../../core/models/eligibilite/r2/acceptee/texte.types";
 import { R2 } from "../../../../../core/models/eligibilite/r2/r2.service";

@@ -10,7 +10,7 @@
 
 import { unFait } from "../../../socle/index.ts";
 import { given } from "./communs.ts";
-import { PAS_ENCORE_ETABLI } from "./noms.ts";
+import { PAS_ENCORE_ETABLI } from "./noms.constants.ts";
 
 const SITUATIONS = given.question("Q2.2.1").answer();
 const UN_HTNM = SITUATIONS.checked("5_HTNM");

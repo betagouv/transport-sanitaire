@@ -8,8 +8,8 @@ import { model } from "../../../../core/models/eligibilite";
 import {
   CIBLES,
   CIBLES_ENUMEREES,
-} from "../../../../core/models/eligibilite/cibles/noms";
-import { FAITS } from "../../../../core/models/eligibilite/faits/noms";
+} from "../../../../core/models/eligibilite/cibles/noms.constants";
+import { FAITS } from "../../../../core/models/eligibilite/faits/noms.constants";
 import rules from "../../../../core/models/eligibilite/rules/regles.json" with {
   type: "json",
 };

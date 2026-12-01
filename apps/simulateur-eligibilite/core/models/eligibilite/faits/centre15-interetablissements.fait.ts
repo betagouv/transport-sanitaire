@@ -17,7 +17,7 @@ import {
   UNE_PERMISSION_ECARTE_LE_TRANSFERT,
   UNE_SORTIE_VERS_LA_PRISON,
 } from "./communs.ts";
-import { PAS_ENCORE_ETABLI } from "./noms.ts";
+import { PAS_ENCORE_ETABLI } from "./noms.constants.ts";
 
 export const centre15Interetablissements = unFait(
   "fait_centre15_interetablissements",

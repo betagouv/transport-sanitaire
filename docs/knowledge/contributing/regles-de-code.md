@@ -26,7 +26,7 @@
 | QUAL-015 | Une suppression nomme sa règle et sa raison | Biome (`suppressions/parse`, `suppressions/unused`), garde seulement la présence d'une raison, pas son contenu |
 | QUAL-016 | Dossiers et fichiers en kebab-case, sauf un composant React | `lisibilite.test.ts` |
 | QUAL-017 | Un retour qui peut manquer nomme son absence | `lisibilite.test.ts` |
-| QUAL-018 | Un fichier dit son rôle par son suffixe | `roles-par-suffixe.test.ts` (les dossiers qui la suivent déjà) |
+| QUAL-018 | Un fichier dit son rôle par son suffixe | `roles-par-suffixe.test.ts` |
 | QUAL-019 | Hors de React, une notion est une classe | aucune |
 | QUAL-020 | Pas de test d'absence | aucune |
 
@@ -619,9 +619,7 @@ question/question.ts
 ```
 
 *Gardé par* `tests/roles-par-suffixe.test.ts › un fichier dit son rôle par son
-suffixe`, dans `apps/simulateur-eligibilite`. La garde couvre `core/socle/`,
-`server/journal/`, `server/grist/`, `server/postgres/`, `front/socle/analytics/`,
-`front/socle/cerfa/`, `front/socle/simulateur/sheet/` (leurs composants `.tsx` exceptés) et `front/socle/server-api/`, et dans chaque modèle de `core/models/`, `questions/`, `r2/` et `r3/rubriques/` : un dossier la rejoint quand il suit la règle. Dans `questions/`, ce qui n'a pas de suffixe se nomme un par un dans la garde (`question.ts`, `reponses.ts`, `lieu.ts`, `champs-du-lieu.ts`, `cotes-du-lieu.ts`, `q2-2-1-indication.ts`). Un `.fait.ts` ne vit que dans un `faits/`, un `.question.ts` que dans un `questions/` de `core/models/`, un `.condition.ts` que dans un `conditions/` d'une partie, un `.rubrique.ts` que dans un `r3/rubriques/`. Que
+suffixe`, dans `apps/simulateur-eligibilite`. La garde couvre `core/`, `front/`, `server/` et `shared/`. Ce qui n'a aucun rôle de la table se nomme un par un dans la garde (`SANS_ROLE`), avec ce qu'il porte : un nouveau fichier sans suffixe y est refusé. Un `.fait.ts` ne vit que dans un `faits/`, un `.question.ts` que dans un `questions/` de `core/models/`, un `.condition.ts` que dans un `conditions/` d'une partie, un `.rubrique.ts` que dans un `r3/rubriques/`. Que
 le hook ne porte aucune règle est du jugement.
 
 *Aucune garde.* Pour la limite d'un service qui touche le navigateur : la garde devrait distinguer deux sortes de services, et le suffixe ne le dit pas.

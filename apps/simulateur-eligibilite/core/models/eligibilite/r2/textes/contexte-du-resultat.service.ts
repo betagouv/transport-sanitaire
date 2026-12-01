@@ -8,7 +8,7 @@
 // exactement les codes établis. Les mots viennent du catalogue. Chaque texte
 // déclare ce qu'il lit des cibles (`ce-que-lit-un-bloc.types.ts`).
 
-import type { Cibles } from "../../cibles/noms.ts";
+import type { Cibles } from "../../cibles/noms.constants.ts";
 import { given } from "../../questions/reponses.ts";
 import type {
   AucunTexte,

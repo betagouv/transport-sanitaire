@@ -8,7 +8,7 @@
 
 import { unFait } from "../../../socle/index.ts";
 import { given } from "./communs.ts";
-import { PAS_ENCORE_ETABLI, SANS_PERMISSION } from "./noms.ts";
+import { PAS_ENCORE_ETABLI, SANS_PERMISSION } from "./noms.constants.ts";
 
 const TRANCHE = given.question("Q2.7").answer();
 const CONFIRMATION = given.question("Q2.7.a").answer();

@@ -5,7 +5,7 @@
 // du mode. Jamais un texte affiché, ni une réponse qu'on n'a pas donnée.
 
 import type { Cible, Fait } from "../../../socle/index.ts";
-import type { Cibles, ModeId } from "./noms.ts";
+import type { Cibles, ModeId } from "./noms.constants.ts";
 
 /** Ce que le trajet combine. */
 export type Composition =

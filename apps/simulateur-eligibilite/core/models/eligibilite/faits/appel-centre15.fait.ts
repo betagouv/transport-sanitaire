@@ -8,7 +8,7 @@
 
 import { unFait } from "../../../socle/index.ts";
 import { given } from "./communs.ts";
-import { PAS_ENCORE_ETABLI } from "./noms.ts";
+import { PAS_ENCORE_ETABLI } from "./noms.constants.ts";
 
 export const appelCentre15 = unFait("fait_appel_centre15")
   .ouiSi(given.question("Q2.6").answer().checked("3_CENTRE_QUINZE"))

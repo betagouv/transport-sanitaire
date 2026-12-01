@@ -9,7 +9,7 @@ import {
   type Composition,
   CompositionDuTransport,
 } from "../../../core/models/eligibilite/cibles/composition-du-transport.vo";
-import type { ModeId } from "../../../core/models/eligibilite/cibles/noms";
+import type { ModeId } from "../../../core/models/eligibilite/cibles/noms.constants";
 import { given } from "../../../core/models/eligibilite/questions/reponses";
 import type { Cible } from "../../../core/socle";
 import type { Mode, ResultCodes, TransportComposition } from "../../socle";

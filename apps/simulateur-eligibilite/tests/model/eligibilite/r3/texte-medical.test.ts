@@ -3,7 +3,7 @@
 // calculent. `CONTRAT_ELEMENTS_MEDICAUX.json` en v10.1.7.
 
 import { describe, expect, it } from "vitest";
-import type { Faits } from "../../../../core/models/eligibilite/faits/noms";
+import type { Faits } from "../../../../core/models/eligibilite/faits/noms.constants";
 import {
   TEXTE_MEDICAL,
   type TexteMedical,

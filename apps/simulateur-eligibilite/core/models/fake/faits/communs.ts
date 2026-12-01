@@ -6,7 +6,7 @@
 
 import { ReadingFactory } from "../../../socle/index.ts";
 import type { Questions } from "../questions/reponses.ts";
-import type { Faits } from "./noms.ts";
+import type { Faits } from "./noms.constants.ts";
 
 const given = new ReadingFactory<Questions, Faits>();
 

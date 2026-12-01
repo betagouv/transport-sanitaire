@@ -10,7 +10,7 @@
 
 import { unFait } from "../../../socle/index.ts";
 import { given } from "./communs.ts";
-import { PAS_ENCORE_ETABLI } from "./noms.ts";
+import { PAS_ENCORE_ETABLI } from "./noms.constants.ts";
 
 export const exceptionArticle80DialyseDomicile = unFait(
   "fait_exception_article80_dialyse_domicile",

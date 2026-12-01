@@ -5,7 +5,7 @@
 // seule : une issue que l'éditeur ajoute ne compile pas sans la sienne.
 
 import type { Cible } from "../../../socle/index.ts";
-import type { IssueId } from "./noms.ts";
+import type { IssueId } from "./noms.constants.ts";
 
 /** La famille de chaque issue des règles. */
 const FAMILIES = {

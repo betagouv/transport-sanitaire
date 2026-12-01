@@ -3,7 +3,7 @@
 // transport partagé ne se coche que sur une preuve (COR-06).
 
 import type { Cible } from "../../../../socle/index.ts";
-import type { Cibles } from "../../cibles/noms.ts";
+import type { Cibles } from "../../cibles/noms.constants.ts";
 import { given } from "../../questions/reponses.ts";
 import type { Rubrique } from "./rubrique.types.ts";
 

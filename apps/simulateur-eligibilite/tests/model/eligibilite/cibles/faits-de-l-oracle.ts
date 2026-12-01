@@ -5,11 +5,11 @@
 // transmis aux règles.
 
 import { decisionEngine } from "../../../../core/models/eligibilite/cibles/evaluation";
-import type { Cibles } from "../../../../core/models/eligibilite/cibles/noms";
+import type { Cibles } from "../../../../core/models/eligibilite/cibles/noms.constants";
 import {
   FAITS,
   type Faits,
-} from "../../../../core/models/eligibilite/faits/noms";
+} from "../../../../core/models/eligibilite/faits/noms.constants";
 import { Cible, Fait } from "../../../../core/socle";
 
 export type Changements = Partial<Record<keyof Faits, boolean | undefined>>;
