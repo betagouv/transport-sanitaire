@@ -20,7 +20,7 @@
 // que le Centre 15 a demandé, autre raison d'envoyer le patient à la caisse.
 
 import type { Seed } from "../../socle/index.ts";
-import type { Cibles } from "./cibles/noms.ts";
+import type { Cibles } from "./cibles/noms.constants.ts";
 import type { Questions } from "./questions/reponses.ts";
 
 const TRAJET_COURT = {

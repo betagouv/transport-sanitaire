@@ -4,7 +4,7 @@
 // `TSREF-20261015-05` du paquet de l'éditeur.
 
 import { describe, expect, it } from "vitest";
-import type { Faits } from "../../../../core/models/eligibilite/faits/noms";
+import type { Faits } from "../../../../core/models/eligibilite/faits/noms.constants";
 import {
   faits,
   issue,

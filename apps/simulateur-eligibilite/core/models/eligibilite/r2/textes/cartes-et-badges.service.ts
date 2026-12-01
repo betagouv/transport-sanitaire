@@ -16,7 +16,7 @@
 //
 // Les deux déclarent ce qu'elles lisent des cibles (`ce-que-lit-un-bloc.types.ts`).
 
-import type { Cibles } from "../../cibles/noms.ts";
+import type { Cibles } from "../../cibles/noms.constants.ts";
 import { given } from "../../questions/reponses.ts";
 import type { CarteAffichee } from "./cartes-et-badges.types.ts";
 import type {

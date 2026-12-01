@@ -5,7 +5,7 @@
 // médicale est notre lecture.
 
 import { describe, expect, it } from "vitest";
-import type { Cibles } from "../../../../core/models/eligibilite/cibles/noms";
+import type { Cibles } from "../../../../core/models/eligibilite/cibles/noms.constants";
 import { TRANSFERT_VERS_LA_PRISON } from "../../../../core/models/eligibilite/questions/p2/questions/transfert-vers-la-prison.constants";
 import { model } from "../../../../front/models/eligibilite";
 import { ciblesDe, lectureDe, luDe } from "./reponses-de-la-permission";

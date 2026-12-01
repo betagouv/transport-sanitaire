@@ -10,7 +10,7 @@
 // établis, la phrase manque : rien n'est inventé à la place. Chaque texte
 // déclare ce qu'il lit des cibles et des faits (`ce-que-lit-un-bloc.types.ts`).
 
-import type { Cibles } from "../../cibles/noms.ts";
+import type { Cibles } from "../../cibles/noms.constants.ts";
 import { given } from "../../questions/reponses.ts";
 import type {
   AucunTexte,

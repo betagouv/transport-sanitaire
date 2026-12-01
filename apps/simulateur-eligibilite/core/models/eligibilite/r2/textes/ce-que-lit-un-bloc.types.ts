@@ -13,8 +13,8 @@
 // donc l'union de ce que ses textes déclarent.
 
 import type { ValueOf } from "../../../../socle/index.ts";
-import type { Cibles } from "../../cibles/noms.ts";
-import type { Faits } from "../../faits/noms.ts";
+import type { Cibles } from "../../cibles/noms.constants.ts";
+import type { Faits } from "../../faits/noms.constants.ts";
 import type { Precisions } from "./precisions.types.ts";
 
 export type CibleNom = keyof Cibles & string;

@@ -3,8 +3,8 @@
 // et les seeds les lisent ainsi, par identifiant, avec `given`.
 
 import { type AnswersOf, ReadingFactory } from "../../../socle/index.ts";
-import type { Cibles } from "../cibles/noms.ts";
-import type { Faits } from "../faits/noms.ts";
+import type { Cibles } from "../cibles/noms.constants.ts";
+import type { Faits } from "../faits/noms.constants.ts";
 import type { COMPLEMENT } from "./p3/partie-3.constants.ts";
 import type { PARTS } from "./questionnaire.constants.ts";
 

@@ -7,7 +7,7 @@
 // Il suit `CONTRAT_REPONSES_FAITS.json`.
 
 import { unFait } from "../../../socle/index.ts";
-import { IMPOSEE_PAR_LA_DECISION } from "./noms.ts";
+import { IMPOSEE_PAR_LA_DECISION } from "./noms.constants.ts";
 
 export const p2Complete = unFait("fait_p2_complete").sinon(
   IMPOSEE_PAR_LA_DECISION,

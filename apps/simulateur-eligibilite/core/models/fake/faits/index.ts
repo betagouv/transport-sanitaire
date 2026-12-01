@@ -7,7 +7,7 @@ import { accompagnements } from "./accompagnements.fait.ts";
 import { boisson } from "./boisson.fait.ts";
 import { citron } from "./citron.fait.ts";
 import { lait } from "./lait.fait.ts";
-import { FAITS, type Faits } from "./noms.ts";
+import { FAITS, type Faits } from "./noms.constants.ts";
 
 /** Les faits du modèle de démonstration, chacun déclaré une fois. */
 // Annoté : les questions lisent ce catalogue, et ses faits lisent leurs

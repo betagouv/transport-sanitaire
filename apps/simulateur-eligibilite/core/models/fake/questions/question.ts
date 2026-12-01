@@ -12,9 +12,9 @@ import {
   ReadingFactory,
 } from "../../../socle/index.ts";
 import { cibles } from "../cibles/evaluation.ts";
-import type { Cibles } from "../cibles/noms.ts";
+import type { Cibles } from "../cibles/noms.types.ts";
 import { CATALOGUE_DES_FAITS } from "../faits/index.ts";
-import type { Faits } from "../faits/noms.ts";
+import type { Faits } from "../faits/noms.constants.ts";
 
 /** Les entrées des conditions du modèle de démonstration. */
 export const given = new ReadingFactory<ReadByObject, Faits, Cibles>();

@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 import { model } from "../../../../core/models/eligibilite";
-import type { Cibles } from "../../../../core/models/eligibilite/cibles/noms";
+import type { Cibles } from "../../../../core/models/eligibilite/cibles/noms.constants";
 import type { Questions } from "../../../../core/models/eligibilite/questions/reponses";
 import { SEEDS } from "../../../../core/models/eligibilite/seeds-catalogue";
 import {

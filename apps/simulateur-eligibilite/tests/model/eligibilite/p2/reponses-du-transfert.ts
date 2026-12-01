@@ -2,7 +2,7 @@
 // des exceptions de l'article 80 (Q2.6.a et Q2.6).
 
 import { model } from "../../../../core/models/eligibilite";
-import type { Faits } from "../../../../core/models/eligibilite/faits/noms";
+import type { Faits } from "../../../../core/models/eligibilite/faits/noms.constants";
 import type { Questions } from "../../../../core/models/eligibilite/questions/reponses";
 import {
   type Answers,

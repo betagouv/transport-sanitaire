@@ -5,9 +5,9 @@
 import { CoreModelFactory, type ValueOf } from "../../socle/index.ts";
 import { BESOIN } from "./besoin.ts";
 import { cibles } from "./cibles/evaluation.ts";
-import type { Cibles } from "./cibles/noms.ts";
+import type { Cibles } from "./cibles/noms.types.ts";
 import { CATALOGUE_DES_FAITS } from "./faits/index.ts";
-import type { Faits } from "./faits/noms.ts";
+import type { Faits } from "./faits/noms.constants.ts";
 import { faits } from "./faits/preconisation.ts";
 import { COMMANDE } from "./questions/p1/partie-1.constants.ts";
 import { COMPLEMENT } from "./questions/p2/partie-2.constants.ts";

@@ -2,8 +2,8 @@
 // `ResultatR2` que le métier calcule (`r2.service.ts`) et que l'écran affiche.
 
 import type { AcceptedIssueId, OrientedIssueId } from "../cibles/issue.vo.ts";
-import type { Cibles } from "../cibles/noms.ts";
-import type { Faits } from "../faits/noms.ts";
+import type { Cibles } from "../cibles/noms.constants.ts";
+import type { Faits } from "../faits/noms.constants.ts";
 import type { TexteDeLaFichePositive } from "./acceptee/texte.types.ts";
 import type { TexteDuPrescripteur } from "./orientee/texte.types.ts";
 import type { TexteDeLaFicheNegative } from "./refusee/texte.types.ts";

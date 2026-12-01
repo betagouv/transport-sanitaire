@@ -11,7 +11,7 @@
 
 import { unFait } from "../../../socle/index.ts";
 import { given, UN_SEJOUR_EN_ETABLISSEMENT } from "./communs.ts";
-import { PAS_ENCORE_ETABLI } from "./noms.ts";
+import { PAS_ENCORE_ETABLI } from "./noms.constants.ts";
 
 export const exceptionArticle80AdmissionSansSejour = unFait(
   "fait_exception_article80_admission_sans_sejour",

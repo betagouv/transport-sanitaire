@@ -18,7 +18,7 @@ import { P2 } from "../questions/p2/partie-2.constants.ts";
 import { horsCircuit } from "../questions/p2/questions/q2-2-1-indication.ts";
 import type { Questions } from "../questions/reponses.ts";
 import { CATALOGUE_DES_FAITS } from "./index.ts";
-import { type Faits, PAS_ENCORE_ETABLI } from "./noms.ts";
+import { type Faits, PAS_ENCORE_ETABLI } from "./noms.constants.ts";
 
 // Les parties dont la décision impose la complétude. Une question qui ne
 // compte pas ne s'y pose pas : elle n'attend pas sa réponse.

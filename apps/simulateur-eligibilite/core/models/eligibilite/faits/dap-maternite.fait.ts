@@ -14,7 +14,7 @@
 
 import { unFait } from "../../../socle/index.ts";
 import { given } from "./communs.ts";
-import { PAS_ENCORE_ETABLI } from "./noms.ts";
+import { PAS_ENCORE_ETABLI } from "./noms.constants.ts";
 
 const ELOIGNEMENT = given.question("Q2.14.eloignement").answer();
 const MOTIF_DE_LA_DAP = given.question("Q2.14.motif").answer();

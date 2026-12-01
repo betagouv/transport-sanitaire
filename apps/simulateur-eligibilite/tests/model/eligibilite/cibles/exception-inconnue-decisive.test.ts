@@ -6,7 +6,7 @@
 // permission, au fondement autonome établi.
 
 import { describe, expect, it } from "vitest";
-import type { Faits } from "../../../../core/models/eligibilite/faits/noms";
+import type { Faits } from "../../../../core/models/eligibilite/faits/noms.constants";
 import { type Changements, preconiser } from "./faits-de-l-oracle";
 
 const EXCEPTIONS = [

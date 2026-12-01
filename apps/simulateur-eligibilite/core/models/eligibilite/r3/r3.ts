@@ -36,7 +36,7 @@ import {
   CerfaDtoService,
   type CerfaMapping,
 } from "../../../socle/index.ts";
-import type { Cibles, IssueId } from "../cibles/noms.ts";
+import type { Cibles, IssueId } from "../cibles/noms.constants.ts";
 import { given } from "../questions/reponses.ts";
 import { type DtoS3138g, VERS_LA_PMT } from "./s3138g.ts";
 import { type DtoS3139h, VERS_LA_DAP } from "./s3139h.ts";

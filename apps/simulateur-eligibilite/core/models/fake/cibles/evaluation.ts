@@ -3,8 +3,8 @@
 
 import { PublicodesDecisionEngine } from "../../../socle/decision-engine/publicodes-decision-engine.adapter.ts";
 import { Cible } from "../../../socle/index.ts";
-import type { Faits } from "../faits/noms.ts";
-import type { Cibles } from "./noms.ts";
+import type { Faits } from "../faits/noms.constants.ts";
+import type { Cibles } from "./noms.types.ts";
 
 /**
  * La commande se calcule en code, mais se lit comme toute cible.
