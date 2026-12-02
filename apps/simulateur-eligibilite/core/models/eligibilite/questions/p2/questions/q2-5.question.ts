@@ -11,6 +11,10 @@ import { Q2_1, Q2_1_G } from "./q2-1.question.ts";
 import { Q2_2_1 } from "./q2-2-1.question.ts";
 import { Q2_2_1_A } from "./q2-2-1-a.question.ts";
 import { Q2_2_1_CADRE } from "./q2-2-1-cadre.question.ts";
+import {
+  Q2_13_ADMISSION_HAD,
+  unDepartDeLAdmissionAPoser,
+} from "./q2-13-admission-had.question.ts";
 import { TRANSFERT_VERS_LA_PRISON } from "./transfert-vers-la-prison.constants.ts";
 
 // La question, avant les règles qui lisent sa réponse.
@@ -32,13 +36,20 @@ const uneSortieVersLaPrison = unRetourPenitentiaire
 
 // Q2.5 se pose : Q2.1 dit un transfert, ou Q2.2.1.a écarte la permission, un
 // déplacement pendant l'hospitalisation au type à préciser. Une sortie
-// définitive vers la prison n'en est pas un.
+// définitive vers la prison n'en est pas un. Une admission en HAD depuis le
+// séjour attend son départ : confirmé, il dit déjà le déplacement, et Q2.5 ne
+// se pose que s'il est écarté (Q2.13.admission_had).
 const unTransfertAPoser = given
   .question(Q2_1)
   .answer()
   .is("9_TRANSFERT")
   .or(given.question(Q2_2_1_A).answer().is("2_NON"))
-  .and(uneSortieVersLaPrison.not());
+  .and(uneSortieVersLaPrison.not())
+  .and(
+    unDepartDeLAdmissionAPoser
+      .not()
+      .or(given.question(Q2_13_ADMISSION_HAD).answer().is("2_NON")),
+  );
 
 // Un transfert entre établissements ne mène pas à une prison.
 const unTransfertVersLaPrison = given
