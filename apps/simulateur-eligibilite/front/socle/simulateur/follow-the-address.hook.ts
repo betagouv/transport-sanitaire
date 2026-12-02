@@ -32,7 +32,7 @@ export function useFollowTheAddress(
   // L'historique rouvre une entrée (`popstate`), ou l'adresse change à la main
   // (`hashchange`) : un navigateur peut émettre les deux pour un même geste.
   useEffect(() => {
-    const onMove = () => followTheHistory(current);
+    const onMove = (): void => followTheHistory(current);
     window.addEventListener("popstate", onMove);
     window.addEventListener("hashchange", onMove);
     return () => {
@@ -52,7 +52,7 @@ type Current = {
 // La simulation va à la position de l'adresse, si elle l'accepte. Sinon
 // l'adresse revient à la sienne. Une adresse déjà suivie ne change rien : c'est
 // le second évènement d'un même geste.
-function followTheHistory(current: RefObject<Current>) {
+function followTheHistory(current: RefObject<Current>): void {
   const { simulation, onChange } = current.current;
   const { hash } = window.location;
   if (hash === PositionInTheAddressService.hashOf(simulation.position)) return;

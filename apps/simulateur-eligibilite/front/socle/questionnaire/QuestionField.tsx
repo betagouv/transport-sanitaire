@@ -2,7 +2,7 @@
 // groupe porte l'identifiant de sa question : un lien qui la rouvre y pose le
 // focus.
 
-import { type ReactNode, useState } from "react";
+import { type ReactElement, type ReactNode, useState } from "react";
 import {
   Address,
   type Answer,
@@ -51,7 +51,7 @@ type Props = {
   after?: ReactNode;
 };
 
-export function QuestionField(props: Props) {
+export function QuestionField(props: Props): ReactElement {
   return (
     <div
       className="fr-form-group socle-question"
@@ -79,7 +79,15 @@ type MultipleChoice = Asked<"multiple choice">;
 
 // Ce que tous les champs reçoivent. Le libellé est mis en avant : sur une page
 // du questionnaire, c'est lui qui porte la question.
-function common({ question, errors }: Props) {
+type Common = {
+  id: string;
+  label: string;
+  hint: string | undefined;
+  errors: readonly string[] | undefined;
+  lead: boolean;
+};
+
+function common({ question, errors }: Props): Common {
   return {
     id: question.id,
     label: LabelAQuestionService.displayedLabel(
@@ -92,7 +100,7 @@ function common({ question, errors }: Props) {
   };
 }
 
-function render(props: Props) {
+function render(props: Props): ReactElement {
   const { question } = props;
   switch (question.kind) {
     case "single choice":
@@ -118,7 +126,9 @@ function render(props: Props) {
 // Chaque champ qui se demande reçoit sa valeur et son message. Le brouillon
 // garde la saisie telle quelle : les espaces ne tombent qu'à la validation. Une
 // erreur de champ passe devant le message de groupe.
-function AddressQuestionField(props: Props & { question: AddressQuestion }) {
+function AddressQuestionField(
+  props: Props & { question: AddressQuestion },
+): ReactElement {
   const { question, onChange } = props;
   const address = Address.of(props.answer);
   const problems = address ? question.fieldProblems(address) : {};
@@ -148,7 +158,9 @@ function AddressQuestionField(props: Props & { question: AddressQuestion }) {
   );
 }
 
-function NumberQuestionField(props: Props & { question: NumberQuestion }) {
+function NumberQuestionField(
+  props: Props & { question: NumberQuestion },
+): ReactElement {
   const { question, answer, onChange } = props;
   return (
     <NumberField
@@ -165,7 +177,9 @@ function NumberQuestionField(props: Props & { question: NumberQuestion }) {
 
 // Une date que le navigateur ne lit pas laisse la réponse vide : le message
 // vient du champ, pas de la réponse.
-function DateQuestionField(props: Props & { question: DateQuestion }) {
+function DateQuestionField(
+  props: Props & { question: DateQuestion },
+): ReactElement {
   const { question } = props;
   const [unreadable, setUnreadable] = useState(false);
   const errors = unreadable
@@ -182,7 +196,9 @@ function DateQuestionField(props: Props & { question: DateQuestion }) {
   );
 }
 
-function SingleChoiceField(props: Props & { question: SingleChoice }) {
+function SingleChoiceField(
+  props: Props & { question: SingleChoice },
+): ReactElement {
   const { question, answer, onChange } = props;
   const value = typeof answer === "string" ? answer : undefined;
   if (question.dropdown)
@@ -211,7 +227,9 @@ function SingleChoiceField(props: Props & { question: SingleChoice }) {
 }
 
 // Plus rien de coché n'est pas une réponse vide : c'est une absence de réponse.
-function MultipleChoiceField(props: Props & { question: MultipleChoice }) {
+function MultipleChoiceField(
+  props: Props & { question: MultipleChoice },
+): ReactElement {
   const { question, answer, onChange } = props;
   return (
     <CheckboxField
@@ -231,7 +249,9 @@ function MultipleChoiceField(props: Props & { question: MultipleChoice }) {
 // Une case seule : une seule case sous son libellé, ou portant son libellé
 // quand elle n'a pas de texte à elle. Décochée, elle répond `false`, pas une
 // absence de réponse. Cochée, ses questions s'affichent sous elle.
-function SingleCheckboxField(props: Props & { question: CheckboxQuestion }) {
+function SingleCheckboxField(
+  props: Props & { question: CheckboxQuestion },
+): ReactElement {
   const { question, answer, onChange } = props;
   const below = answer === true && props.below?.();
   if (question.box === undefined)
@@ -258,7 +278,9 @@ const CHECKED = "coche";
 const INVALID_DATE: AnswerProblem = { kind: "invalid date" };
 
 // Ce qu'une saisie de texte reçoit en plus. Un champ vidé n'est plus répondu.
-function text(props: Props) {
+function text(
+  props: Props,
+): Common & { value: string; onChange: (value: string) => void } {
   return {
     ...common(props),
     value: typeof props.answer === "string" ? props.answer : "",

@@ -10,7 +10,14 @@
 // L'adresse de la page suit la position de la simulation, et le bouton Retour
 // du navigateur y revient (`follow-the-address.hook.ts`).
 
-import { type ComponentType, type ReactNode, useState } from "react";
+import {
+  type ComponentType,
+  type Dispatch,
+  type ReactElement,
+  type ReactNode,
+  type SetStateAction,
+  useState,
+} from "react";
 import type { Answers } from "../../../core/socle/questionnaire-engine";
 import { Simulation } from "../../../core/socle/simulation";
 import {
@@ -58,7 +65,7 @@ export function Simulateur({
   seedAnswers = null,
   developerToolsPanel,
   DebugTrace,
-}: Props) {
+}: Props): ReactElement {
   const [simulation, setSimulation] = useSimulation(model, seedAnswers);
   const journey = useRecordTheJourney(model, simulation, seedAnswers !== null);
   const screen: ScreenProps = {
@@ -84,7 +91,7 @@ function Stage({
 }: {
   screen: ScreenProps;
   developerToolsPanel: ReactNode;
-}) {
+}): ReactElement {
   const { simulation } = screen;
   switch (simulation.stage.name) {
     case "questionnaire":
@@ -107,7 +114,10 @@ function Stage({
 
 // La simulation du parcours, au départ ou sur la seed, que l'adresse de la
 // page suit.
-function useSimulation(model: Model, seedAnswers: Answers | null) {
+function useSimulation(
+  model: Model,
+  seedAnswers: Answers | null,
+): readonly [Simulation, Dispatch<SetStateAction<Simulation>>] {
   const [simulation, setSimulation] = useState(() =>
     seedAnswers
       ? Simulation.resume(model.core, seedAnswers)
@@ -125,7 +135,7 @@ function FirstQuestionnaire({
   onChange,
   DebugTrace,
   onRestart,
-}: ScreenProps) {
+}: ScreenProps): ReactElement {
   const parts = model.core.questionnaire;
   const aldResultReached = useAldResultReached();
   return (
@@ -157,7 +167,7 @@ function SecondQuestionnaire({
   onChange,
   DebugTrace,
   onRestart,
-}: ScreenProps) {
+}: ScreenProps): ReactElement {
   const partsBefore = model.core.questionnaire.length;
   const bound = BoundCerfaService.of(
     model,

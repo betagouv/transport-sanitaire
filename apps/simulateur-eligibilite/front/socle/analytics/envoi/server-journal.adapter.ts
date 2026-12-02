@@ -77,6 +77,6 @@ function refused(status: number): boolean {
   return status < 500 && status !== TOO_MANY_REQUESTS;
 }
 
-function wait(ms: number) {
+function wait(ms: number): Promise<unknown> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }

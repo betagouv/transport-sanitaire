@@ -8,9 +8,13 @@
 //
 // Ce fichier ne garde pas l'accès. C'est l'appelant qui décide de l'afficher.
 
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 
-export function DeveloperTools({ children }: { children: ReactNode }) {
+export function DeveloperTools({
+  children,
+}: {
+  children: ReactNode;
+}): ReactElement {
   return (
     <section
       aria-label="Developer tools"
@@ -55,7 +59,7 @@ export function ToolButton({
   onClick: () => void;
   pressed?: boolean;
   children: ReactNode;
-}) {
+}): ReactElement {
   return (
     <button
       type="button"

@@ -132,7 +132,10 @@ export function useQuestionnaire({
 type Move = (next: Simulation, focus?: string) => void;
 
 // Les liens vers les réponses à revoir, de la question d'une page.
-function revisitsOn(simulation: Simulation, draft: Answers) {
+function revisitsOn(
+  simulation: Simulation,
+  draft: Answers,
+): (question: AskedQuestion) => readonly RevisitLink[] {
   const revisits = new RevisitAnAnswerService(simulation);
   return (question: AskedQuestion) => revisits.linksOf(question, draft);
 }
@@ -147,6 +150,13 @@ type Context = {
   check: () => void;
 };
 
+type OpenedPage = Pick<Context, "setDraft" | "move" | "check"> & {
+  draft: Answers;
+  focus: string | undefined;
+  // On a tenté de quitter la page : ses incohérences se montrent.
+  checked: boolean;
+};
+
 // Le brouillon de la page ouverte, et la question qui y prend le focus. Une
 // autre simulation, qu'un bouton ou l'adresse de la page l'ouvre, repart de ses
 // réponses validées, et du brouillon qu'elle retrouve au retour d'une
@@ -154,8 +164,8 @@ type Context = {
 function useOpenedPage(
   simulation: Simulation,
   onChange: (simulation: Simulation) => void,
-) {
-  const draftOn = (opened: Simulation) =>
+): OpenedPage {
+  const draftOn = (opened: Simulation): Answers =>
     DraftAnAnswerService.draftOf(opened.page, {
       ...opened.answers,
       ...opened.restoredDraft,
@@ -233,7 +243,10 @@ function withRemembered(handlers: Actions, remember: () => void): Actions {
 
 // Toute saisie relance l'avancement automatique, même au retour sur une page
 // déjà répondue, où le bouton « Suivant » était revenu.
-function withRestart(handlers: Actions, autoAdvance: AutoAdvance) {
+function withRestart(
+  handlers: Actions,
+  autoAdvance: AutoAdvance,
+): Actions & { autoAdvances: boolean } {
   return {
     ...handlers,
     autoAdvances: autoAdvance.autoAdvances,

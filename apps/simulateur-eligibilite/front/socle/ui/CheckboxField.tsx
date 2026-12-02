@@ -2,7 +2,7 @@
 // comme un bouton radio. Une option peut être exclusive, et deux options
 // peuvent s'exclure l'une l'autre.
 
-import { type ChangeEvent, useState } from "react";
+import { type ChangeEvent, type ReactElement, useState } from "react";
 import { type Choice, ChoiceFieldset, type Message } from "./ChoiceFieldset";
 
 type Option = Omit<Choice, "input">;
@@ -30,9 +30,9 @@ type Props = {
   lead?: boolean;
 };
 
-export function CheckboxField(props: Props) {
+export function CheckboxField(props: Props): ReactElement {
   const [explanation, setExplanation] = useState<string>();
-  const toggle = (value: string, checked: boolean) => {
+  const toggle = (value: string, checked: boolean): void => {
     const after = afterToggle(props, value, checked);
     setExplanation(after.explanation);
     props.onChange(after.values);

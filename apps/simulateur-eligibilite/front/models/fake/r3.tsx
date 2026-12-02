@@ -2,6 +2,7 @@
 // complétée, et son bon de commande. Ce que R3 dit est du métier :
 // `core/models/fake/r3/r3.service.ts`.
 
+import type { ReactElement } from "react";
 import type { R3 as METIER } from "../../../core/models/fake/r3/r3.service";
 import type { ValueOf } from "../../../core/socle";
 import type { ResultatProps } from "../../socle";
@@ -18,7 +19,7 @@ export const R3 = {
 
 // ---- implémentation ----
 
-function CommandeCompletee({ reading }: Lecture) {
+function CommandeCompletee({ reading }: Lecture): ReactElement {
   return (
     <>
       <p className="fr-text--lead">

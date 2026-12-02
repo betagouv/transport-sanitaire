@@ -7,7 +7,9 @@ import type { SheetPdf } from "./sheet-pdf.port";
 /** Préparer le PDF de la feuille. */
 export type SheetUseCases = ReturnType<typeof sheetUseCases>;
 
-export function sheetUseCases(pdf: SheetPdf) {
+export function sheetUseCases(pdf: SheetPdf): {
+  makeTheSheetPdf: MakeTheSheetPdf;
+} {
   return {
     makeTheSheetPdf: new MakeTheSheetPdf(pdf),
   };

@@ -27,7 +27,8 @@ export abstract class StrictMeasurer implements StrictLineMeasure {
     const characters = Array.from(text);
     if (this.fits(text))
       return { fits: true, maximum: characters.length + this.#room(text) };
-    const prefix = (length: number) => characters.slice(0, length).join("");
+    const prefix = (length: number): string =>
+      characters.slice(0, length).join("");
     const maximum = largest((length) => this.fits(prefix(length)));
     return { fits: false, maximum: Math.min(maximum, characters.length - 1) };
   }

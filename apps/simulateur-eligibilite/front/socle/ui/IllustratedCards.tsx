@@ -7,7 +7,7 @@
 // garde sa hauteur : la carte ne bouge pas. Les gabarits de l'éditeur en font
 // foi. Sans carte, rien ne s'affiche.
 
-import { type ReactNode, useState } from "react";
+import { type ReactElement, type ReactNode, useState } from "react";
 import "./illustrated-cards.css";
 
 export type IllustratedCard = {
@@ -30,7 +30,7 @@ export function IllustratedCards({
   cards,
   titleLevel = 3,
   selectedLabel,
-}: Props) {
+}: Props): ReactElement | null {
   if (cards.length === 0) return null;
   return (
     <ul className="socle-illustrated-cards">
@@ -51,7 +51,7 @@ export function IllustratedCards({
 type CardProps = Required<Pick<Props, "titleLevel">> &
   Pick<Props, "selectedLabel"> & { card: IllustratedCard };
 
-function Card({ card, titleLevel, selectedLabel }: CardProps) {
+function Card({ card, titleLevel, selectedLabel }: CardProps): ReactElement {
   const Title = titleLevel === 3 ? "h3" : "h4";
   return (
     <li
@@ -78,7 +78,7 @@ type Status = "loading" | "loaded" | "failed";
 
 // Le dessin et son état. La clé de son `src` le remonte quand il change : un
 // événement tardif de l'ancien dessin ne touche pas le nouveau.
-function Illustration({ src }: { src?: string }) {
+function Illustration({ src }: { src?: string }): ReactElement | null {
   const [status, setStatus] = useState<Status>("loading");
   if (!src || status === "failed") return null;
   return (

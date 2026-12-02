@@ -52,7 +52,7 @@ export function createContainer(): Container {
 
 // Matomo ne mesure qu'en build de prod, ou en local sur demande
 // (`configFromEnv`). Il ne charge matomo.js qu'au suivi accepté.
-function audienceOf(consent: CmsConsent) {
+function audienceOf(consent: CmsConsent): MatomoAudience | DiscardingAudience {
   const config = configFromEnv();
   return config.enabled
     ? new MatomoAudience(config, consent, loadMatomo)

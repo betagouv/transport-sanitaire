@@ -26,7 +26,7 @@
 // navigateur. Un clic qui relance une génération ratée ne se signale pas : ce
 // qu'il lance, une fois le document prêt, si.
 
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactElement, type ReactNode, useEffect, useRef } from "react";
 import type { CerfaDto } from "../../../core/socle/cerfa";
 import { CerfaPreview } from "./CerfaPreview";
 import type { Cerfa, Typography } from "./cerfa.types";
@@ -87,7 +87,7 @@ export function CerfaDocument<Dto extends CerfaDto>({
   onWithdrawn,
   signals = {},
   edits = NO_EDITS,
-}: Props<Dto>) {
+}: Props<Dto>): ReactElement {
   const preview = Object.keys(edits.drafts).length > 0;
   const { settled, retry, awaited } = useDownloadablePdf(cerfa, dto, preview);
   const generated = settled?.status === "ready" ? settled : undefined;
@@ -99,7 +99,7 @@ export function CerfaDocument<Dto extends CerfaDto>({
   const act = useAct(signal, new PdfFileName(cerfa.fileName, date).value);
   useAwaitedAction(awaited, ready ? generated?.pdf : undefined, act);
   useWithdrawal(ready, onWithdrawn);
-  const onAction = (action: PdfAction) =>
+  const onAction = (action: PdfAction): void =>
     generated ? act(action, generated.pdf) : retry(action);
   return (
     <div className="fr-mb-4w fr-no-print">
@@ -121,7 +121,10 @@ export function CerfaDocument<Dto extends CerfaDto>({
 // ---- implémentation ----
 
 // L'impression ou le téléchargement du PDF, et ce qui s'en signale.
-function useAct(signal: PdfSignals, fileName: string) {
+function useAct(
+  signal: PdfSignals,
+  fileName: string,
+): (action: PdfAction, pdf: Blob) => void {
   const print = usePrint();
   return (action: PdfAction, pdf: Blob) => {
     if (action === "print") {
@@ -137,7 +140,7 @@ function useAct(signal: PdfSignals, fileName: string) {
 
 // Le PDF prêt retiré : il passe en édition, se régénère, ou le document se
 // quitte.
-function useWithdrawal(ready: boolean, onWithdrawn?: () => void) {
+function useWithdrawal(ready: boolean, onWithdrawn?: () => void): void {
   // biome-ignore lint/correctness/useExhaustiveDependencies: un retrait par PDF prêt
   useEffect(() => {
     if (ready) return () => onWithdrawn?.();
@@ -148,7 +151,7 @@ function useWithdrawal(ready: boolean, onWithdrawn?: () => void) {
 function useSignals(
   settled: Settled | Pending,
   { onReady, onFailure }: Pick<Props<CerfaDto>, "onReady" | "onFailure">,
-) {
+): void {
   // biome-ignore lint/correctness/useExhaustiveDependencies: un signal par issue arrivée
   useEffect(() => {
     if (settled?.status === "ready") onReady?.(settled.typography);
@@ -167,7 +170,7 @@ function Generation({
 }: {
   settled: Settled | Pending;
   text: ReactNode;
-}) {
+}): ReactElement {
   const pending = settled === undefined;
   return (
     <>
@@ -199,7 +202,7 @@ function PdfActions({
   printLabel,
   downloadLabel,
   signals,
-}: ActionsProps) {
+}: ActionsProps): ReactElement {
   return (
     <ul className="fr-btns-group fr-btns-group--inline fr-btns-group--icon-left">
       <li>
@@ -240,7 +243,7 @@ function usePrint(): (pdf: Blob) => void {
   };
 }
 
-function Failure() {
+function Failure(): ReactElement {
   return (
     <div
       className="fr-alert fr-alert--error fr-alert--sm fr-mb-2w"

@@ -4,11 +4,13 @@
 // Une phrase se rend en mise en exergue du DSFR. Des valeurs avec leur
 // intitulé se rendent en liste de définitions, dans un encadré.
 
+import type { ReactElement } from "react";
+
 type LabelledValue = { label: string; value: string };
 
 type Props = { reminder?: string | readonly LabelledValue[] };
 
-export function Reminder({ reminder }: Props) {
+export function Reminder({ reminder }: Props): ReactElement | null {
   if (!reminder || reminder.length === 0) return null;
   return typeof reminder === "string" ? (
     <Sentence text={reminder} />
@@ -19,7 +21,7 @@ export function Reminder({ reminder }: Props) {
 
 // ---- implémentation ----
 
-function Sentence({ text }: { text: string }) {
+function Sentence({ text }: { text: string }): ReactElement {
   return (
     <div className="fr-highlight" style={{ margin: "0 0 1.5rem" }}>
       <p className="fr-text--sm">{text}</p>
@@ -27,7 +29,11 @@ function Sentence({ text }: { text: string }) {
   );
 }
 
-function LabelledValues({ values }: { values: readonly LabelledValue[] }) {
+function LabelledValues({
+  values,
+}: {
+  values: readonly LabelledValue[];
+}): ReactElement {
   return (
     <dl
       className="fr-text--sm"

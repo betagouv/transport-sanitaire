@@ -157,11 +157,20 @@ type Binding = TextBinding | StrictTextBinding | BoxBinding;
  * Traduit ce que le DTO demande au PDF dans les noms du gabarit. Une entrée
  * absente, vide ou fausse laisse sa place vide.
  */
-function instructionsOf<Dto extends CerfaDto>(cerfa: Cerfa<Dto>, dto: Dto) {
+function instructionsOf<Dto extends CerfaDto>(
+  cerfa: Cerfa<Dto>,
+  dto: Dto,
+): {
+  entries: FieldEntry[];
+  singleLineFields: string[];
+  dateFields: string[];
+  marks: Mark[];
+  overflowingOf: (overflow: StrictOverflow) => Overflowing;
+} {
   const bound = Object.entries(
     cerfa.fields as Readonly<Record<string, Binding>>,
   );
-  const givenValue = (key: string) => {
+  const givenValue = (key: string): string | boolean | NotGiven => {
     const value = dto.fields[key];
     return isGiven(value) ? value : undefined;
   };
@@ -189,7 +198,7 @@ function drawingsOf<Dto extends CerfaDto>(
   cerfa: Cerfa<Dto>,
   dto: Dto,
   lines: ReadonlyMap<string, StrictLineMeasure>,
-) {
+): { drawings: (readonly [string, Drawing])[]; overflowing: Overflowing[] } {
   const overflowing: Overflowing[] = [];
   const drawings = Object.entries(cerfa.drawings).flatMap(([key, binding]) => {
     const text = dto.drawings[key];
@@ -219,7 +228,7 @@ function drawn(
 function textsOf<Dto extends CerfaDto>(
   cerfa: Cerfa<Dto>,
   entries: readonly FieldEntry[],
-) {
+): (readonly [string, string])[] {
   const written = new Set(
     entries.flatMap((entry) => ("text" in entry ? [entry.field] : [])),
   );
@@ -252,6 +261,9 @@ function overflowingOf(
     };
   };
 }
+
+/** L'entrée du DTO est vide : rien à écrire. */
+type NotGiven = undefined;
 
 function isGiven<Reading>(value: Reading | undefined): value is Reading {
   return value !== undefined && value !== "" && value !== false;

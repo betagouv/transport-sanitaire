@@ -3,6 +3,7 @@
 // porte les siens, quand l'adresse entière est en cause.
 
 import { Input } from "@codegouvfr/react-dsfr/Input";
+import type { ReactElement } from "react";
 
 type Field<Name extends string> = {
   name: Name;
@@ -34,7 +35,9 @@ type Props<Name extends string> = {
   lead?: boolean;
 };
 
-export function AddressField<Name extends string>(props: Props<Name>) {
+export function AddressField<Name extends string>(
+  props: Props<Name>,
+): ReactElement {
   const { id, fields } = props;
   const failing = props.errors !== undefined && props.errors.length > 0;
   // `fr-fieldset--error` rougit tous les champs : il ne sert qu'à un message de
@@ -65,7 +68,7 @@ function Legend({
   label,
   hint,
   lead,
-}: Pick<Props<string>, "id" | "label" | "hint" | "lead">) {
+}: Pick<Props<string>, "id" | "label" | "hint" | "lead">): ReactElement {
   return (
     <legend
       id={`${id}-legend`}
@@ -83,7 +86,7 @@ function GroupMessages({
 }: {
   id: string;
   errors: readonly string[];
-}) {
+}): ReactElement {
   return (
     <div
       className="fr-messages-group fr-fieldset__element"
@@ -114,7 +117,7 @@ function FieldInput<Name extends string>({
   id,
   field,
   onChange,
-}: Props<Name> & { field: Field<Name> }) {
+}: Props<Name> & { field: Field<Name> }): ReactElement {
   return (
     <Input
       label={field.label}

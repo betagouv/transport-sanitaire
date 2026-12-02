@@ -4,7 +4,7 @@
 // l'écran : son titre est le `h1`. Un résultat a le sien, le stepper passe en
 // `h2`.
 
-import type { ReactNode, Ref } from "react";
+import type { ReactElement, ReactNode, Ref } from "react";
 
 type Props = {
   part: number;
@@ -24,7 +24,7 @@ export function Stepper({
   level = 2,
   details,
   titleRef,
-}: Props) {
+}: Props): ReactElement {
   const Title = level === 1 ? "h1" : "h2";
   const focusable = titleRef ? { ref: titleRef, tabIndex: -1 } : {};
   return (
@@ -51,7 +51,7 @@ export function Stepper({
 }
 
 /** La ligne sous la barre qui annonce l'étape suivante. */
-export function NextStep({ label }: { label: string }) {
+export function NextStep({ label }: { label: string }): ReactElement {
   return (
     <>
       <span className="fr-text--bold">Étape suivante :</span> {label}

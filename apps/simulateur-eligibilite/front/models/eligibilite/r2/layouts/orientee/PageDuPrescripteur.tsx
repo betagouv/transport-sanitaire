@@ -4,13 +4,18 @@
 // l'introduction que le socle place ; elle n'écrit que ses intertitres, ceux
 // des gabarits de l'éditeur.
 
+import type { ReactElement } from "react";
 import type {
   ElementDuPourquoi,
   TexteDuPrescripteur,
 } from "../../../../../../core/models/eligibilite/r2/orientee/texte.types";
 import { NumberedCards, Panel } from "../../../../../socle";
 
-export function PageDuPrescripteur({ texte }: { texte: TexteDuPrescripteur }) {
+export function PageDuPrescripteur({
+  texte,
+}: {
+  texte: TexteDuPrescripteur;
+}): ReactElement {
   return (
     <>
       {texte.pourquoi && <Pourquoi pourquoi={texte.pourquoi} />}
@@ -25,7 +30,7 @@ export function PageDuPrescripteur({ texte }: { texte: TexteDuPrescripteur }) {
 
 type PourquoiProps = { pourquoi: NonNullable<TexteDuPrescripteur["pourquoi"]> };
 
-function Pourquoi({ pourquoi }: PourquoiProps) {
+function Pourquoi({ pourquoi }: PourquoiProps): ReactElement {
   return (
     <Panel variant="grey" title={pourquoi.titre} divided>
       {pourquoi.elements.map((element) => (
@@ -35,7 +40,7 @@ function Pourquoi({ pourquoi }: PourquoiProps) {
   );
 }
 
-function Element({ element }: { element: ElementDuPourquoi }) {
+function Element({ element }: { element: ElementDuPourquoi }): ReactElement {
   return (
     <div>
       {element.titre && (
@@ -56,7 +61,11 @@ function Element({ element }: { element: ElementDuPourquoi }) {
 }
 
 // Sans question, l'encadré n'a rien à dire : il ne s'affiche pas.
-function Questions({ questions }: { questions: readonly string[] }) {
+function Questions({
+  questions,
+}: {
+  questions: readonly string[];
+}): ReactElement | null {
   if (questions.length === 0) return null;
   return (
     <Panel variant="blue" title="Questions à transmettre à la caisse">

@@ -11,16 +11,16 @@
 // Si le référentiel ne répond pas, il le dit et laisse entrer sans
 // rattachement.
 
-import { useState } from "react";
+import { type ReactElement, useState } from "react";
 import { LONGUEUR_MAX_D_UN_NOM } from "../../../shared/rattachement-saisi.vo";
 import type { Referentiel } from "../../../shared/referentiel.port";
 import { Container, SelectField, TextField } from "../ui";
 import { ChoixService } from "./choix.service";
-import type {
-  Derivation,
-  SaisieRattachement,
+import {
+  type Derivation,
+  type SaisieRattachement,
+  useSaisieRattachement,
 } from "./saisie-rattachement.hook";
-import { useSaisieRattachement } from "./saisie-rattachement.hook";
 import type { Structure } from "./structures.service";
 
 type Props = {
@@ -33,7 +33,10 @@ type Props = {
   ) => void | Promise<void>;
 };
 
-export function RattachementForm({ referentiel, onValide }: Props) {
+export function RattachementForm({
+  referentiel,
+  onValide,
+}: Props): ReactElement {
   const saisie = useSaisieRattachement(referentiel);
   const [enCours, setEnCours] = useState(false);
   const { entrer, modifier } = entrees(saisie, async (...validee) => {
@@ -72,8 +75,11 @@ type FieldsProps = { saisie: SaisieRattachement; modifier: Modifier };
 
 // Les deux façons d'entrer : valider une dérivation (bouton), ou changer un
 // champ quand la sélection suffit. Le simulateur s'ouvre alors sans bouton.
-function entrees(saisie: SaisieRattachement, onValide: Props["onValide"]) {
-  const entrer = (derivation: Derivation) => {
+function entrees(
+  saisie: SaisieRattachement,
+  onValide: Props["onValide"],
+): { entrer: (derivation: Derivation) => void; modifier: Modifier } {
+  const entrer = (derivation: Derivation): void => {
     if (derivation.valide) {
       void onValide(derivation.saisie, derivation.structure);
     }
@@ -87,7 +93,7 @@ function entrees(saisie: SaisieRattachement, onValide: Props["onValide"]) {
 
 // Chaque réponse dévoile le champ suivant (docs/knowledge/domain/rattachement.md). Sans référentiel, il
 // n'y a rien à choisir : l'écran le dit, et laisse entrer sans rattachement.
-function ProgressiveFields(props: FieldsProps) {
+function ProgressiveFields(props: FieldsProps): ReactElement {
   if (props.saisie.indisponible) return <ReferentielIndisponible />;
   return (
     <>
@@ -99,7 +105,7 @@ function ProgressiveFields(props: FieldsProps) {
   );
 }
 
-function ReferentielIndisponible() {
+function ReferentielIndisponible(): ReactElement {
   return (
     <div className="fr-alert fr-alert--warning fr-alert--sm fr-mb-2w">
       <p>
@@ -111,7 +117,7 @@ function ReferentielIndisponible() {
 }
 
 // L'emoji est décoratif : les lecteurs d'écran ne le lisent pas.
-function PhaseExperimentale() {
+function PhaseExperimentale(): ReactElement {
   return (
     <p>
       <span aria-hidden="true">🙏</span> Phase expérimentale : partagez vos
@@ -123,7 +129,7 @@ function PhaseExperimentale() {
 
 // Choisir dans cette liste peut ouvrir le simulateur, sans aide qui l'annonce
 // (RGAA 7.4) : le porteur l'a retirée.
-function ChoixField({ saisie, modifier }: FieldsProps) {
+function ChoixField({ saisie, modifier }: FieldsProps): ReactElement {
   return (
     <SelectField
       id="etablissement"
@@ -139,7 +145,7 @@ function ChoixField({ saisie, modifier }: FieldsProps) {
   );
 }
 
-function ServiceField({ saisie, modifier }: FieldsProps) {
+function ServiceField({ saisie, modifier }: FieldsProps): ReactElement | null {
   if (!saisie.etabChoisi) return null;
   return (
     <SelectField
@@ -153,7 +159,10 @@ function ServiceField({ saisie, modifier }: FieldsProps) {
   );
 }
 
-function EtablissementLibreField({ saisie, modifier }: FieldsProps) {
+function EtablissementLibreField({
+  saisie,
+  modifier,
+}: FieldsProps): ReactElement | null {
   if (!saisie.etabEstAutre) return null;
   return (
     <TextField
@@ -166,7 +175,10 @@ function EtablissementLibreField({ saisie, modifier }: FieldsProps) {
   );
 }
 
-function ServiceLibreField({ saisie, modifier }: FieldsProps) {
+function ServiceLibreField({
+  saisie,
+  modifier,
+}: FieldsProps): ReactElement | null {
   if (!saisie.serviceEstAutre && !saisie.etabEstAutre) return null;
   return (
     <TextField
@@ -187,7 +199,7 @@ function EntreeDansLApplication({
 }: {
   saisie: SaisieRattachement;
   enCours: boolean;
-}) {
+}): ReactElement | null {
   const bouton =
     saisie.indisponible || saisie.serviceEstAutre || saisie.etabEstAutre;
   if (!bouton) return null;

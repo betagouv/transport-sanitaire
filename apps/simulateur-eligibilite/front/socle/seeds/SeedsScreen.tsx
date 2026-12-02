@@ -3,7 +3,7 @@
 // Ce fichier est le seul du module dans le bundle initial. Il ne doit importer
 // ni le catalogue ni le tableau (`tooling/verifier-bundle.ts` le vérifie).
 
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, type ReactElement, Suspense, useEffect, useState } from "react";
 import type { Seed } from "../../../core/socle/simulation";
 import type { Model } from "../model.types";
 
@@ -14,7 +14,11 @@ type Props = {
   onBack: () => void;
 };
 
-export function SeedsScreen({ model, onOpen, onBack }: Props) {
+export function SeedsScreen({
+  model,
+  onOpen,
+  onBack,
+}: Props): ReactElement | null {
   const seeds = useCatalogue(model);
   if (!seeds) return null;
   return (

@@ -12,7 +12,13 @@
 // texte validé remplace celui du modèle, et chaque validation remonte le
 // document, régénéré. Le focus va alors au titre de la page.
 
-import { type ComponentType, type ReactNode, type Ref, useRef } from "react";
+import {
+  type ComponentType,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+  useRef,
+} from "react";
 import { type CerfaDto, CerfaDtoService } from "../../../../core/socle/cerfa";
 import type { Context } from "../../../../core/socle/questionnaire-engine";
 import type { Simulation } from "../../../../core/socle/simulation";
@@ -50,7 +56,7 @@ export function CerfaScreen({
   DebugTrace,
   onChange,
   onRestart,
-}: ScreenProps & { completedAt: Date }) {
+}: ScreenProps & { completedAt: Date }): ReactElement {
   const { title, reading: lecture } = model.core.cerfa;
   const { Resultat } = model.cerfa;
   const trace = { title: "cerfa", ...simulation.trace() };
@@ -96,7 +102,7 @@ function CerfaActions({
 }: CerfaActionsProps & {
   feedback: FeedbackOffer | null;
   onFeedback?: () => void;
-}) {
+}): ReactElement {
   return (
     <div className="socle-page-actions fr-no-print">
       <div className="fr-btns-group fr-btns-group--inline-md">
@@ -163,7 +169,7 @@ function dtoWithAccepted(
 ): CerfaDto {
   const dto = CerfaDtoService.from(mapping, context);
   const drawn = cerfa.drawings;
-  const among = (inDrawings: boolean) =>
+  const among = (inDrawings: boolean): Record<string, string> =>
     Object.fromEntries(
       Object.entries(accepted).filter(([key]) => key in drawn === inDrawings),
     );
@@ -182,7 +188,7 @@ function Cerfa({
   actions,
   feedback,
   edits,
-}: CerfaProps) {
+}: CerfaProps): ReactElement {
   const { standIn, printLabel, downloadLabel } = model.cerfa;
   const tracking = useDocumentTracking(offered(feedback));
   const bound = BoundCerfaService.of(model, context);
@@ -220,7 +226,7 @@ function aboveTheDocument(
   actions: CerfaActionsProps,
   feedback: FeedbackOffer | null,
   tracking: ButtonTracking,
-) {
+): (ready: boolean) => ReactElement {
   return (ready: boolean) => (
     <CerfaActions
       {...actions}
@@ -265,7 +271,7 @@ function Frame({
   trace: DebugTraceProps;
   DebugTrace?: ComponentType<DebugTraceProps>;
   children: ReactNode;
-}) {
+}): ReactElement {
   return (
     <>
       <div className="fr-no-print">

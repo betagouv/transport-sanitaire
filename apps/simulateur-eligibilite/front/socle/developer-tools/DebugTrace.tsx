@@ -7,12 +7,13 @@
 // C'est un developer tool : en local seulement (`unlock.service.ts`).
 // Le simulateur ne l'importe pas : `App` la lui passe.
 
+import type { ReactElement } from "react";
 import { Cible } from "../../../core/socle/decision-engine";
 import type { Validated } from "../../../core/socle/questionnaire-engine";
 import { SHA_COMMIT, VERSION_APP } from "../deployed-version";
 import type { DebugTraceProps } from "../questionnaire";
 
-export function DebugTrace(props: DebugTraceProps) {
+export function DebugTrace(props: DebugTraceProps): ReactElement {
   return (
     <details style={{ marginTop: "2.5rem", fontSize: "0.8rem", color: "#555" }}>
       <summary style={{ cursor: "pointer" }}>Debug — {props.title}</summary>
@@ -43,7 +44,7 @@ const UNDEFINED = "indéfinie";
 
 // Le fichier se fabrique dans le lien : rien ne quitte le navigateur. Il dit
 // aussi quel code tournait, pour rapprocher une trace d'un déploiement.
-function ExportLink({ trace }: { trace: DebugTraceProps }) {
+function ExportLink({ trace }: { trace: DebugTraceProps }): ReactElement {
   const { pages, cibles, ...rest } = trace;
   const content = {
     app: { version: VERSION_APP, commit: SHA_COMMIT },
@@ -64,7 +65,9 @@ function ExportLink({ trace }: { trace: DebugTraceProps }) {
   );
 }
 
-function withUndefinedNamed(cibles: Readonly<Record<string, unknown>>) {
+function withUndefinedNamed(
+  cibles: Readonly<Record<string, unknown>>,
+): Record<string, NonNullable<unknown> | null> {
   return Object.fromEntries(
     Object.entries(cibles).map(([id, value]) => [
       id,
@@ -76,7 +79,12 @@ function withUndefinedNamed(cibles: Readonly<Record<string, unknown>>) {
 // La page affichée, toujours nommée : son identifiant sous le questionnaire, le
 // titre de l'écran sous un résultat. Puis chacune de ses questions affichées,
 // avec ce qu'en dit le brouillon, même sans réponse.
-function ShownPage({ title, currentPage, questions, draft }: DebugTraceProps) {
+function ShownPage({
+  title,
+  currentPage,
+  questions,
+  draft,
+}: DebugTraceProps): ReactElement {
   return (
     <>
       <strong>Page affichée :</strong> <code>{currentPage ?? title}</code>
@@ -97,7 +105,7 @@ function ShownPage({ title, currentPage, questions, draft }: DebugTraceProps) {
 function PageList({
   pages,
   currentPage,
-}: Pick<DebugTraceProps, "pages" | "currentPage">) {
+}: Pick<DebugTraceProps, "pages" | "currentPage">): ReactElement {
   return (
     <ol style={{ margin: "0.25rem 0 1rem" }}>
       {pages.map((page) => (
@@ -115,7 +123,7 @@ function PageList({
 
 // Chaque question validée : sa réponse, et ce qui s'y proposait. C'est ce qui
 // distingue une réponse possible refusée d'une réponse possible jamais montrée.
-function ValidatedList({ validated }: { validated: Validated }) {
+function ValidatedList({ validated }: { validated: Validated }): ReactElement {
   const entries = Object.entries(validated);
   return (
     <>
@@ -144,7 +152,7 @@ function ValueList({
 }: {
   title: string;
   values: Readonly<Record<string, unknown>>;
-}) {
+}): ReactElement {
   const entries = Object.entries(values);
   return (
     <>
@@ -163,7 +171,13 @@ function ValueList({
 
 // Une valeur telle qu'elle est écrite dans le code, ou ce qui se dit quand il
 // n'y en a pas.
-function Reading({ value, absent }: { value: unknown; absent: string }) {
+function Reading({
+  value,
+  absent,
+}: {
+  value: unknown;
+  absent: string;
+}): ReactElement {
   if (value === undefined)
     return (
       <>

@@ -3,6 +3,7 @@
 // patient est une feuille, que le socle pose dans sa liseuse, sous ses logos.
 // Son pied invite le patient à donner son avis, par courriel (TS1014-J01).
 
+import type { ReactElement } from "react";
 import type { FeuilleDuPatient } from "../../../../../core/models/eligibilite/r2/r2.types";
 import type { FirstResult, Sheet } from "../../../../socle";
 
@@ -21,7 +22,10 @@ export function pageDeLaFeuille(
 // ---- implémentation ----
 
 // Le texte de l'avis se termine par une espace : le courriel le suit.
-function AvisDuPatient({ texte, courriel }: FeuilleDuPatient["avis"]) {
+function AvisDuPatient({
+  texte,
+  courriel,
+}: FeuilleDuPatient["avis"]): ReactElement {
   return (
     <p>
       {texte}

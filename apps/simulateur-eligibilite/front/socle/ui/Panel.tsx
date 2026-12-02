@@ -7,7 +7,7 @@
 // Sans titre, l'encadré est un aparté que son `label` nomme.
 // Les gabarits de l'éditeur en font foi.
 
-import { type ReactNode, useId } from "react";
+import { type ReactElement, type ReactNode, useId } from "react";
 import "./panel.css";
 
 type Props = {
@@ -24,7 +24,12 @@ type Props = {
   | { label: string }
 );
 
-export function Panel({ variant, divided, children, ...named }: Props) {
+export function Panel({
+  variant,
+  divided,
+  children,
+  ...named
+}: Props): ReactElement {
   const id = useId();
   const classes = ["socle-panel", `socle-panel--${variant}`];
   if (divided) classes.push("socle-panel--divided");

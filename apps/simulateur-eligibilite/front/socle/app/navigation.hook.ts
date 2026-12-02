@@ -37,7 +37,7 @@ export function useNavigation(): Navigation {
     simulationNumber: 0,
     structure: null,
   });
-  const patch = (partial: Partial<State>) =>
+  const patch = (partial: Partial<State>): void =>
     setState((current) => ({ ...current, ...partial }));
 
   return { ...state, ...actions(state, patch) };

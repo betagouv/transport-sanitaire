@@ -36,14 +36,18 @@ export function useDownloadablePdf<Dto extends CerfaDto>(
   cerfa: Cerfa<Dto>,
   dto: Dto,
   preview: boolean,
-) {
+): {
+  settled: Settled | undefined;
+  retry: (action: PdfAction) => void;
+  awaited: AwaitedAction;
+} {
   const useCases = useCerfaUseCases();
   const [downloadablePdf, setDownloadablePdf] = useState(() =>
     generate(useCases, cerfa, dto, preview),
   );
   const settled = useSettled(downloadablePdf);
   const awaited: AwaitedAction = useRef<PdfAction | NoAction>(null);
-  const retry = (action: PdfAction) => {
+  const retry = (action: PdfAction): void => {
     awaited.current = action;
     setDownloadablePdf(generate(useCases, cerfa, dto, false));
   };
@@ -59,7 +63,7 @@ export function useAwaitedAction(
   awaited: AwaitedAction,
   pdf: Blob | Pending,
   act: (action: PdfAction, pdf: Blob) => void,
-) {
+): void {
   // biome-ignore lint/correctness/useExhaustiveDependencies: une action par PDF prêt
   useEffect(() => {
     const action = awaited.current;

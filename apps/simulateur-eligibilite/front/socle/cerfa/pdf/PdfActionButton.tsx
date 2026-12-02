@@ -3,7 +3,13 @@
 // comme le bouton de l'éditeur. Le document quitté pendant qu'il se
 // prépare se garde (`useShown`) : un PDF arrivé après coup n'en sort jamais.
 
-import { type ReactNode, useEffect, useRef } from "react";
+import {
+  type ReactElement,
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useRef,
+} from "react";
 
 /**
  * Ce qu'apprend qui affiche un PDF : chaque clic sur « Imprimer » ou
@@ -37,7 +43,7 @@ export function PdfActionButton({
   saysPreparing = false,
   onClick,
   children,
-}: Props) {
+}: Props): ReactElement {
   return (
     <button
       type="button"
@@ -57,7 +63,7 @@ export function PdfActionButton({
 const PREPARING = "Préparation du PDF";
 
 /** Le document est-il encore affiché ? */
-export function useShown() {
+export function useShown(): RefObject<boolean> {
   const shown = useRef(false);
   useEffect(() => {
     shown.current = true;

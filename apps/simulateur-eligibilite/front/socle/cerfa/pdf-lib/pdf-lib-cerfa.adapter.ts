@@ -16,6 +16,10 @@ import type {
   StrictLineMeasure,
 } from "../cerfa-pdf.types";
 
+import type { FillTheFormService } from "./fill-the-form.service";
+import type { FlattenTheFormService } from "./flatten-the-form.service";
+import type { MeasureStrictTextsService } from "./measure-strict-texts.service";
+
 export class PdfLibCerfaAdapter implements CerfaPdf {
   #pieces: Promise<Pieces> | undefined;
 
@@ -57,9 +61,13 @@ export class PdfLibCerfaAdapter implements CerfaPdf {
 
 // ---- implémentation ----
 
-type Pieces = Awaited<ReturnType<typeof loadPieces>>;
+type Pieces = {
+  FillTheFormService: typeof FillTheFormService;
+  FlattenTheFormService: typeof FlattenTheFormService;
+  MeasureStrictTextsService: typeof MeasureStrictTextsService;
+};
 
-async function loadPieces() {
+async function loadPieces(): Promise<Pieces> {
   const [{ FillTheFormService }, { FlattenTheFormService }, measure] =
     await Promise.all([
       import("./fill-the-form.service"),

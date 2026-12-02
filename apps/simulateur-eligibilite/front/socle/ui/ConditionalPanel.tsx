@@ -3,9 +3,13 @@
 // ouvert et où la liste reprend. Fermé, il n'existe pas : ni fond ni marge, et
 // ses champs sortent de l'ordre de tabulation.
 
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import "./conditional-panel.css";
 
-export function ConditionalPanel({ children }: { children: ReactNode }) {
+export function ConditionalPanel({
+  children,
+}: {
+  children: ReactNode;
+}): ReactElement {
   return <div className="socle-conditional-panel">{children}</div>;
 }

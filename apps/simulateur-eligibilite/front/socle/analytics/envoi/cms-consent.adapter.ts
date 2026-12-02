@@ -43,9 +43,12 @@ export class CmsConsent implements ConsentSource {
     if (!this.#asked) this.#ask();
   }
 
-  #ask() {
+  #ask(): void {
     this.#asked = true;
-    if (this.#parent === window) return this.#choose("suivi");
+    if (this.#parent === window) {
+      this.#choose("suivi");
+      return;
+    }
     window.addEventListener("message", (e) => {
       const choice = e.source === this.#parent ? lireChoix(e.data) : null;
       if (choice) this.#choose(choice);
@@ -56,7 +59,7 @@ export class CmsConsent implements ConsentSource {
     }, this.#delaiMs);
   }
 
-  #choose(choice: Consent) {
+  #choose(choice: Consent): void {
     this.#choice = choice;
     for (const listener of this.#listeners) listener(choice);
   }

@@ -1,6 +1,6 @@
 // Une liste déroulante : le `fr-select` du DSFR.
 
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { ErrorLines } from "./ErrorLines";
 
 type Props = {
@@ -24,7 +24,7 @@ type Props = {
   below?: ReactNode;
 };
 
-export function SelectField(props: Props) {
+export function SelectField(props: Props): ReactElement {
   const invalid = props.errors !== undefined && props.errors.length > 0;
   const messageId = `${props.id}-message`;
   return (
@@ -53,7 +53,7 @@ export function SelectField(props: Props) {
 
 // ---- implémentation ----
 
-function Label({ id, label, hint, lead }: Props) {
+function Label({ id, label, hint, lead }: Props): ReactElement {
   return (
     <label className={`fr-label${lead ? " fr-text--lead" : ""}`} htmlFor={id}>
       {label}
@@ -67,7 +67,7 @@ function Label({ id, label, hint, lead }: Props) {
 function Options({
   placeholder,
   options,
-}: Pick<Props, "placeholder" | "options">) {
+}: Pick<Props, "placeholder" | "options">): ReactElement {
   return (
     <>
       <option value="" disabled hidden>

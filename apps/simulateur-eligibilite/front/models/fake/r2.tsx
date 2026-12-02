@@ -7,7 +7,7 @@
 // avec deux étapes à pastille, un rappel encadré de bleu, un conseil bordé de
 // bleu et un encadré blanc.
 
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { Commande } from "../../../core/models/fake/cibles/commande.service";
 import type { Cibles } from "../../../core/models/fake/cibles/noms.types";
 import type { LuParLeResultat } from "../../../core/models/fake/r2/r2.service";
@@ -73,7 +73,7 @@ const ETAPES_DU_CLIENT = [
   },
 ];
 
-function FicheDuClient() {
+function FicheDuClient(): ReactElement {
   return (
     <>
       <section>
@@ -101,7 +101,11 @@ function FicheDuClient() {
   );
 }
 
-function PageDeLaCommande({ commande, tourne, service }: LuParLeResultat) {
+function PageDeLaCommande({
+  commande,
+  tourne,
+  service,
+}: LuParLeResultat): ReactElement {
   return (
     <>
       <Pourquoi commande={commande} tourne={tourne} />
@@ -134,7 +138,7 @@ function PageDeLaCommande({ commande, tourne, service }: LuParLeResultat) {
 function Pourquoi({
   commande,
   tourne,
-}: Pick<LuParLeResultat, "commande" | "tourne">) {
+}: Pick<LuParLeResultat, "commande" | "tourne">): ReactElement {
   return (
     <Panel variant="grey" title="Pourquoi ce résultat ?" divided>
       <Element titre="La commande">
@@ -186,7 +190,11 @@ function facons(service: readonly string[]): readonly IllustratedCard[] {
 
 // Une cible indéfinie n'est pas une décision : elle ne s'affiche ni comme un
 // « oui », ni comme un « non ».
-function MiseEnGarde({ tourne }: { tourne: Cibles["lait_tourne"] }) {
+function MiseEnGarde({
+  tourne,
+}: {
+  tourne: Cibles["lait_tourne"];
+}): ReactElement | null {
   if (tourne.isNon()) return null;
   return (
     <Element titre="Lait et citron">
@@ -202,7 +210,13 @@ function etatDuLait(tourne: Cibles["lait_tourne"]): string {
   return tourne.isOui() ? "le lait tourne" : "rien à craindre";
 }
 
-function Element({ titre, children }: { titre: string; children: ReactNode }) {
+function Element({
+  titre,
+  children,
+}: {
+  titre: string;
+  children: ReactNode;
+}): ReactElement {
   return (
     <div>
       <h3 className="fr-text--md fr-text--bold fr-mb-1v">{titre}</h3>

@@ -22,7 +22,7 @@ type OpenedPage = {
 export function usePlacement(
   { page: { id: page }, questions }: OpenedPage,
   draft: Answers,
-) {
+): { placement: Placement; remember: () => void } {
   const remembered = useRef(new Map<string, Placement>());
   const [last, setLast] = useState<{ page: string; placement: Placement }>();
   const previous =
