@@ -64,3 +64,12 @@ paths = [
   '''apps/simulateur-eligibilite/tests/simulateur/livrable\.ts$''',
   '''apps/simulateur-eligibilite/tests/simulateur/livrable-v[0-9]+(-[0-9]+)+\.ts$''',
 ]
+
+# Ce test liste des dossiers de modules. `generic-api-key` lit
+# `"front/socle/server-api",` suivi du dossier d'après comme une clé d'API et
+# sa valeur. Aucun secret ne peut vivre là : le test compare ces chemins aux
+# dossiers du dépôt. L'exception est cantonnée à cette règle, comme plus haut.
+[[allowlists]]
+description = "Chemins de modules, pris pour une clé par generic-api-key"
+targetRules = ["generic-api-key"]
+paths = ['''apps/simulateur-eligibilite/tests/docs-des-modules\.test\.ts$''']
