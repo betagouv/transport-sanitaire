@@ -1,14 +1,14 @@
 import { Module } from "../../../shared/module.vo.ts";
 
 export class DecisionEngineModule extends Module {
-  readonly title = "Le moteur de décision";
+  readonly title = "Moteur de décision";
   readonly description =
-    "Passe des réponses aux faits, puis des faits aux cibles. Un modèle déclare " +
-    "chaque fait une fois, et le catalogue le calcule à sa première lecture " +
-    "d'après les réponses validées. Un moteur de règles tire ensuite les cibles " +
-    "des faits : c'est la préconisation. Le graphe de décision dit quelles " +
-    "règles lient les faits aux cibles. Le moteur est un port, dont publicodes " +
-    "est l'adaptateur.";
+    "Passe des réponses aux faits, puis des faits aux cibles. Un modèle " +
+    "déclare chaque fait une seule fois. Le catalogue calcule un fait la " +
+    "première fois qu'on le lit. Les règles donnent ensuite les cibles. " +
+    "L'ensemble des cibles est la préconisation. Le graphe de décision montre " +
+    "quelles règles relient les faits aux cibles. Le moteur de règles est un " +
+    "port. Publicodes en est l'adaptateur.";
   readonly components = [
     {
       package: "publicodes",

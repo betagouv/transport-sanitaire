@@ -1,15 +1,14 @@
 import { Module } from "../../../shared/module.vo.ts";
 
 export class SimulationModule extends Module {
-  readonly title = "La simulation";
+  readonly title = "Simulation";
   readonly description =
-    "Porte le parcours d'une simulation, de la première page au cerfa. " +
-    "`Simulation` en est l'agrégat : un modèle, les réponses validées, la page " +
-    "ouverte et l'étape où l'on en est. Chaque transition (valider une page, " +
-    "reculer, rouvrir une réponse, verrouiller) donne une nouvelle simulation, " +
-    "aucune ne change celle d'avant. Autour de l'agrégat : la préconisation que " +
-    "des réponses établissent, ce qu'un résultat donne à lire, et l'évaluation " +
-    "d'une seed.";
+    "Porte le parcours, de la première page au cerfa. `Simulation` garde tout " +
+    "l'état : le modèle, les réponses validées, la page ouverte et l'étape en " +
+    "cours. Une action ne modifie jamais la simulation : elle en donne une " +
+    "nouvelle. Les actions sont valider une page, reculer, rouvrir une réponse " +
+    "et verrouiller. Le module établit aussi la préconisation, donne ce qu'un " +
+    "résultat lit, et évalue une seed.";
   readonly components = [];
 }
 

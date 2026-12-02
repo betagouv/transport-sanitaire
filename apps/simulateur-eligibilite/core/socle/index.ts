@@ -9,14 +9,15 @@ import { SimulationModule } from "./simulation/index.ts";
  * `generer-modules-docs` charge les index par leur chemin.
  */
 export class SocleModule extends Module {
-  readonly title = "Le socle du métier";
+  readonly title = "Socle du métier";
   readonly description =
-    "De quoi déclarer le métier d'un modèle et le faire tourner sans écran. " +
-    "`CoreModelFactory` vérifie la déclaration d'un modèle contre ses propres " +
-    "types, puis y ajoute ce qu'une question change de ce que lisent ses " +
-    "résultats. Le parcours suit toujours le même fil : des réponses sont lues " +
-    "sur le questionnaire, les faits s'en calculent, les règles en tirent les " +
-    "cibles, et le verrou fige le tout pour remplir le cerfa.";
+    "De quoi décrire le métier d'un modèle et le faire tourner sans écran. " +
+    "Un modèle déclare ses questions, ses faits et ses règles. " +
+    "`CoreModelFactory` vérifie cette déclaration. Elle repère aussi les " +
+    "questions qui ne changent plus le résultat. Le parcours suit toujours le " +
+    "même fil. On lit les réponses. On en calcule les faits. Les règles " +
+    "donnent les cibles. Le verrou fige le tout. Le cerfa se remplit avec ce " +
+    "qui est figé.";
   readonly components = [
     {
       module: QuestionnaireEngineModule,

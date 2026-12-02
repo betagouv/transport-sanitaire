@@ -1,8 +1,8 @@
 <!-- Généré depuis `index.ts` par `pnpm --filter simulateur-eligibilite generer-modules-docs` : ne pas modifier à la main. -->
 
-# Le moteur de décision
+# Moteur de décision
 
-Passe des réponses aux faits, puis des faits aux cibles. Un modèle déclare chaque fait une fois, et le catalogue le calcule à sa première lecture d'après les réponses validées. Un moteur de règles tire ensuite les cibles des faits : c'est la préconisation. Le graphe de décision dit quelles règles lient les faits aux cibles. Le moteur est un port, dont publicodes est l'adaptateur.
+Passe des réponses aux faits, puis des faits aux cibles. Un modèle déclare chaque fait une seule fois. Le catalogue calcule un fait la première fois qu'on le lit. Les règles donnent ensuite les cibles. L'ensemble des cibles est la préconisation. Le graphe de décision montre quelles règles relient les faits aux cibles. Le moteur de règles est un port. Publicodes en est l'adaptateur.
 
 ## Schéma
 
@@ -10,7 +10,7 @@ Une flèche pleine dit ce qu'un composant fait pour le module. Une flèche en po
 
 ```mermaid
 graph TD
-  module["Le moteur de décision"]
+  module["Moteur de décision"]
   paquet_publicodes(["publicodes (paquet npm)"])
   module -- "évalue les règles" --> paquet_publicodes
 ```
