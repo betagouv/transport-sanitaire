@@ -3,7 +3,7 @@
 // L'app tourne dans une iframe du CMS, qui propose à son lecteur le clair, le
 // sombre ou celui du système. L'iframe ne lit pas ce choix : le CMS le lui
 // transmet par `postMessage`, à la demande puis à chaque changement. Son script
-// est `../analytics/cms.js`. Hors iframe, ou sans réponse, le simulateur reste
+// est `../analytics/envoi/cms.js`. Hors iframe, ou sans réponse, le simulateur reste
 // clair : un cadre sombre au milieu d'une page claire est pire qu'un cadre
 // clair partout.
 

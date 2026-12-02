@@ -2,28 +2,31 @@
 // de l'écran, branché sur l'audience et le journal que le conteneur du
 // navigateur choisit.
 
-import { AnswerAQuestion } from "./answer-a-question.usecase";
-import type { Audience } from "./audience.port";
-import { CloseASimulation } from "./close-a-simulation.usecase";
-import { CompleteAQuestionnaire } from "./complete-a-questionnaire.usecase";
-import { CorrectAnAnswer } from "./correct-an-answer.usecase";
-import { DeliverADownload } from "./deliver-a-download.usecase";
-import { DisplayADocument } from "./display-a-document.usecase";
-import { DisplayAResult } from "./display-a-result.usecase";
-import { FailADocument } from "./fail-a-document.usecase";
-import type { Journal } from "./journal.port";
-import { LaunchADocument } from "./launch-a-document.usecase";
-import { LeaveAQuestionnaire } from "./leave-a-questionnaire.usecase";
-import { OpenAPage } from "./open-a-page.usecase";
-import { OpenAResultScreen } from "./open-a-result-screen.usecase";
-import { PassAStep } from "./pass-a-step.usecase";
-import { PressAButton } from "./press-a-button.usecase";
-import { ReachAnAldResult } from "./reach-an-ald-result.usecase";
-import { RevealQuestions } from "./reveal-questions.usecase";
-import { SelectAnIntent } from "./select-an-intent.usecase";
-import { StartAQuestionnaire } from "./start-a-questionnaire.usecase";
-import { type Build, StartASimulation } from "./start-a-simulation.usecase";
-import { WithdrawADocument } from "./withdraw-a-document.usecase";
+import { OpenAResultScreen } from "./boutons/open-a-result-screen.usecase";
+import { PressAButton } from "./boutons/press-a-button.usecase";
+import { DeliverADownload } from "./document/deliver-a-download.usecase";
+import { DisplayADocument } from "./document/display-a-document.usecase";
+import { FailADocument } from "./document/fail-a-document.usecase";
+import { LaunchADocument } from "./document/launch-a-document.usecase";
+import { WithdrawADocument } from "./document/withdraw-a-document.usecase";
+import type { Audience } from "./envoi/audience.port";
+import type { Journal } from "./envoi/journal.port";
+import { AnswerAQuestion } from "./questionnaire/answer-a-question.usecase";
+import { CompleteAQuestionnaire } from "./questionnaire/complete-a-questionnaire.usecase";
+import { CorrectAnAnswer } from "./questionnaire/correct-an-answer.usecase";
+import { LeaveAQuestionnaire } from "./questionnaire/leave-a-questionnaire.usecase";
+import { OpenAPage } from "./questionnaire/open-a-page.usecase";
+import { PassAStep } from "./questionnaire/pass-a-step.usecase";
+import { RevealQuestions } from "./questionnaire/reveal-questions.usecase";
+import { StartAQuestionnaire } from "./questionnaire/start-a-questionnaire.usecase";
+import { DisplayAResult } from "./resultat/display-a-result.usecase";
+import { ReachAnAldResult } from "./resultat/reach-an-ald-result.usecase";
+import { CloseASimulation } from "./simulation/close-a-simulation.usecase";
+import { SelectAnIntent } from "./simulation/select-an-intent.usecase";
+import {
+  type Build,
+  StartASimulation,
+} from "./simulation/start-a-simulation.usecase";
 
 /** Un use case par geste de l'écran, qui parle à l'audience, au journal, ou aux deux. */
 export type AnalyticsUseCases = ReturnType<typeof analyticsUseCases>;

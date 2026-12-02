@@ -3,7 +3,7 @@
 // même affichage que sa question.
 
 import { describe, expect, it } from "vitest";
-import { journalDeTest } from "../../socle/analytics/journal-de-test";
+import { journalDeTest } from "../../socle/analytics/envoi/journal-de-test";
 import { afficherLaPage, cocher, page, suivant } from "./formulaire-du-modele";
 import { BRANCARD, CONSULTATION } from "./p2/reponses-des-contextes";
 

@@ -185,7 +185,7 @@ tests/, navigateur/      les tests rangés comme les sources, et les parcours en
                          navigateur réel
 ```
 
-Le script `front/socle/analytics/cms.js` s'exécute sur les pages du CMS, pas dans l'app :
+Le script `front/socle/analytics/envoi/cms.js` s'exécute sur les pages du CMS, pas dans l'app :
 il n'importe rien et personne ne l'importe.
 
 ## Les deux modèles
@@ -291,7 +291,7 @@ nouvelle page. Tout se règle dans l'administration du CMS :
    l'opt-out et l'API.
 2. **Installer le script.** Dans Paramètres → Scripts personnalisés → « Scripts dans la
    section `<body>` », coller le contenu de
-   [`front/socle/analytics/cms.js`](front/socle/analytics/cms.js) entre
+   [`front/socle/analytics/envoi/cms.js`](front/socle/analytics/envoi/cms.js) entre
    `<script type="module">` et `</script>`, après avoir remplacé `ORIGINE_SIMULATEUR` par
    l'origine réelle du simulateur (`https://domaine`, sans chemin ni barre finale). Il
    porte l'opt-out, transmet le thème de la page et remonte la page au haut de l'iframe
