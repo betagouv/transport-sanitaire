@@ -18,7 +18,7 @@ const P0 = {
         .possibleAnswers({
           "1_VERIFIER": "Vérifier une éligibilité",
           "2_VERIFIER_ET_PRESCRIRE":
-            "Vérifier et prescrire si la situation le permet",
+            "Vérifier une éligibilité et prescrire si la situation le permet",
         })
         .boldLabels()
         .possibleAnswer("1_VERIFIER", (possibleAnswer) =>
