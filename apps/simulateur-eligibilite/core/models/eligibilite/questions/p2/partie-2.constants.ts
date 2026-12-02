@@ -29,6 +29,7 @@ import { Q2_8_6, Q2_8_6_A, Q2_8_6_B } from "./questions/q2-8-6.question.ts";
 import { Q2_8_DUREE_48H } from "./questions/q2-8-duree-48h.question.ts";
 import { Q2_10, Q2_10_A, Q2_10_B } from "./questions/q2-10.question.ts";
 import { Q2_13_DEPART, Q2_13_SENS } from "./questions/q2-13.question.ts";
+import { Q2_13_ADMISSION_HAD } from "./questions/q2-13-admission-had.question.ts";
 import {
   Q2_14_ELOIGNEMENT,
   Q2_14_MOTIF,
@@ -62,7 +63,8 @@ export const P2 = {
         Q2_3_1_FINALITE,
         Q2_3_4,
       ),
-      page("P2/transfert", Q2_5),
+      // Le départ d'une admission en HAD précède Q2.5, qu'il écarte.
+      page("P2/transfert", Q2_13_ADMISSION_HAD, Q2_5),
       // Les exceptions suivent la permission : celle d'un adulte autorisée
       // les pose aussi.
       page("P2/permission", Q2_7, Q2_7_A),

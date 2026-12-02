@@ -4,7 +4,7 @@
 // Une entrée simple (Q2.13), la sortie vers la prison ou la permission
 // l'écartent. Sinon, la réponse possible 3 de Q2.6 le dit. Un transfert entre
 // établissements (Q2.5) attend Q2.6 ; un autre déplacement ni une HAD n'en sont
-// un. Le séjour proposé et écarté le met à « non ».
+// un, ni l'admission en HAD que Q2.13.admission_had établit, sans Q2.5. Le séjour proposé et écarté le met à « non ».
 //
 // Il suit `CONTRAT_REPONSES_FAITS.json`.
 
@@ -32,6 +32,10 @@ export const centre15Interetablissements = unFait(
       given.question("Q2.5").answer().is("1_TRANSFERT").not(),
     ),
     "Une Hospitalisation à Domicile n'est pas un transfert entre établissements.",
+  )
+  .nonSi(
+    given.question("Q2.13.admission_had").answer().is("1_OUI"),
+    "Un retour au domicile pour une admission en HAD n'est pas un transfert entre établissements.",
   )
   .inconnuSi(
     given.question("Q2.5").answer().is("1_TRANSFERT"),
