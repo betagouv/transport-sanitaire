@@ -9,11 +9,18 @@
 // leurs ports.
 
 import type { AnalyticsEvent } from "../../shared/analytics/analytics-event.types.ts";
-import type { Journal, QuarantineReason } from "./journal.port.ts";
+import type {
+  Journal,
+  NotInTheJournal,
+  QuarantineReason,
+} from "./journal.port.ts";
 import { type Build, JournalEntry } from "./journal-entry.entity.ts";
 import type { KnownRattachements } from "./known-rattachements.port.ts";
 
 export type Collected = "added" | "duplicate" | "collision" | "quarantined";
+
+/** L'événement ne mesure aucun document. */
+type NotAMeasure = undefined;
 
 /** L'événement n'a pas de rattachement, ou le référentiel le connaît. */
 type InTheReferentiel = undefined;
@@ -79,7 +86,11 @@ export class CollectAnEvent {
   }
 
   // La mesure déjà reçue du document que cet événement mesure.
-  #measureOfItsDocument({ type, simulation_id, document_id }: AnalyticsEvent) {
+  #measureOfItsDocument({
+    type,
+    simulation_id,
+    document_id,
+  }: AnalyticsEvent): Promise<JournalEntry | NotInTheJournal> | NotAMeasure {
     if (type !== "document_typography_measured" || !document_id)
       return undefined;
     return this.#journal.findMeasurement(simulation_id, document_id);

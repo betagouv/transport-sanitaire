@@ -64,7 +64,7 @@ export class JournalController {
 // Un renvoi est un succès : le navigateur n'a pas à le savoir. Une collision,
 // ou un événement hors du référentiel, est une erreur du client, qu'il ne
 // réessaie pas.
-function respond(res: Response, collected: Collected) {
+function respond(res: Response, collected: Collected): void {
   if (collected === "quarantined") {
     console.warn("[simulateur] journal : rattachement hors du référentiel");
     res.status(422).json({ error: "rattachement hors du référentiel" });

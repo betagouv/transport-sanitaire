@@ -31,7 +31,9 @@ export function rattachementRoutes(referentiel: Referentiel): Router {
 // « Autre », ou l'établissement saisi et son service. Donne leurs ids, que le
 // front range pour le parcours. Il attend la réponse avant d'ouvrir le
 // simulateur, et entre sans ids si elle échoue.
-function rattacher(referentiel: Referentiel) {
+function rattacher(
+  referentiel: Referentiel,
+): (req: Request, res: Response) => Promise<void> {
   return async (req: Request, res: Response) => {
     const saisie = (req.body ?? {}) as RattachementSaisi;
     const refus = refusDe(saisie);
@@ -61,7 +63,9 @@ function refusDe(saisie: RattachementSaisi): string | Recevable {
 }
 
 // Les services d'un établissement : l'établissement est obligatoire en query.
-function servicesDe(referentiel: Referentiel) {
+function servicesDe(
+  referentiel: Referentiel,
+): (req: Request, res: Response) => Promise<void> {
   return async (req: Request, res: Response) => {
     const etabId = String(req.query.etabId ?? "");
     if (!etabId) {
@@ -73,7 +77,9 @@ function servicesDe(referentiel: Referentiel) {
 }
 
 // Enrobe un handler async pour router les rejets vers une réponse d'erreur.
-function handle(handler: (req: Request, res: Response) => Promise<void>) {
+function handle(
+  handler: (req: Request, res: Response) => Promise<void>,
+): (req: Request, res: Response) => void {
   return (req: Request, res: Response) => {
     handler(req, res).catch((err: unknown) => {
       console.error("[simulateur] erreur référentiel:", err);

@@ -54,7 +54,7 @@ export function creerApp(
 // L'app est embarquée en iframe dans le CMS. Pour les moteurs de recherche, la
 // page de référence est celle du CMS. L'en-tête est posé sur toutes les réponses
 // et doublé d'un robots.txt, sans dépendre du build front.
-function interdireIndexation(app: Express) {
+function interdireIndexation(app: Express): void {
   app.use((_req, res, next) => {
     res.setHeader("X-Robots-Tag", "noindex, nofollow");
     next();

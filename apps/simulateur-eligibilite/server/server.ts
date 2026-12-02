@@ -36,11 +36,11 @@ function configurationOuArret(): Configuration {
 // pleine. Un échec se dit dans les journaux du serveur sans l'arrêter : l'heure
 // restera sans signe de vie, et ressortira indisponible.
 function chaqueHeure(action: () => Promise<void>): void {
-  const lancer = () =>
+  const lancer = (): Promise<void> =>
     action().catch((err: unknown) => {
       console.error("[simulateur] signe de vie non écrit:", err);
     });
-  const prochaineHeure = () => {
+  const prochaineHeure = (): void => {
     const ms = HEURE - (Date.now() % HEURE);
     setTimeout(() => {
       lancer();
