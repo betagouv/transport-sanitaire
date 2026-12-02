@@ -27,9 +27,11 @@ describe("la nature d'un autre lieu (DOC-LIEUX-TROIS-CATEGORIES-20261105)", () =
     expect(ids("P3/depart", autreLieu)).toEqual([
       "Q3.2.categorie",
       "Q3.2.precision",
-      "Q3.2.nom",
       "Q3.2.adresse",
     ]);
+    expect(
+      ids("P3/depart", { ...autreLieu, "Q3.2.precision": "Foyer" }),
+    ).toEqual(["Q3.2.categorie", "Q3.2.precision", "Q3.2.nom", "Q3.2.adresse"]);
     expect(posee("P3/depart", "Q3.2.precision", autreLieu)).toMatchObject({
       label: "Nature du lieu",
       hint: "Par exemple : hôtel, hébergement chez un proche ou autre lieu.",
@@ -44,7 +46,6 @@ describe("la nature d'un autre lieu (DOC-LIEUX-TROIS-CATEGORIES-20261105)", () =
     };
     expect(ids("P3/depart", entree)).toEqual([
       "Q3.2.precision",
-      "Q3.2.nom",
       "Q3.2.adresse",
     ]);
   });
@@ -74,11 +75,16 @@ describe("la nature d'un autre lieu (DOC-LIEUX-TROIS-CATEGORIES-20261105)", () =
     expect(sur(autreLieu)).toEqual([
       "Q3.2.categorie",
       "Q3.2.nature",
-      "Q3.2.nom",
       "Q3.2.adresse",
     ]);
     const autre = { ...autreLieu, "Q3.2.nature": "2_AUTRE" } as Reponses;
-    expect(sur(autre)).toContain("Q3.2.precision");
+    expect(sur(autre)).toEqual([
+      "Q3.2.categorie",
+      "Q3.2.nature",
+      "Q3.2.precision",
+      "Q3.2.nom",
+      "Q3.2.adresse",
+    ]);
     const precision = posees("P3/depart", autre, DAP).find(
       ({ id }) => id === "Q3.2.precision",
     );
@@ -94,6 +100,53 @@ describe("la nature d'un autre lieu (DOC-LIEUX-TROIS-CATEGORIES-20261105)", () =
     expect(posees("P3/depart", htnm, DAP).map(({ id }) => id)).not.toContain(
       "Q3.2.precision",
     );
+  });
+});
+
+describe("le nom d'un autre lieu attend sa nature (02 § Affichage progressif du nom du lieu)", () => {
+  const depart: Reponses = { ...ALLER, "Q3.2.categorie": "3_AUTRE_LIEU" };
+  const arrivee: Reponses = { ...ALLER, "Q3.3.categorie": "3_AUTRE_LIEU" };
+
+  it("sans nature, ni le départ ni l'arrivée ne demandent le nom", () => {
+    expect(ids("P3/depart", depart)).not.toContain("Q3.2.nom");
+    expect(ids("P3/arrivee", arrivee)).not.toContain("Q3.3.nom");
+    expect(
+      posees("P3/arrivee", arrivee, DAP).map(({ id }) => id),
+    ).not.toContain("Q3.3.nom");
+  });
+
+  it("la nature saisie le révèle, facultatif", () => {
+    const saisie: Reponses = { ...arrivee, "Q3.3.precision": "Foyer" };
+    expect(posee("P3/arrivee", "Q3.3.nom", saisie)).toMatchObject({
+      label: "Nom du lieu",
+      optional: true,
+    });
+  });
+
+  it("sur une DAP, « Autre nature à préciser » le révèle avant la précision, facultatif", () => {
+    const autre = { ...arrivee, "Q3.3.nature": "2_AUTRE" } as Reponses;
+    const nom = posees("P3/arrivee", autre, DAP).find(
+      ({ id }) => id === "Q3.3.nom",
+    );
+    expect(nom).toMatchObject({ label: "Nom du lieu", optional: true });
+  });
+
+  it("la nature retirée efface le nom saisi : il ne revient pas", () => {
+    const pages = model.complement.pages;
+    const page = pages.find(({ id }) => id === "P3/depart");
+    if (!page) throw new Error("P3/depart n'existe pas");
+    const saisi: Reponses = {
+      "Q3.2.categorie": "3_AUTRE_LIEU",
+      "Q3.2.precision": "Foyer",
+      "Q3.2.nom": "Foyer des Lilas",
+      "Q3.2.adresse": ADRESSE,
+    };
+    const lu = new Questionnaire(pages).readWith(ALLER, PMT);
+
+    const sansNature = lu.answerOn(page, saisi, "Q3.2.precision", undefined);
+
+    expect(sansNature).not.toHaveProperty(["Q3.2.nom"]);
+    expect(sansNature).toMatchObject({ "Q3.2.adresse": ADRESSE });
   });
 });
 
