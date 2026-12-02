@@ -333,7 +333,7 @@ jugement : *aucune garde*.
 > Une cible dont la valeur est une phrase d'affichage ferait dépendre les
 > rapports du phrasé du modèle.
 
-`EventName` (`front/socle/analytics/audience-event.entity.ts`) liste les noms.
+`EventName` (`front/socle/analytics/envoi/audience-event.entity.ts`) liste les noms.
 L'appelant choisit l'entrée, le module n'interprète aucune donnée métier.
 
 ```ts

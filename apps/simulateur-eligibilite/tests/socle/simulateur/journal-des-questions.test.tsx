@@ -8,7 +8,7 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { AnalyticsEvent } from "../../../shared/analytics/analytics-event.types";
-import { journalDeTest } from "../analytics/journal-de-test";
+import { journalDeTest } from "../analytics/envoi/journal-de-test";
 import {
   ACCOMPAGNEMENTS,
   allerAuResultat,

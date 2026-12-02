@@ -7,7 +7,7 @@
 
 import { createContext, type RefObject, useContext } from "react";
 import type { AnalyticsUseCases } from "./container";
-import type { Journey } from "./journey.entity";
+import type { Journey } from "./simulation/journey.entity";
 
 /** Absents : rien ne part. */
 type NotGiven = null;
