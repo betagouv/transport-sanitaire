@@ -43,6 +43,7 @@ le cycle des deux moteurs du socle a été cassé pour cela (PR #580). Un README
 ne se corrige jamais à la main. Les index se chargent par Vite, parce que ceux
 de l'écran réexportent des composants React. Aucun code de l'app ne lit ces
 classes : le build les retire du bundle. Une classe sans module parent porte
-`@public`, pour que knip ne la compte pas comme un export mort. `core/socle` est migré en premier ; les autres modules attendent dans la
-liste `EN_ATTENTE` du test, qui ne fait que rétrécir. `server/` n'a pas
+`@public`, pour que knip ne la compte pas comme un export mort. Tous les
+modules de `core/` et de `front/` ont leur classe : un `index.ts` sans elle fait
+échouer le test. `server/` n'a pas
 d'`index.ts`, donc pas de module.

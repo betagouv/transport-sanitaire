@@ -1,11 +1,26 @@
-// Le modèle de démonstration : un questionnaire sans rapport avec le transport
-// sanitaire, où chaque capacité du socle se voit à l'écran. Son métier est dans
-// `core/models/fake/`. `main.tsx` le passe au socle.
-
-import { model as core } from "../../../core/models/fake";
-import { ModelFactory } from "../../socle";
+import { model as core, FakeModule } from "../../../core/models/fake";
+import { SocleModule } from "../../../core/socle";
+import { Module } from "../../../shared/module.vo";
+import { ModelFactory, ScreenSocleModule } from "../../socle";
 import { pageDeR2 } from "./r2";
 import { R3 } from "./r3";
+
+/**
+ * @public Aucun fichier ne l'importe : il n'a pas de module parent, et
+ * `generer-modules-docs` charge les index par leur chemin.
+ */
+export class FakeScreenModule extends Module {
+  readonly title = "Écran du modèle de démonstration";
+  readonly description =
+    "Ce que le modèle de démonstration montre : son résultat et son bon de " +
+    "commande. Chaque capacité du socle de l'écran s'y voit.";
+  readonly components = [{ package: "react", role: "affiche ses résultats" }];
+  readonly uses = [
+    { module: FakeModule, to: "lit ce que disent R2 et R3" },
+    { module: SocleModule, to: "lit les valeurs des cibles" },
+    { module: ScreenSocleModule, to: "compose ses résultats et son cerfa" },
+  ];
+}
 
 export const model = ModelFactory.define({
   core,

@@ -1,16 +1,35 @@
-// Le modèle de l'éditeur : son métier (`core/models/eligibilite/`, qui dit ce
-// que lisent ses deux résultats, le document et le besoin du prescripteur),
-// puis ce qui les montre, R2 et R3, l'invitation à donner son avis,
-// l'indicateur de parcours ALD et les codes que R2 donne au journal.
-
-import { model as core } from "../../../core/models/eligibilite";
+import {
+  model as core,
+  EligibiliteModule,
+} from "../../../core/models/eligibilite";
 import VERSION from "../../../core/models/eligibilite/rules/VERSION?raw";
-import { ModelFactory } from "../../socle";
+import { SocleModule } from "../../../core/socle";
+import { Module } from "../../../shared/module.vo";
+import { ModelFactory, ScreenSocleModule } from "../../socle";
 import { AVIS } from "./avis";
 import { CODES_DU_RESULTAT } from "./codes-du-resultat";
 import { INDICATEUR_ALD } from "./indicateur-ald";
 import { pageDeR2 } from "./r2/r2";
 import { R3 } from "./r3/r3";
+
+/**
+ * @public Aucun fichier ne l'importe : il n'a pas de module parent, et
+ * `generer-modules-docs` charge les index par leur chemin.
+ */
+export class EligibiliteScreenModule extends Module {
+  readonly title = "Écran du modèle de l'éditeur";
+  readonly description =
+    "Ce que le modèle de l'éditeur montre. Le métier dit ce qu'il y a à " +
+    "lire. Ce module l'affiche : le résultat R2, les documents de R3, " +
+    "l'invitation à donner son avis et l'indicateur de parcours ALD. Il " +
+    "donne aussi les codes de R2 au journal.";
+  readonly components = [];
+  readonly uses = [
+    { module: EligibiliteModule, to: "lit ce que disent R2 et R3" },
+    { module: SocleModule, to: "lit les cibles" },
+    { module: ScreenSocleModule, to: "compose ses résultats et son cerfa" },
+  ];
+}
 
 export const model = ModelFactory.define({
   core,

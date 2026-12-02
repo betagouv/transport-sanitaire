@@ -1,5 +1,12 @@
-// Ce que le thème promet au reste de l'écran : suivre celui de la page qui
-// embarque l'app, et le poser sur le DSFR.
+import { Module } from "../../../shared/module.vo";
+
+export class ThemeModule extends Module {
+  readonly title = "Thème";
+  readonly description =
+    "Suit le thème de la page qui embarque l'app, et le pose sur le DSFR.";
+  readonly components = [];
+  readonly uses = [];
+}
 
 export { ApplyThemeService } from "./apply-theme.service";
 export { HostThemeService } from "./host-theme.service";

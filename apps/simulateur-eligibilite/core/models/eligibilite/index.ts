@@ -1,12 +1,13 @@
-// Le métier du modèle de l'éditeur, dont `rules/VERSION` porte le numéro : ses
-// questions, sa préconisation, ses seeds, et ce que disent ses deux résultats,
-// R2 et R3 (`r2/`, `r3/`), avec le besoin du prescripteur. Leur rendu est dans
-// `front/models/eligibilite/`.
-
-import { CoreModelFactory, type DecisionGraphData } from "../../socle/index.ts";
+import { Module } from "../../../shared/module.vo.ts";
+import {
+  CoreModelFactory,
+  type DecisionGraphData,
+  SocleModule,
+} from "../../socle/index.ts";
 import { BESOIN } from "./besoin.ts";
 import { decisionEngine } from "./cibles/evaluation.ts";
 import type { Cibles } from "./cibles/noms.constants.ts";
+import { EligibiliteFaitsModule } from "./faits/index.ts";
 import type { Faits } from "./faits/noms.constants.ts";
 import { FaitsDesReponses } from "./faits/preconisation.service.ts";
 import { COMPLEMENT } from "./questions/p3/partie-3.constants.ts";
@@ -14,9 +15,31 @@ import { PARTS } from "./questions/questionnaire.constants.ts";
 import type { Questions } from "./questions/reponses.types.ts";
 import { type Lecture, R2 } from "./r2/r2.service.ts";
 import type { ResultatR2 } from "./r2/r2.types.ts";
+import { CeQueLitUnBlocFactory } from "./r2/textes/ce-que-lit-un-bloc.factory.ts";
 import { R3 } from "./r3/r3.service.ts";
 import type { DtosDesDocuments } from "./r3/r3.types.ts";
 import graphe from "./rules/regles.graphe.json" with { type: "json" };
+
+export class EligibiliteModule extends Module {
+  readonly title = "Modèle de l'éditeur";
+  readonly description =
+    "Le métier du modèle que livre l'éditeur. `rules/VERSION` porte son " +
+    "numéro. Il déclare ses questions, ses faits et ses règles. Les " +
+    "réponses donnent les faits. Les règles donnent les cibles. R2 dit le " +
+    "résultat au prescripteur. R3 dit ce que portent les documents. Le " +
+    "module ne montre rien : il dit ce qu'il y a à lire.";
+  readonly components = [
+    { module: EligibiliteFaitsModule, role: "établit les faits du modèle" },
+  ];
+  readonly uses = [
+    { module: SocleModule, to: "déclare un modèle et ses questions" },
+    {
+      from: CeQueLitUnBlocFactory,
+      module: EligibiliteFaitsModule,
+      to: "type les faits qu'un bloc de R2 lit",
+    },
+  ];
+}
 
 const GRAPHE = graphe as DecisionGraphData;
 
