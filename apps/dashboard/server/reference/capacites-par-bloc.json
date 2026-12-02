@@ -1,0 +1,1199 @@
+[
+  {
+    "block_id": "S01",
+    "page": "simulations",
+    "kind": "kpi",
+    "metric_ids": [
+      "S01"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "S02",
+    "page": "simulations",
+    "kind": "kpi",
+    "metric_ids": [
+      "S02"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "S03",
+    "page": "simulations",
+    "kind": "kpi",
+    "metric_ids": [
+      "S03"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "S04",
+    "page": "simulations",
+    "kind": "kpi",
+    "metric_ids": [
+      "S04"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "S05",
+    "page": "simulations",
+    "kind": "kpi",
+    "metric_ids": [
+      "S05"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "S06",
+    "page": "simulations",
+    "kind": "kpi",
+    "metric_ids": [
+      "S06"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "S07",
+    "page": "simulations",
+    "kind": "kpi",
+    "metric_ids": [
+      "S07"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "S_TIME",
+    "page": "simulations",
+    "kind": "series",
+    "metric_ids": [
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05",
+      "S06",
+      "S07"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [
+      "day",
+      "week",
+      "month",
+      "quarter"
+    ],
+    "measures": [
+      "count",
+      "percent"
+    ],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "ID01",
+    "page": "issues_documents",
+    "kind": "kpi",
+    "metric_ids": [
+      "ID01"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "ID02",
+    "page": "issues_documents",
+    "kind": "kpi",
+    "metric_ids": [
+      "ID02"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "ID03",
+    "page": "issues_documents",
+    "kind": "kpi",
+    "metric_ids": [
+      "ID03"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "ID04",
+    "page": "issues_documents",
+    "kind": "kpi",
+    "metric_ids": [
+      "ID04"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "ID05",
+    "page": "issues_documents",
+    "kind": "stack",
+    "metric_ids": [
+      "ID05"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "ID06",
+    "page": "issues_documents",
+    "kind": "stack",
+    "metric_ids": [
+      "ID06"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "ID07",
+    "page": "issues_documents",
+    "kind": "table",
+    "metric_ids": [
+      "ID07"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [
+      "issue_ids",
+      "reason_ids"
+    ],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "ID08",
+    "page": "issues_documents",
+    "kind": "series",
+    "metric_ids": [
+      "presented_reason",
+      "ID09",
+      "ID10",
+      "ID11"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [
+      "issue_ids",
+      "reason_ids"
+    ],
+    "grains": [
+      "day",
+      "week",
+      "month",
+      "quarter"
+    ],
+    "measures": [
+      "count",
+      "percent"
+    ],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "V01",
+    "page": "vehicles",
+    "kind": "kpi",
+    "metric_ids": [
+      "V01"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "V02",
+    "page": "vehicles",
+    "kind": "kpi",
+    "metric_ids": [
+      "V02"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "V03",
+    "page": "vehicles",
+    "kind": "kpi",
+    "metric_ids": [
+      "V03"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "V04",
+    "page": "vehicles",
+    "kind": "kpi",
+    "metric_ids": [
+      "V04"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "V05",
+    "page": "vehicles",
+    "kind": "kpi",
+    "metric_ids": [
+      "V05"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "V06",
+    "page": "vehicles",
+    "kind": "kpi",
+    "metric_ids": [
+      "V06"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "V07",
+    "page": "vehicles",
+    "kind": "stack",
+    "metric_ids": [
+      "V07"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "V08",
+    "page": "vehicles",
+    "kind": "table",
+    "metric_ids": [
+      "V08"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [
+      "issue_ids"
+    ],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "V09",
+    "page": "vehicles",
+    "kind": "table",
+    "metric_ids": [
+      "V09"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [
+      "document_ids"
+    ],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "V10",
+    "page": "vehicles",
+    "kind": "series",
+    "metric_ids": [
+      "transport_share"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [
+      "transport_source"
+    ],
+    "grains": [
+      "day",
+      "week",
+      "month",
+      "quarter"
+    ],
+    "measures": [
+      "count",
+      "percent"
+    ],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "A01",
+    "page": "establishments",
+    "kind": "kpi",
+    "metric_ids": [
+      "A01"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p0"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "A02",
+    "page": "establishments",
+    "kind": "kpi",
+    "metric_ids": [
+      "A02"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p0"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "A03",
+    "page": "establishments",
+    "kind": "kpi",
+    "metric_ids": [
+      "A03"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p0"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "A04",
+    "page": "establishments",
+    "kind": "kpi",
+    "metric_ids": [
+      "A04"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p0"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "A05",
+    "page": "establishments",
+    "kind": "kpi",
+    "metric_ids": [
+      "A05"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p0"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "A06",
+    "page": "establishments",
+    "kind": "kpi",
+    "metric_ids": [
+      "A06"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p0"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "A07",
+    "page": "establishments",
+    "kind": "kpi",
+    "metric_ids": [
+      "A07"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p0"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "A08",
+    "page": "establishments",
+    "kind": "table",
+    "metric_ids": [
+      "A08"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [
+      "group_by_service"
+    ],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p0"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "A09",
+    "page": "establishments",
+    "kind": "table",
+    "metric_ids": [
+      "A09"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [
+      "group_by_service",
+      "intention"
+    ],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p0"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "A10",
+    "page": "establishments",
+    "kind": "retention",
+    "metric_ids": [
+      "A10"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [
+      "retention_action"
+    ],
+    "grains": [
+      "day",
+      "week",
+      "month",
+      "quarter"
+    ],
+    "measures": [
+      "count",
+      "percent"
+    ],
+    "time_bases": [
+      "first_action_cohort"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "A11",
+    "page": "establishments",
+    "kind": "table",
+    "metric_ids": [
+      "A11"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [
+      "group_by_service"
+    ],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p0"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "A12",
+    "page": "establishments",
+    "kind": "series",
+    "metric_ids": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "A06",
+      "A07",
+      "A13",
+      "establishments_over_threshold_r2",
+      "establishments_over_threshold_r3"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [
+      "threshold"
+    ],
+    "grains": [
+      "day",
+      "week",
+      "month",
+      "quarter"
+    ],
+    "measures": [
+      "count",
+      "percent",
+      "per_establishment"
+    ],
+    "time_bases": [
+      "cohort_p0"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "A13",
+    "page": "establishments",
+    "kind": "kpi",
+    "metric_ids": [
+      "A13"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p0"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "A14",
+    "page": "establishments",
+    "kind": "donut",
+    "metric_ids": [
+      "A14"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p0"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "A15",
+    "page": "establishments",
+    "kind": "donut",
+    "metric_ids": [
+      "A15"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p0"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "A16",
+    "page": "establishments",
+    "kind": "table",
+    "metric_ids": [
+      "A16"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [
+      "group_by_service"
+    ],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p0"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "K01",
+    "page": "product_kpis",
+    "kind": "kpi",
+    "metric_ids": [
+      "K01"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "K02",
+    "page": "product_kpis",
+    "kind": "kpi",
+    "metric_ids": [
+      "K02"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "K03",
+    "page": "product_kpis",
+    "kind": "kpi",
+    "metric_ids": [
+      "K03"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "K04",
+    "page": "product_kpis",
+    "kind": "kpi",
+    "metric_ids": [
+      "K04"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "K05",
+    "page": "product_kpis",
+    "kind": "kpi",
+    "metric_ids": [
+      "K05"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "K06",
+    "page": "product_kpis",
+    "kind": "kpi",
+    "metric_ids": [
+      "K06"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "K07",
+    "page": "product_kpis",
+    "kind": "kpi",
+    "metric_ids": [
+      "K07"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "K08",
+    "page": "product_kpis",
+    "kind": "donut",
+    "metric_ids": [
+      "K08"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "K09",
+    "page": "product_kpis",
+    "kind": "table",
+    "metric_ids": [
+      "K09"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "K10",
+    "page": "product_kpis",
+    "kind": "stack",
+    "metric_ids": [
+      "K10"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [
+      "document_ids"
+    ],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "K11",
+    "page": "product_kpis",
+    "kind": "table",
+    "metric_ids": [
+      "K11"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [
+      "font_size_class",
+      "document_ids"
+    ],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "K12",
+    "page": "product_kpis",
+    "kind": "series",
+    "metric_ids": [
+      "K01",
+      "K02",
+      "K03",
+      "K04",
+      "K05",
+      "K06",
+      "K07"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [
+      "day",
+      "week",
+      "month",
+      "quarter"
+    ],
+    "measures": [
+      "count",
+      "percent",
+      "seconds"
+    ],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "P01",
+    "page": "product_paths",
+    "kind": "kpi",
+    "metric_ids": [
+      "P01"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p0"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "P02",
+    "page": "product_paths",
+    "kind": "kpi",
+    "metric_ids": [
+      "P02"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "P03",
+    "page": "product_paths",
+    "kind": "kpi",
+    "metric_ids": [
+      "P03"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "P04",
+    "page": "product_paths",
+    "kind": "kpi",
+    "metric_ids": [
+      "P04"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "P05",
+    "page": "product_paths",
+    "kind": "kpi",
+    "metric_ids": [
+      "P05"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "P06",
+    "page": "product_paths",
+    "kind": "kpi",
+    "metric_ids": [
+      "P06"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "P07",
+    "page": "product_paths",
+    "kind": "funnel",
+    "metric_ids": [
+      "P07"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [
+      "start_stage_id"
+    ],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p0"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "P08",
+    "page": "product_paths",
+    "kind": "funnel",
+    "metric_ids": [
+      "P08"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [
+      "start_stage_id"
+    ],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "P09",
+    "page": "product_paths",
+    "kind": "table",
+    "metric_ids": [
+      "P09"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [
+      "top",
+      "phase"
+    ],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p0"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "P10",
+    "page": "product_paths",
+    "kind": "series",
+    "metric_ids": [
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [
+      "day",
+      "week",
+      "month",
+      "quarter"
+    ],
+    "measures": [
+      "count",
+      "percent"
+    ],
+    "time_bases": [
+      "cohort_p0",
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "ID09",
+    "page": "issues_documents",
+    "kind": "kpi",
+    "metric_ids": [
+      "ID09"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "ID10",
+    "page": "issues_documents",
+    "kind": "kpi",
+    "metric_ids": [
+      "ID10"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
+    "block_id": "ID11",
+    "page": "issues_documents",
+    "kind": "kpi",
+    "metric_ids": [
+      "ID11"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  }
+]
