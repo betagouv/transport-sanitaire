@@ -92,7 +92,14 @@ const SCENARIOS: readonly [id: string, faits: Changements, attendu: Attendu][] =
       { ...BRANCARD, fait_exclusion_transport_prouvee: true },
       NON_ELIGIBLE,
     ],
-    ["B17", { fait_convocation: undefined }, CAISSE],
+    [
+      "B17",
+      {
+        fait_convocation: undefined,
+        fait_convocation_condition_inverifiable: true,
+      },
+      CAISSE,
+    ],
     ["B18", { ...TRANSFERT, fait_centre15_interetablissements: true }, CAISSE],
     ["B19", ALD_NON_EXONERANTE, NON_ELIGIBLE],
     [

@@ -29,7 +29,7 @@ describe("la maternité et un HTNM cochés ensemble", () => {
     (_, reponses) => {
       expect(trajet(reponses)).toBeDefined();
       expect(faits(reponses).fait_htnm_hors_maternite.value).toBeUndefined();
-      expect(issue(reponses)).toBeUndefined();
+      expect(issue(reponses) ?? null).toBeNull();
     },
   );
 

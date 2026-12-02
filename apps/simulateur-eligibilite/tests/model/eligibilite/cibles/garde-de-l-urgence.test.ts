@@ -124,9 +124,9 @@ describe("la garde de Q2.3.4, à la page du trajet", () => {
     const rendu = partiel(faits);
     expect(rendu.cible_question_urgence_a_afficher).toBe(affichee);
     expect(
-      rendu.cible_issue_id,
+      rendu.cible_issue_id ?? null,
       "Aucune issue ne se décide avant la fin de P2.",
-    ).toBeUndefined();
+    ).toBeNull();
   });
 });
 

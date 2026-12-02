@@ -297,7 +297,7 @@
       "fait_motif_samsah",
       "fait_motif_pension",
       "fait_dap_maternite",
-      "fait_convocation",
+      "cible_convocation_qualifiee",
       "fait_permission_mineur_admissible"
     ]
   },
@@ -313,12 +313,68 @@
       "fait_motif_samsah",
       "fait_motif_pension",
       "fait_dap_maternite",
-      "fait_convocation",
+      "cible_convocation_qualifiee",
       "fait_permission_mineur_admissible"
     ]
   },
+  "fait_convocation_ecartee": {
+    "titre": "Convocation écartée sur preuve ou sans incidence démontrée"
+  },
+  "fait_convocation_condition_inverifiable": {
+    "titre": "Condition décisive de la convocation évoquée réellement invérifiable"
+  },
+  "cible_convocation_qualifiee": {
+    "toutes ces conditions": [
+      {
+        "est défini": "fait_convocation"
+      },
+      "fait_convocation"
+    ]
+  },
+  "cible_convocation_sans_effet": {
+    "une de ces conditions": [
+      {
+        "toutes ces conditions": [
+          {
+            "est défini": "fait_convocation_ecartee"
+          },
+          "fait_convocation_ecartee"
+        ]
+      },
+      {
+        "toutes ces conditions": [
+          {
+            "est défini": "cible_dap_requise"
+          },
+          "cible_dap_requise",
+          {
+            "est défini": "cible_motif_transport"
+          },
+          "cible_motif_transport"
+        ]
+      }
+    ]
+  },
   "cible_convocation_inconnue_decisive": {
-    "est non défini": "fait_convocation"
+    "toutes ces conditions": [
+      {
+        "est non défini": "fait_convocation"
+      },
+      {
+        "est défini": "fait_convocation_condition_inverifiable"
+      },
+      "fait_convocation_condition_inverifiable",
+      "cible_convocation_sans_effet = non"
+    ]
+  },
+  "cible_convocation_a_preciser": {
+    "toutes ces conditions": [
+      {
+        "est non défini": "fait_convocation"
+      },
+      "cible_convocation_sans_effet = non",
+      "cible_convocation_inconnue_decisive = non"
+    ]
   },
   "cible_preuve_ald_inconnue_decisive": {
     "une de ces conditions": [
@@ -458,7 +514,7 @@
       "fait_motif_samsah",
       "fait_motif_pension",
       "fait_dap_maternite",
-      "fait_convocation",
+      "cible_convocation_qualifiee",
       "fait_permission_mineur_admissible"
     ]
   },
@@ -936,6 +992,7 @@
   },
   "cible_decision_calculable": {
     "toutes ces conditions": [
+      "cible_convocation_a_preciser = non",
       "fait_p1_complete",
       "fait_p2_complete",
       "cible_mode_coherent",
@@ -1066,7 +1123,7 @@
           "alors": "'ISSUE_DAP_SANS_URGENCE'"
         },
         {
-          "si": "fait_convocation",
+          "si": "cible_convocation_qualifiee",
           "alors": "'ISSUE_CONVOCATION'"
         },
         {
