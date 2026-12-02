@@ -1,6 +1,17 @@
-// Ce que le moteur de questionnaire promet au reste du socle : déclarer des
-// pages et des questions, lire des réponses (`Questionnaire`, `AnsweredQuestionnaire`), les
-// conditions et le contexte où elles se lisent, les questions qui comptent.
+import { Module } from "../../../shared/module.vo.ts";
+
+export class QuestionnaireEngineModule extends Module {
+  readonly title = "Moteur de questionnaire";
+  readonly description =
+    "Sert à déclarer un questionnaire et à y lire des réponses. Un " +
+    "questionnaire est une suite de pages. Une page contient des questions. Lu " +
+    "avec des réponses, le questionnaire dit lesquelles sont validées et " +
+    "quelles questions restent à poser. Une condition dit quand une question " +
+    "se pose. Le moteur ne connaît ni les faits ni les règles : il déclare ce " +
+    "qu'il en attend, et les autres modules le fournissent.";
+  readonly components = [];
+  readonly uses = [];
+}
 
 export type { AnsweredQuestionnaire } from "./answered-questionnaire.vo.ts";
 export {

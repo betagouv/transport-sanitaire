@@ -22,6 +22,7 @@
     "postbuild": "node tooling/verifier-bundle.ts",
     "verifier-bundle": "node tooling/verifier-bundle.ts",
     "regles": "node tooling/regles-publicodes.ts",
+    "generer-modules-docs": "node tooling/generer-modules-docs.ts",
     "knip": "knip --directory ../.. --workspace apps/simulateur-eligibilite"
   },
   "engines": {

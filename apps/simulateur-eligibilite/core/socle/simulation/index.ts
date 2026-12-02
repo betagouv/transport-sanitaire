@@ -1,6 +1,22 @@
-// Ce que la simulation promet au reste du socle et à l'écran : l'agrégat du
-// parcours et ce qui le décrit, la préconisation de réponses, la lecture d'un
-// résultat, les seeds.
+import { Module } from "../../../shared/module.vo.ts";
+import { DecisionEngineModule } from "../decision-engine/index.ts";
+import { QuestionnaireEngineModule } from "../questionnaire-engine/index.ts";
+
+export class SimulationModule extends Module {
+  readonly title = "Simulation";
+  readonly description =
+    "Porte le parcours, de la première page au cerfa. `Simulation` garde tout " +
+    "l'état : le modèle, les réponses validées, la page ouverte et l'étape en " +
+    "cours. Une action ne modifie jamais la simulation : elle en donne une " +
+    "nouvelle. Les actions sont valider une page, reculer, rouvrir une réponse " +
+    "et verrouiller. Le module établit aussi la préconisation, donne ce qu'un " +
+    "résultat lit, et évalue une seed.";
+  readonly components = [];
+  readonly uses = [
+    { module: QuestionnaireEngineModule, to: "pose les questions" },
+    { module: DecisionEngineModule, to: "lit les cibles d'une seed" },
+  ];
+}
 
 export { EstablishAPreconisation } from "./establish-a-preconisation.usecase.ts";
 export {
