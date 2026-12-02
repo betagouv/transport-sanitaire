@@ -100,7 +100,7 @@ export class DecisionDiagram {
   // ---- implémentation ----
 
   // Chaque nœud atteint depuis ces graphes, une fois.
-  #visit(ids: readonly number[], see: (node: GraphNode) => unknown) {
+  #visit(ids: readonly number[], see: (node: GraphNode) => unknown): void {
     const seen = new Set<number>();
     const pending = [...ids];
     for (let next = pending.pop(); next !== undefined; next = pending.pop()) {

@@ -42,14 +42,14 @@ export class DeclaredNumber<
     return this.withOwn({ unit });
   }
 
-  protected override askedWith(common: AskedCommonData) {
+  protected override askedWith(common: AskedCommonData): AskedNumber {
     return new AskedNumber({ ...common, kind: this.kind, ...this.own });
   }
 
   protected override rebuilt(
     settings: CommonSettings<Questions, Cibles, Faits>,
     own: NumberOwn,
-  ) {
+  ): this {
     return new DeclaredNumber(settings, own) as this;
   }
 }
@@ -70,14 +70,14 @@ export class DeclaredText<
     return this.withOwn({ missingMessage });
   }
 
-  protected override askedWith(common: AskedCommonData) {
+  protected override askedWith(common: AskedCommonData): AskedText {
     return new AskedText({ ...common, ...this.own });
   }
 
   protected override rebuilt(
     settings: CommonSettings<Questions, Cibles, Faits>,
     own: TextOwn,
-  ) {
+  ): this {
     return new DeclaredText(settings, own) as this;
   }
 }
@@ -121,7 +121,7 @@ export class DeclaredDate<
   protected override askedWith(
     common: AskedCommonData,
     context: QuestionContext<Questions, Cibles, Faits>,
-  ) {
+  ): AskedDate {
     const { min, max, boundsFrom } = this.own;
     const bounds = { min, max, ...boundsFrom?.(context) };
     return new AskedDate({ ...common, kind: this.kind, ...bounds });
@@ -130,7 +130,7 @@ export class DeclaredDate<
   protected override rebuilt(
     settings: CommonSettings<Questions, Cibles, Faits>,
     own: DateOwn<Questions, Cibles, Faits>,
-  ) {
+  ): this {
     return new DeclaredDate(settings, own) as this;
   }
 }
@@ -148,14 +148,14 @@ export class DeclaredCheckbox<
 > extends DeclaredQuestion<Questions, Cibles, Faits, CheckboxOwn, Id, boolean> {
   readonly kind = "checkbox";
 
-  protected override askedWith(common: AskedCommonData) {
+  protected override askedWith(common: AskedCommonData): AskedCheckbox {
     return new AskedCheckbox({ ...common, kind: this.kind, box: this.own.box });
   }
 
   protected override rebuilt(
     settings: CommonSettings<Questions, Cibles, Faits>,
     own: CheckboxOwn,
-  ) {
+  ): this {
     return new DeclaredCheckbox(settings, own) as this;
   }
 }
@@ -200,7 +200,7 @@ export class DeclaredAddress<
   protected override askedWith(
     common: AskedCommonData,
     context: QuestionContext<Questions, Cibles, Faits>,
-  ) {
+  ): AskedAddress {
     const { withPlaceName, abroadIf } = this.own;
     return new AskedAddress({
       ...common,
@@ -213,7 +213,7 @@ export class DeclaredAddress<
   protected override rebuilt(
     settings: CommonSettings<Questions, Cibles, Faits>,
     own: AddressOwn<Questions, Cibles, Faits>,
-  ) {
+  ): this {
     return new DeclaredAddress(settings, own) as this;
   }
 }

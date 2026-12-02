@@ -51,51 +51,79 @@ export class QuestionFactory<
     this.#pipeline = { faits: model.faits, cibles: model.cibles };
   }
 
-  singleChoice<Id extends string>(id: Id, label: string) {
+  singleChoice<Id extends string>(
+    id: Id,
+    label: string,
+  ): DeclaredSingleChoice<Questions, Cibles, Faits, never, Id> {
     return new DeclaredSingleChoice<Questions, Cibles, Faits, never, Id>(
       this.#settings(id, label),
       { possibleAnswers: DeclaredPossibleAnswers.of({}) },
     );
   }
 
-  multipleChoice<Id extends string>(id: Id, label: string) {
+  multipleChoice<Id extends string>(
+    id: Id,
+    label: string,
+  ): DeclaredMultipleChoice<Questions, Cibles, Faits, never, Id> {
     return new DeclaredMultipleChoice<Questions, Cibles, Faits, never, Id>(
       this.#settings(id, label),
       { possibleAnswers: DeclaredPossibleAnswers.of({}), incompatible: [] },
     );
   }
 
-  text<Id extends string>(id: Id, label: string) {
+  text<Id extends string>(
+    id: Id,
+    label: string,
+  ): DeclaredText<Questions, Cibles, Faits, Id> {
     return this.#written(id, label, "text");
   }
 
-  longText<Id extends string>(id: Id, label: string) {
+  longText<Id extends string>(
+    id: Id,
+    label: string,
+  ): DeclaredText<Questions, Cibles, Faits, Id> {
     return this.#written(id, label, "long text");
   }
 
-  date<Id extends string>(id: Id, label: string) {
+  date<Id extends string>(
+    id: Id,
+    label: string,
+  ): DeclaredDate<Questions, Cibles, Faits, Id> {
     return this.#dated(id, label, "date");
   }
 
-  datetime<Id extends string>(id: Id, label: string) {
+  datetime<Id extends string>(
+    id: Id,
+    label: string,
+  ): DeclaredDate<Questions, Cibles, Faits, Id> {
     return this.#dated(id, label, "datetime");
   }
 
-  number<Id extends string>(id: Id, label: string) {
+  number<Id extends string>(
+    id: Id,
+    label: string,
+  ): DeclaredNumber<Questions, Cibles, Faits, Id> {
     return new DeclaredNumber<Questions, Cibles, Faits, Id>(
       this.#settings(id, label),
       {},
     );
   }
 
-  checkbox<Id extends string>(id: Id, label: string, box?: string) {
+  checkbox<Id extends string>(
+    id: Id,
+    label: string,
+    box?: string,
+  ): DeclaredCheckbox<Questions, Cibles, Faits, Id> {
     return new DeclaredCheckbox<Questions, Cibles, Faits, Id>(
       this.#settings(id, label),
       { box },
     );
   }
 
-  address<Id extends string>(id: Id, label: string) {
+  address<Id extends string>(
+    id: Id,
+    label: string,
+  ): DeclaredAddress<Questions, Cibles, Faits, Id> {
     return new DeclaredAddress<Questions, Cibles, Faits, Id>(
       this.#settings(id, label),
       {},
@@ -107,7 +135,7 @@ export class QuestionFactory<
     id: Id,
     label: string,
     kind: "text" | "long text",
-  ) {
+  ): DeclaredText<Questions, Cibles, Faits, Id> {
     return new DeclaredText<Questions, Cibles, Faits, Id>(
       this.#settings(id, label),
       { kind },
@@ -115,7 +143,11 @@ export class QuestionFactory<
   }
 
   // Une date, avec ou sans l'heure.
-  #dated<Id extends string>(id: Id, label: string, kind: "date" | "datetime") {
+  #dated<Id extends string>(
+    id: Id,
+    label: string,
+    kind: "date" | "datetime",
+  ): DeclaredDate<Questions, Cibles, Faits, Id> {
     return new DeclaredDate<Questions, Cibles, Faits, Id>(
       this.#settings(id, label),
       { kind },

@@ -25,7 +25,9 @@ export class CerfaDtoService {
 
   /** Le DTO que `mapping` donne, chaque entrée lue dans `context`. */
   static from(mapping: CerfaMapping<CerfaDto>, context: Context): CerfaDto {
-    const apply = (values: Readonly<Record<string, Reading<unknown>>>) =>
+    const apply = (
+      values: Readonly<Record<string, Reading<unknown>>>,
+    ): Record<string, unknown> =>
       Object.fromEntries(
         Object.entries(values).map(([key, value]) => [key, value.in(context)]),
       );

@@ -295,7 +295,7 @@ export abstract class DeclaredQuestion<
 
   private withSettings(
     changes: Partial<CommonSettings<Questions, Cibles, Faits>>,
-  ) {
+  ): this {
     return this.rebuilt({ ...this.settings, ...changes }, this.own);
   }
 }

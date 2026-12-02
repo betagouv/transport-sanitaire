@@ -105,7 +105,7 @@ export class DeclaredSingleChoice<
   protected override askedWith(
     common: AskedCommonData,
     context: QuestionContext<Questions, Cibles, Faits>,
-  ) {
+  ): AskedSingleChoice {
     const { possibleAnswers, dropdown, boldLabels } = this.own;
     return new AskedSingleChoice({
       ...common,
@@ -123,7 +123,7 @@ export class DeclaredSingleChoice<
   protected override rebuilt(
     settings: CommonSettings<Questions, Cibles, Faits>,
     own: SingleOwn<Questions, Cibles, Faits>,
-  ) {
+  ): this {
     return new DeclaredSingleChoice(settings, own) as this;
   }
 }
@@ -217,7 +217,7 @@ export class DeclaredMultipleChoice<
   protected override askedWith(
     common: AskedCommonData,
     context: QuestionContext<Questions, Cibles, Faits>,
-  ) {
+  ): AskedMultipleChoice {
     const { possibleAnswers, exclusive, incompatible } = this.own;
     return new AskedMultipleChoice({
       ...common,
@@ -238,7 +238,7 @@ export class DeclaredMultipleChoice<
   protected override rebuilt(
     settings: CommonSettings<Questions, Cibles, Faits>,
     own: MultipleOwn<Questions, Cibles, Faits>,
-  ) {
+  ): this {
     return new DeclaredMultipleChoice(settings, own) as this;
   }
 }

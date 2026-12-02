@@ -14,7 +14,7 @@ import { StagePages } from "./stage-pages.vo.ts";
 export type StageEnds = undefined;
 
 /** Aucun brouillon à garder. */
-type NoDraft = undefined;
+export type NoDraft = undefined;
 
 /** Un brouillon gardé, et la page à qui il revient. */
 export type KeptDraft = { readonly page: Page; readonly draft: Answers };

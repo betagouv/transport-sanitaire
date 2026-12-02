@@ -151,10 +151,16 @@ function badgeDuCritere(
   return mode === "TPMR" ? (libelles?.[1] ?? libelles?.[0]) : libelles?.[0];
 }
 
+/** Aucune carte détaillée ne correspond à la trace : la carte fixe reste. */
+type SansCarteDetaillee = undefined;
+
 // La carte détaillée dont le mode, le partage, la corpulence et les critères
 // sont exactement ceux de la trace. Un partage que les réponses ne disent pas
 // n'a pas de carte : la carte fixe, qui n'en dit rien, reste.
-function carteDetaillee(issue: IssuePositive, trace: LuParLesCartes) {
+function carteDetaillee(
+  issue: IssuePositive,
+  trace: LuParLesCartes,
+): IssuePositive["cards"][number] | SansCarteDetaillee {
   const { cibles } = trace;
   const mode = cibles.cible_mode_id.value;
   if (!estSanitaire(mode)) return undefined;

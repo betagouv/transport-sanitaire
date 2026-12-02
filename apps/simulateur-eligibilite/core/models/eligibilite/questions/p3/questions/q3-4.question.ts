@@ -57,13 +57,21 @@ type AChoix = Answered<string> & {
   readonly labels: Readonly<Record<string, string>>;
 };
 
+/** Une ligne du rappel : un intitulé, et la réponse sous son libellé. */
+type Ligne = { label: string; value: string };
+
+/** Rien du soin ne se rappelle. */
+type RienARappeler = undefined;
+
 // Le soin, tel que P2 l'a validé, se rappelle sans se redemander, au-dessus
 // de la première question que pose la page. Aucun code de nomenclature ne
 // s'affiche. Le motif de Q2.1, les faits qui le précisent, et les séances que
 // P1 a prouvées. Q2.1.l n'est pas codée : il n'y a pas d'intitulé à rappeler.
 // L'intitulé de chaque fait rappelé est le nôtre.
-function recapitulatifDuSoin(reponses: GivenAnswers<ReadByObject>) {
-  const lu = (rappelee: AChoix, intitule: string) => {
+function recapitulatifDuSoin(
+  reponses: GivenAnswers<ReadByObject>,
+): Ligne[] | RienARappeler {
+  const lu = (rappelee: AChoix, intitule: string): Ligne[] => {
     const reponse = reponses.question(rappelee).value;
     return reponse
       ? [{ label: intitule, value: rappelee.labels[reponse] ?? reponse }]

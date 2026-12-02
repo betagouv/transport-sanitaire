@@ -3,6 +3,7 @@
 // ou Q3.3, jamais celle d'un assuré ni d'un établissement. Sans domicile au
 // trajet, la cellule reste vide. Un trajet ne va pas du domicile au domicile.
 
+import type { Reading } from "../../../../socle/index.ts";
 import type { Extremite } from "../../questions/p3/lieux/lieux-du-trajet.types.ts";
 import { given } from "../../questions/reponses.ts";
 import { LieuxDuCerfa } from "./lieux-du-cerfa.service.ts";
@@ -27,7 +28,7 @@ export const BENEFICIAIRE: Rubrique<Beneficiaire> = {
 // ---- implémentation ----
 
 // L'adresse de ce lieu en une ligne, s'il est le domicile.
-function adresseDuDomicile(extremite: Extremite) {
+function adresseDuDomicile(extremite: Extremite): Reading<string | undefined> {
   return given
     .all({
       domicile: LieuxDuCerfa.auDomicile(extremite),

@@ -35,6 +35,7 @@ import {
   type CerfaDto,
   CerfaDtoService,
   type CerfaMapping,
+  type Reading,
 } from "../../../socle/index.ts";
 import type { IssueId } from "../cibles/noms.constants.ts";
 import { given } from "../questions/reponses.ts";
@@ -120,6 +121,9 @@ export class R3 {
 
 // Le support, quand il est choisi, en lecture de ce que lit son cerfa : ce que
 // lisent les cases d'un cerfa ne compte que pour son support.
-function lecture(support: Support, mapping: CerfaMapping<CerfaDto>) {
+function lecture(
+  support: Support,
+  mapping: CerfaMapping<CerfaDto>,
+): Reading<Support> {
   return SUPPORT.branch([support], CerfaDtoService.readingOf(mapping, support));
 }

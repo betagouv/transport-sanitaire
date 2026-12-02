@@ -125,7 +125,9 @@ export class DeclaredPossibleAnswer<
     };
   }
 
-  #with(changes: Partial<PossibleAnswerSettings<Questions, Cibles, Faits>>) {
+  #with(
+    changes: Partial<PossibleAnswerSettings<Questions, Cibles, Faits>>,
+  ): DeclaredPossibleAnswer<Questions, Cibles, Faits> {
     return new DeclaredPossibleAnswer({ ...this.#settings, ...changes });
   }
 }

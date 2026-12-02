@@ -54,7 +54,10 @@ const PLACEMENTS: Record<Cote, Placement> = {
   "3_LES_DEUX": "les_deux",
 };
 
-function possibles(nature: NatureDeQ26, choix: Reading<Choix>) {
+function possibles(
+  nature: NatureDeQ26,
+  choix: Reading<Choix>,
+): Reading<Placement[]> {
   return RolesDansLeSens.ENTREES_DES_LIEUX.computeWith(choix, (entrees, lu) =>
     CotesDeQ26.placementsPossibles(nature, entrees, lu),
   );
@@ -64,7 +67,10 @@ function enDoute(placements: Reading<Placement[]>): Condition {
   return placements.compute((possibles) => possibles.length > 1);
 }
 
-function offert(placements: Reading<Placement[]>, placement: Placement) {
+function offert(
+  placements: Reading<Placement[]>,
+  placement: Placement,
+): Reading<boolean> {
   return placements.compute((possibles) => possibles.includes(placement));
 }
 

@@ -10,12 +10,18 @@
 // L'aller-retour ne se coche que si le retour est le même trajet, adresses
 // inversées. Plusieurs permissions du S3141 en sont chacune un.
 
-import type { Reading } from "../../../../socle/index.ts";
+import type {
+  AddressData,
+  GivenAnswer,
+  Reading,
+} from "../../../../socle/index.ts";
+import type { Nature } from "../../questions/p2/lieux/natures-du-lieu.constants.ts";
 import {
   type Categorie,
   HTNM,
 } from "../../questions/p3/lieux/categories-du-lieu.constants.ts";
 import { CategoriesDuLieu } from "../../questions/p3/lieux/categories-du-lieu.service.ts";
+import type { NonChoisie } from "../../questions/p3/lieux/categories-du-lieu.types.ts";
 import { LieuxDuTrajet } from "../../questions/p3/lieux/lieux-du-trajet.service.ts";
 import type { Extremite } from "../../questions/p3/lieux/lieux-du-trajet.types.ts";
 import { SensDuTrajet } from "../../questions/p3/lieux/sens-du-trajet.service.ts";
@@ -52,13 +58,21 @@ export const TRAJET: Rubrique<Trajet> = {
 type ZoneVide = undefined;
 
 /** Ce que P3 sait d'un lieu : sa catégorie, sa nature, ses champs. */
-type Lieu = ReturnType<typeof lieu> extends Reading<infer Lu> ? Lu : never;
+type Lieu = {
+  readonly categorie: Categorie | NonChoisie;
+  readonly nature: Nature | undefined;
+  readonly htnm: boolean;
+  readonly nom: GivenAnswer<string>;
+  readonly service: GivenAnswer<string>;
+  readonly precision: GivenAnswer<string>;
+  readonly adresse: GivenAnswer<AddressData>;
+};
 
 const USLD = "Unité de Soins de Longue Durée (USLD)";
 
 // La nature tient compte des côtés de l'USLD et de l'EHPAD, répondus sur la
 // page d'arrivée.
-function lieu(extremite: Extremite) {
+function lieu(extremite: Extremite): Reading<Lieu> {
   const questions = LieuxDuCerfa.QUESTIONS[extremite];
   return given.all({
     categorie: questions.categorieDuLieu,
@@ -72,7 +86,10 @@ function lieu(extremite: Extremite) {
 }
 
 // Le lieu écrit dans la zone `cible`, s'il s'y reporte.
-function zone(extremite: Extremite, cible: Categorie) {
+function zone(
+  extremite: Extremite,
+  cible: Categorie,
+): Reading<string | undefined> {
   return lieu(extremite).compute((lu): string | ZoneVide =>
     lu.categorie === cible ? lieuEnUnTexte(lu) : undefined,
   );
@@ -94,7 +111,7 @@ function lieuEnUnTexte(lu: Lieu): string | ZoneVide {
 }
 
 // Une structure : l'USLD que Q2.6 y place, son nom, son service.
-function structure({ nature, nom, service }: Lieu) {
+function structure({ nature, nom, service }: Lieu): (string | undefined)[] {
   const usld = nature === "4_USLD";
   const leService =
     service.value && !(usld && service.value.trim() === USLD)
@@ -105,7 +122,12 @@ function structure({ nature, nom, service }: Lieu) {
 
 // Un autre lieu : sa nature, le HTNM d'abord, puis la précision saisie, puis
 // celle que P2 prouve ; et son nom.
-function autreLieu({ htnm, nature, nom, precision }: Lieu) {
+function autreLieu({
+  htnm,
+  nature,
+  nom,
+  precision,
+}: Lieu): (string | undefined)[] {
   const enLettres = htnm
     ? HTNM
     : precision.value?.trim() || CategoriesDuLieu.natureEnLettres(nature);

@@ -171,7 +171,7 @@ function reachableFrom(
   nodes: readonly GraphNode[],
 ): DecisionGraphData {
   const reached = new Set<number>();
-  const visit = (id: number) => {
+  const visit = (id: number): void => {
     if (reached.has(id)) return;
     reached.add(id);
     const node = nodes[id];
@@ -180,7 +180,7 @@ function reachableFrom(
   for (const [, id] of roots) visit(id);
   const kept = [...reached].sort((a, b) => a - b);
   const renumber = new Map(kept.map((id, index) => [id, index]));
-  const at = (id: number) => renumber.get(id) as number;
+  const at = (id: number): number => renumber.get(id) as number;
   return {
     faits,
     rules: Object.fromEntries(roots.map(([name, id]) => [name, at(id)])),

@@ -26,6 +26,7 @@ import type { Inconnu } from "../../question.types.ts";
 import { Q3_1_2 } from "../questions/q3-1-2.question.ts";
 import type {
   Entrees,
+  Etablie,
   Extremite,
   Lues,
   Nature,
@@ -69,7 +70,10 @@ export class RolesDansLeSens {
   }
 
   /** Les lieux que P2 établit, dans le sens du document. */
-  static lieuxEtablis(entrees: Entrees) {
+  static lieuxEtablis(entrees: Entrees): {
+    readonly depart?: Etablie;
+    readonly arrivee?: Etablie;
+  } {
     return RolesDesLieux.lieuxEtablis(entrees, orientationDe(entrees));
   }
 

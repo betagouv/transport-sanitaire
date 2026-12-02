@@ -127,7 +127,7 @@ function cibleOf(engine: Engine, nom: string): Cible {
 // Seuls les faits établis partent aux règles : publicodes refuse une valeur
 // `undefined`, et une clé absente laisse indéfini ce qui en dépend. Les règles
 // lisent un booléen comme « oui » ou « non ».
-function situationOf(faits: AnyFaits) {
+function situationOf(faits: AnyFaits): Record<string, string | number> {
   return Object.fromEntries(
     Object.entries(faits).flatMap(([fait, { value }]) =>
       value === undefined ? [] : [[fait, asRuleValue(value)]],

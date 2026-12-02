@@ -115,7 +115,11 @@ type Context = {
 // Les questions de la page qui se posent, dans l'ordre. Chacune voit ce que les
 // précédentes ont validé, et celles de la page posées avant elle. Ses gardes
 // se décident si les pages d'avant n'attendent rien.
-function askPage(page: Page, context: Context, start: WalkProgress) {
+function askPage(
+  page: Page,
+  context: Context,
+  start: WalkProgress,
+): { questions: AskedQuestion[]; progress: WalkProgress } {
   const decided = start.complete;
   let progress = start;
   const questions: AskedQuestion[] = [];
