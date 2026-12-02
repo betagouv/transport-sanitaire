@@ -1,0 +1,110 @@
+{
+  "schema": "dashboard-compatibilite/1",
+  "profiles": {
+    "10.1.5": {
+      "global": "p0-visible-cohort/1",
+      "eligibilityFunnel": "p0-p1first-p1complete-p2first-r2/1",
+      "prescriptionFunnel": "latest-completable-r2-p3-current-r3/1",
+      "questionFunnel": "question-exposure-v1015/1",
+      "results": "latest-valid-r2/1",
+      "feedback": "actual-exposure-single-click/1",
+      "P0_count": "displayed-p0-distinct-simulation/1",
+      "P1_count": "displayed-q11-distinct-simulation/1",
+      "R2_ever": "historical-r2-distinct/1"
+    },
+    "10.1.6": {
+      "global": "p0-visible-cohort/1",
+      "eligibilityFunnel": "p0-p1first-p1complete-p2first-r2/1",
+      "prescriptionFunnel": "latest-completable-r2-p3-current-r3/1",
+      "questionFunnel": "question-exposure-two-pages-canonical-urgency-v1016/2",
+      "results": "latest-valid-r2/1",
+      "feedback": "actual-exposure-single-click/1",
+      "P0_count": "displayed-p0-distinct-simulation/1",
+      "P1_count": "displayed-q11-distinct-simulation/1",
+      "R2_ever": "historical-r2-distinct/1"
+    },
+    "10.1.7": {
+      "global": "p0-visible-cohort/1",
+      "eligibilityFunnel": "p0-p1first-p1complete-p2first-r2/1",
+      "prescriptionFunnel": "latest-completable-r2-p3-current-r3/1",
+      "questionFunnel": "question-exposure-collecte-unique-tiers-p1-permission-calendrier-v1017/1",
+      "results": "latest-valid-r2/1",
+      "feedback": "actual-exposure-single-click/1",
+      "P0_count": "displayed-p0-distinct-simulation/1",
+      "P1_count": "displayed-q11-distinct-simulation/1",
+      "R2_ever": "historical-r2-distinct/1"
+    },
+    "10.1.8": {
+      "global": "p0-visible-cohort/1",
+      "eligibilityFunnel": "p0-p1first-p1complete-p2first-r2/1",
+      "prescriptionFunnel": "latest-completable-r2-p3-current-r3/1",
+      "questionFunnel": "question-exposure-finalite-trajet-cote-v1018/1",
+      "results": "latest-valid-r2/1",
+      "feedback": "actual-exposure-single-click/1",
+      "P0_count": "displayed-p0-distinct-simulation/1",
+      "P1_count": "displayed-q11-distinct-simulation/1",
+      "R2_ever": "historical-r2-distinct/1"
+    },
+    "10.2.0": {
+      "global": "intent-lifecycle-30min-reversible/2",
+      "eligibilityFunnel": "p0-p1first-p1complete-p2first-r2/1",
+      "prescriptionFunnel": "latest-completable-r2-p3-current-r3/1",
+      "questionFunnel": "visible-pages-conditional-ground-v1020/1",
+      "results": "latest-valid-r2/1",
+      "feedback": "actual-exposure-single-click/1",
+      "abandonment": "closure-intent-visible-page-v1020/1",
+      "P0_count": "displayed-p0-distinct-simulation/1",
+      "P1_count": "displayed-q11-distinct-simulation/1",
+      "R2_ever": "historical-r2-distinct/1"
+    },
+    "10.2.1": {
+      "P0_count": "displayed-p0-distinct-simulation/1",
+      "P1_count": "displayed-q11-distinct-simulation/1",
+      "R2_ever": "historical-r2-distinct/1",
+      "S02": "intent-current-document-revision/3",
+      "S04": "inactivity-confirmed-30min-p1/3",
+      "S05": "prescribe-completable-current-document-revision/3",
+      "S07": "prescribe-current-document-revision/3",
+      "eligibilityFunnel": "actual-first-last-displayed/3",
+      "questionFunnel": "current-visible-unvalidated-page/3",
+      "results": "foreign-usual-dap-gated/2",
+      "feedback": "actual-exposure-single-click/1"
+    },
+    "10.2.2": {
+      "P0_count": "displayed-p0-distinct-simulation/1",
+      "P1_count": "displayed-q11-distinct-simulation/1",
+      "R2_ever": "historical-r2-distinct/1",
+      "S02": "intent-current-document-revision/3",
+      "S04": "inactivity-confirmed-30min-p1/3",
+      "S05": "prescribe-completable-current-document-revision/3",
+      "S07": "prescribe-current-document-revision/3",
+      "eligibilityFunnel": "actual-first-last-displayed/3",
+      "questionFunnel": "current-visible-unvalidated-page/3",
+      "results": "foreign-usual-dap-gated/2",
+      "feedback": "actual-exposure-single-click/1",
+      "buttonActions": "exposure-artifact-four-buttons/1",
+      "typography": "printed-version-field-measurement/1",
+      "transportComposition": "explicit-current-composition/1",
+      "serviceContext": "trusted-establishment-service/1"
+    },
+    "10.2.3": {
+      "P0_count": "displayed-p0-distinct-simulation/1",
+      "P1_count": "displayed-q11-distinct-simulation/1",
+      "R2_ever": "historical-r2-distinct/1",
+      "S02": "intent-current-document-revision/3",
+      "S04": "inactivity-confirmed-30min-p1/3",
+      "S05": "prescribe-completable-current-document-revision/3",
+      "S07": "prescribe-current-document-revision/3",
+      "eligibilityFunnel": "actual-first-last-displayed/3",
+      "questionFunnel": "expositions-reelles-10.2.3",
+      "results": "foreign-usual-dap-gated/2",
+      "feedback": "actual-exposure-single-click/1",
+      "buttonActions": "exposure-artifact-four-buttons/1",
+      "typography": "printed-version-field-measurement/1",
+      "transportComposition": "explicit-current-composition/1",
+      "serviceContext": "trusted-establishment-service/1",
+      "abandonAfterInvalidation": "revision-r2-invalidee-sans-remplacement/1"
+    }
+  },
+  "historicalPolicy": "Profil absent = compatibilité non démontrée, ne pas agréger silencieusement"
+}

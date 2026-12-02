@@ -1,0 +1,56 @@
+// Recalcule chaque indicateur par date de démarrage, dans le fuseau du dashboard.
+import { cellule, indicateurs } from "./indicateurs.mjs";
+
+const mesures = {
+  S_TIME: ["S01", "S03", "S02"],
+  K12: ["K01"],
+  P10: ["P01"],
+  ID08: ["ID09"],
+};
+export function evolution(cohorte, requete, cap) {
+  const ids = requete.metric_ids?.length
+    ? requete.metric_ids
+    : mesures[cap.block_id];
+  if (
+    !ids ||
+    ids.some((id) => !cap.metric_ids.includes(id) || id === "presented_reason")
+  )
+    return null;
+  const grain = requete.grain ?? "day",
+    unite = requete.measure ?? "count";
+  if (!cap.grains.includes(grain) || !cap.measures.includes(unite)) return null;
+  const result = ids.map((id) => ({ id, label: id, points: [] }));
+  for (const period of intervalles(cohorte.period, grain)) {
+    const { values } = indicateurs(cohorte, period);
+    for (const s of result) {
+      const metrics = values[s.id]?.metrics ?? [];
+      const cell = metrics.find(
+        (m) => m.cell.unit === unite && m.key !== "denominator",
+      )?.cell;
+      s.points.push({
+        period_start: period.from,
+        cell: cell ?? cellule(null, unite),
+      });
+    }
+  }
+  return { kind: "series", series: result };
+}
+export function* intervalles(p, grain) {
+  let start = p.from;
+  while (start <= p.to) {
+    const at = new Date(`${start}T12:00:00Z`);
+    if (grain === "week")
+      at.setUTCDate(at.getUTCDate() + ((7 - at.getUTCDay()) % 7));
+    if (grain === "month") at.setUTCMonth(at.getUTCMonth() + 1, 0);
+    if (grain === "quarter")
+      at.setUTCMonth(Math.floor(at.getUTCMonth() / 3) * 3 + 3, 0);
+    const end = at.toISOString().slice(0, 10);
+    if (end >= p.to) {
+      yield { from: start, to: p.to };
+      return;
+    }
+    yield { from: start, to: end };
+    at.setUTCDate(at.getUTCDate() + 1);
+    start = at.toISOString().slice(0, 10);
+  }
+}

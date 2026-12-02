@@ -9,6 +9,7 @@
     "includes": [
       "*.ts",
       "**/*.mjs",
+      "!server/reference",
       "*.json",
       "*.jsonc",
       "!**/*.tsbuildinfo",

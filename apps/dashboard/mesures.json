@@ -1,0 +1,605 @@
+[
+  {
+    "id": "S01",
+    "page": "simulations",
+    "title": "Initiées",
+    "kind": "kpi",
+    "definition": "Simulations distinctes ayant atteint P1",
+    "base": "Sans taux",
+    "filters": ""
+  },
+  {
+    "id": "S02",
+    "page": "simulations",
+    "title": "Abouties selon l’intention",
+    "kind": "kpi",
+    "definition": "A : éligibilité seule + R2 historique ; B : prescrire + R2 courant sans complétion ; C : prescrire + R3 courant correspondant à R2 et à la révision documentaire. A/B/C disjoints.",
+    "base": "P1",
+    "filters": ""
+  },
+  {
+    "id": "S03",
+    "page": "simulations",
+    "title": "Abouties éligibilité",
+    "kind": "kpi",
+    "definition": "R2 historique parmi P1",
+    "base": "P1",
+    "filters": ""
+  },
+  {
+    "id": "S04",
+    "page": "simulations",
+    "title": "Abandonnées avant R2",
+    "kind": "kpi",
+    "definition": "P1, clôture confirmée, aucun R2 historique",
+    "base": "P1",
+    "filters": ""
+  },
+  {
+    "id": "S05",
+    "page": "simulations",
+    "title": "Abandonnées avant R3",
+    "kind": "kpi",
+    "definition": "Intention prescrire, R2 courant avec complétion, clôture confirmée et aucun R3 courant",
+    "base": "Intention prescrire + R2 courant avec complétion",
+    "filters": " Présenter après invalidation sans remplacement dans le détail global des abandons, hors base S05."
+  },
+  {
+    "id": "S06",
+    "page": "simulations",
+    "title": "Abouties R2",
+    "kind": "kpi",
+    "definition": "R2 historique parmi P1",
+    "base": "P1",
+    "filters": ""
+  },
+  {
+    "id": "S07",
+    "page": "simulations",
+    "title": "Abouties R3",
+    "kind": "kpi",
+    "definition": "Intention prescrire + R2 courant avec complétion + R3 courant",
+    "base": "Intention prescrire + R2 courant avec complétion",
+    "filters": ""
+  },
+  {
+    "id": "S_TIME",
+    "page": "simulations",
+    "title": "Évolution dans le temps",
+    "kind": "series",
+    "definition": "Valeur de chaque carte choisie, par intervalle de démarrage.",
+    "base": "Base propre à chaque indicateur, recalculée sur la période.",
+    "filters": "Choix multiple. Par défaut S01, S03 et S02 en volume. Choix du grain et de l’unité."
+  },
+  {
+    "id": "ID01",
+    "page": "issues_documents",
+    "title": "Fiches patient · impressions demandées",
+    "kind": "kpi",
+    "definition": "Simulations exposées au bouton patient_sheet_print sur R2, avec au moins une demande liée à cette exposition.",
+    "base": "Simulations exposées au même bouton.",
+    "filters": "Une simulation au plus une fois par action. Un clic est une demande, pas une impression physique ou un téléchargement confirmé"
+  },
+  {
+    "id": "ID02",
+    "page": "issues_documents",
+    "title": "Fiches patient · téléchargements demandés",
+    "kind": "kpi",
+    "definition": "Simulations exposées au bouton patient_sheet_download sur R2, avec au moins une demande liée à cette exposition.",
+    "base": "Simulations exposées au même bouton.",
+    "filters": "Une simulation au plus une fois par action. Un clic est une demande, pas une impression physique ou un téléchargement confirmé"
+  },
+  {
+    "id": "ID03",
+    "page": "issues_documents",
+    "title": "Documents · impressions demandées",
+    "kind": "kpi",
+    "definition": "Simulations exposées au bouton document_print sur R3, avec au moins une demande liée à cette exposition.",
+    "base": "Simulations exposées au même bouton.",
+    "filters": "Une simulation au plus une fois par action. Un clic est une demande, pas une impression physique ou un téléchargement confirmé"
+  },
+  {
+    "id": "ID04",
+    "page": "issues_documents",
+    "title": "Documents · téléchargements demandés",
+    "kind": "kpi",
+    "definition": "Simulations exposées au bouton document_download sur R3, avec au moins une demande liée à cette exposition.",
+    "base": "Simulations exposées au même bouton.",
+    "filters": "Une simulation au plus une fois par action. Un clic est une demande, pas une impression physique ou un téléchargement confirmé"
+  },
+  {
+    "id": "ID05",
+    "page": "issues_documents",
+    "title": "Éligibilité - Nature des issues",
+    "kind": "stack",
+    "definition": "Un résultat R2 retenu par simulation. Colonnes Issue, Nb. De fois obtenu, Part.",
+    "base": "Simulations avec résultat R2 retenu.",
+    "filters": "Barre horizontale empilée, pourcentage par catégorie et volume en légende. Tri alphabétique ou numérique dans les deux sens. Toutes les issues applicables du référentiel, y compris à zéro. Information absente en Non renseigné"
+  },
+  {
+    "id": "ID06",
+    "page": "issues_documents",
+    "title": "Prescription - Nature des documents",
+    "kind": "stack",
+    "definition": "Un document R3 retenu par simulation. Colonnes Document, Nb. De fois obtenu, Part.",
+    "base": "Simulations avec document R3 retenu.",
+    "filters": "Barre horizontale empilée, pourcentage par catégorie et volume en légende. Tri alphabétique ou numérique dans les deux sens. R3 doit être rattaché au résultat/document correspondant. Aucune multiplication par les réaffichages"
+  },
+  {
+    "id": "ID07",
+    "page": "issues_documents",
+    "title": "Éligibilité - Motifs ou situations associés aux issues",
+    "kind": "table",
+    "definition": "Une ligne par couple motif/issue. Nombre de simulations dont le R2 valide affiché porte le motif effectivement présenté, comptées une fois par couple.",
+    "base": "Simulations avec résultat R2 retenu dans les issues sélectionnées.",
+    "filters": "Issue multi-sélection. Motifs compatibles multi-sélection. Tri. Filtrer les motifs change les lignes/séries, sans réduire la base à ces seuls motifs. Plusieurs motifs par simulation : somme des parts potentiellement supérieure à 100 %"
+  },
+  {
+    "id": "ID08",
+    "page": "issues_documents",
+    "title": "Évolution dans le temps",
+    "kind": "series",
+    "definition": "Évolution des motifs réellement présentés en R2 par issue. Inclut aussi les séries ID09, ID10, ID11 en nombre ou en part, par intervalle et sur toute la période.",
+    "base": "Même définition que ID07, recalculée pour chaque intervalle et pour le récapitulatif global.",
+    "filters": "Filtres propres au bloc : issues, motifs, nombre/%, granularité. Les filtres de ID07 et ID08 sont indépendants, conformément à la dernière décision produit"
+  },
+  {
+    "id": "V01",
+    "page": "vehicles",
+    "title": "Éligibilité · Véhicule personnel ou transports en commun",
+    "kind": "kpi",
+    "definition": "Simulations dont le résultat R2 retenu est favorable à une prise en charge Assurance Maladie et classé dans « Véhicule personnel ou transports en commun ».",
+    "base": "Toutes les simulations R2 retenues favorables à une prise en charge AM, quel que soit le mode.",
+    "filters": "Une catégorie par simulation selon la nomenclature validée. TPMR et Composition indéterminée figurent aussi dans la répartition globale"
+  },
+  {
+    "id": "V02",
+    "page": "vehicles",
+    "title": "Éligibilité · VSL ou taxi conventionné",
+    "kind": "kpi",
+    "definition": "Simulations dont le résultat R2 retenu est favorable à une prise en charge Assurance Maladie et classé dans « VSL ou taxi conventionné ».",
+    "base": "Toutes les simulations R2 retenues favorables à une prise en charge AM, quel que soit le mode.",
+    "filters": "Une catégorie par simulation selon la nomenclature validée. TPMR et Composition indéterminée figurent aussi dans la répartition globale"
+  },
+  {
+    "id": "V03",
+    "page": "vehicles",
+    "title": "Éligibilité · Ambulance",
+    "kind": "kpi",
+    "definition": "Simulations dont le résultat R2 retenu est favorable à une prise en charge Assurance Maladie et classé dans « Ambulance ».",
+    "base": "Toutes les simulations R2 retenues favorables à une prise en charge AM, quel que soit le mode.",
+    "filters": "Une catégorie par simulation selon la nomenclature validée. TPMR et Composition indéterminée figurent aussi dans la répartition globale"
+  },
+  {
+    "id": "V04",
+    "page": "vehicles",
+    "title": "Éligibilité · Avion ou bateau seul",
+    "kind": "kpi",
+    "definition": "Simulations dont le résultat R2 retenu est favorable à une prise en charge Assurance Maladie et classé dans « Avion ou bateau seul ».",
+    "base": "Toutes les simulations R2 retenues favorables à une prise en charge AM, quel que soit le mode.",
+    "filters": "Une catégorie par simulation selon la nomenclature validée. TPMR et Composition indéterminée figurent aussi dans la répartition globale"
+  },
+  {
+    "id": "V05",
+    "page": "vehicles",
+    "title": "Éligibilité · Trajets mixtes",
+    "kind": "kpi",
+    "definition": "Simulations dont le résultat R2 retenu est favorable à une prise en charge Assurance Maladie et classé dans « Trajets mixtes ».",
+    "base": "Toutes les simulations R2 retenues favorables à une prise en charge AM, quel que soit le mode.",
+    "filters": "Une catégorie par simulation selon la nomenclature validée. TPMR et Composition indéterminée figurent aussi dans la répartition globale"
+  },
+  {
+    "id": "V06",
+    "page": "vehicles",
+    "title": "Éligibilité · Mode non renseigné",
+    "kind": "kpi",
+    "definition": "Simulations dont le résultat R2 retenu est favorable à une prise en charge Assurance Maladie et classé dans « Mode non renseigné ».",
+    "base": "Toutes les simulations R2 retenues favorables à une prise en charge AM, quel que soit le mode.",
+    "filters": "Une catégorie par simulation selon la nomenclature validée. TPMR et Composition indéterminée figurent aussi dans la répartition globale"
+  },
+  {
+    "id": "V07",
+    "page": "vehicles",
+    "title": "Prescriptions - Répartition globale des modes de transport",
+    "kind": "stack",
+    "definition": "Mode qualifié de l’artefact R3 courant effectivement affiché, lié au R2 retenu. Barre empilée et volumes par catégorie.",
+    "base": "Simulations R3 retenues pour lesquelles un mode est applicable.",
+    "filters": "Tri. Nombre de simulations/document retenu, pas nombre de prescriptions médicales légalement signées"
+  },
+  {
+    "id": "V08",
+    "page": "vehicles",
+    "title": "Éligibilité - Répartition par issue des modes de transport",
+    "kind": "table",
+    "definition": "Colonnes Issue, Mode qualifié du trajet R2, Nb., Part du total.",
+    "base": "Pour chaque issue : simulations avec ce résultat R2 retenu pour lesquelles un mode est applicable.",
+    "filters": "Issue multi-sélection. Tri. La part est calculée au sein de chaque issue. Elle ne change pas simplement parce qu’une autre issue est sélectionnée"
+  },
+  {
+    "id": "V09",
+    "page": "vehicles",
+    "title": "Prescriptions - Répartition par document des modes de transport",
+    "kind": "table",
+    "definition": "Colonnes Document, Mode qualifié de l’artefact R3 affiché, Nb. Prescription, Part du total.",
+    "base": "Pour chaque document : simulations avec ce document R3 retenu pour lesquelles un mode est applicable.",
+    "filters": "Document multi-sélection. Tri. Afficher toutes les catégories applicables, même à zéro. Distinguer les combinaisons non applicables"
+  },
+  {
+    "id": "V10",
+    "page": "vehicles",
+    "title": "Évolution dans le temps",
+    "kind": "series",
+    "definition": "Évolution des modes de transport en R2 ou R3 selon la mesure sélectionnée.",
+    "base": "Base R2 éligible ou base R3 applicable explicitement indiquée.",
+    "filters": "Source R2/R3. Modes. Nombre/%. Granularité. Récapitulatif sur toute la période avec recalcul des parts"
+  },
+  {
+    "id": "A01",
+    "page": "establishments",
+    "title": "Établissements ayant accédé au simulateur",
+    "kind": "kpi",
+    "definition": "Établissements distincts ayant affiché P0 pendant la période.",
+    "base": "Établissements référencés dans le périmètre, y compris sans activité.",
+    "filters": "Actif signifie ici ayant accédé à P0 pendant la période étudiée. Référentiel indépendant de l’usage. Présentation validée le 6 novembre : nombre en grand. Ratio et pourcentage en sous-texte"
+  },
+  {
+    "id": "A02",
+    "page": "establishments",
+    "title": "Établissements avec au moins un résultat d’éligibilité",
+    "kind": "kpi",
+    "definition": "Établissements avec au moins un R2 dans la cohorte de parcours entrés en P0 pendant la période.",
+    "base": "Même référentiel que A01.",
+    "filters": "Cohorte P0 commune à A01–A03. Résultat éventuellement observé après la fin de période, avant as_of. Présentation validée le 6 novembre : nombre en grand. Ratio et pourcentage en sous-texte"
+  },
+  {
+    "id": "A03",
+    "page": "establishments",
+    "title": "Établissements avec au moins un document préparé vu",
+    "kind": "kpi",
+    "definition": "Établissements avec au moins un R3 correspondant dans la même cohorte P0.",
+    "base": "Même référentiel que A01.",
+    "filters": "Document vu/préparé ne signifie ni signé ni transmis. Présentation validée le 6 novembre : nombre en grand. Ratio et pourcentage en sous-texte"
+  },
+  {
+    "id": "A04",
+    "page": "establishments",
+    "title": "Établissements ayant cliqué sur « Donner mon avis »",
+    "kind": "kpi",
+    "definition": "Établissements exposés au CTA, avec au moins un affichage ayant reçu un clic.",
+    "base": "Établissements exposés au CTA dans la même cohorte P0.",
+    "filters": "Ni personnes uniques ni nombre brut de clics. Présentation validée le 6 novembre : nombre en grand. Ratio et pourcentage en sous-texte"
+  },
+  {
+    "id": "A05",
+    "page": "establishments",
+    "title": "Moyenne de simulations initiées par établissement actif",
+    "kind": "kpi",
+    "definition": "Nombre de simulations initiées dans la cohorte P0 ÷ établissements actifs.",
+    "base": "Établissements ayant accédé à P0 pendant la période.",
+    "filters": "Moyenne en volume par établissement. Aucun ×100. Une simulation compte une fois"
+  },
+  {
+    "id": "A06",
+    "page": "establishments",
+    "title": "Moyenne de résultats d’éligibilité par établissement actif",
+    "kind": "kpi",
+    "definition": "Nombre de simulations avec R2 dans la cohorte P0 ÷ établissements actifs.",
+    "base": "Établissements ayant accédé à P0 pendant la période.",
+    "filters": "Moyenne en volume par établissement. Aucun ×100. Une simulation compte une fois"
+  },
+  {
+    "id": "A07",
+    "page": "establishments",
+    "title": "Moyenne de documents établis par établissement actif",
+    "kind": "kpi",
+    "definition": "Nombre de simulations avec R3 correspondant dans la cohorte P0 ÷ établissements actifs.",
+    "base": "Établissements ayant accédé à P0 pendant la période.",
+    "filters": "Moyenne en volume par établissement. Aucun ×100. Une simulation compte une fois"
+  },
+  {
+    "id": "A08",
+    "page": "establishments",
+    "title": "Utilisation du simulateur",
+    "kind": "table",
+    "definition": "Colonnes Établissement, Service, Simulations (total = initiées P1), Simulations avec éligibilité obtenue, R2 permettant de compléter un document, Simulations avec document obtenu, Abandons avant R2.",
+    "base": "Cohorte P0 commune. Aucune somme de taux.",
+    "filters": "Tri. Filtre local Service : afficher le détail (défaut) ou masquer et regrouper par établissement, en conservant les services sélectionnés globalement. Lignes établissement/service du référentiel, y compris sans usage. Sous-totaux établissement calculés sur les identifiants distincts. Volumes regroupés puis taux recalculés sur les effectifs. Aucun effet sur les autres blocs. Pour A11, le regroupement conserve le détail R2/R3"
+  },
+  {
+    "id": "A09",
+    "page": "establishments",
+    "title": "Taux de complétion d’un document",
+    "kind": "table",
+    "definition": "Colonnes Établissement, Service, Résultat avec éligibilité, Résultat permettant un document, Document complété, Taux de complétion.",
+    "base": "R2 retenus avec document complétable. Numérateur = sous-ensemble avec R3 correspondant.",
+    "filters": "Intention locale : tous, éligibilité, éligibilité et document, non renseigné. Tri. Filtre local Service : afficher le détail (défaut) ou masquer et regrouper par établissement, en conservant les services sélectionnés globalement. Le filtre Intention n’est pas global sur cette page. Document complété signifie ici affichage R3. Volumes regroupés puis taux recalculés sur les effectifs. Aucun effet sur les autres blocs. Pour A11, le regroupement conserve le détail R2/R3"
+  },
+  {
+    "id": "A10",
+    "page": "establishments",
+    "title": "Rétention des établissements",
+    "kind": "retention",
+    "definition": "À chaque intervalle depuis la première action observée : établissements ayant refait l’action ÷ établissements observables.",
+    "base": "Établissements dont la première action observée est dans la période. Historique antérieur nécessaire pour identifier cette première action.",
+    "filters": "Action : P0, P1, R2, R3. Jour/semaine/mois/trimestre. Établissement/service uniquement via la barre globale. Intervalle 0 à 100 %. Intervalles non entièrement observables exclus de la base. Un seul établissement : afficher les retours en volume. Distinguer rétention et fréquence. Définition observée dans le prototype, à figer avec Simon"
+  },
+  {
+    "id": "A11",
+    "page": "establishments",
+    "title": "Donner mon avis, par écran",
+    "kind": "table",
+    "definition": "Colonnes Établissement, Service, Page, Nb affichages, Affichages cliqués, Taux de clic.",
+    "base": "Affichages CTA par établissement/service/écran R2 ou R3.",
+    "filters": "Tri. Filtre local Service : afficher le détail (défaut) ou masquer et regrouper par établissement, en conservant les services sélectionnés globalement. Un affichage au plus une fois même après plusieurs clics. Aucun clic brut. Placé avant Évolution dans le temps. Volumes regroupés puis taux recalculés sur les effectifs. Aucun effet sur les autres blocs. Pour A11, le regroupement conserve le détail R2/R3"
+  },
+  {
+    "id": "A12",
+    "page": "establishments",
+    "title": "Évolution dans le temps",
+    "kind": "series",
+    "definition": "Évolution de A01–A07 et option de seuil : établissements ayant au moins X simulations R2 ou R3 par intervalle. Inclut aussi la mesure A13 de non-éligibilité, avec nombre ou part des résultats R2.",
+    "base": "Base propre à la mesure. Seuil X entier positif, calculé par établissement.",
+    "filters": "Indicateur. Nombre/% selon unité. Granularité. Seuil X pour la mesure concernée. Tooltip avec nombre et liste des établissements, paginée si nécessaire. Récapitulatif distinct sur toute la période, jamais somme des établissements des intervalles"
+  },
+  {
+    "id": "A13",
+    "page": "establishments",
+    "title": "Simulations abouties, résultat : « non-éligible »",
+    "kind": "kpi",
+    "definition": "Simulations distinctes dont le R2 valide affiché porte `ISSUE_NON_ELIGIBLE`. Nombre en grand. Nombre/total R2 et part en petit.",
+    "base": "Simulations distinctes avec résultat R2 dans la cohorte P0 de la page.",
+    "filters": "Filtres globaux de la page. La non-éligibilité est un statut métier explicite, jamais déduite d’un mode ou document absent. Les résultats courants indisponibles restent dans le total R2. Première carte de deuxième ligne"
+  },
+  {
+    "id": "A14",
+    "page": "establishments",
+    "title": "Établissements avec au moins un résultat d’éligibilité",
+    "kind": "donut",
+    "definition": "Parmi les établissements avec au moins une simulation initiée P1, répartition entre ceux ayant obtenu R2 et ceux sans R2 observé.",
+    "base": "Établissements distincts avec P1 dans la cohorte des parcours entrés P0 pendant la période.",
+    "filters": "Filtres globaux de la page. Troisième ligne à gauche. Centre : total des établissements P1. Légende : nombres et parts. Distinct de A02, dont la base demeure le référentiel. Sans résultat peut inclure des simulations en cours"
+  },
+  {
+    "id": "A15",
+    "page": "establishments",
+    "title": "Établissements avec au moins un document préparé vu",
+    "kind": "donut",
+    "definition": "Parmi les établissements avec au moins une simulation initiée P1, répartition entre ceux ayant affiché R3 correspondant et ceux sans R3 observé.",
+    "base": "Même base P1 que A14, dans la cohorte P0 de la page.",
+    "filters": "Filtres globaux de la page. Troisième ligne à droite. Centre : total des établissements P1. Légende : nombres et parts. Distinct de A03, dont la base demeure le référentiel"
+  },
+  {
+    "id": "A16",
+    "page": "establishments",
+    "title": "Simulations abouties - Focus résultats d’éligibilité",
+    "kind": "table",
+    "definition": "Colonnes Établissement, Service optionnel, simulations avec résultat R2, résultats favorables à une prise en charge AM et non-éligibilités confirmées, avec effectifs et parts. Détail des classes dans les calculs validés.",
+    "base": "Simulations distinctes avec résultat R2 de la ligne dans la cohorte P0.",
+    "filters": "Filtre local de présentation Service : afficher par service (défaut) ou masquer et regrouper par établissement. Les services sélectionnés globalement restent le périmètre. Entre A08 Utilisation et A09 Complétion. Regroupement : somme des effectifs distincts puis recalcul des parts, aucune moyenne des pourcentages. Inclure les lignes applicables à zéro. Dénominateur nul = Non calculable. Distinguer les classes intermédiaires et les résultats courants indisponibles. Les deux parts peuvent totaliser moins de 100 %. Les barres de part sont limitées à une largeur maximale de 60 px"
+  },
+  {
+    "id": "K01",
+    "page": "product_kpis",
+    "title": "Simulations avec un résultat obtenu",
+    "kind": "kpi",
+    "definition": "Simulations distinctes ayant atteint R2.",
+    "base": "Simulations initiées P1 de la même cohorte.",
+    "filters": "Définition alignée avec S03, conformément à la validation produit"
+  },
+  {
+    "id": "K02",
+    "page": "product_kpis",
+    "title": "Temps médian jusqu’au résultat d’éligibilité",
+    "kind": "kpi",
+    "definition": "Médiane des durées entre premier affichage de Q1/P1 et premier R2 valide.",
+    "base": "Simulations ayant ces deux dates cohérentes.",
+    "filters": "Pauses incluses. Pas de remise à zéro après Précédent. Nombre de durées exploitables et manquantes fourni. Secondes dans l’API, minutes à l’écran"
+  },
+  {
+    "id": "K03",
+    "page": "product_kpis",
+    "title": "Temps médian jusqu’au document préparé",
+    "kind": "kpi",
+    "definition": "Médiane des durées entre premier affichage de Q1/P1 et premier R3 correspondant.",
+    "base": "Simulations ayant ces deux dates cohérentes.",
+    "filters": "Une médiane par simulation puis médiane globale. Aucune moyenne de médianes journalières. Exclure durées négatives avec signalement qualité"
+  },
+  {
+    "id": "K04",
+    "page": "product_kpis",
+    "title": "Fiches patient · clic sur « Imprimer »",
+    "kind": "kpi",
+    "definition": "Affichages du bouton patient_sheet_print sur R2 ayant reçu au moins un clic.",
+    "base": "Affichages du même bouton.",
+    "filters": "Unité = exposition identifiable du bouton. Clic répété sur la même exposition compté une fois. Diffère volontairement de ID01–ID04"
+  },
+  {
+    "id": "K05",
+    "page": "product_kpis",
+    "title": "Fiches patient · clic sur « Télécharger »",
+    "kind": "kpi",
+    "definition": "Affichages du bouton patient_sheet_download sur R2 ayant reçu au moins un clic.",
+    "base": "Affichages du même bouton.",
+    "filters": "Unité = exposition identifiable du bouton. Clic répété sur la même exposition compté une fois. Diffère volontairement de ID01–ID04"
+  },
+  {
+    "id": "K06",
+    "page": "product_kpis",
+    "title": "Documents · clic sur « Imprimer »",
+    "kind": "kpi",
+    "definition": "Affichages du bouton document_print sur R3 ayant reçu au moins un clic.",
+    "base": "Affichages du même bouton.",
+    "filters": "Unité = exposition identifiable du bouton. Clic répété sur la même exposition compté une fois. Diffère volontairement de ID01–ID04"
+  },
+  {
+    "id": "K07",
+    "page": "product_kpis",
+    "title": "Documents · clic sur « Télécharger »",
+    "kind": "kpi",
+    "definition": "Affichages du bouton document_download sur R3 ayant reçu au moins un clic.",
+    "base": "Affichages du même bouton.",
+    "filters": "Unité = exposition identifiable du bouton. Clic répété sur la même exposition compté une fois. Diffère volontairement de ID01–ID04"
+  },
+  {
+    "id": "K08",
+    "page": "product_kpis",
+    "title": "Intentions d’entrée",
+    "kind": "donut",
+    "definition": "Répartition des simulations initiées selon l’intention initiale conservée.",
+    "base": "Simulations initiées dans le périmètre filtré.",
+    "filters": "Filtre global Intention appliqué. Une intention isolée représente 100 %. Les intentions absentes doivent rester visibles selon la règle choisie pour « tous »"
+  },
+  {
+    "id": "K09",
+    "page": "product_kpis",
+    "title": "Donner mon avis, par écran",
+    "kind": "table",
+    "definition": "Colonnes Page, Nb affichages, Affichages cliqués, Taux de clic.",
+    "base": "Expositions CTA par écran R2/R3.",
+    "filters": "Tri. Même règle que A11, sans établissement/service en colonnes"
+  },
+  {
+    "id": "K10",
+    "page": "product_kpis",
+    "title": "Documents : taille minimale des champs complétés",
+    "kind": "stack",
+    "definition": "Répartition des versions identifiables de documents générés avec demande d’impression, selon la plus petite taille des champs complétés.",
+    "base": "Versions de document imprimables observées avec au moins un print_requested et mesures de taille complètes.",
+    "filters": "Document unitaire ou tous. Classes disjointes : ≥9 pt. 8≤taille\\<9. 7≤taille\\<8. \\<7. Une version imprimée plusieurs fois compte une fois. Couverture des mesures incomplètes distincte, sans classement trompeur"
+  },
+  {
+    "id": "K11",
+    "page": "product_kpis",
+    "title": "Documents : tailles des champs",
+    "kind": "table",
+    "definition": "Colonnes Document, Champ, Taille typo, Nb. De cas. Un cas = couple version de document/champ mesuré.",
+    "base": "Versions ayant une demande d’impression. Regroupement document/champ/taille.",
+    "filters": "Document unitaire ou tous. Classe de taille. Tri. Aucun texte du champ, aucune donnée patient. Une nouvelle version de contenu ou de rendu reçoit un nouvel identifiant de version"
+  },
+  {
+    "id": "K12",
+    "page": "product_kpis",
+    "title": "Évolution dans le temps",
+    "kind": "series",
+    "definition": "Évolution des KPI disponibles : résultats, temps médians, actions et typographies selon capacités.",
+    "base": "Base de chaque mesure. Médiane recalculée depuis les durées individuelles.",
+    "filters": "Indicateur. Mesure compatible. Granularité. Récapitulatif global : total, taux ou médiane selon l’unité, sans taux artificiel pour une durée"
+  },
+  {
+    "id": "P01",
+    "page": "product_paths",
+    "title": "Taux de démarrage P0 → P1",
+    "kind": "kpi",
+    "definition": "Parcours ayant atteint Q1/P1 parmi ceux ayant affiché P0.",
+    "base": "Parcours P0 de la même cohorte.",
+    "filters": "Identifiant de parcours créé avant P1 indispensable. Intention connue seulement après choix, donc filtrage amont conditionnel à expliciter"
+  },
+  {
+    "id": "P02",
+    "page": "product_paths",
+    "title": "Taux d’accès au résultat R2",
+    "kind": "kpi",
+    "definition": "Simulations ayant atteint R2.",
+    "base": "Simulations initiées en P1 de la même cohorte de démarrage. Taux = simulations initiées ayant affiché R2 ÷ simulations initiées ×100.",
+    "filters": "Validé par Loïc le 5 novembre 2026. Une simulation est initiée au premier affichage de Q1/P1. Les parcours encore en cours restent au dénominateur. Ils ne sont pas automatiquement abandonnés. P0→P1 mesure séparément les pertes amont"
+  },
+  {
+    "id": "P03",
+    "page": "product_paths",
+    "title": "Part des R2 permettant de compléter un document",
+    "kind": "kpi",
+    "definition": "Simulations avec R2 retenu permettant de compléter un document.",
+    "base": "Simulations avec R2 retenu de la même cohorte.",
+    "filters": "Filtres globaux."
+  },
+  {
+    "id": "P04",
+    "page": "product_paths",
+    "title": "Taux de passage de R2 à R3",
+    "kind": "kpi",
+    "definition": "Simulations de la base ayant affiché le R3 correspondant au résultat R2 complétable.",
+    "base": "Simulations avec R2 retenu complétable.",
+    "filters": "Les deux intentions sont admises. Le filtre global restreint le périmètre"
+  },
+  {
+    "id": "P05",
+    "page": "product_paths",
+    "title": "Abandons avant R2",
+    "kind": "kpi",
+    "definition": "Abandons confirmés avant tout R2 pour l’intention initiale Vérifier une éligibilité.",
+    "base": "Simulations initiées P1 de cette même intention.",
+    "filters": "Si filtre global incompatible : Non applicable, sans ignorer le filtre"
+  },
+  {
+    "id": "P06",
+    "page": "product_paths",
+    "title": "Abandons avant R3 · Parcours éligibilité et prescription",
+    "kind": "kpi",
+    "definition": "Abandons confirmés après R2 complétable et sans R3 correspondant pour l’intention Vérifier et prescrire.",
+    "base": "Simulations initiées de cette intention avec R2 complétable.",
+    "filters": "Les abandons avant R2 ne font pas partie de cette carte. Filtre global incompatible : Non applicable"
+  },
+  {
+    "id": "P07",
+    "page": "product_paths",
+    "title": "Éligibilité - Parcours",
+    "kind": "funnel",
+    "definition": "Étapes P0. Première question P1. Dernière question applicable P1. Première question P2. Dernière question applicable P2. R2.",
+    "base": "Parcours ayant atteint l’étape de départ choisie, fixée à 100 %.",
+    "filters": "Étape de départ/cohorte : toutes, Q1/P1, dernière P1, Q1/P2, dernière P2. Validé par Loïc le 5 novembre 2026 : première et dernière questions réellement affichées. La dernière est la question finale applicable de la branche/version suivie, pas la dernière consultation avant arrêt. Aucune validation de réponse exigée pour ce jalon. Mapping technique à fournir par Simon. Une question sautée ne compte pas comme vue"
+  },
+  {
+    "id": "P08",
+    "page": "product_paths",
+    "title": "Complétion du document - Parcours",
+    "kind": "funnel",
+    "definition": "Étapes R2 complétable. Première question P3. Dernière question applicable P3. R3 correspondant.",
+    "base": "Simulations avec R2 complétable ayant atteint l’étape de départ choisie.",
+    "filters": "Toutes, Q1/P3, dernière P3. Même règle de dernière question applicable réellement affichée, validée le 5 novembre 2026. Une question sans réponse validée peut avoir été atteinte. Un R3 d’un ancien résultat n’est pas une conversion de la nouvelle révision R2. Les hachures incluent des parcours en cours et ne sont pas des abandons confirmés"
+  },
+  {
+    "id": "P09",
+    "page": "product_paths",
+    "title": "Arrêts avant validation par page ou question",
+    "kind": "table",
+    "definition": "Colonnes Page ou question affichée, Expositions, Arrêts avant validation, Taux d’arrêt. Un arrêt qualifié par simulation au plus, attribué à la dernière page réellement vue qui requiert encore une validation. La dernière sous-question interagie est un diagnostic de visite. Pour la V1, cohorte P0 y compris sorties pré-intention, compte séparé. Une attribution par page applicable non validée. Les sous-questions sont diagnostiques.",
+    "base": "Simulations distinctes exposées à l’unité de la ligne.",
+    "filters": "Partie P0/P1/P2/P3 ou toutes. Top 10/20/30/40 ou toutes. Tri par colonnes. Top 40 affiche jusqu’à 40 lignes réelles. Une question applicable unique permet d’afficher son libellé."
+  },
+  {
+    "id": "P10",
+    "page": "product_paths",
+    "title": "Évolution dans le temps",
+    "kind": "series",
+    "definition": "Évolution des indicateurs P01–P06.",
+    "base": "Base propre à la mesure, explicitée par time_basis.",
+    "filters": "Indicateur. Nombre/%. Granularité. Les mesures avec bases P0 et P1 ne partagent pas automatiquement la même cohorte"
+  },
+  {
+    "id": "ID09",
+    "page": "issues_documents",
+    "title": "Fiches patient - Éligibilité",
+    "kind": "kpi",
+    "definition": "Nombre de simulations distinctes de la base avec une demande utilisateur d’impression ou de téléchargement rattachée à une exposition valide de la fiche R2 courante.",
+    "base": "Fiches R2 distinctes effectivement affichées avec au moins un de ces boutons disponible dans la classe Éligibilité. Une seule fiche courante par simulation.",
+    "filters": "Impression ou téléchargement demandé. Nombre demandé sur la base affichée et taux."
+  },
+  {
+    "id": "ID10",
+    "page": "issues_documents",
+    "title": "Fiches patient - Non-éligibilité",
+    "kind": "kpi",
+    "definition": "Nombre de simulations distinctes de la base avec une demande utilisateur d’impression ou de téléchargement rattachée à une exposition valide de la fiche R2 courante.",
+    "base": "Fiches R2 distinctes effectivement affichées avec au moins un de ces boutons disponible dans la classe Non-éligibilité. Une seule fiche courante par simulation.",
+    "filters": "Impression ou téléchargement demandé. Nombre demandé sur la base affichée et taux."
+  },
+  {
+    "id": "ID11",
+    "page": "issues_documents",
+    "title": "Fiches patient - Éligibilité et Non-éligibilité",
+    "kind": "kpi",
+    "definition": "Nombre de simulations distinctes de la base avec une demande utilisateur d’impression ou de téléchargement rattachée à une exposition valide de la fiche R2 courante.",
+    "base": "Fiches R2 distinctes effectivement affichées avec au moins un de ces boutons disponible dans la classe Éligibilité et Non-éligibilité. Une seule fiche courante par simulation.",
+    "filters": "Impression ou téléchargement demandé. Nombre demandé sur la base affichée et taux."
+  }
+]
