@@ -68,6 +68,7 @@ const SANS_DEPENDANCE = [
   "Q2.8.4",
   "Q2.8.5",
   "Q2.10",
+  "Q2.13.admission_had",
   "Q2.13.depart",
   "Q2.13.sens",
   "Q2.14.eloignement",

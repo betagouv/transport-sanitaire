@@ -138,6 +138,8 @@ const INVENTAIRE: Readonly<Record<string, Ligne>> = {
 
 // Ce que le modèle pose en plus de l'inventaire.
 const EN_PLUS: Readonly<Record<string, Ligne>> = {
+  // La précision du départ d'une admission en HAD (v10.2.3, réutilisation 01).
+  "départ de l'admission en HAD": { autonome: ["Q2.13.admission_had"] },
   "côté de l'USLD ou de l'EHPAD": {
     sous: [LIEU("Q3.3", "2_STRUCTURE_DE_SOINS"), LIEU("Q3.3", "3_AUTRE_LIEU")],
     questions: ["Q3.lieux.usld.cote", "Q3.lieux.ehpad.cote"],

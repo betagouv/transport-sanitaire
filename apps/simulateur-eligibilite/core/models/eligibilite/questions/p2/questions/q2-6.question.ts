@@ -18,6 +18,7 @@ import { Q2_2_1_CADRE } from "./q2-2-1-cadre.question.ts";
 import { Q2_3_2 } from "./q2-3-2.question.ts";
 import { Q2_5 } from "./q2-5.question.ts";
 import { Q2_7 } from "./q2-7.question.ts";
+import { uneAdmissionEnHadEtablie } from "./q2-13-admission-had.question.ts";
 
 const deplacement = given.question(Q2_5).answer();
 const unTransfert = deplacement.is("1_TRANSFERT");
@@ -61,14 +62,16 @@ const type = given.question(Q2_6_A).answer();
  * (TS1014-B01), sans Q2.5. Elle attend le type du transfert quand il se pose.
  * Pour la permission d'un adulte, une ligne régulière établit déjà une
  * exception : les autres ne changent plus l'issue
- * (QST-PERMISSION-EXCEPTIONS-20261113).
+ * (QST-PERMISSION-EXCEPTIONS-20261113). De même pour l'admission en HAD que
+ * Q2.13.admission_had établit : aucune autre exception ne change l'issue.
  */
 const desExceptionsAPoser = unTransfert
   .or(unAutreDeplacement.and(unSejourEnEtablissement))
   .or(unAdulteAutorise.and(sansLigneReguliere))
   .or(given.question(Q2_1_G).answer().is("3_ADMISSION_HAD"))
   .or(unSejourEnHad)
-  .and(unTypeAPoser.not().or(type.isPresent()));
+  .and(unTypeAPoser.not().or(type.isPresent()))
+  .and(uneAdmissionEnHadEtablie.not());
 
 // Q2.6 et ses réponses possibles, avant les conditions de ses réponses
 // possibles.
