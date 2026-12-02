@@ -14,8 +14,7 @@ async function demarrer() {
   const url = process.env.DATABASE_URL || process.env.SCALINGO_POSTGRESQL_URL;
   if (!url)
     throw new Error("La base PostgreSQL du dashboard doit être configurée.");
-  const pool = new pg.Pool({ connectionString: url });
-  const comptes = new Comptes(pool);
+  const comptes = new Comptes(connexionPostgres(url));
   await comptes.initialiser(
     process.env.DASHBOARD_OWNER_EMAIL,
     process.env.DASHBOARD_OWNER_PASSWORD_HASH,
@@ -40,6 +39,25 @@ async function demarrer() {
   app.listen(Number(process.env.PORT || 4173), "0.0.0.0");
 }
 // ---- implémentation ----
+function connexionPostgres(url) {
+  // Respecte les modes libpq de l’URI Scalingo, comme le client du simulateur.
+  // Le dashboard doit aussi démarrer avec les seules dépendances de son workspace.
+  const connexion = new URL(url);
+  if (
+    connexion.searchParams.has("sslmode") &&
+    !connexion.searchParams.has("uselibpqcompat")
+  ) {
+    connexion.searchParams.set("uselibpqcompat", "true");
+  }
+  const pool = new pg.Pool({ connectionString: connexion.toString() });
+  pool.on("error", (erreur) =>
+    console.error(
+      "Connexion PostgreSQL inactive perdue.",
+      erreur.code ?? erreur.name,
+    ),
+  );
+  return pool;
+}
 function nettoyerRegulierement(comptes) {
   setInterval(
     () =>
