@@ -11,29 +11,6 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { type Inventaire, ModulesDocs } from "../tooling/modules-docs";
 import { racine } from "./inspection-des-sources";
 
-// Les modules qui n'ont pas encore leur classe `Module`. La liste ne fait que
-// rétrécir : `core/models`, puis `front/socle`, puis `front/models`.
-const EN_ATTENTE = [
-  "core/models/eligibilite",
-  "core/models/eligibilite/faits",
-  "core/models/fake",
-  "core/models/fake/faits",
-  "front/models/eligibilite",
-  "front/models/fake",
-  "front/socle",
-  "front/socle/analytics",
-  "front/socle/app",
-  "front/socle/cerfa",
-  "front/socle/developer-tools",
-  "front/socle/questionnaire",
-  "front/socle/rattachement",
-  "front/socle/seeds",
-  "front/socle/server-api",
-  "front/socle/simulateur",
-  "front/socle/theme",
-  "front/socle/ui",
-];
-
 const COMMANDE = "pnpm --filter simulateur-eligibilite generer-modules-docs";
 
 describe("la documentation des modules", () => {
@@ -51,9 +28,9 @@ describe("la documentation des modules", () => {
       inventaire.sansModule,
       "Un `index.ts` décrit son module par une classe qui étend `Module` " +
         "(`shared/module.vo.ts`) : un titre, une description, ses " +
-        "composants. Sans elle, le module n'a pas de README. Un module " +
-        "qui vient de recevoir sa classe sort de `EN_ATTENTE`.",
-    ).toEqual(EN_ATTENTE);
+        "composants, ce dont il dépend. Sans elle, le module n'a pas de " +
+        "README.",
+    ).toEqual([]);
   });
 
   it("un module déclare ses composants et ses dépendances, et eux seuls", () => {
