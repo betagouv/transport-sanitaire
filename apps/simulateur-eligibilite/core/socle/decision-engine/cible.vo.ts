@@ -10,6 +10,9 @@
 /** Ce que vaut une cible établie : « oui ou non », ou l'une de ses constantes. */
 type Value = boolean | string;
 
+/** Les cibles d'un modèle : ce que sa préconisation calcule. */
+export type AnyCibles = Readonly<Record<string, Cible>>;
+
 /** Les règles ne concluent pas sur cette cible : il manque un fait. */
 type Undetermined = undefined;
 

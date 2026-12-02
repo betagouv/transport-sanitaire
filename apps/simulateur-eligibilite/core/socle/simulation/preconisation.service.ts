@@ -6,11 +6,11 @@
 // Un service : la simulation s'en sert à chaque étape et pour verrouiller, les
 // use cases sur des réponses données d'un coup.
 
+import type { AnyCibles } from "../decision-engine/index.ts";
 import type { AnyFaits, SimulationModel } from "../model.types.ts";
 import {
   type AnsweredQuestionnaire,
   type Answers,
-  type AnyCibles,
   type AnyQuestions,
   Questionnaire,
 } from "../questionnaire-engine/index.ts";

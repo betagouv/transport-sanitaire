@@ -2,7 +2,8 @@
 //
 // Un module du socle est un dossier direct de `core/socle/` ou `front/socle/`.
 // Son `index.ts` dit ce qu'il promet au reste du socle (ARCH-003). Ce fichier
-// vérifie que chaque module en a un, et que personne ne le contourne.
+// vérifie que chaque module en a un, que personne ne le contourne, et que deux
+// modules ne dépendent pas l'un de l'autre.
 
 import { existsSync, readdirSync } from "node:fs";
 import { basename, join } from "node:path";
@@ -67,7 +68,41 @@ describe("les modules du socle", () => {
         "module (`tests/socle/<module>/`) lisent ses fichiers en direct.",
     ).toEqual([]);
   });
+
+  it("deux modules ne dépendent pas l'un de l'autre", () => {
+    expect(
+      cycles(),
+      "Deux modules qui s'importent l'un l'autre n'en font qu'un : aucun ne " +
+        "se comprend ni ne se charge sans l'autre, et l'ordre de chargement " +
+        "décide de ce qui casse. Celui du dessous déclare ce qu'il attend " +
+        "(un port, un type de ce qu'il lit), celui du dessus le fournit.",
+    ).toEqual([]);
+  });
 });
+
+// Les modules que chaque module importe, puis les chemins qui reviennent à
+// leur point de départ. Un cycle se dit une fois, depuis son premier module.
+function cycles(): string[] {
+  const importes = new Map(
+    MODULES.map((module) => [
+      module,
+      new Set(
+        sources(module)
+          .flatMap((fichier) => importsDe(fichier).map(moduleDe))
+          .filter((cible) => cible !== null && cible !== module),
+      ),
+    ]),
+  );
+  const depuis = (chemin: string[]): string[] => {
+    const [depart] = chemin;
+    return [...(importes.get(chemin.at(-1) ?? "") ?? [])].flatMap((cible) => {
+      if (cible === depart) return [[...chemin, cible].join(" → ")];
+      if (!cible || chemin.includes(cible) || cible < `${depart}`) return [];
+      return depuis([...chemin, cible]);
+    });
+  };
+  return MODULES.flatMap((module) => depuis([module]));
+}
 
 function contourneUnIndex(fichier: string, cible: string): boolean {
   const module = moduleDe(cible);

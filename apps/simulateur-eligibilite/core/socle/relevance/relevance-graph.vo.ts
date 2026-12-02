@@ -6,9 +6,9 @@ import {
   type DecisionGraphData,
   type FaitValue,
   type RuleValue,
-} from "../../decision-engine/index.ts";
+} from "../decision-engine/index.ts";
 
-import type { Reads } from "../conditions/reads.vo.ts";
+import type { Reads } from "../questionnaire-engine/index.ts";
 
 /** Les faits figés, par leur rang dans le graphe. */
 export type Fixed = ReadonlyMap<number, FaitValue>;

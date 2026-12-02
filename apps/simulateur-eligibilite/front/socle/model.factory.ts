@@ -1,11 +1,9 @@
 // Vérifie un modèle contre ses propres types (`model.types.ts`), puis le donne
 // tel que le socle le voit.
 
+import type { AnyCibles } from "../../core/socle/decision-engine";
 import type { AnyDocuments, AnyFaits } from "../../core/socle/model.types";
-import type {
-  AnyCibles,
-  AnyQuestions,
-} from "../../core/socle/questionnaire-engine";
+import type { AnyQuestions } from "../../core/socle/questionnaire-engine";
 import type { Model } from "./model.types";
 
 /** La fabrique du modèle tel que le socle le voit. */

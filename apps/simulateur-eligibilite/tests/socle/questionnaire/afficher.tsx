@@ -4,10 +4,10 @@
 import { render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
+import type { AnyCibles } from "../../../core/socle/decision-engine";
 import type { SimulationModel } from "../../../core/socle/model.types";
 import type {
   Answers,
-  AnyCibles,
   Page,
   QuestionnairePart,
 } from "../../../core/socle/questionnaire-engine";

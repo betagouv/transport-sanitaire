@@ -3,10 +3,10 @@
 // conditions et le contexte où elles se lisent, les questions qui comptent.
 
 export type { AnsweredQuestionnaire } from "./answered-questionnaire.vo.ts";
-export type {
-  Box,
-  Choice,
-  GivenAnswer,
+export {
+  type Box,
+  type Choice,
+  type GivenAnswer,
   GivenAnswers,
 } from "./answers/given-answers.vo.ts";
 export {
@@ -22,7 +22,6 @@ export {
   type ValueOf,
 } from "./conditions/reading.vo.ts";
 export { Reads } from "./conditions/reads.vo.ts";
-export { Relevance } from "./does-a-question-still-matter/relevance.service.ts";
 export { PageCommitService } from "./page-commit.service.ts";
 export {
   Address,
@@ -38,7 +37,10 @@ export {
   MISSING,
 } from "./question/asked/answer-problem.vo.ts";
 export type { Revisit, ShownUnder } from "./question/asked/common.vo.ts";
-export { QuestionContext } from "./question/asked/context.vo.ts";
+export {
+  QuestionContext,
+  type SeenAnswers,
+} from "./question/asked/context.vo.ts";
 export {
   type AskedQuestion,
   askedQuestion,
@@ -55,13 +57,17 @@ export type {
   AnswerOf,
   Answers,
   AnswersOf,
-  AnyCibles,
   AnyQuestions,
   Page,
   Question,
   QuestionnairePart,
   ReadByObject,
+  SeenCibles,
   Unanswered,
   Validated,
 } from "./question/question.types.ts";
+export type {
+  QuestionRelevance,
+  RelevancePlace,
+} from "./question-relevance.port.ts";
 export { Questionnaire } from "./questionnaire.vo.ts";

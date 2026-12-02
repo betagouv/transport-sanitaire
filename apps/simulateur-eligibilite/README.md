@@ -162,6 +162,8 @@ core/                    le métier, sans React ni DOM : ce qu'un serveur ou un 
     questionnaire-engine/ ce qu'est une question, une page, une partie ; les réponses
                          validées, l'invalidation des réponses dépendantes
     decision-engine/     des faits aux cibles, par les règles publicodes d'un modèle
+    relevance/           la pertinence : une question peut-elle encore changer ce qui
+                         compte, d'après le graphe de décision
     simulation/          la simulation, l'agrégat du parcours
 front/                   le front, bundlé par Vite
   main.tsx, container.ts le point d'entrée, et ce qui parle à l'extérieur
