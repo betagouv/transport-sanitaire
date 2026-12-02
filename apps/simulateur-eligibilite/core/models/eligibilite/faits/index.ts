@@ -25,6 +25,8 @@ import { centreReferenceDestination } from "./centre-reference-destination.fait.
 import { centre15Interetablissements } from "./centre15-interetablissements.fait.ts";
 import { conditionsSoinVerifiees } from "./conditions-soin-verifiees.fait.ts";
 import { convocation } from "./convocation.fait.ts";
+import { convocationConditionInverifiable } from "./convocation-condition-inverifiable.fait.ts";
+import { convocationEcartee } from "./convocation-ecartee.fait.ts";
 import { correspondanceUnivoque } from "./correspondance-univoque.fait.ts";
 import { critereAllonge } from "./critere-allonge.fait.ts";
 import { critereAsepsie } from "./critere-asepsie.fait.ts";
@@ -123,6 +125,8 @@ export const CATALOGUE_DES_FAITS: FaitCatalogue<Faits> = new FaitCatalogue(
     htnmSegmentVerifie,
     dapMaternite,
     convocation,
+    convocationEcartee,
+    convocationConditionInverifiable,
     transfertArticle80,
     centre15Interetablissements,
     appelCentre15,

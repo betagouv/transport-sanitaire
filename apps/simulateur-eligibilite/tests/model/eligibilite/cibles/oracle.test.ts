@@ -197,9 +197,15 @@ describe("les frontières", () => {
   });
 });
 
+// La convocation évoquée, dont une condition décisive ne se vérifie pas.
+const INVERIFIABLE: Changements = {
+  fait_convocation: undefined,
+  fait_convocation_condition_inverifiable: true,
+};
+
 describe("les faits inconnus", () => {
   it("une convocation invérifiable renvoie vers la caisse, motivée", () => {
-    const rendu = preconiser({ fait_convocation: undefined });
+    const rendu = preconiser(INVERIFIABLE);
     expect(rendu.cible_issue_id).toBe("ISSUE_CAISSE");
     expect(rendu.cible_reason_code).toBe(
       "CONVOCATION_CONDITION_NON_VERIFIABLE",
@@ -212,11 +218,43 @@ describe("les faits inconnus", () => {
     );
   });
 
-  it("une convocation inconnue et décisive l'emporte sur l'ambulance", () => {
-    expect(
-      preconiser({ ...BRANCARD, fait_convocation: undefined }).cible_issue_id,
-    ).toBe("ISSUE_CAISSE");
+  it("une convocation invérifiable et décisive l'emporte sur l'ambulance", () => {
+    expect(preconiser({ ...BRANCARD, ...INVERIFIABLE }).cible_issue_id).toBe(
+      "ISSUE_CAISSE",
+    );
   });
+
+  // `tests/nouveautes_v1023.mjs` du paquet v10.2.3, qui ne nomme pas ses cas.
+  it("une convocation ni qualifiée ni écartée suspend la décision", () => {
+    const rendu = preconiser({ fait_convocation: undefined });
+    expect(rendu.cible_convocation_a_preciser).toBe(true);
+    expect(rendu.cible_decision_calculable).toBe(false);
+    expect(rendu.cible_issue_id).toBeNull();
+  });
+
+  it("une convocation écartée sur preuve ne suspend rien", () => {
+    expect(
+      preconiser({
+        fait_convocation: undefined,
+        fait_convocation_ecartee: true,
+      }).cible_issue_id,
+    ).toBe("ISSUE_NON_ELIGIBLE");
+  });
+
+  it.each([undefined, true, false])(
+    "une convocation %s ne change rien à une demande d'accord préalable motivée",
+    (convocation) => {
+      const rendu = preconiser({
+        ...SERIE,
+        fait_hospitalisation: true,
+        fait_autonomie_professionnel: true,
+        fait_critere_tap: true,
+        fait_convocation: convocation,
+      });
+      expect(rendu.cible_issue_id).toBe("ISSUE_DAP_SANS_URGENCE");
+      expect(rendu.cible_support_id).toBe("S3139h");
+    },
+  );
 
   it("des faits presque tous absents ne donnent aucune issue", () => {
     const rendu = decisionEngine.cibles(
@@ -228,6 +266,6 @@ describe("les faits inconnus", () => {
         fait_ald_liee: true,
       }),
     );
-    expect(rendu.cible_issue_id.isInconnue()).toBe(true);
+    expect(rendu.cible_issue_id.value ?? null).toBeNull();
   });
 });

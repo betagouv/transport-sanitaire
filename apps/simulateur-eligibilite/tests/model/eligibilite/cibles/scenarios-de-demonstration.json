@@ -5526,6 +5526,7 @@
       "faits": {
         "fait_autonomie_professionnel": true,
         "fait_convocation": null,
+        "fait_convocation_condition_inverifiable": true,
         "fait_critere_tap": true,
         "fait_evenement_sans_soin": null,
         "fait_urgence_repondue": true

@@ -420,7 +420,9 @@ export const SEEDS: readonly Seed<Questions, Cibles>[] = [
       "Q2.2.1": ["10_RETOUR_PENITENTIAIRE"],
       "Q2.2.1.indication": "2_NON",
     },
-    expected: { cible_issue_id: undefined },
+    // Sans objet depuis la v10.2.3 : la convocation, jamais évoquée, suspend la
+    // décision (`cible_convocation_a_preciser`).
+    expected: { cible_issue_id: null },
   },
   {
     id: "sejour-en-etablissement",
