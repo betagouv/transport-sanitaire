@@ -4,7 +4,7 @@
 
 import { CoreModelFactory, type ValueOf } from "../../socle/index.ts";
 import { BESOIN } from "./besoin.ts";
-import { cibles } from "./cibles/evaluation.ts";
+import { CIBLES_DE_LA_COMMANDE } from "./cibles/evaluation.ts";
 import type { Cibles } from "./cibles/noms.types.ts";
 import { CATALOGUE_DES_FAITS } from "./faits/index.ts";
 import type { Faits } from "./faits/noms.constants.ts";
@@ -26,7 +26,7 @@ export const model = CoreModelFactory.define<
 >({
   preconisation: {
     faits: FaitsDesReponses.de,
-    cibles,
+    cibles: (faits) => CIBLES_DE_LA_COMMANDE.de(faits),
     reads: CATALOGUE_DES_FAITS.reads,
   },
   questionnaire: [COMMANDE],

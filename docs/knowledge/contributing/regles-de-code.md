@@ -621,7 +621,7 @@ question/question.ts
 ```
 
 *Gardé par* `tests/roles-par-suffixe.test.ts › un fichier dit son rôle par son
-suffixe`, dans `apps/simulateur-eligibilite`. La garde couvre `core/`, `front/`, `server/` et `shared/`. Ce qui n'a aucun rôle de la table se nomme un par un dans `tests/fichiers-sans-role.ts` (`SANS_ROLE`), avec ce qu'il déclare : un nouveau fichier sans suffixe y est refusé, et un fichier de la liste n'exporte ni type ni classe. Un `.fait.ts` ne vit que dans un `faits/`, un `.question.ts` que dans un `questions/` de `core/models/`, un `.condition.ts` que dans un `conditions/` d'une partie, un `.rubrique.ts` que dans un `r3/rubriques/`. Que
+suffixe`, dans `apps/simulateur-eligibilite`. La garde couvre `core/`, `front/`, `server/` et `shared/`. Ce qui n'a aucun rôle de la table se nomme un par un dans `tests/fichiers-sans-role.ts` (`SANS_ROLE`), avec ce qu'il déclare : un nouveau fichier sans suffixe y est refusé, et un fichier de la liste n'exporte que des constantes : ni type, ni classe, ni fonction. Un `.fait.ts` ne vit que dans un `faits/`, un `.question.ts` que dans un `questions/` de `core/models/`, un `.condition.ts` que dans un `conditions/` d'une partie, un `.rubrique.ts` que dans un `r3/rubriques/`. Que
 le hook ne porte aucune règle est du jugement.
 
 *Aucune garde.* Pour la limite d'un service qui touche le navigateur : la garde devrait distinguer deux sortes de services, et le suffixe ne le dit pas.

@@ -4,7 +4,7 @@
 // possibles ouvrent.
 
 import { Reading } from "../../../../../socle/index.ts";
-import { cibles } from "../../../cibles/evaluation.ts";
+import { CIBLES_DE_LA_COMMANDE } from "../../../cibles/evaluation.ts";
 import { given, question } from "../../question.ts";
 import { ACCOMPAGNEMENTS } from "./accompagnements.question.ts";
 import { BOISSON } from "./boisson.question.ts";
@@ -32,7 +32,8 @@ const cafeGlace = boisson
 
 export const SERVICE = service
   .reminderFrom(
-    ({ faits }) => `Rappel de la commande : ${cibles(faits).commande}.`,
+    ({ faits }) =>
+      `Rappel de la commande : ${CIBLES_DE_LA_COMMANDE.de(faits).commande}.`,
   )
   .hint(
     "Démontre : un rappel en une phrase au-dessus de la question (il redit des réponses déjà données, et ne demande rien : la commande est calculée en route, sur les questions validées), une aide dépliable sous son option (« Voir les préparations possibles », dont la liste dépend de la boisson), deux options incompatibles (« Très chaude » et « Glacée » : cocher l'une décoche l'autre, avec une explication), une option exclusive conditionnelle (« Rien de particulier » ne se propose pas avec le citron, et change de libellé quand un accompagnement est choisi), et une alerte qui offre un lien vers une réponse d'avant (« Glacée » ne va pas avec un café : « Revoir la boisson » rouvre sa page, et « Suivant » ramène ici).",
