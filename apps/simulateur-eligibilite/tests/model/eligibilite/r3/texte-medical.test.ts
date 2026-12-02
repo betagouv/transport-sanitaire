@@ -1,6 +1,7 @@
 // Le texte médical de la PMT et de la DAP : ses segments, leur ordre et leur
 // forme, depuis les réponses d'un parcours et les cibles que les règles
-// calculent. `CONTRAT_ELEMENTS_MEDICAUX.json` en v10.1.7.
+// calculent. `CONTRAT_ELEMENTS_MEDICAUX.json` en v10.1.7 ; les libellés de l'Engagement
+// maternité et du HTNM, en v10.2.3 (15 § 1).
 
 import { describe, expect, it } from "vitest";
 import type { Faits } from "../../../../core/models/eligibilite/faits/noms.constants";
@@ -21,6 +22,8 @@ import {
   EHPAD,
   EXAMEN_DE_MATERNITE,
   HEBERGEMENT_DE_MATERNITE,
+  HTNM_HORS_DISPOSITIF,
+  lieuHtnm,
   PMT,
   Q38,
   type Reponses,
@@ -135,11 +138,11 @@ describe("les compléments", () => {
   // L'examen se coche en Q2.2.1 : l'autre motif de Q2.1 n'écrit aucun soin.
   it("disent l'examen de l'Engagement maternité coché en Q2.2.1", () => {
     expect(texte(MATERNITE_ETABLIE).elements_medicaux).toBe(
-      "Engagement maternité : examen obligatoire du 8ᵉ ou du 9ᵉ mois de grossesse.",
+      "Engagement maternité : examen prénatal obligatoire du 8e ou 9e mois.",
     );
   });
 
-  it("disent l'hébergement de l'Engagement maternité", () => {
+  it("disent l'hébergement de l'Engagement maternité, sans sens quand il n'est ni le départ ni l'arrivée", () => {
     const reponses: Reponses = {
       ...MATERNITE_PAR_Q221,
       "Q2.14.eloignement": ["1_PLUS_DE_QUARANTE_CINQ_MINUTES"],
@@ -147,13 +150,13 @@ describe("les compléments", () => {
     };
 
     expect(texte(reponses).elements_medicaux).toMatch(
-      / ; engagement maternité : trajet lié à l’hébergement temporaire non médicalisé\.$/,
+      / ; engagement maternité : trajet lié à un HTNM\.$/,
     );
   });
 
   it("reportent la maternité et son niveau après le motif (Q3.8)", () => {
     expect(texte({ ...EXAMEN_DE_MATERNITE, ...Q38 }).elements_medicaux).toMatch(
-      /^Engagement maternité : examen obligatoire du 8ᵉ ou du 9ᵉ mois de grossesse ; maternité : Maternité du Parc — 12 avenue Berthelot, 69007 Lyon ; niveau de maternité requis : type IIA\.$/,
+      /^Engagement maternité : examen prénatal obligatoire du 8e ou 9e mois ; maternité : Maternité du Parc — 12 avenue Berthelot, 69007 Lyon ; niveau de maternité requis : type IIA\.$/,
     );
   });
 
@@ -207,8 +210,24 @@ describe("les compléments", () => {
     const faits = { fait_htnm_hors_maternite: Fait.oui("test") };
 
     expect(texte({}, {}, faits).elements_medicaux).toBe(
-      "Trajet lié à un hébergement temporaire non médicalisé, hors dispositif Engagement maternité.",
+      "Trajet lié à un HTNM.",
     );
+  });
+
+  // L'hébergement est le départ ou l'arrivée : le texte dit le sens du trajet.
+  it.each([
+    [lieuHtnm("Q3.3"), {}, "engagement maternité : trajet vers un HTNM"],
+    [lieuHtnm("Q3.2"), {}, "engagement maternité : trajet depuis un HTNM"],
+    [{ ...HTNM_HORS_DISPOSITIF, "Q3.1.2": "1_ALLER" }, UNE_PMT, "vers un HTNM"],
+    [
+      { ...HTNM_HORS_DISPOSITIF, "Q3.1.2": "2_RETOUR" },
+      UNE_PMT,
+      "depuis un HTNM",
+    ],
+  ] as const)("disent le sens du trajet (%#)", (reponses, cibles, attendu) => {
+    const { elements_medicaux } = texte(reponses as Reponses, cibles);
+
+    expect(elements_medicaux).toMatch(new RegExp(` ; ${attendu}\\.$`));
   });
 });
 
@@ -231,6 +250,8 @@ describe("le texte médical de chaque seed qui ouvre la PMT ou la DAP", () => {
 });
 
 // ---- implémentation ----
+
+const UNE_PMT: ValeursDesCibles = { cible_support_id: "S3138g" };
 
 function texte(
   reponses: Reponses,
