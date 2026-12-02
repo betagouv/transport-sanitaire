@@ -1,18 +1,5 @@
-// Le catalogue des faits du modèle : un fichier par fait, qui porte son nom
-// sans `fait_`. Chaque fichier écrit les règles de son fait, la première qui
-// l'établit l'emporte. Ce que plusieurs faits lisent à l'identique se nomme
-// dans `communs.ts`.
-//
-// Chaque fait suit `CONTRAT_REPONSES_FAITS.json` du paquet de l'éditeur, ou
-// `CORRECTIF_FAITS_SANS_REPONSE.md` quand ce correctif le reprend : ce qui le
-// met à « oui », ce qui le met à « non », et ce qui le laisse absent. Il ne lit
-// que les questions validées.
-//
-// Les gardes des questions lisent ce catalogue. La décision le lit aussi, en
-// imposant la complétude de P1 et de P2 : la constater pose les questions,
-// donc lit leurs gardes.
-
-import { FaitCatalogue } from "../../../socle/index.ts";
+import { Module } from "../../../../shared/module.vo.ts";
+import { FaitCatalogue, SocleModule } from "../../../socle/index.ts";
 import { accompagnant } from "./accompagnant.fait.ts";
 import { aldExonerante3Ou4 } from "./ald-exonerante-3-ou-4.fait.ts";
 import { aldLiee } from "./ald-liee.fait.ts";
@@ -78,6 +65,20 @@ import { transfertArticle80 } from "./transfert-article80.fait.ts";
 import { typeDialyseNonVerifiable } from "./type-dialyse-non-verifiable.fait.ts";
 import { urgenceAttestee } from "./urgence-attestee.fait.ts";
 import { urgenceRepondue } from "./urgence-repondue.fait.ts";
+
+export class EligibiliteFaitsModule extends Module {
+  readonly title = "Faits du modèle de l'éditeur";
+  readonly description =
+    "Le catalogue des faits du modèle. Un fichier par fait, qui porte son " +
+    "nom sans `fait_`. Chaque fichier écrit les règles de son fait. La " +
+    "première règle qui l'établit l'emporte. Un fait vaut « oui », « non », " +
+    "ou reste absent. Il ne lit que les réponses validées. Chaque fait suit " +
+    "le contrat du paquet de l'éditeur.";
+  readonly components = [];
+  readonly uses = [
+    { module: SocleModule, to: "déclare les faits et lit les réponses" },
+  ];
+}
 
 /** Les faits du modèle, chacun déclaré une fois. */
 // Annoté : les questions lisent ce catalogue, et ses faits lisent leurs

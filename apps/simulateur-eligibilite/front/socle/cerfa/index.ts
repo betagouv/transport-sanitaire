@@ -1,6 +1,18 @@
-// Ce que le cerfa promet au reste de l'écran et au modèle : décrire un
-// formulaire, le relier aux réponses, le générer, et les boutons qui le
-// téléchargent.
+import { SocleModule } from "../../../core/socle";
+import { Module } from "../../../shared/module.vo";
+
+export class CerfaDocumentModule extends Module {
+  readonly title = "Cerfa à l'écran";
+  readonly description =
+    "Décrit un formulaire cerfa, le relie aux réponses et le génère en PDF. " +
+    "Un texte trop long pour sa case se mesure avant la génération. Les " +
+    "boutons téléchargent le PDF.";
+  readonly components = [
+    { package: "pdf-lib", role: "remplit le PDF" },
+    { package: "react", role: "affiche l'aperçu et les boutons" },
+  ];
+  readonly uses = [{ module: SocleModule, to: "lit les valeurs du cerfa" }];
+}
 
 export { CerfaDocument } from "./CerfaDocument";
 export { CerfaFactory } from "./cerfa.factory";

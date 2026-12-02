@@ -6,10 +6,6 @@ import { QuestionnaireEngineModule } from "./questionnaire-engine/index.ts";
 import { RelevanceModule } from "./relevance/index.ts";
 import { SimulationModule } from "./simulation/index.ts";
 
-/**
- * @public Aucun fichier ne l'importe : il n'a pas de module parent, et
- * `generer-modules-docs` charge les index par leur chemin.
- */
 export class SocleModule extends Module {
   readonly title = "Socle du métier";
   readonly description =

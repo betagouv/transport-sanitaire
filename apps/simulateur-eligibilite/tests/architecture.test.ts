@@ -31,6 +31,10 @@ const PARCOURS = [
 // Le module cerfa du métier, par son index : ce que le cerfa de l'écran
 // connaît du métier, le DTO qu'il remplit.
 const DTO_DU_METIER = "core/socle/cerfa";
+const DECRIT_LE_CERFA = [
+  "front/socle/cerfa/index.ts → shared/module.vo",
+  "front/socle/cerfa/index.ts → core/socle",
+];
 
 // Le socle, à l'écran et dans le métier.
 const SOCLE = ["front/socle", "core/socle"];
@@ -199,7 +203,9 @@ describe("invariants métier", () => {
       (f) =>
         f !==
           "front/socle/simulateur/sheet/paper-pdf/photograph-a-page.service.ts" &&
-        texteDe(f).includes('"modern-screenshot"'),
+        // Un import, pas une mention : l'index du module nomme le paquet
+        // parmi ses composants (ADR-0043).
+        /(from |import\()"modern-screenshot"/.test(texteDe(f)),
     );
     expect(
       fautifs,
@@ -215,7 +221,9 @@ describe("invariants métier", () => {
         ["front/socle/cerfa"],
         (cible) =>
           !cible.startsWith("front/socle/cerfa/") && cible !== DTO_DU_METIER,
-      ),
+        // L'index décrit son module (ADR-0043) : il importe `Module`, et la
+        // classe du socle du métier pour dire qu'il en dépend.
+      ).filter((franchi) => !DECRIT_LE_CERFA.includes(franchi)),
       "Remplir un cerfa ne dépend pas du simulateur : il reçoit ses données, " +
         "d'où qu'elles viennent, et ne connaît du métier que le type de ce " +
         `DTO (\`${DTO_DU_METIER}\`). Le simulateur branche le cerfa, jamais ` +
