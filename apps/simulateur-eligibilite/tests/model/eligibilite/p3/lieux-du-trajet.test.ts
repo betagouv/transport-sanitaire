@@ -7,9 +7,9 @@ import { describe, expect, it } from "vitest";
 import { model } from "../../../../core/models/eligibilite";
 import type { Questions } from "../../../../core/models/eligibilite/questions/reponses.types";
 import { SEEDS } from "../../../../core/models/eligibilite/seeds-catalogue";
+import type { AnyCibles } from "../../../../core/socle/decision-engine";
 import {
   type Answers,
-  type AnyCibles,
   type AskedQuestion,
   PageCommitService,
   Questionnaire,

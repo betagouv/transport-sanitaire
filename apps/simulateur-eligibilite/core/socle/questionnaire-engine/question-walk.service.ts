@@ -11,7 +11,7 @@
 // (`question/asked/context.vo.ts`), même relues après le verrou.
 //
 // Avec une pertinence, une question dont la réponse ne change rien de ce qui
-// compte ne se pose pas (`does-a-question-still-matter/relevance.service.ts`) :
+// compte ne se pose pas (`question-relevance.port.ts`) :
 // elle n'est jamais validée.
 //
 // Une question à plusieurs places se pose à la première où ses gardes tiennent
@@ -22,16 +22,16 @@ import { GivenAnswers } from "./answers/given-answers.vo.ts";
 import { ValidatedAnswers } from "./answers/validated-answers.vo.ts";
 import { GuardPlace } from "./conditions/guard-place.vo.ts";
 import type { QuestionPositions } from "./conditions/question-positions.vo.ts";
-import type { Relevance } from "./does-a-question-still-matter/relevance.service.ts";
 import type { SeenAnswers } from "./question/asked/context.vo.ts";
 import type { AskedQuestion } from "./question/asked/question.vo.ts";
 import type {
   Answers,
-  AnyCibles,
   NotAsked,
   Page,
   Question,
+  SeenCibles,
 } from "./question/question.types.ts";
+import type { QuestionRelevance } from "./question-relevance.port.ts";
 import { WalkProgress } from "./walk-progress.vo.ts";
 
 /** Une page lue : ses questions qui se posent, telles qu'elles se posent. */
@@ -53,12 +53,15 @@ type Walk = {
 export class QuestionWalkService {
   readonly #pages: readonly Page[];
   readonly #positions: QuestionPositions;
-  readonly #cibles?: AnyCibles;
-  readonly #relevance?: Relevance;
+  readonly #cibles?: SeenCibles;
+  readonly #relevance?: QuestionRelevance;
 
   constructor(
     questionnaire: { pages: readonly Page[]; positions: QuestionPositions },
-    { cibles, relevance }: { cibles?: AnyCibles; relevance?: Relevance } = {},
+    {
+      cibles,
+      relevance,
+    }: { cibles?: SeenCibles; relevance?: QuestionRelevance } = {},
   ) {
     this.#pages = questionnaire.pages;
     this.#positions = questionnaire.positions;
@@ -103,10 +106,10 @@ export class QuestionWalkService {
 type Context = {
   readonly answers: Answers;
   readonly earlier: Answers;
-  readonly cibles?: AnyCibles;
+  readonly cibles?: SeenCibles;
   readonly positions: QuestionPositions;
   readonly rank: number;
-  readonly relevance?: Relevance;
+  readonly relevance?: QuestionRelevance;
 };
 
 // Les questions de la page qui se posent, dans l'ordre. Chacune voit ce que les

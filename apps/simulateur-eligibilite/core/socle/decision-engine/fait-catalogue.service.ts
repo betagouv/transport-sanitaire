@@ -9,6 +9,7 @@
 
 import { Reads, type ValidatedAnswers } from "../questionnaire-engine/index.ts";
 
+import { Fait } from "./fait/fait.vo.ts";
 import { FaitContext } from "./fait/fait-context.vo.ts";
 import type { FaitDeclare } from "./fait/fait-declare.vo.ts";
 
@@ -81,6 +82,15 @@ export class FaitCatalogue<Faits extends object> {
       });
     }
     return Object.freeze(faits);
+  }
+
+  /**
+   * Ces faits, si celui-ci valait « oui » : ce qu'une garde suppose pour lire
+   * une règle qui attend la fin d'une partie.
+   */
+  assuming(faits: Faits, fait: string): Faits {
+    const supposed = Fait.oui(`Supposé pour la garde : ${fait}.`);
+    return { ...faits, [fait]: supposed };
   }
 
   // ---- implémentation ----

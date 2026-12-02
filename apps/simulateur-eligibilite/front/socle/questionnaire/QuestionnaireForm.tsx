@@ -10,9 +10,9 @@
 // focus à la question qu'il vise (ADR-0041).
 
 import type { ComponentType, FormEvent } from "react";
+import type { AnyCibles } from "../../../core/socle/decision-engine";
 import type {
   Answers,
-  AnyCibles,
   QuestionnairePart,
   Validated,
 } from "../../../core/socle/questionnaire-engine";

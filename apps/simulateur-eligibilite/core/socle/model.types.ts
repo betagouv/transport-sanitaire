@@ -8,18 +8,17 @@
 // réponses, les faits et les cibles de l'un à l'autre (`simulation/`).
 
 import type { CerfaDto, CerfaMapping } from "./cerfa/index.ts";
-import type { DecisionGraphData } from "./decision-engine/index.ts";
+import type { AnyCibles, DecisionGraphData } from "./decision-engine/index.ts";
 import type {
-  AnyCibles,
   AnyQuestions,
   GivenAnswers,
   QuestionnairePart,
   Reading,
   Reads,
-  Relevance,
   ValidatedAnswers,
 } from "./questionnaire-engine/index.ts";
 
+import type { Relevance } from "./relevance/index.ts";
 import type { Seed } from "./simulation/index.ts";
 
 /**

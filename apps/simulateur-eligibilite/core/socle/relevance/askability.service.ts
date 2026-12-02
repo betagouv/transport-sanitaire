@@ -14,15 +14,15 @@
 //
 // Une question à plusieurs places est vivante tant qu'une de ses places l'est.
 
-import { GivenAnswers } from "../answers/given-answers.vo.ts";
-import { ValidatedAnswers } from "../answers/validated-answers.vo.ts";
-import type { Reads } from "../conditions/reads.vo.ts";
-import type { SeenAnswers } from "../question/asked/context.vo.ts";
-import type {
-  AnyCibles,
-  Question,
-  Validated,
-} from "../question/question.types.ts";
+import {
+  GivenAnswers,
+  type Question,
+  type Reads,
+  type SeenAnswers,
+  type SeenCibles,
+  type Validated,
+  ValidatedAnswers,
+} from "../questionnaire-engine/index.ts";
 
 /** Ce que lit une question pour dire si les questions qui restent se posent. */
 export type AskabilityPlace = {
@@ -30,7 +30,7 @@ export type AskabilityPlace = {
   /** Celles d'avant qui se posent et attendent leur réponse. */
   readonly pending: readonly string[];
   /** Les cibles figées au verrou, après lui. */
-  readonly cibles?: AnyCibles;
+  readonly cibles?: SeenCibles;
 };
 
 /** Ce que la garde d'une question lit, ramené aux questions. */
@@ -120,7 +120,7 @@ type Place = { readonly question: Question; readonly sources: Sources | null };
 function asks(
   question: Question,
   validated: Validated,
-  cibles?: AnyCibles,
+  cibles?: SeenCibles,
 ): boolean {
   const read = new ValidatedAnswers(validated);
   const answers = Object.fromEntries(

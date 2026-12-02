@@ -10,8 +10,6 @@
 // calculent qu'à la lecture, une fois par contexte. Le catalogue des faits
 // arrête un fait qui se relit par une garde.
 
-import { Fait, type FaitCatalogue } from "../../../decision-engine/index.ts";
-
 import type { GivenAnswers } from "../../answers/given-answers.vo.ts";
 import type {
   ValidatedAnswer,
@@ -20,7 +18,7 @@ import type {
 import { LocalDateTime } from "../../conditions/local-date-time.vo.ts";
 import type { Context, ReadAnswer } from "../../conditions/reading.vo.ts";
 import { QuestionnaireDeclarationError } from "../../questionnaire-declaration.error.ts";
-import type { AnyCibles, AnyQuestions } from "../question.types.ts";
+import type { AnyQuestions, SeenCibles } from "../question.types.ts";
 
 /**
  * Ce qu'une question voit des réponses, avant les étapes du modèle. `cibles` :
@@ -30,12 +28,23 @@ import type { AnyCibles, AnyQuestions } from "../question.types.ts";
  */
 export type SeenAnswers<
   Questions extends AnyQuestions = AnyQuestions,
-  Cibles = AnyCibles | undefined,
+  Cibles = SeenCibles | undefined,
 > = {
   readonly answers: GivenAnswers<Questions>;
   readonly validated: ValidatedAnswers<Questions>;
   readonly cibles: Cibles;
   readonly answer: ReadAnswer;
+};
+
+/**
+ * Ce qui donne les faits d'un modèle : son catalogue. Le questionnaire n'en
+ * attend que ces deux lectures.
+ */
+type FaitsOf<Faits> = {
+  /** Les faits de ces questions validées. */
+  read(validated: ValidatedAnswers): Faits;
+  /** Ces faits, si celui-ci valait « oui ». */
+  assuming(faits: Faits, fait: string): Faits;
 };
 
 /** Ce qui calcule les cibles d'un modèle sur ses faits : ses règles. */
@@ -47,14 +56,14 @@ type CiblesOf<Faits = unknown, Cibles = unknown> = (faits: Faits) => Cibles;
  * celles de sa préconisation, sans la complétude qu'elle seule impose.
  */
 export type Pipeline<Faits, Cibles> = {
-  readonly faits?: FaitCatalogue<Faits & object>;
+  readonly faits?: FaitsOf<Faits>;
   readonly cibles?: CiblesOf<Faits, Cibles>;
 };
 
 /** Le contexte d'une question : ce que lisent ses conditions et ses libellés. */
 export class QuestionContext<
   Questions extends AnyQuestions = AnyQuestions,
-  Cibles = AnyCibles | undefined,
+  Cibles = SeenCibles | undefined,
   Faits = unknown,
 > implements Context
 {
@@ -110,10 +119,10 @@ export class QuestionContext<
 
   /** Cette cible, si ce fait valait « oui ». */
   cibleAssuming(nom: string, fait: string): unknown {
-    const { cibles } = this.#pipeline;
+    const { faits, cibles } = this.#pipeline;
     if (!cibles) throw noCibles();
-    const supposed = Fait.oui(`Supposé pour la garde : ${fait}.`);
-    return named(cibles({ ...this.faits, [fait]: supposed }), nom);
+    if (!faits) throw noFaits();
+    return named(cibles(faits.assuming(this.faits, fait)), nom);
   }
 
   today(): LocalDateTime {
@@ -125,10 +134,7 @@ export class QuestionContext<
   // Étape 3 : des réponses validées aux faits, par le catalogue.
   #faitsOfValidated(): Faits {
     const { faits } = this.#pipeline;
-    if (!faits)
-      throw new QuestionnaireDeclarationError(
-        "Cette question ne connaît pas ses faits : déclare-la par les constructeurs de son modèle.",
-      );
+    if (!faits) throw noFaits();
     return faits.read(this.validated);
   }
 
@@ -144,6 +150,12 @@ export class QuestionContext<
 
 function named(values: unknown, nom: string): unknown {
   return (values as Readonly<Record<string, unknown>>)[nom];
+}
+
+function noFaits(): QuestionnaireDeclarationError {
+  return new QuestionnaireDeclarationError(
+    "Cette question ne connaît pas ses faits : déclare-la par les constructeurs de son modèle.",
+  );
 }
 
 function noCibles(): QuestionnaireDeclarationError {

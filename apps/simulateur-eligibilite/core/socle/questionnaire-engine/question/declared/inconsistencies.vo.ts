@@ -2,7 +2,7 @@
 // condition, le message qui dit quoi corriger, et les réponses d'avant qu'elle
 // invite à revoir. Elles lisent les questions d'avant et celle-ci : le socle
 // vérifie ce qu'elles lisent (`conditions/guard-reading.service.ts`), et le
-// graphe s'en sert (`does-a-question-still-matter/`).
+// graphe s'en sert (module `relevance`).
 
 import type {
   Condition,

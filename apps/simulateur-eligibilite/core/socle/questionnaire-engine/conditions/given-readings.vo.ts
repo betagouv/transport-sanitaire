@@ -2,8 +2,6 @@
 // d'une question, le jour, un fait, une cible. Chacune sait ce qu'elle lit, et
 // donne les conditions qui la comparent.
 
-import type { Cible, Fait } from "../../decision-engine/index.ts";
-
 import type { Box, Choice } from "../answers/given-answers.vo.ts";
 import type { ValidatedAnswer } from "../answers/validated-answers.vo.ts";
 import type { AnyQuestions } from "../question/question.types.ts";
@@ -108,16 +106,38 @@ export class DateReading extends Reading<LocalDateTime> {
   }
 }
 
-/** Un fait, tel que les réponses de l'endroit le donnent. */
-export class FaitReading<Of extends boolean | number | string> extends Reading<
-  Fait<Of>
-> {
-  static of<Of extends boolean | number | string>(
+/**
+ * Un fait, tel qu'une condition le lit. Le moteur de décision le fournit
+ * (`Fait`) : ce moteur ne le connaît que par ce qu'il en lit.
+ */
+export type ReadFait<Of extends boolean | number | string> = {
+  readonly value: Of | undefined;
+  isInconnu(): boolean;
+};
+
+/**
+ * Une cible, telle qu'une condition la lit. Le moteur de décision la fournit
+ * (`Cible`).
+ */
+export type ReadCible<Of extends boolean | string> = {
+  readonly value: Of | null | undefined;
+  isInconnue(): boolean;
+  isSansObjet(): boolean;
+};
+
+/**
+ * Un fait, tel que les réponses de l'endroit le donnent. `Read` : le fait du
+ * modèle, que la lecture donne tel quel.
+ */
+export class FaitReading<
+  Read extends ReadFait<boolean | number | string>,
+> extends Reading<Read> {
+  static of<Read extends ReadFait<boolean | number | string>>(
     nom: string,
-  ): FaitReading<Of> {
+  ): FaitReading<Read> {
     return new FaitReading(
       Reads.ofFait(nom),
-      (context) => context.fait(nom) as Fait<Of>,
+      (context) => context.fait(nom) as Read,
     );
   }
 
@@ -134,38 +154,41 @@ export class FaitReading<Of extends boolean | number | string> extends Reading<
   }
 
   /** Le fait vaut ce nombre ou ce texte. */
-  is(value: Of): Condition {
+  is(value: FaitValueOf<Read>): Condition {
     return this.compute((fait) => fait.value === value);
   }
 }
 
-/** Une cible, telle que les règles la donnent sur les faits de l'endroit. */
+/**
+ * Une cible, telle que les règles la donnent sur les faits de l'endroit.
+ * `Read` : la cible du modèle, que la lecture donne telle quelle.
+ */
 export class CibleReading<
-  Of extends boolean | string,
+  Read extends ReadCible<boolean | string>,
   FaitNom extends string,
-> extends Reading<Cible<Of>> {
+> extends Reading<Read> {
   readonly #nom: string;
 
-  private constructor(nom: string, evaluate: (context: Context) => Cible<Of>) {
+  private constructor(nom: string, evaluate: (context: Context) => Read) {
     super(Reads.ofCible(nom), evaluate);
     this.#nom = nom;
   }
 
-  static of<Of extends boolean | string, FaitNom extends string>(
+  static of<Read extends ReadCible<boolean | string>, FaitNom extends string>(
     nom: string,
-  ): CibleReading<Of, FaitNom> {
-    return new CibleReading(nom, (context) => context.cible(nom) as Cible<Of>);
+  ): CibleReading<Read, FaitNom> {
+    return new CibleReading(nom, (context) => context.cible(nom) as Read);
   }
 
   /**
    * La cible, si ce fait valait « oui ». Une garde ne suppose une partie finie
    * que pour lire une règle qui attend sa fin : le commentaire dit pourquoi.
    */
-  assuming(fait: FaitNom): CibleReading<Of, FaitNom> {
+  assuming(fait: FaitNom): CibleReading<Read, FaitNom> {
     const nom = this.#nom;
     return new CibleReading(
       nom,
-      (context) => context.cibleAssuming(nom, fait) as Cible<Of>,
+      (context) => context.cibleAssuming(nom, fait) as Read,
     );
   }
 
@@ -178,7 +201,7 @@ export class CibleReading<
   }
 
   /** La cible vaut cette constante. */
-  is(value: Of): Condition {
+  is(value: CibleValueOf<Read>): Condition {
     return this.compute((cible) => cible.value === value);
   }
 
@@ -187,7 +210,7 @@ export class CibleReading<
    * branche que choisit celui qui l'affiche (`onBranch`).
    */
   branch<Branched>(
-    values: readonly Of[],
+    values: readonly CibleValueOf<Read>[],
     value: Reading<Branched>,
   ): Reading<Branched> {
     return value.onBranch(this.#nom, values);
@@ -207,3 +230,6 @@ export class CibleReading<
 // ---- implémentation ----
 
 type Answer = AnyQuestions[string];
+
+type FaitValueOf<Read> = Read extends ReadFait<infer Of> ? Of : never;
+type CibleValueOf<Read> = Read extends ReadCible<infer Of> ? Of : never;
