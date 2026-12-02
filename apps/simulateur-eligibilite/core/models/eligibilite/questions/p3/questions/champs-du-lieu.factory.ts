@@ -102,10 +102,15 @@ export class ChampsDuLieuFactory {
    * Le nom d'une structure de soins ou d'un autre lieu. Il est obligatoire pour
    * une structure, et pour le HTNM d'une DAP. Il appartient à sa catégorie : en
    * changer l'efface, et y revenir ne le rend pas (02 § Q3.2/Q3.3, SQ-26).
+   * Celui d'un autre lieu attend sa nature (02 § Affichage progressif du nom
+   * du lieu).
    */
   static nom<E extends Extremite>(
     extremite: E,
-    etat: Etat & { readonly htnm: Condition },
+    etat: Etat & {
+      readonly htnm: Condition;
+      readonly natureAcquise: Condition;
+    },
     { categorie, categorieLue }: Categories,
     rappel: Rappel,
   ) {
@@ -121,13 +126,47 @@ export class ChampsDuLieuFactory {
       .dependsOn(categorie)
       .mattersWhile(
         avecUnDocument.and(
-          etat.categorie.compute(
-            (categorie) =>
-              categorie !== undefined && categorie !== "1_DOMICILE",
-          ),
+          structure.or(estUnAutreLieu(etat).and(etat.natureAcquise)),
         ),
       )
       .reminderFrom(rappel);
+  }
+
+  /**
+   * La nature d'un autre lieu, dans son panneau : son choix sur une DAP, sa
+   * saisie, et ce que le nom en lit. Elle est acquise quand P2 la prouve,
+   * qu'elle est choisie ou qu'elle est saisie : « Autre nature à préciser »
+   * suffit, précision encore vide.
+   */
+  static natureDUnAutreLieu<E extends Extremite>(
+    extremite: E,
+    etat: Etat,
+    categorie: ReturnType<typeof ChampsDuLieuFactory.categorie>,
+    rappel: Rappel,
+  ) {
+    const nature = ChampsDuLieuFactory.nature(
+      extremite,
+      etat,
+      rappel,
+    ).shownUnder(categorie, "3_AUTRE_LIEU");
+    const precision = ChampsDuLieuFactory.precision(
+      extremite,
+      etat,
+      nature,
+      rappel,
+    ).shownUnder(categorie, "3_AUTRE_LIEU");
+    const choisie = given.question(nature).answer();
+    return {
+      nature,
+      precision,
+      htnm: etat.nature
+        .compute((n) => n === "5_HEBERGEMENT_NON_MEDICALISE")
+        .or(choisie.is("1_HTNM")),
+      natureAcquise: aPreciser(etat)
+        .not()
+        .or(choisie.isPresent())
+        .or(given.question(precision).answer().isPresent()),
+    };
   }
 
   /** Le service d'une structure de soins, facultatif. */
@@ -178,6 +217,10 @@ function aPreciser({ categorie, nature }: Etat): Condition {
 
 function estUneStructure({ categorie }: Etat): Condition {
   return categorie.compute((lue) => lue === "2_STRUCTURE_DE_SOINS");
+}
+
+function estUnAutreLieu({ categorie }: Etat): Condition {
+  return categorie.compute((lue) => lue === "3_AUTRE_LIEU");
 }
 
 // Deux situations de P2 se contredisent sur un lieu (TS1014-AUDIT-02).

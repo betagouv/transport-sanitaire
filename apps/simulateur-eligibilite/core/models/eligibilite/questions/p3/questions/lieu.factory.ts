@@ -155,24 +155,18 @@ function champsDuLieu<E extends Extremite>(
 ) {
   const etat = etatDu(extremite, choix);
   const sur = (champ: Champ) => rappelSur(champ, lecture, libelles.rappel);
-  const { categorie } = lecture;
-  const nature = ChampsDuLieuFactory.nature(
-    extremite,
-    etat,
-    sur("nature"),
-  ).shownUnder(categorie, AUTRE_LIEU);
-  const htnm = etat.nature
-    .compute((n) => n === "5_HEBERGEMENT_NON_MEDICALISE")
-    .or(given.question(nature).answer().is("1_HTNM"));
-  return {
-    nature,
-    precision: ChampsDuLieuFactory.precision(
+  const { nature, precision, htnm, natureAcquise } =
+    ChampsDuLieuFactory.natureDUnAutreLieu(
       extremite,
       etat,
-      nature,
+      lecture.categorie,
       sur("nature"),
-    ).shownUnder(categorie, AUTRE_LIEU),
-    ...nomEtService(extremite, { ...etat, htnm }, lecture, sur("nom")),
+    );
+  const connu = { ...etat, htnm, natureAcquise };
+  return {
+    nature,
+    precision,
+    ...nomEtService(extremite, connu, lecture, sur("nom")),
     adresse: ChampsDuLieuFactory.adresse(
       extremite,
       libelles.adresse,
@@ -186,7 +180,10 @@ function champsDuLieu<E extends Extremite>(
 // Le nom et le service, dans le panneau de leur catégorie.
 function nomEtService<E extends Extremite>(
   extremite: E,
-  etat: Etat & { readonly htnm: Condition },
+  etat: Etat & {
+    readonly htnm: Condition;
+    readonly natureAcquise: Condition;
+  },
   lecture: Lecture,
   rappel: Rappel,
 ) {
