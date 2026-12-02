@@ -5,6 +5,7 @@
 // modèle.
 
 export { Cible, type CibleValues } from "./cible.vo.ts";
+export type { DecisionEngine } from "./decision-engine.port.ts";
 export { DecisionDiagram } from "./decision-graph/decision-diagram.service.ts";
 export {
   DecisionGraph,

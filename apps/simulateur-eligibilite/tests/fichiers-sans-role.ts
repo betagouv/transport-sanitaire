@@ -13,14 +13,14 @@ export function estSansRole(fichier: string): boolean {
   );
 }
 
-/** Ce fichier exporte-t-il un type, une classe, ou un réexport ? */
-export function exporteUnTypeOuUneClasse(fichier: string): boolean {
-  return astDe(fichier).statements.some(estUnTypeOuUneClasseExportee);
+/** Ce fichier exporte-t-il un type, une classe, une fonction ou un réexport ? */
+export function exporteAutreChoseQueDesConstantes(fichier: string): boolean {
+  return astDe(fichier).statements.some(estUnExportQuiNEstPasUneConstante);
 }
 
 // ---- implémentation ----
 
-function estUnTypeOuUneClasseExportee(instruction: ts.Statement): boolean {
+function estUnExportQuiNEstPasUneConstante(instruction: ts.Statement): boolean {
   if (ts.isExportDeclaration(instruction)) return true;
   const exportee =
     ts.canHaveModifiers(instruction) &&
@@ -31,20 +31,22 @@ function estUnTypeOuUneClasseExportee(instruction: ts.Statement): boolean {
     Boolean(exportee) &&
     (ts.isTypeAliasDeclaration(instruction) ||
       ts.isInterfaceDeclaration(instruction) ||
-      ts.isClassDeclaration(instruction))
+      ts.isClassDeclaration(instruction) ||
+      ts.isFunctionDeclaration(instruction))
   );
 }
 
 // Ce qui n'a aucun rôle de la table, et reste sans suffixe (QUAL-018) : la
 // déclaration d'un modèle qui n'est ni un fait ni une question, ou des valeurs
 // qui ne sont pas une liste fermée. Chacun se nomme ici avec ce qu'il déclare,
-// et n'exporte ni type ni classe : un type va dans un `.types.ts`, un calcul
-// dans un `.service.ts`.
+// et n'exporte que des constantes : un type va dans un `.types.ts`, un calcul
+// dans la classe d'un `.service.ts`.
 const SANS_ROLE = [
   // le besoin dit en Q0.1 : une lecture des réponses
   /^core\/models\/[^/]+\/besoin\.ts$/,
   // le moteur de décision du modèle, câblé sur ses règles : il instancie un
-  // adaptateur, ce qu'un service ne peut pas faire (ARCH-004)
+  // adaptateur, ce qu'un service ne peut pas faire (ARCH-004), et le donne au
+  // service qui en a besoin
   /^core\/models\/[^/]+\/cibles\/evaluation\.ts$/,
   // les lectures et les règles que plusieurs faits partagent
   /^core\/models\/[^/]+\/faits\/communs\.ts$/,
