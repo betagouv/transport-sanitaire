@@ -110,11 +110,12 @@ jobs:
           node-version-file: package.json
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Pas de tests ni de knip : l'app n'est encore qu'une coquille.
       - name: lint
         run: pnpm --filter dashboard lint
       - name: typecheck
         run: pnpm --filter dashboard typecheck
+      - name: test
+        run: pnpm --filter dashboard test
       - name: build
         run: pnpm --filter dashboard build
 
