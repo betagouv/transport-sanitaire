@@ -1,4 +1,6 @@
 import { Module } from "../../../shared/module.vo.ts";
+import { DecisionEngineModule } from "../decision-engine/index.ts";
+import { QuestionnaireEngineModule } from "../questionnaire-engine/index.ts";
 
 export class SimulationModule extends Module {
   readonly title = "Simulation";
@@ -10,6 +12,10 @@ export class SimulationModule extends Module {
     "et verrouiller. Le module établit aussi la préconisation, donne ce qu'un " +
     "résultat lit, et évalue une seed.";
   readonly components = [];
+  readonly uses = [
+    { module: QuestionnaireEngineModule, to: "pose les questions" },
+    { module: DecisionEngineModule, to: "lit les cibles d'une seed" },
+  ];
 }
 
 export { EstablishAPreconisation } from "./establish-a-preconisation.usecase.ts";

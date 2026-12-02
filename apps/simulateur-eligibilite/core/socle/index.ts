@@ -1,7 +1,9 @@
 import { Module } from "../../shared/module.vo.ts";
 import { CerfaModule } from "./cerfa/index.ts";
 import { DecisionEngineModule } from "./decision-engine/index.ts";
+import { CoreModelFactory } from "./model.factory.ts";
 import { QuestionnaireEngineModule } from "./questionnaire-engine/index.ts";
+import { RelevanceModule } from "./relevance/index.ts";
 import { SimulationModule } from "./simulation/index.ts";
 
 /**
@@ -28,12 +30,33 @@ export class SocleModule extends Module {
       role: "calcule les faits, puis les cibles",
     },
     {
+      module: RelevanceModule,
+      role: "écarte les questions sans effet",
+    },
+    {
       module: SimulationModule,
       role: "déroule le parcours",
     },
     {
       module: CerfaModule,
       role: "calcule les valeurs du cerfa",
+    },
+  ];
+  readonly uses = [
+    {
+      from: CoreModelFactory,
+      module: QuestionnaireEngineModule,
+      to: "vérifie le questionnaire déclaré",
+    },
+    {
+      from: CoreModelFactory,
+      module: DecisionEngineModule,
+      to: "type les cibles du modèle",
+    },
+    {
+      from: CoreModelFactory,
+      module: RelevanceModule,
+      to: "calcule la pertinence des questions",
     },
   ];
 }

@@ -6,24 +6,27 @@ De quoi décrire le métier d'un modèle et le faire tourner sans écran. Un mod
 
 ## Schéma
 
-Une flèche pleine dit ce qu'un composant fait pour le module. Une flèche en pointillé relie deux composants dont l'un importe l'autre.
+Une flèche va de celui qui dépend vers ce dont il dépend, et dit pourquoi. Une boîte arrondie est un paquet npm.
 
 ```mermaid
 graph TD
-  module["Socle du métier"]
-  questionnaire_engine["Moteur de questionnaire"]
-  decision_engine["Moteur de décision"]
-  simulation["Simulation"]
-  cerfa["Cerfa du métier"]
-  module -- "pose les questions, lit les réponses" --> questionnaire_engine
-  module -- "calcule les faits, puis les cibles" --> decision_engine
-  module -- "déroule le parcours" --> simulation
-  module -- "calcule les valeurs du cerfa" --> cerfa
-  cerfa -.-> questionnaire_engine
-  decision_engine -.-> questionnaire_engine
-  questionnaire_engine -.-> decision_engine
-  simulation -.-> decision_engine
-  simulation -.-> questionnaire_engine
+  subgraph core_socle["Socle du métier"]
+    CoreModelFactory["CoreModelFactory"]
+    core_socle_questionnaire_engine["Moteur de questionnaire"]
+    core_socle_decision_engine["Moteur de décision"]
+    core_socle_relevance["Pertinence"]
+    core_socle_simulation["Simulation"]
+    core_socle_cerfa["Cerfa du métier"]
+    CoreModelFactory -- "vérifie le questionnaire déclaré" --> core_socle_questionnaire_engine
+    CoreModelFactory -- "type les cibles du modèle" --> core_socle_decision_engine
+    CoreModelFactory -- "calcule la pertinence des questions" --> core_socle_relevance
+    core_socle_decision_engine -- "lit les réponses validées" --> core_socle_questionnaire_engine
+    core_socle_relevance -- "lit les gardes des questions" --> core_socle_questionnaire_engine
+    core_socle_relevance -- "lit le graphe des règles" --> core_socle_decision_engine
+    core_socle_simulation -- "pose les questions" --> core_socle_questionnaire_engine
+    core_socle_simulation -- "lit les cibles d'une seed" --> core_socle_decision_engine
+    core_socle_cerfa -- "lit les réponses figées" --> core_socle_questionnaire_engine
+  end
 ```
 
 ## Composants
@@ -32,5 +35,6 @@ graph TD
 | --------------------------------------------------------- | ------------------------------------ |
 | [Moteur de questionnaire](questionnaire-engine/README.md) | pose les questions, lit les réponses |
 | [Moteur de décision](decision-engine/README.md)           | calcule les faits, puis les cibles   |
+| [Pertinence](relevance/README.md)                         | écarte les questions sans effet      |
 | [Simulation](simulation/README.md)                        | déroule le parcours                  |
 | [Cerfa du métier](cerfa/README.md)                        | calcule les valeurs du cerfa         |

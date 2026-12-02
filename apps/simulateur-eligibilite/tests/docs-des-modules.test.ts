@@ -2,7 +2,8 @@
 //
 // Un module se décrit dans son `index.ts`, par une classe `Module`, et son
 // `README.md` en est généré. Ce fichier vérifie que la description ne ment
-// pas : le README est à jour, et les composants déclarés sont ceux du code.
+// pas : le README est à jour, et les composants et les dépendances déclarés
+// sont ceux du code.
 
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -55,14 +56,17 @@ describe("la documentation des modules", () => {
     ).toEqual(EN_ATTENTE);
   });
 
-  it("un module déclare ses sous-modules et ses paquets, et eux seuls", () => {
+  it("un module déclare ses composants et ses dépendances, et eux seuls", () => {
     expect(
       inventaire.modules.flatMap(({ dossier, ecarts }) =>
         ecarts.map((ecart) => `${dossier} : ${ecart}`),
       ),
       "Les `components` d'un module sont ses sous-modules (les dossiers " +
         "du dessous qui ont un `index.ts`), par leur classe, et les paquets " +
-        "npm que ses propres fichiers importent. Une description qui " +
+        "npm que ses propres fichiers importent. Ses `uses` sont les " +
+        "modules que ses fichiers importent, chacun avec son pourquoi ; " +
+        "`from` nomme la classe d'un fichier du module qui importe un de " +
+        "ses sous-modules. Une description qui " +
         "s'écarte du code ment à qui lit le README.",
     ).toEqual([]);
   });

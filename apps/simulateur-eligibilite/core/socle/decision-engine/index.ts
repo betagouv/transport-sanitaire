@@ -1,4 +1,5 @@
 import { Module } from "../../../shared/module.vo.ts";
+import { QuestionnaireEngineModule } from "../questionnaire-engine/index.ts";
 
 export class DecisionEngineModule extends Module {
   readonly title = "Moteur de décision";
@@ -14,6 +15,9 @@ export class DecisionEngineModule extends Module {
       package: "publicodes",
       role: "évalue les règles",
     },
+  ];
+  readonly uses = [
+    { module: QuestionnaireEngineModule, to: "lit les réponses validées" },
   ];
 }
 

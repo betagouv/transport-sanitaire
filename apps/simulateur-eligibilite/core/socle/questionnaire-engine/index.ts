@@ -7,9 +7,10 @@ export class QuestionnaireEngineModule extends Module {
     "questionnaire est une suite de pages. Une page contient des questions. Lu " +
     "avec des réponses, le questionnaire dit lesquelles sont validées et " +
     "quelles questions restent à poser. Une condition dit quand une question " +
-    "se pose. La pertinence dit si une question compte encore pour le " +
-    "résultat.";
+    "se pose. Le moteur ne connaît ni les faits ni les règles : il déclare ce " +
+    "qu'il en attend, et les autres modules le fournissent.";
   readonly components = [];
+  readonly uses = [];
 }
 
 export type { AnsweredQuestionnaire } from "./answered-questionnaire.vo.ts";

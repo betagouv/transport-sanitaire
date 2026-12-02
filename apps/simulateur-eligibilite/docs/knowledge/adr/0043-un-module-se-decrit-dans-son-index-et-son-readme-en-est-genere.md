@@ -9,14 +9,18 @@ Et un en-tête ne se lit pas comme une donnée : on ne peut ni le vérifier, ni 
 tirer une page.
 
 **Décision.** Un module est un dossier qui a un `index.ts`. Cet index déclare
-une classe qui étend `Module` (`shared/module.vo.ts`), avec trois champs :
-`title`, `description`, `components`. La description dit à quoi sert le module
+une classe qui étend `Module` (`shared/module.vo.ts`), avec quatre champs :
+`title`, `description`, `components`, `uses`. La description dit à quoi sert le module
 et comment ses composants s'articulent, jamais qui s'en sert : un module ne
 connaît pas ses clients. Un composant est un sous-module, nommé par sa classe,
 ou un paquet npm que les fichiers du module importent. Les fichiers d'un module
-ne sont pas des composants. Le `README.md` de chaque module est généré de cette
-classe par `pnpm generer-modules-docs`, avec un schéma de qui s'appuie sur qui,
-lu dans les imports.
+ne sont pas des composants. `uses` nomme chaque module dont celui-ci dépend,
+et dit pourquoi : c'est celui qui dépend qui le déclare. Quand c'est une notion
+propre du module qui dépend d'un de ses sous-modules, `from` la nomme par sa
+classe (`CoreModelFactory`). Le `README.md` de chaque module est généré de cette
+classe par `pnpm generer-modules-docs`. Son schéma montre le module comme une
+boîte qui contient ses composants, et une flèche par dépendance, avec son
+pourquoi.
 
 | Option | Pour | Contre |
 |---|---|---|
@@ -31,7 +35,11 @@ décrit le module et expose son contenu.
 **Conséquences.** Dans un `index.ts`, la classe `Module` tient lieu de l'en-tête
 de QUAL-001 : il n'y a qu'un texte à tenir. `tests/docs-des-modules.test.ts`
 échoue si un README n'est pas à jour, si un sous-module ou un paquet importé
-n'est pas déclaré, ou si un composant déclaré n'existe pas. Un README de module
+n'est pas déclaré, ou si un composant déclaré n'existe pas. Il exige aussi une
+entrée de `uses` par dépendance lue dans les imports, ni plus ni moins : le
+schéma de tout module se tire donc du code, et seul le pourquoi s'écrit. Deux
+modules qui s'importent l'un l'autre ne peuvent pas se nommer par leur classe :
+le cycle des deux moteurs du socle a été cassé pour cela (PR #580). Un README de module
 ne se corrige jamais à la main. Les index se chargent par Vite, parce que ceux
 de l'écran réexportent des composants React. Aucun code de l'app ne lit ces
 classes : le build les retire du bundle. Une classe sans module parent porte

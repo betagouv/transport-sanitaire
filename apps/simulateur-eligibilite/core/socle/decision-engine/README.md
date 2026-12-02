@@ -6,13 +6,15 @@ Passe des réponses aux faits, puis des faits aux cibles. Un modèle déclare ch
 
 ## Schéma
 
-Une flèche pleine dit ce qu'un composant fait pour le module. Une flèche en pointillé relie deux composants dont l'un importe l'autre.
+Une flèche va de celui qui dépend vers ce dont il dépend, et dit pourquoi. Une boîte arrondie est un paquet npm.
 
 ```mermaid
 graph TD
-  module["Moteur de décision"]
-  paquet_publicodes(["publicodes (paquet npm)"])
-  module -- "évalue les règles" --> paquet_publicodes
+  core_socle_decision_engine["Moteur de décision"]
+  core_socle_questionnaire_engine["Moteur de questionnaire"]
+  paquet_publicodes(["publicodes"])
+  core_socle_decision_engine -- "lit les réponses validées" --> core_socle_questionnaire_engine
+  core_socle_decision_engine -- "évalue les règles" --> paquet_publicodes
 ```
 
 ## Composants
