@@ -1,6 +1,17 @@
-// Ce que la simulation promet au reste du socle et à l'écran : l'agrégat du
-// parcours et ce qui le décrit, la préconisation de réponses, la lecture d'un
-// résultat, les seeds.
+import { Module } from "../../../shared/module.vo.ts";
+
+export class SimulationModule extends Module {
+  readonly title = "La simulation";
+  readonly description =
+    "Porte le parcours d'une simulation, de la première page au cerfa. " +
+    "`Simulation` en est l'agrégat : un modèle, les réponses validées, la page " +
+    "ouverte et l'étape où l'on en est. Chaque transition (valider une page, " +
+    "reculer, rouvrir une réponse, verrouiller) donne une nouvelle simulation, " +
+    "aucune ne change celle d'avant. Autour de l'agrégat : la préconisation que " +
+    "des réponses établissent, ce qu'un résultat donne à lire, et l'évaluation " +
+    "d'une seed.";
+  readonly components = [];
+}
 
 export { EstablishAPreconisation } from "./establish-a-preconisation.usecase.ts";
 export {

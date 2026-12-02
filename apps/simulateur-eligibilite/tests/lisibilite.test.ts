@@ -26,17 +26,27 @@ const MARQUEUR = "// ---- implémentation ----";
 // Même exemption que pour la limite de 300 lignes.
 const DONNEES = /^core\/models\/[^/]+\/seeds-catalogue\.ts$/;
 
+// La classe `Module` d'un `index.ts` tient lieu d'en-tête : sa description dit
+// ce que le module fait, et le dire deux fois ferait deux textes à tenir.
+const decritSonModule = (fichier: string) =>
+  basename(fichier) === "index.ts" &&
+  /^export class \w+ extends Module \{$/m.test(texteDe(fichier));
+
 describe("un fichier se lit comme son contrat", () => {
   it("chaque fichier s'ouvre sur un en-tête", () => {
     const sans = sources(...RACINES).filter(
-      (fichier) => !texteDe(fichier).trimStart().startsWith("//"),
+      (fichier) =>
+        !texteDe(fichier).trimStart().startsWith("//") &&
+        !decritSonModule(fichier),
     );
     expect(
       sans,
       "Un fichier commence par quelques lignes disant *ce qu'il permet de " +
         "faire* — avant les imports, avant les types. Le pourquoi, l'histoire " +
         "et les contraintes descendent à côté du code qu'ils expliquent ; " +
-        "l'en-tête, lui, sert au lecteur qui ouvre le fichier sans le connaître.",
+        "l'en-tête, lui, sert au lecteur qui ouvre le fichier sans le " +
+        "connaître. Seul un `index.ts` s'en passe, quand sa classe `Module` " +
+        "dit déjà ce que le module fait (ADR-0043).",
     ).toEqual([]);
   });
 

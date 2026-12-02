@@ -1,9 +1,25 @@
-// Ce que le moteur de décision promet au reste du socle : les faits et les
-// cibles en valeurs, leur catalogue, le graphe des règles. Le moteur qui
-// calcule les cibles (`publicodes-decision-engine.adapter.ts`) reste une porte
-// à part : il importe publicodes, qui ne doit entrer que dans le chunk d'un
-// modèle.
+import { Module } from "../../../shared/module.vo.ts";
 
+export class DecisionEngineModule extends Module {
+  readonly title = "Le moteur de décision";
+  readonly description =
+    "Passe des réponses aux faits, puis des faits aux cibles. Un modèle déclare " +
+    "chaque fait une fois, et le catalogue le calcule à sa première lecture " +
+    "d'après les réponses validées. Un moteur de règles tire ensuite les cibles " +
+    "des faits : c'est la préconisation. Le graphe de décision dit quelles " +
+    "règles lient les faits aux cibles. Le moteur est un port, dont publicodes " +
+    "est l'adaptateur.";
+  readonly components = [
+    {
+      package: "publicodes",
+      role: "évalue les règles",
+    },
+  ];
+}
+
+// L'adaptateur qui calcule les cibles (`publicodes-decision-engine.adapter.ts`)
+// reste une porte à part : il importe publicodes, qui ne doit entrer que dans
+// le chunk d'un modèle.
 export { type AnyCibles, Cible, type CibleValues } from "./cible.vo.ts";
 export type { DecisionEngine } from "./decision-engine.port.ts";
 export { DecisionDiagram } from "./decision-graph/decision-diagram.service.ts";

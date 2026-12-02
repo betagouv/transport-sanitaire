@@ -1,15 +1,49 @@
-// Ce que le socle du métier promet à un modèle : de quoi déclarer ses
-// questions, ses faits et ses seeds, et lire des réponses. Un modèle n'importe
-// rien d'autre de `core/socle/`, sauf le moteur de décision : passer par ici
-// amènerait publicodes dans le chunk d'entrée.
-//
-// L'écran a son propre point d'entrée, `front/socle/index.ts`.
+import { Module } from "../../shared/module.vo.ts";
+import { CerfaModule } from "./cerfa/index.ts";
+import { DecisionEngineModule } from "./decision-engine/index.ts";
+import { QuestionnaireEngineModule } from "./questionnaire-engine/index.ts";
+import { SimulationModule } from "./simulation/index.ts";
+
+/**
+ * @public Aucun fichier ne l'importe : il n'a pas de module parent, et
+ * `generer-modules-docs` charge les index par leur chemin.
+ */
+export class SocleModule extends Module {
+  readonly title = "Le socle du métier";
+  readonly description =
+    "De quoi déclarer le métier d'un modèle et le faire tourner sans écran. " +
+    "`CoreModelFactory` vérifie la déclaration d'un modèle contre ses propres " +
+    "types, puis y ajoute ce qu'une question change de ce que lisent ses " +
+    "résultats. Le parcours suit toujours le même fil : des réponses sont lues " +
+    "sur le questionnaire, les faits s'en calculent, les règles en tirent les " +
+    "cibles, et le verrou fige le tout pour remplir le cerfa.";
+  readonly components = [
+    {
+      module: QuestionnaireEngineModule,
+      role: "pose les questions, lit les réponses",
+    },
+    {
+      module: DecisionEngineModule,
+      role: "calcule les faits, puis les cibles",
+    },
+    {
+      module: SimulationModule,
+      role: "déroule le parcours",
+    },
+    {
+      module: CerfaModule,
+      role: "calcule les valeurs du cerfa",
+    },
+  ];
+}
 
 export {
   type CerfaDto,
   CerfaDtoService,
   type CerfaMapping,
 } from "./cerfa/index.ts";
+// Sans l'adaptateur publicodes du moteur de décision : exporté ici, il
+// amènerait publicodes dans le chunk d'entrée.
 export {
   Cible,
   type DecisionEngine,
