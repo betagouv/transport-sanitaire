@@ -68,6 +68,8 @@ export const FAITS = [
   "fait_permission_mineur_admissible",
   "fait_permission_charge_patient",
   "fait_convocation",
+  "fait_convocation_ecartee",
+  "fait_convocation_condition_inverifiable",
   "fait_trajet_etranger",
   "fait_type_dialyse_non_verifiable",
 ] as const;

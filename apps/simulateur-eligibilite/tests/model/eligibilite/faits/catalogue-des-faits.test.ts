@@ -51,11 +51,12 @@ describe("le catalogue des faits", () => {
     expect(
       [
         texte.startsWith(`// ${fait} : `),
-        /Il suit `[A-Z_]+\.(json|md)`/.test(texte),
+        /Il suit `[A-Z0-9_/]+\.(json|md)`/.test(texte),
       ],
       `${basename(fichierDe(fait))} s'ouvre sur « // ${fait} : », suivi du ` +
         "titre que l'éditeur donne au fait, et dit le contrat qu'il suit : " +
-        "`CONTRAT_REPONSES_FAITS.json`, ou le correctif qui le reprend.",
+        "`CONTRAT_REPONSES_FAITS.json`, le correctif qui le reprend, ou le " +
+        "module du référentiel.",
     ).toEqual([true, true]);
   });
 });

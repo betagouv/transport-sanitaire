@@ -2,7 +2,8 @@
 //
 // Une catégorie de Q2.10 vérifiée donne « oui », une catégorie négative
 // vérifiée donne « non ». Une condition impossible à vérifier laisse le fait
-// inconnu : `cible_convocation_inconnue_decisive` envoie alors à la caisse.
+// inconnu : `fait_convocation_condition_inverifiable` le dit, et les règles
+// envoient à la caisse.
 // Avant Q2.10, la convocation cochée en Q2.2.1.b reste à qualifier, et
 // écartée, elle vaut « non ».
 //

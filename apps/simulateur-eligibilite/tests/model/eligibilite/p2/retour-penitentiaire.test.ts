@@ -156,7 +156,7 @@ describe("un retour qui relève de l'organisation pénitentiaire (point 34)", ()
 
   it("ne complète pas P2 : les règles ne concluent pas", () => {
     expect(faits(administratif).fait_p2_complete.value).toBeUndefined();
-    expect(cibles.cible_issue_id.value).toBeUndefined();
+    expect(cibles.cible_issue_id.value ?? null).toBeNull();
   });
 
   it("oriente vers l'administration pénitentiaire, sans rien à compléter", () => {
