@@ -41,7 +41,7 @@ describe("le stepper des parties du modèle de l'éditeur", () => {
     ).toBeInTheDocument();
     for (const libelle of [
       "Vérifier une éligibilité",
-      "Vérifier et prescrire si la situation le permet",
+      "Vérifier une éligibilité et prescrire si la situation le permet",
     ]) {
       expect(screen.getByText(libelle)).toHaveClass("fr-text--bold");
     }

@@ -51,13 +51,13 @@ export async function jusquAuResultat(simulateur: FrameLocator) {
   const radio = (nom: RegExp) => simulateur.getByRole("radio", { name: nom });
   const case_ = (nom: RegExp) =>
     simulateur.getByRole("checkbox", { name: nom });
-  await choisir(radio(/^Vérifier une éligibilité/));
+  await choisir(radio(/^Vérifier une éligibilité(?! et prescrire)/));
   await choisir(radio(/^Peut se déplacer seul/));
   await choisir(case_(/^Aucune de ces situations/));
   await suivant(simulateur);
   await choisir(radio(/^Véhicule personnel/));
   await choisir(radio(/^Entrée ou sortie d’hospitalisation/));
-  await choisir(radio(/^Une entrée dans un établissement de santé/));
+  await choisir(radio(/^Entrée dans un établissement de santé/));
   await suivant(simulateur);
   await choisir(case_(/^Non, aucune de ces situations/));
   await suivant(simulateur);

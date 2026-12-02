@@ -22,7 +22,7 @@ const serie = motif("cible_dap_motif_serie");
 const maternite = motif("cible_dap_motif_engagement_maternite");
 
 export const Q2_3_4 = question
-  .singleChoice("Q2.3.4", "Attestez-vous que ce transport est urgent ?")
+  .singleChoice("Q2.3.4", "Ce transport est-il urgent ?")
   .possibleAnswers({
     "1_OUI": "Oui.",
     "2_NON": "Non.",
