@@ -29,11 +29,21 @@ Scalingo et ceux de `transportsanitaire.beta.gouv.fr`.
 | `pnpm --filter dashboard build` | construit la page dans `dist/` |
 | `pnpm --filter dashboard lint` | Biome, sur la config de l'app |
 | `pnpm --filter dashboard typecheck` | TypeScript, sur `vite.config.ts` |
-| `pnpm --filter dashboard verifier` | lint, typecheck, puis build |
+| `pnpm --filter dashboard verifier` | lint, typecheck, tests, puis build |
 | `pnpm --filter dashboard start` | sert le build, comme en production |
+| `pnpm --filter dashboard journal:verifier` | lit une page et affiche le nombre de signes de vie et d’événements de parcours |
+| `pnpm --filter dashboard test` | teste la lecture du journal avec des pages fictives |
+
+### Lire le journal depuis le serveur
+
+La commande `journal:verifier` attend `JOURNAL_READ_TOKEN` dans l’environnement
+du processus serveur. Elle vérifie la première page de l’API officielle du simulateur
+et indique si une autre page est disponible. Les effectifs décrivent la réponse
+technique. Un événement de parcours est une étape ; une simulation peut en avoir
+plusieurs. Le code de lecture et les données restent côté serveur.
 
 ## Ce qu'elle n'est pas encore
 
 - Elle n'affiche aucune donnée. Son contenu reste à définir (à venir).
-- Elle n'a ni tests ni knip. La CI passe son lint, son typecheck et son build
+- Le lecteur du journal a ses tests. La CI passe le lint, le typecheck, les tests et le build
   (job `dashboard`).

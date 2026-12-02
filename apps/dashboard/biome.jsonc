@@ -6,7 +6,14 @@
   "root": false,
   "extends": ["../../biome.base.jsonc"],
   "files": {
-    "includes": ["*.ts", "*.json", "*.jsonc", "!**/*.tsbuildinfo", "!dist"]
+    "includes": [
+      "*.ts",
+      "**/*.mjs",
+      "*.json",
+      "*.jsonc",
+      "!**/*.tsbuildinfo",
+      "!dist"
+    ]
   },
   "overrides": [
     {
