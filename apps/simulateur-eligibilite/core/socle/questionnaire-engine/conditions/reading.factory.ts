@@ -15,8 +15,6 @@
 // l'endroit : dans une garde, les questions posées avant elle ; dans un fait,
 // les questions validées (`conditions/guard-place.vo.ts`).
 
-import type { Cible, Fait } from "../../decision-engine/index.ts";
-
 import type {
   AnswerOfRef,
   AnyQuestions,
@@ -28,6 +26,8 @@ import {
   CibleReading,
   DateReading,
   FaitReading,
+  type ReadCible,
+  type ReadFait,
 } from "./given-readings.vo.ts";
 import { type Context, Reading } from "./reading.vo.ts";
 import { Reads } from "./reads.vo.ts";
@@ -55,7 +55,7 @@ export class ReadingFactory<
   }
 
   fait<Nom extends keyof Faits & string>(nom: Nom) {
-    return FaitReading.of<FaitValueOf<Faits[Nom]>>(nom);
+    return FaitReading.of<FaitOf<Faits[Nom]>>(nom);
   }
 
   cible<Nom extends keyof Cibles & string>(nom: Nom) {
@@ -96,5 +96,7 @@ function named<Of>(
   );
 }
 
-type FaitValueOf<Read> = Read extends Fait<infer Of> ? Of : never;
-type CibleOf<Read> = Read extends Cible<infer Of> ? Of : never;
+// Le fait ou la cible du modèle, tel quel : la lecture le donne sans le réduire.
+type FaitOf<Read> =
+  Read extends ReadFait<boolean | number | string> ? Read : never;
+type CibleOf<Read> = Read extends ReadCible<boolean | string> ? Read : never;

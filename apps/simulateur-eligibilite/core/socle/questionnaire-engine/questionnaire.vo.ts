@@ -6,14 +6,14 @@ import { AnsweredQuestionnaire } from "./answered-questionnaire.vo.ts";
 import { answersOf, GivenAnswers } from "./answers/given-answers.vo.ts";
 import { QuestionPositions } from "./conditions/question-positions.vo.ts";
 import { Reads } from "./conditions/reads.vo.ts";
-import type { Relevance } from "./does-a-question-still-matter/relevance.service.ts";
 import type {
   Answers,
-  AnyCibles,
   AnyQuestions,
   Page,
   QuestionnairePart,
+  SeenCibles,
 } from "./question/question.types.ts";
+import type { QuestionRelevance } from "./question-relevance.port.ts";
 
 /**
  * Un questionnaire : ses pages, dans l'ordre. `Questions` : celles du modèle,
@@ -23,11 +23,11 @@ import type {
 export class Questionnaire<Questions extends AnyQuestions = AnyQuestions> {
   readonly pages: readonly Page[];
   /** Ce qu'une question change de ce qui compte. Sans elle, tout compte. */
-  readonly relevance?: Relevance;
+  readonly relevance?: QuestionRelevance;
   /** Où se trouve chaque question, à chacune de ses places. */
   readonly positions: QuestionPositions;
 
-  constructor(pages: readonly Page[], relevance?: Relevance) {
+  constructor(pages: readonly Page[], relevance?: QuestionRelevance) {
     this.pages = pages;
     this.positions = new QuestionPositions(pages);
     if (relevance) this.relevance = relevance;
@@ -57,7 +57,7 @@ export class Questionnaire<Questions extends AnyQuestions = AnyQuestions> {
    */
   readWith(
     answers: Answers<Questions> | GivenAnswers<Questions>,
-    cibles?: AnyCibles,
+    cibles?: SeenCibles,
   ): AnsweredQuestionnaire<Questions> {
     const given =
       answers instanceof GivenAnswers ? answersOf(answers) : answers;

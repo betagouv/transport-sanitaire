@@ -13,7 +13,7 @@
 // prendre une de ses valeurs. Ex. : ce que lit la fiche positive ne compte que
 // tant que l'issue peut encore être positive. S'y ajoute ce que lisent les
 // gardes des questions qui restent et qui comptent : la question elle-même,
-// celles qui la suivent et peuvent encore se poser (`does-a-question-still-matter/askability.service.ts`),
+// celles qui la suivent et peuvent encore se poser (`askability.service.ts`),
 // et celles d'avant qui attendent leur réponse.
 //
 // Les faits d'une question qui reste sont libres : sa réponse n'est pas encore
@@ -28,18 +28,17 @@
 // Une question à plusieurs places compte à la sienne : ce qui la suit dépend
 // de la place. Ses gardes sont celles de toutes ses places.
 
-import type {
-  DecisionGraphData,
-  FaitValue,
-} from "../../decision-engine/index.ts";
-import { ValidatedAnswers } from "../answers/validated-answers.vo.ts";
-import { Reads } from "../conditions/reads.vo.ts";
-import type {
-  AnyCibles,
-  Page,
-  Question,
-  Validated,
-} from "../question/question.types.ts";
+import type { DecisionGraphData, FaitValue } from "../decision-engine/index.ts";
+import {
+  type Page,
+  type Question,
+  type QuestionRelevance,
+  Reads,
+  type RelevancePlace,
+  type SeenCibles,
+  type Validated,
+  ValidatedAnswers,
+} from "../questionnaire-engine/index.ts";
 import { Askability } from "./askability.service.ts";
 import {
   type Fixed,
@@ -67,18 +66,8 @@ export type RelevanceSources = {
   readonly shown: Reads;
 };
 
-/** Où une question se pose. */
-export type RelevancePlace = {
-  /** Les questions validées avant elle. */
-  readonly validated: Validated;
-  /** Celles d'avant elle qui se posent et attendent leur réponse. */
-  readonly pending: readonly string[];
-  /** Les cibles figées au verrou, après lui. */
-  readonly cibles?: AnyCibles;
-};
-
 /** Ce qu'une question change de ce qui compte. */
-export class Relevance {
+export class Relevance implements QuestionRelevance {
   readonly #graph: RelevanceGraph;
   readonly #order: readonly string[];
   readonly #ranks: ReadonlyMap<Question, number>;
@@ -188,7 +177,7 @@ export class Relevance {
 
   // Après le verrou, les cibles sont figées : ce que lisent tels quels les
   // résultats qu'elles ouvrent, et les gardes.
-  #afterLock(cibles: AnyCibles): Lens {
+  #afterLock(cibles: SeenCibles): Lens {
     const opens = ({ cible, values }: Gate) =>
       values.includes(
         (cibles[cible] as { value?: unknown } | undefined)?.value,

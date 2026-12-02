@@ -3,13 +3,9 @@
 // La même évaluation sert aux tests, qui comparent la préconisation aux
 // attendus, et à l'écran des seeds, qui permet de l'ouvrir.
 
-import type { CibleValues } from "../decision-engine/index.ts";
+import type { AnyCibles, CibleValues } from "../decision-engine/index.ts";
 import type { SimulationModel } from "../model.types.ts";
-import type {
-  Answers,
-  AnyCibles,
-  AnyQuestions,
-} from "../questionnaire-engine/index.ts";
+import type { Answers, AnyQuestions } from "../questionnaire-engine/index.ts";
 import { PreconisationService } from "./preconisation.service.ts";
 
 export type Seed<

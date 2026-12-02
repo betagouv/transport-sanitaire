@@ -4,7 +4,6 @@
 // conditions d'affichage et ses dépendances. Le moteur de questionnaire ne
 // connaît aucun identifiant : les génériques ne servent qu'à typer le modèle.
 
-import type { Cible } from "../../decision-engine/index.ts";
 import type { Reads } from "../conditions/reads.vo.ts";
 import type { AddressData } from "./address.vo.ts";
 import type { SeenAnswers } from "./asked/context.vo.ts";
@@ -93,8 +92,11 @@ export type Answers<Questions extends AnyQuestions = AnyQuestions> = Readonly<
   Partial<Questions>
 >;
 
-/** Les cibles d'un modèle : ce que sa préconisation calcule. */
-export type AnyCibles = Readonly<Record<string, Cible>>;
+/**
+ * Les cibles d'un modèle, telles que le questionnaire les voit : il n'en lit
+ * que la valeur. Le moteur de décision dit le reste (`Cible`).
+ */
+export type SeenCibles = Readonly<Record<string, { readonly value: unknown }>>;
 
 /**
  * Les questions validées, par question : ce qui s'y proposait, et ce qui y a
@@ -143,7 +145,7 @@ export type IncompatiblePossibleAnswers = {
  */
 export type Question<
   Questions extends AnyQuestions = AnyQuestions,
-  Cibles = AnyCibles | undefined,
+  Cibles = SeenCibles | undefined,
 > = {
   readonly id: keyof Questions & string;
   readonly kind: AskedQuestion["kind"];
@@ -161,7 +163,7 @@ export type Question<
   /**
    * Ce que lisent ses conditions, sans ses réponses possibles : ce qui décide
    * seul si elle se pose
-   * (`does-a-question-still-matter/askability.service.ts`).
+   * (`relevance/askability.service.ts`).
    */
   readonly conditionReads: Reads;
   /**
@@ -192,7 +194,7 @@ export type Question<
 
 export type Page<
   Questions extends AnyQuestions = AnyQuestions,
-  Cibles = AnyCibles | undefined,
+  Cibles = SeenCibles | undefined,
 > = {
   readonly id: string;
   readonly questions: readonly Question<Questions, Cibles>[];
@@ -209,7 +211,7 @@ export type Page<
  */
 export type QuestionnairePart<
   Questions extends AnyQuestions = AnyQuestions,
-  Cibles = AnyCibles | undefined,
+  Cibles = SeenCibles | undefined,
 > = {
   readonly id: string;
   readonly title: string;

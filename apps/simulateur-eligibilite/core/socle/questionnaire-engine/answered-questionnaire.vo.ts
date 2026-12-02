@@ -11,10 +11,10 @@ import type { AskedQuestion } from "./question/asked/question.vo.ts";
 import type {
   Answer,
   Answers,
-  AnyCibles,
   AnyQuestions,
   Page,
   Question,
+  SeenCibles,
   Unanswered,
   Validated,
 } from "./question/question.types.ts";
@@ -40,7 +40,7 @@ export class AnsweredQuestionnaire<
   readonly validated: ValidatedAnswers<Questions>;
   readonly #questionnaire: Questionnaire<Questions>;
   readonly #pageCommit: PageCommitService;
-  readonly #cibles: AnyCibles | undefined;
+  readonly #cibles: SeenCibles | undefined;
   readonly #asked: readonly AskedPage[];
   readonly #complete: boolean;
   readonly #inapplicable: ReadonlySet<string>;
@@ -48,7 +48,7 @@ export class AnsweredQuestionnaire<
   constructor(
     questionnaire: Questionnaire<Questions>,
     answers: Answers<Questions>,
-    cibles: AnyCibles | undefined,
+    cibles: SeenCibles | undefined,
   ) {
     const { relevance } = questionnaire;
     const walk = new QuestionWalkService(questionnaire, { cibles, relevance });

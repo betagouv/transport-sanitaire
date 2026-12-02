@@ -41,11 +41,11 @@ export {
   type ReadByObject,
   Reading,
   ReadingFactory,
-  Relevance,
   type Revisit,
   type Unanswered,
   type ValidatedAnswers,
   type ValueOf,
 } from "./questionnaire-engine/index.ts";
 
+export { Relevance } from "./relevance/index.ts";
 export type { Seed } from "./simulation/index.ts";

@@ -7,6 +7,7 @@
 // résultat ce qu'il déclare lire.
 
 import type { ComponentType, ReactNode } from "react";
+import type { AnyCibles } from "../../core/socle/decision-engine";
 import type {
   AnyDocuments,
   AnyFaits,
@@ -14,7 +15,6 @@ import type {
   Intent,
 } from "../../core/socle/model.types";
 import type {
-  AnyCibles,
   AnyQuestions,
   Reading,
 } from "../../core/socle/questionnaire-engine";

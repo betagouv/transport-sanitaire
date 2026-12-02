@@ -1,6 +1,7 @@
 // Vérifie le métier d'un modèle contre ses propres types (`model.types.ts`),
 // puis le donne avec ce qu'une question change de ce que lisent ses résultats.
 
+import type { AnyCibles } from "./decision-engine/index.ts";
 import type {
   AnyDocuments,
   AnyFaits,
@@ -8,12 +9,11 @@ import type {
   CoreModelDeclaration,
 } from "./model.types.ts";
 import {
-  type AnyCibles,
   type AnyQuestions,
   Questionnaire,
   Reads,
-  Relevance,
 } from "./questionnaire-engine/index.ts";
+import { Relevance } from "./relevance/index.ts";
 
 /** La fabrique du métier d'un modèle. */
 export class CoreModelFactory {
