@@ -132,6 +132,25 @@ export const HEBERGEMENT_DE_MATERNITE: Reponses = {
   "Q3.4.a": "2_NON",
 };
 
+// Un HTNM coché en Q2.2.1, hors du dispositif : P2 en fait l'arrivée de
+// l'aller, le départ du retour.
+export const HTNM_HORS_DISPOSITIF: Reponses = {
+  ...HEBERGEMENT_DE_MATERNITE,
+  "Q2.2.1": ["5_HTNM"],
+  "Q2.3.1": "1_CINQUANTE_KM_OU_MOINS",
+  "Q2.3.2": false,
+};
+
+/** L'hébergement du dispositif, choisi en P3 comme ce lieu du trajet. */
+export function lieuHtnm(lieu: "Q3.2" | "Q3.3"): Reponses {
+  return {
+    ...HEBERGEMENT_DE_MATERNITE,
+    [`${lieu}.categorie`]: "3_AUTRE_LIEU",
+    [`${lieu}.nature`]: "1_HTNM",
+    [`${lieu}.nom`]: "Maison des familles",
+  } as Reponses;
+}
+
 /**
  * Ce que le socle passe au cerfa : la lecture des questions validées, avec les
  * cibles et les faits que les règles calculent, sauf ceux que le test choisit.

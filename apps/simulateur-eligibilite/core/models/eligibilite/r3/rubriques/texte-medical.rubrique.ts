@@ -18,6 +18,8 @@ import type {
 } from "../../../../socle/index.ts";
 import { Q1_3 } from "../../questions/p1/questions/q1-3.question.ts";
 import { Q2_1 } from "../../questions/p2/questions/q2-1.question.ts";
+import { Q3_2 } from "../../questions/p3/questions/q3-2.question.ts";
+import { Q3_3 } from "../../questions/p3/questions/q3-3.question.ts";
 import { given } from "../../questions/reponses.ts";
 import { LieuxDuCerfa } from "./lieux-du-cerfa.service.ts";
 import type { Rubrique } from "./rubrique.types.ts";
@@ -66,6 +68,8 @@ const ENTREES = given.all({
   etranger: given.cible("cible_issue_id").is("ISSUE_DAP_ETRANGER_A_EXAMINER"),
   maternite: given.cible("cible_dap_motif_engagement_maternite").isOui(),
   htnm: given.fait("fait_htnm_hors_maternite").isOui(),
+  departHtnm: Q3_2.htnm,
+  arriveeHtnm: Q3_3.htnm,
   coordonnees: MATERNITE,
 });
 
@@ -93,14 +97,21 @@ const CONTRAT = {
   atmp: "Transport en lien avec un accident du travail ou une maladie professionnelle",
   camsp:
     "Soins dans le cadre d’un parcours CAMSP (Centre d’Action Médico-Sociale Précoce) ou CMPP (Centre Médico-Psycho-Pédagogique)",
-  examen:
-    "Engagement maternité : examen obligatoire du 8ᵉ ou du 9ᵉ mois de grossesse",
-  hebergement:
-    "Engagement maternité : trajet lié à l’hébergement temporaire non médicalisé",
+  engagement: "Engagement maternité : ",
+  examen: "examen prénatal obligatoire du 8e ou 9e mois",
+  hebergement: {
+    vers: "trajet vers un HTNM",
+    depuis: "trajet depuis un HTNM",
+    lie: "trajet lié à un HTNM",
+  },
   maternite: "Maternité : ",
   niveau: "Niveau de maternité requis : type ",
   lieuHebergement: "Hébergement temporaire non médicalisé : ",
-  htnm: "Trajet lié à un hébergement temporaire non médicalisé, hors dispositif Engagement maternité",
+  htnm: {
+    vers: "Vers un HTNM",
+    depuis: "Depuis un HTNM",
+    lie: "Trajet lié à un HTNM",
+  },
   distance:
     "Justification médicale du lieu de soins éloigné : [précision du prescripteur]",
   etranger: "Demande d’examen de la prise en charge du transport à l’étranger",
@@ -139,20 +150,37 @@ function complements(entrees: Entrees): readonly string[] {
       [entrees.justification !== undefined, CONTRAT.distance],
     ]),
     ...engagementMaternite(entrees),
-    ...etablis([[entrees.htnm, CONTRAT.htnm]]),
+    ...etablis([[entrees.htnm, CONTRAT.htnm[sensDuHtnm(entrees)]]]),
   ];
 }
 
+// Un seul préfixe introduit les finalités établies, l'examen puis
+// l'hébergement (15 § 1, arbitrage du 23 novembre 2026).
 function engagementMaternite(entrees: Entrees): readonly string[] {
   const { maternite, examen, hebergement } = entrees;
   if (!maternite) return [];
+  const finalites = etablis([
+    [examen, CONTRAT.examen],
+    [hebergement, CONTRAT.hebergement[sensDuHtnm(entrees)]],
+  ]);
   return [
-    ...etablis([
-      [examen, CONTRAT.examen],
-      [hebergement, CONTRAT.hebergement],
-    ]),
+    ...(finalites.length > 0
+      ? [`${CONTRAT.engagement}${finalites.join(" et ")}`]
+      : []),
     ...entrees.coordonnees,
   ];
+}
+
+// Le sens du trajet par rapport au HTNM : vers lui s'il est l'arrivée, depuis
+// lui s'il est le départ. Ni l'un ni l'autre, ou les deux : le trajet lui est
+// seulement lié.
+function sensDuHtnm({
+  departHtnm,
+  arriveeHtnm,
+}: Entrees): "vers" | "depuis" | "lie" {
+  if (arriveeHtnm && !departHtnm) return "vers";
+  if (departHtnm && !arriveeHtnm) return "depuis";
+  return "lie";
 }
 
 function etablis(
