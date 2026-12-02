@@ -90,7 +90,7 @@ describe("la page du soin (Q3.4.distance, Q3.4.a)", () => {
       },
       {
         label: "Précision",
-        value: "Une entrée dans un établissement de santé",
+        value: "Entrée dans un établissement de santé",
       },
       SEANCE,
       HEMODIALYSE,

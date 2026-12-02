@@ -16,7 +16,7 @@ import {
 import { SANS_SITUATION } from "./reponses-de-la-permission";
 
 const DISTANCE = /^Quelle distance sépare/;
-const URGENCE = /^Attestez-vous que ce transport est urgent/;
+const URGENCE = /^Ce transport est-il urgent/;
 
 // Une consultation : au-delà de 150 km, la longue distance ouvre l'accord
 // préalable ; en avion ou en bateau de ligne, la ligne l'ouvre.

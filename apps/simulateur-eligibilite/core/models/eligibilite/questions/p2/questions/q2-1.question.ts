@@ -45,11 +45,13 @@ export const Q2_1 = question
       "Consultation médicale de diagnostic, de traitement ou de suivi.",
     "2_DENTISTE_OU_SAGE_FEMME":
       "Consultation ou soin réalisé par un chirurgien-dentiste ou une sage-femme.",
-    "3_IMAGERIE": "Examen d’imagerie ou autre acte médical technique.",
+    "3_IMAGERIE":
+      "Examen d’imagerie (radiographie, scanner, IRM), exploration (électrocardiogramme, endoscopie) ou geste médical ciblé (biopsie, infiltration).",
     "4_BIOLOGIE": "Analyse ou examen de biologie médicale.",
     "5_PARAMEDICAL":
       "Rééducation, orthophonie, soins infirmiers ou autre soin paramédical.",
-    "7_PSYCHOLOGUE": "Séance de psychologue ou dispositif particulier.",
+    "7_PSYCHOLOGUE":
+      "Séance avec un psychologue, y compris dans le cadre de Mon soutien psy.",
     "8_HOSPITALISATION":
       "Entrée ou sortie d’hospitalisation, ou admission en Hospitalisation à Domicile (HAD).",
     "9_TRANSFERT":
@@ -81,15 +83,11 @@ export const Q2_1_F = question
   );
 
 const sousType = question
-  .singleChoice(
-    "Q2.1.g",
-    "S’agit-il d’une entrée dans un établissement de santé, d’une sortie de cet établissement ou d’une admission en Hospitalisation à Domicile (HAD) à domicile ?",
-  )
+  .singleChoice("Q2.1.g", "Plus précisément ?")
   .possibleAnswers({
-    "1_ENTREE": "Une entrée dans un établissement de santé",
-    "2_SORTIE": "Une sortie de cet établissement",
-    "3_ADMISSION_HAD":
-      "Une admission en Hospitalisation à Domicile (HAD) à domicile",
+    "1_ENTREE": "Entrée dans un établissement de santé",
+    "2_SORTIE": "Sortie d’un établissement de santé",
+    "3_ADMISSION_HAD": "Admission en hospitalisation à domicile (HAD)",
   })
   .appliesWhen(given.question(Q2_1).answer().is("8_HOSPITALISATION"))
   .dependsOn(Q2_1)

@@ -23,7 +23,7 @@ import {
 } from "./formulaire-du-modele";
 
 const Q21F = /^Les séances sélectionnées motivent-elles/;
-const Q21G = /^S’agit-il d’une entrée dans un établissement/;
+const Q21G = /^Plus précisément/;
 const Q221 = /^L’une de ces situations concerne-t-elle le transport/;
 const HOSPITALISE = /^Hospitalisation en cours/;
 const Q221B = /^L’un de ces soins ou rendez-vous/;
@@ -52,7 +52,7 @@ describe("le modèle de l'éditeur, déroulé dans le formulaire", () => {
     expect(await page(Q21G)).toBeInTheDocument();
     expect(screen.getByRole("group", { name: Q21 })).toBeInTheDocument();
 
-    await choisir(user, /^Une entrée dans un établissement de santé/);
+    await choisir(user, /^Entrée dans un établissement de santé/);
     // Q2.1.g révélée, la page attend « Suivant ».
     await suivant(user);
     expect(await page(Q221)).toBeInTheDocument();
