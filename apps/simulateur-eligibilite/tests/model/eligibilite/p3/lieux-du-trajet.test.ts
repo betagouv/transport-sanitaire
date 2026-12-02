@@ -64,7 +64,11 @@ describe("ce que P2 établit d'un lieu (Q2.13, Q3.3)", () => {
 
   it("une structure de soins demande le nom de la structure ; un autre lieu, le nom du lieu", () => {
     const structure = { ...ALLER, "Q3.2.categorie": "2_STRUCTURE_DE_SOINS" };
-    const autre = { ...ALLER, "Q3.2.categorie": "3_AUTRE_LIEU" };
+    const autre = {
+      ...ALLER,
+      "Q3.2.categorie": "3_AUTRE_LIEU",
+      "Q3.2.precision": "Foyer",
+    };
     expect(posee("P3/depart", "Q3.2.nom", structure as Reponses)).toMatchObject(
       { label: "Nom de la structure", optional: false },
     );

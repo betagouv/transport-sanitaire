@@ -48,10 +48,16 @@ describe("les champs du lieu de départ", () => {
     await user.selectOptions(liste(), "3_AUTRE_LIEU");
 
     expect(declencheurDe(screen.getByRole("textbox", NATURE))).toBe(liste());
-    expect(declencheurDe(screen.getByRole("textbox", NOM_DU_LIEU))).toBe(
-      liste(),
-    );
+    expect(screen.queryByRole("textbox", NOM_DU_LIEU)).toBeNull();
     expect(screen.queryByRole("textbox", SERVICE)).toBeNull();
+
+    await user.type(screen.getByRole("textbox", NATURE), "F");
+
+    expect(
+      declencheurDe(
+        screen.getByRole("textbox", { name: "Nom du lieu (facultatif)" }),
+      ),
+    ).toBe(liste());
   });
 
   it("garde l'adresse hors du panneau", async () => {
