@@ -71,6 +71,10 @@ const SEPARATEUR = " . "; // du privé avant le contrat
 export type Cible = "cible_cas_final" | "cible_document_depart_ville";
 ```
 
+Dans le simulateur, l'`index.ts` d'un module s'ouvre sur sa classe `Module` au
+lieu d'un en-tête : sa description dit déjà ce que le module fait, et son
+README en est généré (ADR-0043 du simulateur).
+
 *Gardé par* `tests/lisibilite.test.ts › un fichier se lit comme son contrat ›
 chaque fichier s'ouvre sur un en-tête`.
 

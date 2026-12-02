@@ -64,6 +64,7 @@ site statique.
 | `pnpm build` | Typecheck puis build Vite dans `dist/`, suivi de `verifier-bundle`. `pdf-lib` et le catalogue de seeds doivent rester hors du chunk d'entrée, sans quoi chaque prescripteur télécharge ce qu'il ne verra jamais. |
 | `pnpm start` | Le serveur de production (`node server/server.ts`, Node 24) |
 | `pnpm regles` | Recalcule le `regles.json` et le `regles.graphe.json` de chaque modèle d'après son `regles.publicodes`. À lancer après toute retouche des règles : un test les compare. |
+| `pnpm generer-modules-docs` | Réécrit le `README.md` de chaque module d'après la classe `Module` de son `index.ts` (ADR-0043). À lancer après toute retouche d'une de ces classes : un test les compare. |
 
 De n'importe où dans le dépôt, `pnpm --filter simulateur-eligibilite dev` lance le front
 et le backend en parallèle, et `pnpm verifier` passe la vérification sur toutes
@@ -72,7 +73,7 @@ les apps.
 Les règles d'écriture et les invariants ne sont pas de la prose : ils sont exécutables, et
 vivent dans les fichiers `tests/*.test.ts` à la racine de `tests/` (frontières des
 racines, architecture, sens des dépendances, taille du code, lisibilité, miroir des
-sources, index des modules du socle, lecture des valeurs). Lis leur message d'échec :
+sources, index des modules du socle, documentation des modules, lecture des valeurs). Lis leur message d'échec :
 chacun dit ce que sa règle protège. Ce qu'on attend d'un contributeur est écrit dans
 [`docs/knowledge/contributing/`](../../docs/knowledge/contributing/) et dans
 [`regles-d-architecture.md`](docs/knowledge/contributing/regles-d-architecture.md).
