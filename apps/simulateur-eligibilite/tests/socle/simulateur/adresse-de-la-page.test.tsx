@@ -7,7 +7,10 @@ import {
   ReadingFactory,
 } from "../../../core/socle";
 import type { Model } from "../../../front/socle/model.types";
-import { audienceDeTest, nomsEtValeurs } from "../analytics/audience-de-test";
+import {
+  audienceDeTest,
+  nomsEtValeurs,
+} from "../analytics/envoi/audience-de-test";
 import { modeleDeTest } from "../modele-de-test";
 import {
   ACCOMPAGNEMENTS,

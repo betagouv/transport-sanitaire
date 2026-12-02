@@ -4,7 +4,7 @@
 // défiler la page hôte sous Chrome et Firefox, pas sous Safari : WebKit ne fait
 // pas défiler une page d'une autre origine. L'app demande donc aussi à la page
 // hôte, par `postMessage`, de remonter au haut de l'iframe. Son script est
-// `../analytics/cms.js`. Sous Chrome et Firefox, la page hôte est déjà au haut
+// `../analytics/envoi/cms.js`. Sous Chrome et Firefox, la page hôte est déjà au haut
 // de l'iframe quand le message arrive : elle ne bouge plus.
 
 export type HostOptions = {

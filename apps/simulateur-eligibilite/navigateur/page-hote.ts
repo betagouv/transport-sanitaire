@@ -54,7 +54,7 @@ function page(): string {
 // script écrit dans la page.
 function scriptDuCms(): string {
   const script = readFileSync(
-    new URL("../front/socle/analytics/cms.js", import.meta.url),
+    new URL("../front/socle/analytics/envoi/cms.js", import.meta.url),
     "utf-8",
   );
   if (!script.includes(ORIGINE_A_REMPLACER)) {
