@@ -1,10 +1,1 @@
-<!doctype html>
-<html lang="fr">
-  <head>
-    <meta charset="utf-8">
-    <title>Tableau de bord</title>
-  </head>
-  <body>
-    <h1>Tableau de bord</h1>
-  </body>
-</html>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Transport sanitaire · Tableau de bord</title><link rel="stylesheet" href="./dashboard.css"></head><body><div class="layout"><header><img src="./logo.png" alt="Transport sanitaire"><span>Dashboard Analytics</span><nav aria-label="Onglets du dashboard" hidden></nav><div class="sidebar-bottom"><div class="partners"><img src="./assets/logo-ministere-sante.svg" alt="Ministère de la Santé"><img src="./assets/logo-assurance-maladie.svg" alt="Assurance Maladie"></div><button id="theme" type="button">Apparence sombre</button></div><button id="manage" hidden>Gestion des accès</button><button id="exit" hidden>Se déconnecter</button></header><main><section id="entry"><h1>Connexion</h1><form id="login"><label>Adresse e-mail<input name="email" type="email" required autocomplete="username"></label><label>Mot de passe<input name="password" type="password" required autocomplete="current-password"></label><button>Se connecter</button></form><p>Pour obtenir un accès ou réinitialiser votre mot de passe, contactez Loïc Chevalier.</p><p role="status" id="auth-status"></p></section><section id="dashboard" hidden><h1 id="title"></h1><form id="scope"><label>Du<input name="from" type="date" required></label><label>Au<input name="to" type="date" required></label><div id="dimensions"></div><button>Appliquer</button><button type="button" id="reset">Réinitialiser</button></form><p role="status" id="status"></p><div id="blocks"></div></section><dialog id="accounts" aria-labelledby="accounts-title"><h2 id="accounts-title">Gestion des accès</h2><div id="account-body"></div><button id="close-accounts">Fermer</button></dialog></main></div><script type="module" src="./dashboard.js"></script></body></html>
