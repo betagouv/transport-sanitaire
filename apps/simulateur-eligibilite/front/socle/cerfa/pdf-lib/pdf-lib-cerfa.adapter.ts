@@ -1,5 +1,6 @@
 // Le PDF du cerfa par `pdf-lib`. Ce fichier est le point d'entrée du module :
 // il répond au port (`../cerfa-pdf.port.ts`) et charge ses pièces à la demande.
+// Un chargement raté ne se garde pas : la génération suivante recharge.
 // Rien hors du module n'importe `pdf-lib` ni une pièce, et le chunk d'entrée
 // n'en porte rien : `tooling/verifier-bundle.ts` le vérifie.
 
@@ -17,7 +18,12 @@ import type {
 } from "../cerfa-pdf.types";
 
 export class PdfLibCerfaAdapter implements CerfaPdf {
+  readonly #load: () => Promise<Pieces>;
   #pieces: Promise<Pieces> | undefined;
+
+  constructor(load: () => Promise<Pieces> = loadPieces) {
+    this.#load = load;
+  }
 
   async fill(
     template: PdfBytes,
@@ -48,9 +54,13 @@ export class PdfLibCerfaAdapter implements CerfaPdf {
     return MeasureStrictTextsService.of(template, entries);
   }
 
-  // Les pièces se chargent ensemble, une fois, au premier appel.
+  // Les pièces se chargent ensemble, une fois, au premier appel. Un chargement
+  // raté s'oublie : « Réessayez » doit pouvoir réussir.
   #loaded(): Promise<Pieces> {
-    this.#pieces ??= loadPieces();
+    this.#pieces ??= this.#load().catch((cause: unknown) => {
+      this.#pieces = undefined;
+      throw cause;
+    });
     return this.#pieces;
   }
 }
