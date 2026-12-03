@@ -320,8 +320,8 @@
     "title": "Rétention des établissements",
     "kind": "retention",
     "definition": "À chaque intervalle depuis la première action observée : établissements ayant refait l’action ÷ établissements observables.",
-    "base": "Établissements dont la première action observée est dans la période. Historique antérieur nécessaire pour identifier cette première action.",
-    "filters": "Action : P0, P1, R2, R3. Jour/semaine/mois/trimestre. Établissement/service uniquement via la barre globale. Intervalle 0 à 100 %. Intervalles non entièrement observables exclus de la base. Un seul établissement : afficher les retours en volume. Distinguer rétention et fréquence. Définition observée dans le prototype, à figer avec Simon"
+    "base": "Établissements dont la première action observée est dans la période. La recherche remonte au premier jour du journal disponible, dont la date est affichée. Les établissements déjà observés avant la sélection sont exclus.",
+    "filters": "Action : P0, P1, R2, R3. Jour/semaine/mois/trimestre. Établissement/service uniquement via la barre globale. Intervalle 0 à 100 %. Intervalles non entièrement observables exclus de la base. Un seul établissement : afficher les retours en volume. Les occurrences après la première action mesurent la fréquence."
   },
   {
     "id": "A11",
