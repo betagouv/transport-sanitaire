@@ -3,7 +3,7 @@
 // L'adaptateur PostgreSQL du journal, contre une vraie base Postgres en mémoire
 // (PGlite) : un événement écrit se relit tel quel, une collision et une
 // quarantaine vont dans leur table, l'établissement et le service ont chacun
-// leur colonne.
+// leur colonne, et leurs noms au référentiel aussi.
 
 import { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -89,6 +89,39 @@ describe("journal dans PostgreSQL", () => {
       },
       { establishment_id: null, service_id: "autre", commit_sha: "f30aafe" },
     ]);
+  });
+
+  it("écrit et relit les noms du rattachement", async () => {
+    const nomme = new JournalEntry(
+      simulationStarted,
+      "2026-11-12T09:00:01.000Z",
+      "staging",
+      "f30aafe",
+      1,
+      { establishment: "CHU Grenoble Alpes", service: "Cardiologie" },
+    );
+
+    await journal.append(nomme);
+
+    expect(
+      await lignes("journal_events", "establishment_name, service_name"),
+    ).toEqual([
+      { establishment_name: "CHU Grenoble Alpes", service_name: "Cardiologie" },
+    ]);
+    expect(await journal.find("s-1:1")).toEqual(nomme);
+  });
+
+  it("ajoute les colonnes des noms à une table créée sans elles", async () => {
+    await journal.append(recu({}));
+    await base.query(
+      "ALTER TABLE journal_events DROP COLUMN establishment_name, DROP COLUMN service_name",
+    );
+
+    const relance = new PostgresJournal(base);
+    await relance.append(recu({ event_id: "s-1:2", sequence: 2 }));
+
+    expect(await relance.find("s-1:1")).toEqual(recu({}));
+    expect(await relance.find("s-1:2")).toBeDefined();
   });
 
   it("retrouve la mesure d'un document de la simulation", async () => {

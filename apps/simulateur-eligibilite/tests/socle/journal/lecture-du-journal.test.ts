@@ -7,6 +7,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { JournalEntry } from "../../../server/journal/journal-entry.entity.ts";
 import { MemoryJournal } from "../../../server/journal/memory-journal.adapter.ts";
+import { SCHEMA_VERSION } from "../../../shared/analytics/analytics-event.constants.ts";
 import { snapshotReferentiel } from "../../../shared/snapshot-referentiel.adapter.ts";
 import {
   type AppDeTest,
@@ -27,6 +28,8 @@ const entree = (n: number) =>
     "2026-11-18T09:00:00.000Z",
     "production",
     "f30aafe",
+    SCHEMA_VERSION,
+    { establishment: "CHU Grenoble Alpes", service: "Cardiologie" },
   );
 
 async function journalDe(n: number, journalReadToken: string | undefined) {
@@ -64,6 +67,8 @@ describe("la lecture du journal", () => {
         environment: "production",
         commit_sha: "f30aafe",
         schema_version: entree(1).schemaVersion,
+        establishment_name: "CHU Grenoble Alpes",
+        service_name: "Cardiologie",
         event: entree(1).event,
       },
     ]);

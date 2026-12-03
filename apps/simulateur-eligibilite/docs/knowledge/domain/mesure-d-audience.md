@@ -46,7 +46,9 @@ Ce qui part :
 - les codes de résultat : issue, code de raison, mode, support.
 
 Le service saisi sous « Autre » et l'établissement saisi à l'écran n'en font
-pas partie.
+pas partie. Le serveur écrit au journal le nom que le référentiel leur donne,
+comme pour tout établissement et tout service : voir
+[le journal](journal-des-parcours.md#lenveloppe-de-chaque-événement).
 
 ## Les événements de la mesure d'audience
 

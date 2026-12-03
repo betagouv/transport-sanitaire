@@ -33,6 +33,7 @@ describe("collecte d'un événement", () => {
       environment: "test",
       commitSha: "f30aafe",
       schemaVersion: 4,
+      names: { establishment: "CHU Grenoble Alpes", service: "Cardiologie" },
     });
   });
 

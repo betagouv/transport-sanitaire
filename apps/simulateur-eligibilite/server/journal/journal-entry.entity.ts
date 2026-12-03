@@ -1,7 +1,7 @@
 // Une entrée du journal des parcours : un événement tel que le navigateur l'a
 // envoyé, daté à sa réception par le serveur, avec le commit du serveur qui l'a
-// reçu, ou le signe de vie que le serveur écrit chaque heure. Voir
-// ADR-0042.
+// reçu et les noms de son rattachement au référentiel, ou le signe de vie que
+// le serveur écrit chaque heure. Voir ADR-0042.
 
 import { isDeepStrictEqual } from "node:util";
 import { SCHEMA_VERSION } from "../../shared/analytics/analytics-event.constants.ts";
@@ -27,6 +27,12 @@ export type AliveEvent = Build & {
   is_test?: never;
 };
 
+/**
+ * Les noms que le référentiel donne à l'établissement et au service d'un
+ * événement, lus à sa réception. Ils restent quand le référentiel les retire.
+ */
+export type RattachementNames = { establishment?: string; service?: string };
+
 export class JournalEntry {
   readonly event: AnalyticsEvent | AliveEvent;
   readonly receivedAt: string;
@@ -36,6 +42,8 @@ export class JournalEntry {
   readonly commitSha: string;
   /** La version de nos compléments au contrat d'ANA-1015. */
   readonly schemaVersion: number;
+  /** Les noms du rattachement : le contrat ne porte que ses ids. */
+  readonly names: RattachementNames;
 
   constructor(
     event: AnalyticsEvent | AliveEvent,
@@ -43,22 +51,35 @@ export class JournalEntry {
     environment: string,
     commitSha: string,
     schemaVersion: number = SCHEMA_VERSION,
+    names: RattachementNames = {},
   ) {
     this.event = event;
     this.receivedAt = receivedAt;
     this.environment = environment;
     this.commitSha = commitSha;
     this.schemaVersion = schemaVersion;
+    this.names = names;
   }
 
-  /** L'événement, reçu à l'instant par le serveur de ce commit. */
+  /**
+   * L'événement, reçu à l'instant par le serveur de ce commit, sous les noms
+   * que le référentiel donne à son rattachement.
+   */
   static receivedNow(
     event: AnalyticsEvent,
     environment: string,
     commitSha: string,
+    names: RattachementNames = {},
   ): JournalEntry {
     const at = new Date().toISOString();
-    return new JournalEntry(event, at, environment, commitSha);
+    return new JournalEntry(
+      event,
+      at,
+      environment,
+      commitSha,
+      SCHEMA_VERSION,
+      names,
+    );
   }
 
   /**

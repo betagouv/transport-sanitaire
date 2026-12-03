@@ -62,9 +62,20 @@ Les seeds et le choix du modèle restent en local.
 ## Ce qui est interdit
 
 Aucun nom de personne, aucun identifiant de patient, aucune donnée de santé.
-Les noms saisis, d'un service ou d'un établissement, ne partent jamais, ni à la
-[mesure d'audience](mesure-d-audience.md) ni au journal : seuls partent les ids
-que le référentiel leur donne.
+Le navigateur n'envoie que les ids du référentiel, à la
+[mesure d'audience](mesure-d-audience.md) comme au journal : jamais un nom,
+choisi ou saisi.
+
+Le journal garde pourtant le nom de l'établissement et du service. Le serveur
+le lit au référentiel à la réception de chaque événement, et l'écrit à côté :
+un établissement retiré du référentiel garde ainsi son nom dans le journal.
+
+- Un nom saisi à l'écran y est donc aussi, puisque le référentiel l'a créé.
+- Les champs demandent un établissement et un service, pas une personne.
+- L'admin relit dans Grist les lignes d'origine `formulaire`, et les corrige ou
+  les retire.
+- Un nom corrigé ou retiré dans Grist ne change pas les entrées déjà écrites :
+  elles gardent le nom lu à leur réception.
 
 Le rattachement vit le temps de la session, en mémoire. Rien n'est gardé dans
 le navigateur : ni `localStorage`, ni URL.
@@ -131,7 +142,8 @@ s'écrivent : un service choisi dans la liste n'apprend rien au référentiel.
   référentiel, lu en cache dix minutes (un id inconnu le relit, pour qu'une
   saisie tout juste créée passe). Un établissement inconnu, ou un service hors de
   son établissement, va dans `journal_quarantine` avec sa raison, et ne compte pas
-  parmi les événements valides.
+  parmi les événements valides. Un événement gardé l'est avec les noms lus au
+  référentiel.
 
 La colonne `Origine` doit exister sur `Services_Unites` et sur `Etablissements`.
 Le détail des écritures et des réponses de la route est dans

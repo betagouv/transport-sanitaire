@@ -1,6 +1,6 @@
-// Le référentiel que la collecte garde en cache : il le relit quand un id lui
-// manque, ou quand sa copie a vieilli, et garde sa copie si le référentiel ne
-// répond plus. L'horloge est celle du test.
+// Le référentiel que la collecte garde en cache : il donne le nom d'un id, le
+// relit quand un id lui manque, ou quand sa copie a vieilli, et garde sa copie
+// si le référentiel ne répond plus. L'horloge est celle du test.
 
 import { describe, expect, it } from "vitest";
 import { CachedReferentiel } from "../../../server/journal/cached-referentiel.adapter.ts";
@@ -15,37 +15,40 @@ describe("le référentiel en cache de la collecte", () => {
     const { referentiel, etablissements } = await referentielModifiable();
     const horloge = new Horloge();
     const cache = new CachedReferentiel(referentiel, horloge);
-    expect(await cache.hasEstablishment("e_ch_chambery")).toBe(true);
+    expect(await cache.establishmentName("e_ch_chambery")).toBe(CHAMBERY);
 
     // L'admin retire l'établissement du référentiel.
     etablissements.splice(1, 1);
-    expect(await cache.hasEstablishment("e_ch_chambery")).toBe(true);
+    expect(await cache.establishmentName("e_ch_chambery")).toBe(CHAMBERY);
     horloge.avancer(DIX_MINUTES);
 
-    expect(await cache.hasEstablishment("e_ch_chambery")).toBe(false);
+    expect(await cache.establishmentName("e_ch_chambery")).toBeUndefined();
   });
 
   it("garde sa copie, même vieille, si le référentiel ne répond plus", async () => {
     const { referentiel, muet } = await referentielModifiable();
     const horloge = new Horloge();
     const cache = new CachedReferentiel(referentiel, horloge);
-    await cache.hasEstablishment("e_chu_grenoble");
-    await cache.hasService("e_chu_grenoble", "s_grenoble_cardio");
+    await cache.establishmentName("e_chu_grenoble");
+    await cache.serviceName("e_chu_grenoble", "s_grenoble_cardio");
 
     muet();
     horloge.avancer(DIX_MINUTES);
 
-    expect(await cache.hasEstablishment("e_chu_grenoble")).toBe(true);
-    expect(await cache.hasService("e_chu_grenoble", "s_grenoble_cardio")).toBe(
-      true,
+    expect(await cache.establishmentName("e_chu_grenoble")).toBe(
+      "CHU Grenoble Alpes",
     );
-    await expect(cache.hasEstablishment("e_inconnu")).rejects.toThrow();
+    expect(await cache.serviceName("e_chu_grenoble", "s_grenoble_cardio")).toBe(
+      "Cardiologie",
+    );
+    await expect(cache.establishmentName("e_inconnu")).rejects.toThrow();
   });
 });
 
 // ---- implémentation ----
 
 const DIX_MINUTES = 10 * 60 * 1000;
+const CHAMBERY = "Centre hospitalier de Chambéry";
 
 class Horloge {
   #maintenant = 0;

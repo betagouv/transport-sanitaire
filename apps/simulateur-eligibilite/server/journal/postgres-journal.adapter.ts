@@ -5,10 +5,11 @@
 //
 // Une collision va dans `journal_collisions`, un événement hors du référentiel
 // dans `journal_quarantine`, avec sa raison (ANA22-01). L'établissement et le
-// service ont chacun leur colonne, le commit du serveur qui a reçu
-// l'événement aussi : le contrat ne le porte pas.
+// service ont chacun leur colonne. Leurs noms au référentiel et le commit du
+// serveur qui a reçu l'événement aussi : le contrat ne les porte pas.
 //
-// Les tables se créent à la première requête si elles manquent.
+// Les tables se créent à la première requête si elles manquent, et celles
+// d'avant les noms reçoivent leurs colonnes.
 
 import type { RattachementDuParcours } from "../../shared/analytics/analytics-event.types.ts";
 import type { Sql } from "../postgres/postgres.client.ts";
@@ -17,7 +18,10 @@ import type {
   NotInTheJournal,
   QuarantineReason,
 } from "./journal.port.ts";
-import { JournalEntry } from "./journal-entry.entity.ts";
+import {
+  JournalEntry,
+  type RattachementNames,
+} from "./journal-entry.entity.ts";
 import type {
   Cursor,
   FromTheStart,
@@ -133,6 +137,8 @@ const COMMON_COLUMNS = `
   is_test boolean,
   establishment_id text,
   service_id text,
+  establishment_name text,
+  service_name text,
   payload jsonb NOT NULL`;
 
 const SCHEMA = [
@@ -140,6 +146,10 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS ${EVENTS}_by_simulation ON ${EVENTS} (simulation_id, type)`,
   `CREATE TABLE IF NOT EXISTS ${COLLISIONS} (${COMMON_COLUMNS})`,
   `CREATE TABLE IF NOT EXISTS ${QUARANTINE} (${COMMON_COLUMNS}, reason text NOT NULL)`,
+  ...[EVENTS, COLLISIONS, QUARANTINE].flatMap((table) => [
+    `ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS establishment_name text`,
+    `ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS service_name text`,
+  ]),
 ];
 
 async function createTables(sql: Sql): Promise<void> {
@@ -160,11 +170,14 @@ const COLUMNS = [
   "is_test",
   "establishment_id",
   "service_id",
+  "establishment_name",
+  "service_name",
   "payload",
 ].join(", ");
 
 function valuesOf(entry: JournalEntry): unknown[] {
-  const { event, receivedAt, environment, commitSha, schemaVersion } = entry;
+  const { event, receivedAt, environment, commitSha, schemaVersion, names } =
+    entry;
   // Le signe de vie n'appartient à aucun parcours : il n'a pas de rattachement.
   const of: RattachementDuParcours = event.type === "alive" ? {} : event;
   return [
@@ -180,6 +193,8 @@ function valuesOf(entry: JournalEntry): unknown[] {
     event.is_test ?? null,
     of.establishment_id ?? null,
     of.service_id ?? null,
+    names.establishment ?? null,
+    names.service ?? null,
     JSON.stringify(event),
   ];
 }
@@ -190,7 +205,7 @@ function placeholders(values: unknown[]): string {
 
 // Ce qu'une ligne relue rend à l'entrée.
 const STORED =
-  "id::text AS cursor, payload, received_at, environment, commit_sha, schema_version";
+  "id::text AS cursor, payload, received_at, environment, commit_sha, schema_version, establishment_name, service_name";
 
 type StoredRow = {
   cursor: Cursor;
@@ -199,6 +214,8 @@ type StoredRow = {
   environment: string;
   commit_sha: string;
   schema_version: number;
+  establishment_name: string | null;
+  service_name: string | null;
 };
 
 function entryOf(row: StoredRow): JournalEntry {
@@ -208,5 +225,15 @@ function entryOf(row: StoredRow): JournalEntry {
     row.environment,
     row.commit_sha,
     row.schema_version,
+    namesOf(row),
   );
+}
+
+function namesOf(row: StoredRow): RattachementNames {
+  const names: RattachementNames = {};
+  if (row.establishment_name !== null) {
+    names.establishment = row.establishment_name;
+  }
+  if (row.service_name !== null) names.service = row.service_name;
+  return names;
 }

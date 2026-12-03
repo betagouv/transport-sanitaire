@@ -1,6 +1,7 @@
 // La lecture du journal des parcours, montée sous `/api` pour le tableau de
 // bord qui l'exploite : `GET /api/journal/v1/events?after=<curseur>&limit=<n>`.
-// Le journal porte l'établissement et le service de chaque parcours : la
+// Le journal porte l'établissement et le service de chaque parcours, et leurs
+// noms à côté de l'événement (`establishment_name`, `service_name`) : la
 // lecture exige le jeton partagé, `Authorization: Bearer <jeton>`. Sans jeton
 // configuré, le conteneur ne monte pas cette route.
 
@@ -82,6 +83,8 @@ function entryOf(entry: JournalEntry) {
     environment: entry.environment,
     commit_sha: entry.commitSha,
     schema_version: entry.schemaVersion,
+    establishment_name: entry.names.establishment,
+    service_name: entry.names.service,
     event: entry.event,
   };
 }
