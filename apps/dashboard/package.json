@@ -1,7 +1,7 @@
 {
   "name": "dashboard",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -19,13 +19,13 @@
     "node": "24.x"
   },
   "dependencies": {
-    "vite": "catalog:",
     "express": "^5.3.0",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "vite": "catalog:"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
-    "typescript": "catalog:",
-    "@electric-sql/pglite": "^0.5.17"
+    "@electric-sql/pglite": "^0.5.17",
+    "typescript": "catalog:"
   }
 }
