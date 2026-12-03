@@ -4,6 +4,19 @@ Ce qui change d'une version à l'autre. Le titre renvoie à la release GitHub ;
 chaque ligne renvoie à son commit et commence par un verbe, comme le sujet du
 commit lui-même.
 
+## [0.2.1](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.2.1), 3 décembre 2026
+
+Cette version corrige la présentation des indicateurs et des graphiques du dashboard depuis la 0.2.0.
+
+### TL;DR
+
+- La page Simulations présente les trois cartes validées, puis la courbe avec ses libellés et les valeurs au survol ou au clavier.
+- La page Véhicules réunit les répartitions à l’éligibilité et à la prescription. Le calendrier et la courbe de rétention retrouvent leur présentation de référence.
+
+### 🐛 Corrections
+
+- [1eca50b](https://github.com/betagouv/transport-sanitaire/commit/1eca50b) : permet de lire les trois compteurs de simulations, de suivre leur évolution et de comparer les modes de transport sur les deux bases de calcul.
+
 ## [0.2.0](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.2.0), 3 décembre 2026
 
 Un établissement ou un service retiré du référentiel garde son nom dans le
