@@ -68,6 +68,22 @@ test("signale une heure sans collecte et conserve un zéro observé", async () =
   );
 });
 
+test("compare les modes R2 et R3 et garde les totaux de période", async () => {
+  const c = construire({ events: await donnees(), asOf }, period, {});
+  const { values } = indicateurs(c);
+  const stack = values.V07;
+  const total = (items) =>
+    items.reduce((count, item) => count + item.count.value, 0);
+  assert.ok(total(stack.eligibility_items) > total(stack.items));
+  assert.equal(
+    total(stack.eligibility_items),
+    values.V01.metrics[1].cell.value,
+  );
+  const cap = { metric_ids: ["S02"], grains: ["day"], measures: ["count"] };
+  const serie = evolution(c, { metric_ids: ["S02"] }, cap, values).series[0];
+  assert.deepEqual(serie.period_metrics, values.S02.metrics);
+});
+
 test("restitue les sept simulations sur la courbe journalière et la semaine partielle", async () => {
   const c = construire({ events: await donnees(), asOf }, period, {});
   const cap = {

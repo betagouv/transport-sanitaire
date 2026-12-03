@@ -1,1 +1,110 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Transport sanitaire · Tableau de bord</title><link rel="stylesheet" href="./dashboard.css"></head><body><div class="layout"><header><img src="./logo.png" alt="Transport sanitaire"><span>Dashboard Analytics</span><nav aria-label="Onglets du dashboard" hidden></nav><div class="sidebar-bottom"><div class="partners"><img src="./assets/logo-ministere-sante.svg" alt="Ministère de la Santé"><img src="./assets/logo-assurance-maladie.svg" alt="Assurance Maladie"></div><button id="theme" type="button">Apparence sombre</button></div><button id="manage" hidden>Gestion des accès</button><button id="exit" hidden>Se déconnecter</button></header><main><section id="entry"><h1>Connexion</h1><form id="login"><label>Adresse e-mail<input name="email" type="email" required autocomplete="username"></label><label>Mot de passe<input name="password" type="password" required autocomplete="current-password"></label><button>Se connecter</button></form><p>Pour obtenir un accès ou réinitialiser votre mot de passe, contactez Loïc Chevalier.</p><p role="status" id="auth-status"></p></section><section id="dashboard" hidden><h1 id="title"></h1><form id="scope"><label>Du<input name="from" type="date" required></label><label>Au<input name="to" type="date" required></label><div id="dimensions"></div><button>Appliquer</button><button type="button" id="reset">Réinitialiser</button></form><p role="status" id="status"></p><div id="blocks"></div></section><dialog id="accounts" aria-labelledby="accounts-title"><h2 id="accounts-title">Gestion des accès</h2><div id="account-body"></div><button id="close-accounts">Fermer</button></dialog></main></div><script type="module" src="./dashboard.js"></script></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Transport sanitaire · Tableau de bord</title>
+<link rel="stylesheet" href="./dashboard.css">
+<link rel="stylesheet" href="./presentation.css">
+</head>
+<body>
+<div class="layout">
+<header>
+<img class="brand-light" src="./logo.png" alt="Transport sanitaire">
+<img class="brand-dark" src="./assets/logo-transport-sanitaire-blanc.png" alt="Transport sanitaire">
+<span>TABLEAUX DE BORD</span>
+<nav aria-label="Onglets du dashboard" hidden>
+</nav>
+<div class="sidebar-bottom">
+<div class="partners">
+<img src="./assets/logo-ministere-sante.svg" alt="Ministère de la Santé">
+<img src="./assets/logo-assurance-maladie.svg" alt="Assurance Maladie">
+</div>
+<details class="settings">
+<summary aria-label="Ouvrir les paramètres">Paramètres</summary>
+<div class="settings-menu">
+<button id="manage" hidden>Gestion des accès</button>
+<button id="theme" type="button">Apparence sombre</button>
+<button id="exit" hidden>Se déconnecter</button>
+</div>
+</details>
+</div>
+</header>
+<main>
+<section id="entry" aria-labelledby="login-title">
+<div class="login-wrap">
+<img class="brand-light" src="./logo.png" alt="Transport sanitaire">
+<img class="brand-dark" src="./assets/logo-transport-sanitaire-blanc.png" alt="Transport sanitaire">
+<div class="login-card">
+<h1 id="login-title">Connexion au dashboard</h1>
+<p class="intro">Connectez-vous avec votre compte autorisé.</p>
+<form id="login">
+<label for="email">Adresse email</label>
+<input id="email" name="email" type="email" autocomplete="username" required placeholder="prenom.nom@exemple.fr">
+<label for="password">Mot de passe</label>
+<div class="input-wrap">
+<input id="password" name="password" type="password" autocomplete="current-password" required>
+<button id="show-password" type="button" aria-label="Afficher le mot de passe" aria-pressed="false">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/>
+<circle cx="12" cy="12" r="3"/>
+</svg>
+</button>
+</div>
+<button id="login-submit" type="submit">Se connecter</button>
+</form>
+<p role="status" id="auth-status">
+</p>
+<p class="contact">Pour obtenir un accès ou réinitialiser votre mot de passe, contactez Loïc Chevalier.</p>
+</div>
+</div>
+<div class="login-partners">
+<img src="./assets/logo-ministere-sante.svg" alt="Ministère de la Santé">
+<img src="./assets/logo-assurance-maladie.svg" alt="Assurance Maladie">
+</div>
+</section>
+<dialog id="indicator-help" aria-labelledby="help-title">
+<button type="button" class="dialog-close" aria-label="Fermer l’aide">×</button>
+<small>COMPRENDRE L’INDICATEUR</small>
+<h2 id="help-title">
+</h2>
+<p id="help-definition">
+</p>
+<h3>Base de calcul</h3>
+<p id="help-invalidations" hidden></p>
+<p id="help-base">
+</p>
+</dialog>
+<section id="dashboard" hidden>
+<h1 id="title">
+</h1>
+<p id="subtitle">
+</p>
+<form id="scope">
+<input name="from" type="hidden">
+<input name="to" type="hidden">
+<div id="period-picker">
+</div>
+<div id="dimensions">
+</div>
+<button>Appliquer</button>
+<button type="button" id="reset">Réinitialiser</button>
+</form>
+<p role="status" id="status">
+</p>
+<div id="blocks">
+</div>
+</section>
+<dialog id="accounts" aria-labelledby="accounts-title">
+<h2 id="accounts-title">Gestion des accès</h2>
+<div id="account-body">
+</div>
+<button id="close-accounts">Fermer</button>
+</dialog>
+</main>
+</div>
+<script type="module" src="./dashboard.js">
+</script>
+</body>
+</html>
