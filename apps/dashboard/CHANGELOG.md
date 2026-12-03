@@ -4,6 +4,20 @@ Ce qui change d'une version à l'autre. Le titre renvoie à la release GitHub ;
 chaque ligne renvoie à son commit et commence par un verbe, comme le sujet du
 commit lui-même.
 
+## [0.2.0](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.2.0), 3 décembre 2026
+
+Un établissement ou un service retiré du référentiel garde son nom dans le
+tableau de bord. Un commit depuis la 0.1.0.
+
+### TL;DR
+
+- Un établissement ou un service que le référentiel ne connaît plus s'affiche sous le dernier nom gardé au journal, et non plus sous son id.
+- Ce nom vient du journal du simulateur, qui l'écrit à partir de sa version 1.4.0 : les parcours antérieurs d'un établissement retiré gardent leur id.
+
+### ✨ Nouveautés
+
+- [5bc088d](https://github.com/betagouv/transport-sanitaire/commit/5bc088d) : affiche pour un établissement ou un service le nom du référentiel quand il connaît l'id, sinon le dernier nom que le journal lui donne, sinon l'id.
+
 ## [0.1.0](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.1.0), 3 décembre 2026
 
 La première version livrée du tableau de bord. Elle remplace la page vide qui
