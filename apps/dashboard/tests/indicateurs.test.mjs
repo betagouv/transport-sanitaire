@@ -102,3 +102,62 @@ test("restitue les sept simulations sur la courbe journalière et la semaine par
     ]);
   }
 });
+
+test("exclut un parcours incomplet une seule fois sans masquer les mesures qualifiées", async () => {
+  const events = await donnees();
+  const original = construire({ events, asOf }, period, {});
+  const source = events.filter((e) => e.simulation_id === original.rows[0].id);
+  const lacune = source
+    .filter((e) => e.sequence !== 2)
+    .map((e) => ({ ...e, simulation_id: "temoin-incomplet" }));
+  const mixte = construire(
+    { events: [...events, ...lacune], asOf },
+    period,
+    {},
+  );
+  assert.equal(mixte.note, "1 parcours incomplet exclu sur la sélection.");
+  assert.deepEqual(indicateurs(mixte), indicateurs(original));
+  assert.equal(mixte.joursSansParcoursExploitable.size, 0);
+  const sansTemoin = construire(
+    { events: [...events.filter((e) => e.type === "alive"), ...lacune], asOf },
+    period,
+    {},
+  );
+  assert.equal(sansTemoin.available, false);
+  assert.match(sansTemoin.reason, /Aucun parcours exploitable/);
+});
+
+test("distingue sur la courbe un jour exclu, un zéro couvert et les simulations exploitables", async () => {
+  const events = await donnees();
+  const depart = events.find((e) => e.type === "simulation_started");
+  const avantHier = "2026-11-16T08:00:00Z";
+  const exclu = {
+    ...depart,
+    sequence: 3,
+    occurred_at: avantHier,
+    received_at: avantHier,
+  };
+  const source = events.concat({
+    ...exclu,
+    simulation_id: "incomplet-seul-ce-jour",
+  });
+  for (let i = 0; i < 48; i++) {
+    const at = new Date(
+      Date.parse("2026-11-15T23:00:00Z") + i * 3600000,
+    ).toISOString();
+    source.push({ type: "alive", occurred_at: at, received_at: at });
+  }
+  const plage = { from: "2026-11-16", to: period.to };
+  const cohorte = construire({ events: source, asOf }, plage, {});
+  const cap = { metric_ids: ["S01"], grains: ["day"], measures: ["count"] };
+  const points = evolution(cohorte, { metric_ids: ["S01"] }, cap).series[0]
+    .points;
+  assert.deepEqual(
+    points.map((p) => [p.cell.status, p.cell.value]),
+    [
+      ["unavailable", null],
+      ["available", 0],
+      ["available", 7],
+    ],
+  );
+});

@@ -19,24 +19,22 @@ export function evolution(cohorte, requete, cap, totaux) {
   const grain = requete.grain ?? "day",
     unite = requete.measure ?? "count";
   if (!cap.grains.includes(grain) || !cap.measures.includes(unite)) return null;
-  const result = ids.map((id) => ({ id, label: id, points: [] }));
+  const result = ids.map((id) => ({
+    id,
+    label: id,
+    points: [],
+    ...(totaux && { period_metrics: totaux[id]?.metrics }),
+  }));
   for (const period of intervalles(cohorte.period, grain)) {
+    const jours = [...intervalles(period, "day")];
+    const nonObservable = jours.every((p) =>
+      cohorte.joursSansParcoursExploitable?.has(p.from),
+    );
     const { values } = indicateurs(cohorte, period);
     for (const s of result) {
-      const metrics = values[s.id]?.metrics ?? [];
-      const cell = metrics.find(
-        (m) => m.cell.unit === unite && m.key !== "denominator",
-      )?.cell;
-      s.points.push({
-        period_start: period.from,
-        cell: cell ?? cellule(null, unite),
-        interval_metrics: metrics,
-      });
-    }
-  }
-  if (totaux) {
-    for (const serie of result) {
-      serie.period_metrics = totaux[serie.id]?.metrics;
+      s.points.push(
+        point(values[s.id]?.metrics ?? [], unite, period.from, nonObservable),
+      );
     }
   }
   return { kind: "series", series: result };
@@ -59,4 +57,21 @@ export function* intervalles(p, grain) {
     at.setUTCDate(at.getUTCDate() + 1);
     start = at.toISOString().slice(0, 10);
   }
+}
+
+function point(metrics, unite, date, nonObservable) {
+  if (nonObservable)
+    return {
+      period_start: date,
+      cell: { status: "unavailable", value: null, unit: unite },
+      interval_metrics: [],
+    };
+  const cell = metrics.find(
+    (m) => m.cell.unit === unite && m.key !== "denominator",
+  )?.cell;
+  return {
+    period_start: date,
+    cell: cell ?? cellule(null, unite),
+    interval_metrics: metrics,
+  };
 }
