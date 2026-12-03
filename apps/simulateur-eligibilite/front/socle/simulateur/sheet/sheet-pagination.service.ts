@@ -12,6 +12,14 @@ import type {
   SheetMeasures,
 } from "./print-layout.types";
 
+/** Ce que la feuille porte pour s'imprimer. Rien : elle ne s'imprime pas. */
+type PaperAttributes = {
+  "data-paper"?: string;
+  "data-print-layout"?: PrintLayout["kind"];
+  "data-print-pages"?: number;
+  style?: Record<string, string>;
+};
+
 export class SheetPaginationService {
   // La hauteur utile d'une A4 aux marges des gabarits, 297 − 2 × 9 mm, moins un
   // demi-millimètre de réserve contre les arrondis, comme le composant de
@@ -61,7 +69,7 @@ export class SheetPaginationService {
    * la passe en papier, `data-print-layout` dit les sauts, et la variable la
    * hauteur des zones de dessin.
    */
-  static paperAttributes(layout: PrintLayout | NotPrinting) {
+  static paperAttributes(layout: PrintLayout | NotPrinting): PaperAttributes {
     if (layout === null) return {};
     return {
       "data-paper": "",

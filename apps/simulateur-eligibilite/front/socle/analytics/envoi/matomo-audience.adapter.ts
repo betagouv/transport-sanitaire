@@ -75,7 +75,7 @@ export class MatomoAudience implements Audience {
     else queue().push(command);
   }
 
-  #apply(choice: Consent) {
+  #apply(choice: Consent): void {
     const pending = this.#pending;
     this.#pending = [];
     this.#choice = choice;
@@ -88,7 +88,7 @@ export class MatomoAudience implements Audience {
   // du CMS, un contexte tiers où les cookies sont bloqués, et la mesure se veut
   // sans bandeau. L'IP s'anonymise côté instance Matomo : l'API JS ne le
   // permet pas.
-  #bootstrap() {
+  #bootstrap(): void {
     const { url, siteId } = this.#config;
     queue().push(
       ["disableCookies"],

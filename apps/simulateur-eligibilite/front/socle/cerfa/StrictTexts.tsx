@@ -6,6 +6,7 @@
 // La mesure se charge avec le premier éditeur, une fois : `pdf-lib` et le
 // gabarit, comme pour la génération.
 
+import type { ReactElement } from "react";
 import type { CerfaDto } from "../../../core/socle/cerfa";
 import type { Cerfa, Strict, StrictMeasure } from "./cerfa.types";
 import type { Overflowing } from "./generate-the-cerfa.usecase";
@@ -57,7 +58,7 @@ export function StrictTexts({
   cerfa: Cerfa<CerfaDto>;
   editors: readonly Editor[];
   edits: StrictTextEdits;
-}) {
+}): ReactElement[] {
   const measure = useMeasure(cerfa, editors.length > 0);
   return editors.map(({ entry, strict, text, fallback }) => (
     <StrictTextEditor

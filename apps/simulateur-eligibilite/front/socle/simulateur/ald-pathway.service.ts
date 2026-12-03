@@ -48,7 +48,10 @@ export class AldPathwayService {
   }
 
   // Les pages posées dans ces parties, et leurs questions hors sous-champs.
-  #countOf({ parts, subFields = [] }: AldIndicator, simulation: Simulation) {
+  #countOf(
+    { parts, subFields = [] }: AldIndicator,
+    simulation: Simulation,
+  ): { pages: number; questions: number } {
     const counted = new Set(
       this.#model.core.questionnaire
         .filter((part) => parts.includes(part.id))

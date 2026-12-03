@@ -9,7 +9,7 @@
 // (NAV-Q221-PROGRESSIF-001). Une page qu'un lien « Revoir… » rouvre donne le
 // focus à la question qu'il vise (ADR-0041).
 
-import type { ComponentType, FormEvent } from "react";
+import type { ComponentType, FocusEvent, FormEvent, ReactElement } from "react";
 import type { AnyCibles } from "../../../core/socle/decision-engine";
 import type {
   Answers,
@@ -19,11 +19,11 @@ import type {
 
 import type { CounterOf } from "./count-a-text.service";
 import { QuestionFields } from "./QuestionFields";
-import type {
-  QuestionnaireOptions,
-  QuestionnaireScreen,
+import {
+  type QuestionnaireOptions,
+  type QuestionnaireScreen,
+  useQuestionnaire,
 } from "./questionnaire.hook";
-import { useQuestionnaire } from "./questionnaire.hook";
 import { useFocusReturn } from "./return-the-focus.hook";
 import { NextStep, Stepper } from "./Stepper";
 import { ScrollToTheTopService } from "./scroll-to-the-top.service";
@@ -76,7 +76,7 @@ export function QuestionnaireForm({
   DebugTrace,
   counterOf,
   ...options
-}: Props) {
+}: Props): ReactElement {
   const questionnaire = useQuestionnaire(options);
   const pageForm = usePageForm(questionnaire);
   const part = parts.findIndex((p) => p.pages.includes(questionnaire.page));
@@ -108,9 +108,12 @@ export function QuestionnaireForm({
 
 // « Suivant » valide la page ; le focus d'un champ retiré de son panneau revient
 // à la réponse qui l'ouvrait.
-function usePageForm(questionnaire: QuestionnaireScreen) {
+function usePageForm(questionnaire: QuestionnaireScreen): {
+  onFocus: (event: FocusEvent<HTMLElement>) => void;
+  onSubmit: (event: FormEvent) => void;
+} {
   const onFocus = useFocusReturn();
-  const onSubmit = (event: FormEvent) => {
+  const onSubmit = (event: FormEvent): void => {
     event.preventDefault();
     questionnaire.next();
   };
@@ -122,7 +125,7 @@ function usePageForm(questionnaire: QuestionnaireScreen) {
 // prend le focus, ou celui de la question qu'un lien vient de rouvrir. Ce titre
 // est la légende d'un groupe, ou le libellé d'un champ. La page qui intègre
 // l'écran, s'il y en a une, remonte aussi au haut de l'iframe.
-function enterPage(screen: HTMLDivElement | null) {
+function enterPage(screen: HTMLDivElement | null): void {
   if (!screen) return;
   ScrollToTheTopService.scroll(screen.ownerDocument);
   const focused = `[data-question="${screen.dataset.focus}"]`;
@@ -141,7 +144,10 @@ function PartStepper({
   part,
   partsBefore,
   partCount,
-}: Pick<Props, "parts" | "partCount"> & { part: number; partsBefore: number }) {
+}: Pick<Props, "parts" | "partCount"> & {
+  part: number;
+  partsBefore: number;
+}): ReactElement {
   const next = parts[part + 1];
   return (
     <Stepper
@@ -176,7 +182,7 @@ function NavigationButtons({
   questionnaire: QuestionnaireScreen;
   endLabel: string;
   onRestart: () => void;
-}) {
+}): ReactElement {
   return (
     <div
       className="fr-btns-group fr-btns-group--inline"
@@ -208,7 +214,7 @@ function NavigationButtons({
 }
 
 // Le blocage demande une autre simulation : il en donne le moyen.
-function RestartButton({ onClick }: { onClick: () => void }) {
+function RestartButton({ onClick }: { onClick: () => void }): ReactElement {
   return (
     <button
       type="button"

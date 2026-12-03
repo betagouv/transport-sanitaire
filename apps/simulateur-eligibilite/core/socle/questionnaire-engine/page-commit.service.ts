@@ -95,8 +95,9 @@ function dependentsOf(
 ): Set<string> {
   const questions = pages.flatMap((page) => page.questions);
   const stale = new Set<string>();
-  const seenAfter = (id: string) => (stale.has(id) ? undefined : after[id]);
-  const differs = (dependency: Dependency) =>
+  const seenAfter = (id: string): Answer | Unanswered =>
+    stale.has(id) ? undefined : after[id];
+  const differs = (dependency: Dependency): boolean =>
     !sameAnswer(
       dependency.seen(before[dependency.id]),
       dependency.seen(seenAfter(dependency.id)),
@@ -123,7 +124,9 @@ function sameAnswer(a: Answer | Unanswered, b: Answer | Unanswered): boolean {
 
 // Une adresse est la même quel que soit l'ordre où ses champs sont écrits :
 // une seed ne les range pas forcément comme l'écran.
-function comparable(answer: Answer | Unanswered) {
+function comparable(
+  answer: Answer | Unanswered,
+): [string, string][] | Answer | Unanswered {
   const address = Address.of(answer);
   return address
     ? Object.entries(address.toJSON()).sort(([a], [b]) => a.localeCompare(b))

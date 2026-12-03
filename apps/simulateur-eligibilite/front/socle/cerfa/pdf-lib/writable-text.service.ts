@@ -13,7 +13,7 @@ export class WritableTextService {
    */
   static in(font: PDFFont, text: string): string {
     const known = new Set(font.getCharacterSet());
-    const writable = (character: string) =>
+    const writable = (character: string): boolean =>
       [...character].every((c) => known.has(c.codePointAt(0) as number));
     return [...text]
       .map((character) => {

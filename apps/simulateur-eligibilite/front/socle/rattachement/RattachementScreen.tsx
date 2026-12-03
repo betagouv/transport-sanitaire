@@ -4,7 +4,7 @@
 // que le référentiel enregistre une saisie libre. Il les range en session pour
 // Matomo et le journal, puis prévient `App`.
 
-import { useMemo } from "react";
+import { type ReactElement, useMemo } from "react";
 import type { Referentiel } from "../../../shared/referentiel.port";
 import { RattachementForm } from "./RattachementForm";
 import { RattachementSessionService } from "./rattachement-session.service";
@@ -19,7 +19,10 @@ type Props = {
   onRattache: (structure: Structure | null) => void;
 };
 
-export function RattachementScreen({ referentiel, onRattache }: Props) {
+export function RattachementScreen({
+  referentiel,
+  onRattache,
+}: Props): ReactElement {
   const enregistrement = useMemo(
     () => new RegisterTheRattachement(referentiel),
     [referentiel],

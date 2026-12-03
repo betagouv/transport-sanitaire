@@ -1,7 +1,7 @@
 // Le cadre d'un écran : le `<main>` de la page, dans un conteneur DSFR.
 // Un seul par écran, jamais imbriqué.
 
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 type Props = {
   // Les écrans de saisie tiennent sur une colonne étroite. Les tableaux et les
@@ -17,7 +17,7 @@ export function Container({
   etroit = false,
   sansMargeHaute = false,
   children,
-}: Props) {
+}: Props): ReactElement {
   return (
     <main
       className="fr-container"

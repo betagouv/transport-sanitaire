@@ -8,7 +8,7 @@
 // rang (`placement.vo.ts`). Un parent n'ouvre qu'un panneau, même
 // pour plusieurs questions, et son apparition s'annonce sans bouger le focus.
 
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import type { AskedQuestion } from "../../../core/socle/questionnaire-engine";
 
 import { ConditionalPanel } from "../ui";
@@ -25,7 +25,7 @@ export function QuestionFields({
 }: {
   questionnaire: QuestionnaireScreen;
   counterOf?: CounterOf;
-}) {
+}): ReactElement {
   const field = fieldOf(questionnaire, counterOf);
   return (
     <>
@@ -57,7 +57,8 @@ function fieldOf(
       ...counter.errors,
     ];
     const links = errors.length > 0 ? questionnaire.revisitsOf(question) : [];
-    const nested = (value?: string) => placement.under(question.id, value);
+    const nested = (value?: string): readonly AskedQuestion[] =>
+      placement.under(question.id, value);
     return (
       <QuestionField
         key={question.id}
@@ -86,7 +87,7 @@ function PanelAnnouncement({
   questionnaire,
 }: {
   questionnaire: QuestionnaireScreen;
-}) {
+}): ReactElement {
   const text = usePanelAnnouncement(
     questionnaire.page.id,
     questionnaire.placement.nested,
@@ -107,7 +108,7 @@ function RevisitLinks({
 }: {
   links: readonly RevisitLink[];
   onOpen: (question: string) => void;
-}) {
+}): ReactElement | null {
   if (links.length === 0) return null;
   return (
     <ul className="fr-links-group fr-mt-1w">

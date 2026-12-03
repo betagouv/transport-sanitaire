@@ -4,7 +4,7 @@
 // la pastille. Les gabarits de l'éditeur en font foi. Sans étape, rien ne
 // s'affiche.
 
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import "./numbered-steps.css";
 
 type Step = { title: string; content: ReactNode };
@@ -15,7 +15,10 @@ type Props = {
   titleLevel?: 3 | 4;
 };
 
-export function NumberedSteps({ steps, titleLevel = 3 }: Props) {
+export function NumberedSteps({
+  steps,
+  titleLevel = 3,
+}: Props): ReactElement | null {
   if (steps.length === 0) return null;
   const Title = titleLevel === 3 ? "h3" : "h4";
   return (

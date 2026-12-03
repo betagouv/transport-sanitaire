@@ -4,7 +4,7 @@
 // L'écran de rattachement passe en premier : on ne simule pas sans s'être
 // rattaché.
 
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactElement } from "react";
 import { AnalyticsProvider, type AnalyticsUseCases } from "../analytics";
 import { type CerfaUseCases, CerfaUseCasesProvider } from "../cerfa";
 import {
@@ -25,8 +25,7 @@ import {
   useModelChoice,
 } from "./model-choice.hook";
 import { useModelLoading } from "./model-loading.hook";
-import type { Navigation } from "./navigation.hook";
-import { useNavigation } from "./navigation.hook";
+import { type Navigation, useNavigation } from "./navigation.hook";
 import { SimulateurScreen } from "./SimulateurScreen";
 
 // `referentiel` et `analytics` viennent du conteneur ; les tests
@@ -58,7 +57,12 @@ type ScreensProps = Pick<
   developerTools?: boolean;
 };
 
-export function App({ analytics, cerfa, sheet, ...screens }: Props) {
+export function App({
+  analytics,
+  cerfa,
+  sheet,
+  ...screens
+}: Props): ReactElement {
   return (
     <AnalyticsProvider value={analytics ?? null}>
       <CerfaUseCasesProvider value={cerfa ?? null}>
@@ -78,7 +82,7 @@ function Screens({
   models,
   referentiel,
   developerTools = UnlockService.developerToolsUnlocked(),
-}: ScreensProps) {
+}: ScreensProps): ReactElement {
   const navigation = useNavigation();
   const opened = useModelChoice(models);
   const { model, failed } = useModelLoading(opened.source);
@@ -101,7 +105,7 @@ function Screens({
   );
 }
 
-function ModelPending({ failed }: { failed: boolean }) {
+function ModelPending({ failed }: { failed: boolean }): ReactElement {
   return (
     <Container>
       {failed ? (
@@ -126,7 +130,7 @@ function AfterRattachement({
   navigation: Navigation;
   modelChoices: ModelChoice[];
   developerTools: boolean;
-}) {
+}): ReactElement {
   if (navigation.screen === "seeds")
     return (
       <SeedsScreen
@@ -163,7 +167,7 @@ function AfterRattachement({
 function developerToolsPanel(
   navigation: Navigation,
   modelChoices: ModelChoice[],
-) {
+): ReactElement {
   return (
     <DeveloperTools>
       <ToolButton onClick={navigation.openSeeds}>Seeds</ToolButton>
@@ -186,8 +190,8 @@ function ModelChoiceButton({
 }: {
   modelChoice: ModelChoice;
   onChange: () => void;
-}) {
-  const change = () => {
+}): ReactElement {
+  const change = (): void => {
     if (modelChoice.active) return;
     modelChoice.choose();
     onChange();

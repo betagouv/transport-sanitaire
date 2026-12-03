@@ -1,5 +1,6 @@
 // Un choix unique, en boutons radio : chaque option est une carte bordée.
 
+import type { ReactElement } from "react";
 import { type Choice, ChoiceFieldset } from "./ChoiceFieldset";
 
 type Props = {
@@ -17,7 +18,7 @@ type Props = {
   boldLabels?: boolean;
 };
 
-export function RadioField(props: Props) {
+export function RadioField(props: Props): ReactElement {
   return (
     <ChoiceFieldset
       id={`fieldset-${props.id}`}

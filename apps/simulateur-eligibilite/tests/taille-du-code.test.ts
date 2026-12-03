@@ -25,6 +25,11 @@ const PLAFONDS: Readonly<Record<string, { lignes: number; raison: string }>> = {
     raison:
       "ses réglages sont son interface ; l'incohérence en est déjà sortie",
   },
+  "core/socle/simulation/simulation.entity.ts": {
+    lignes: 304,
+    raison:
+      "l'agrégat du parcours : une méthode par transition, chacune déjà déléguée",
+  },
 };
 
 describe("taille du code", () => {

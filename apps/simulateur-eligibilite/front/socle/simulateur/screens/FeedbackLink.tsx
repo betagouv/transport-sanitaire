@@ -13,6 +13,7 @@
 //
 // Sans intention connue, aucun lien : on ne la suppose pas.
 
+import type { ReactElement } from "react";
 import type { Context } from "../../../../core/socle/questionnaire-engine";
 import type { Intent, Model } from "../../model.types";
 import "./feedback-link.css";
@@ -20,7 +21,10 @@ import "./feedback-link.css";
 /** L'avis que le modèle propose pour ces réponses. `null` : aucun. */
 export type FeedbackOffer = { url: string; label: string; intent: Intent };
 
-export function feedbackOf(model: Model, context: Context) {
+export function feedbackOf(
+  model: Model,
+  context: Context,
+): { url: string; label: string; intent: Intent } | null {
   const { feedback } = model;
   if (!feedback || !model.core.intent) return null;
   const intent = model.core.intent.in(context);
@@ -42,7 +46,7 @@ export function FeedbackLink({
 }: {
   offer: FeedbackOffer;
   onClick?: () => void;
-}) {
+}): ReactElement {
   return (
     <a
       className="fr-btn socle-feedback__link fr-no-print"

@@ -129,7 +129,12 @@ function sizeOnPage(
 }
 
 // Le bas de la dernière ligne, coupée comme `page.drawText` la coupera.
-function bottomOf(text: string, frame: Frame, font: PDFFont, size: number) {
+function bottomOf(
+  text: string,
+  frame: Frame,
+  font: PDFFont,
+  size: number,
+): number {
   const lines = linesOf(text, frame, font, size);
   const descent = font.heightAtSize(size) - ascentOf(font, size);
   const lastBaseline =
@@ -139,7 +144,12 @@ function bottomOf(text: string, frame: Frame, font: PDFFont, size: number) {
 }
 
 // Les lignes du texte, coupées comme `page.drawText` les coupera.
-function linesOf(text: string, frame: Frame, font: PDFFont, size: number) {
+function linesOf(
+  text: string,
+  frame: Frame,
+  font: PDFFont,
+  size: number,
+): string[] {
   return breakTextIntoLines(text, [" "], frame.width, (line) =>
     font.widthOfTextAtSize(line, size),
   );

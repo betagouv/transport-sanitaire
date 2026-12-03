@@ -45,7 +45,9 @@ export class ReadingFactory<
   /** Toutes ces lectures, sous leur nom. */
   readonly all = Reading.all;
 
-  question<Ref extends QuestionRef<Questions>>(question: Ref) {
+  question<Ref extends QuestionRef<Questions>>(
+    question: Ref,
+  ): { answer: () => AnswerReading<AnswerOfRef<Questions, Ref>> } {
     return {
       answer: () =>
         AnswerReading.of<AnswerOfRef<Questions, Ref>>(
@@ -54,29 +56,37 @@ export class ReadingFactory<
     };
   }
 
-  fait<Nom extends keyof Faits & string>(nom: Nom) {
+  fait<Nom extends keyof Faits & string>(
+    nom: Nom,
+  ): FaitReading<FaitOf<Faits[Nom]>> {
     return FaitReading.of<FaitOf<Faits[Nom]>>(nom);
   }
 
-  cible<Nom extends keyof Cibles & string>(nom: Nom) {
+  cible<Nom extends keyof Cibles & string>(
+    nom: Nom,
+  ): CibleReading<CibleOf<Cibles[Nom]>, keyof Faits & string> {
     return CibleReading.of<CibleOf<Cibles[Nom]>, keyof Faits & string>(nom);
   }
 
   /** Ces faits, sous leur nom : ce qu'un texte en lit, et rien d'autre. */
-  faits<Nom extends keyof Faits & string>(...noms: Nom[]) {
+  faits<Nom extends keyof Faits & string>(
+    ...noms: Nom[]
+  ): Reading<Pick<Faits, Nom>> {
     return named<Pick<Faits, Nom>>(noms, Reads.ofFait, (context, nom) =>
       context.fait(nom),
     );
   }
 
   /** Ces cibles, sous leur nom : ce qu'un texte en lit, et rien d'autre. */
-  cibles<Nom extends keyof Cibles & string>(...noms: Nom[]) {
+  cibles<Nom extends keyof Cibles & string>(
+    ...noms: Nom[]
+  ): Reading<Pick<Cibles, Nom>> {
     return named<Pick<Cibles, Nom>>(noms, Reads.ofCible, (context, nom) =>
       context.cible(nom),
     );
   }
 
-  today() {
+  today(): DateReading {
     return DateReading.today();
   }
 }

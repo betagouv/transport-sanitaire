@@ -45,7 +45,9 @@ export function useDocumentTracking(
 // ---- implémentation ----
 
 // Un geste, confié à son use case si le parcours est ouvert.
-function useTracked() {
+function useTracked(): (
+  gesture: (useCases: AnalyticsUseCases, journey: Journey) => void,
+) => void {
   const useCases = useAnalyticsUseCases();
   const journeyOf = useJourney();
   return (gesture: (useCases: AnalyticsUseCases, journey: Journey) => void) => {

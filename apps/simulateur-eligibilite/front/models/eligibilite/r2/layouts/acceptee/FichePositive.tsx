@@ -5,6 +5,7 @@
 // `TexteDeLaFichePositive` dans les blocs du socle ; il n'écrit aucun texte de
 // l'éditeur.
 
+import type { ReactElement } from "react";
 import type {
   PartieTerrestre,
   TexteDeLaFichePositive,
@@ -21,7 +22,11 @@ import { BlocDeConsigne } from "../../components/BlocDeConsigne";
 import { IllustrationsDesModes } from "../../components/illustrations-des-modes.service";
 import { TexteEnrichi } from "../../components/TexteEnrichi";
 
-export function FichePositive({ texte }: { texte: TexteDeLaFichePositive }) {
+export function FichePositive({
+  texte,
+}: {
+  texte: TexteDeLaFichePositive;
+}): ReactElement {
   return (
     <>
       {texte.partieTerrestre && <p>{texte.partieTerrestre.mode}</p>}
@@ -43,7 +48,11 @@ export function FichePositive({ texte }: { texte: TexteDeLaFichePositive }) {
 
 // Les étapes de la partie terrestre d'un trajet en ligne régulière, à part
 // des consignes de l'accord préalable (R01).
-function EtapesTerrestres({ partie }: { partie: PartieTerrestre }) {
+function EtapesTerrestres({
+  partie,
+}: {
+  partie: PartieTerrestre;
+}): ReactElement {
   return (
     <section aria-labelledby="partie-terrestre-titre">
       <h3 id="partie-terrestre-titre">{partie.titre}</h3>
@@ -54,7 +63,11 @@ function EtapesTerrestres({ partie }: { partie: PartieTerrestre }) {
 
 // Les trois modes de transport, chacun avec son dessin ; celui du patient est
 // marqué « Votre situation ».
-function Cartes({ cartes }: { cartes: readonly CarteAffichee[] }) {
+function Cartes({
+  cartes,
+}: {
+  cartes: readonly CarteAffichee[];
+}): ReactElement {
   return (
     <section aria-label="Les modes de transport ; votre situation est indiquée sur la carte concernée">
       <IllustratedCards
@@ -70,7 +83,11 @@ function Cartes({ cartes }: { cartes: readonly CarteAffichee[] }) {
   );
 }
 
-function ConsignesDuPatient({ consignes }: { consignes: Consignes }) {
+function ConsignesDuPatient({
+  consignes,
+}: {
+  consignes: Consignes;
+}): ReactElement {
   return (
     <section aria-labelledby="consignes-titre">
       <h3 id="consignes-titre">{consignes.introduction}</h3>
@@ -84,7 +101,7 @@ function ConsignesDuPatient({ consignes }: { consignes: Consignes }) {
   );
 }
 
-function Etapes({ etapes }: { etapes: Consignes["etapes"] }) {
+function Etapes({ etapes }: { etapes: Consignes["etapes"] }): ReactElement {
   return (
     <NumberedSteps
       titleLevel={4}

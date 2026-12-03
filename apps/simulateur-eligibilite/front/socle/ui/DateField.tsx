@@ -2,6 +2,7 @@
 // garantit le format ISO.
 
 import { Input } from "@codegouvfr/react-dsfr/Input";
+import type { ReactElement } from "react";
 import { ErrorLines } from "./ErrorLines";
 
 type Props = {
@@ -28,7 +29,7 @@ type Props = {
   onBadInput?: (bad: boolean) => void;
 };
 
-export function DateField(props: Props) {
+export function DateField(props: Props): ReactElement {
   return (
     <Input
       label={props.label}

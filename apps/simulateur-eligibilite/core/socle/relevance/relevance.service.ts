@@ -142,7 +142,7 @@ export class Relevance implements QuestionRelevance {
       const cached = known.get(question);
       if (cached !== undefined) return cached;
       known.set(question, false); // Une garde qui se lit en boucle ne compte pas.
-      const reaches = (read: Read) =>
+      const reaches = (read: Read): boolean =>
         read.questions.includes(question) ||
         [...this.#changes(question)].some((nom) => read.faits.has(nom));
       const result =
@@ -178,7 +178,7 @@ export class Relevance implements QuestionRelevance {
   // Après le verrou, les cibles sont figées : ce que lisent tels quels les
   // résultats qu'elles ouvrent, et les gardes.
   #afterLock(cibles: SeenCibles): Lens {
-    const opens = ({ cible, values }: Gate) =>
+    const opens = ({ cible, values }: Gate): boolean =>
       values.includes(
         (cibles[cible] as { value?: unknown } | undefined)?.value,
       );

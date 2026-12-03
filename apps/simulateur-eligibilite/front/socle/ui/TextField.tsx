@@ -1,6 +1,7 @@
 // La saisie d'un texte libre : l'`Input` du DSFR.
 
 import { Input } from "@codegouvfr/react-dsfr/Input";
+import type { ReactElement } from "react";
 import { ErrorLines } from "./ErrorLines";
 
 type Props = {
@@ -17,7 +18,7 @@ type Props = {
   maxLength?: number;
 };
 
-export function TextField(props: Props) {
+export function TextField(props: Props): ReactElement {
   return (
     <Input
       label={props.label}

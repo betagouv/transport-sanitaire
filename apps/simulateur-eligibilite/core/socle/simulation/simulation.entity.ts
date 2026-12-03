@@ -25,6 +25,7 @@ import type { Preconisation } from "./preconisation.vo.ts";
 import { QuestionnaireReadingService } from "./questionnaire-reading.service.ts";
 import { ResultContext } from "./result-context.vo.ts";
 import { type Lock, SimulationStage } from "./simulation-stage.vo.ts";
+import type { SimulationTrace } from "./simulation-trace.types.ts";
 import { StagePages } from "./stage-pages.vo.ts";
 import { TextEdits } from "./text-edits.vo.ts";
 
@@ -39,7 +40,11 @@ export class Simulation {
    * données aurait sous les yeux, ou le résultat qu'elles atteignent. `on` :
    * le jour du cerfa, si elles y mènent.
    */
-  static resume(core: SimulationModel, answers: Answers, on = new Date()) {
+  static resume(
+    core: SimulationModel,
+    answers: Answers,
+    on = new Date(),
+  ): Simulation {
     const preconisation = new PreconisationService(core);
     const reading = new QuestionnaireReadingService(core, preconisation);
     return Simulation.#at(core, reading.whereAnswersLead(answers, on), answers);
@@ -169,7 +174,7 @@ export class Simulation {
   }
 
   /** Les pages affichées, les réponses, les questions validées, la préconisation. */
-  trace() {
+  trace(): SimulationTrace {
     return {
       pages: this.#reading.askedPages(),
       answers: this.answers,
@@ -258,7 +263,11 @@ export class Simulation {
   // Cette étape, sur la page où un prescripteur ayant donné ces réponses se
   // trouverait : la première qui attend une réponse, sinon la dernière. Une
   // seed rouvre ainsi sur sa page, avec un « Précédent ».
-  static #at(core: SimulationModel, stage: SimulationStage, answers: Answers) {
+  static #at(
+    core: SimulationModel,
+    stage: SimulationStage,
+    answers: Answers,
+  ): Simulation {
     const blank = new Simulation(core, stage, answers);
     const page = blank.#stagePages().current();
     return blank.#on(stage, page && new PageOpening(page));

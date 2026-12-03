@@ -5,31 +5,30 @@
 // rien : une phrase renvoie alors au téléchargement. Rien de l'aperçu ne
 // s'imprime avec la page : « Imprimer » imprime le document lui-même.
 
-import { useEffect, useState } from "react";
+import { type ReactElement, useEffect, useState } from "react";
 
-export function CerfaPreview({ pdf }: { pdf: Blob }) {
+export function CerfaPreview({ pdf }: { pdf: Blob }): ReactElement | null {
   const url = useObjectUrl(pdf);
+  if (!url) return null;
   return (
-    url && (
-      <object
-        data={url}
-        type="application/pdf"
-        title="Aperçu du document"
-        className="fr-no-print"
-        style={{
-          display: "block",
-          width: "100%",
-          aspectRatio: "210 / 297",
-          maxHeight: "90vh",
-          border: "1px solid var(--border-default-grey)",
-        }}
-      >
-        <p>
-          Ce navigateur ne montre pas l'aperçu du document : téléchargez-le pour
-          le consulter.
-        </p>
-      </object>
-    )
+    <object
+      data={url}
+      type="application/pdf"
+      title="Aperçu du document"
+      className="fr-no-print"
+      style={{
+        display: "block",
+        width: "100%",
+        aspectRatio: "210 / 297",
+        maxHeight: "90vh",
+        border: "1px solid var(--border-default-grey)",
+      }}
+    >
+      <p>
+        Ce navigateur ne montre pas l'aperçu du document : téléchargez-le pour
+        le consulter.
+      </p>
+    </object>
   );
 }
 

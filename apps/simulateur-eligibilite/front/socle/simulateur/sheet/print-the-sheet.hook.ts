@@ -22,12 +22,12 @@ export function usePaperPrint(
   const preparing = useRef(false);
   useEffect(() => {
     // Le clic a déjà posé sa mesure : `beforeprint` ne la reprend pas.
-    const before = () => {
+    const before = (): void => {
       if (preparing.current || !sheet.current) return;
       const measured = new MeasureOnPaperService(sheet.current).now();
       flushSync(() => setLayout(measured));
     };
-    const after = () => {
+    const after = (): void => {
       preparing.current = false;
       setLayout(null);
     };
@@ -38,7 +38,7 @@ export function usePaperPrint(
       window.removeEventListener("afterprint", after);
     };
   }, [sheet]);
-  const print = async () => {
+  const print = async (): Promise<void> => {
     if (preparing.current || !sheet.current) return;
     preparing.current = true;
     const paper = await new MeasureOnPaperService(sheet.current).whenStable();

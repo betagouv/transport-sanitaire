@@ -52,7 +52,10 @@ export class MemoryJournal implements Journal, JournalPages {
     this.collisions.push(collision);
   }
 
-  async quarantine(entry: JournalEntry, reason: QuarantineReason) {
+  async quarantine(
+    entry: JournalEntry,
+    reason: QuarantineReason,
+  ): Promise<void> {
     this.quarantined.push({ entry, reason });
   }
 }

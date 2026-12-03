@@ -154,7 +154,8 @@ function champsDuLieu<E extends Extremite>(
   lecture: Lecture,
 ) {
   const etat = etatDu(extremite, choix);
-  const sur = (champ: Champ) => rappelSur(champ, lecture, libelles.rappel);
+  const sur = (champ: Champ): Rappel =>
+    rappelSur(champ, lecture, libelles.rappel);
   const { nature, precision, htnm, natureAcquise } =
     ChampsDuLieuFactory.natureDUnAutreLieu(
       extremite,
@@ -283,7 +284,7 @@ function memeAdresse(a: AddressData, b: AddressData): boolean {
     "city",
     "country",
   ] as const;
-  const lu = (adresse: AddressData, champ: (typeof champs)[number]) =>
+  const lu = (adresse: AddressData, champ: (typeof champs)[number]): string =>
     (adresse[champ] ?? "").trim().toLocaleLowerCase("fr");
   return champs.every((champ) => lu(a, champ) === lu(b, champ));
 }

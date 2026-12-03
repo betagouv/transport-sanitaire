@@ -45,12 +45,12 @@ export function useQuestionnaireTracking(
   const journeyOf = useJourney();
   const run = useQuestionnaireRun(useCases, options);
   usePageViews(useCases, journeyOf, simulation, questions);
-  const gesture = (call: Gesture) => {
+  const gesture = (call: Gesture): void => {
     const journey = journeyOf();
     if (useCases && run.current && journey)
       call(useCases, run.current, journey);
   };
-  const validation = (next: Simulation) =>
+  const validation = (next: Simulation): PageValidation =>
     validationOf(simulation, questions, next);
   return {
     answered: (question) =>
@@ -97,7 +97,7 @@ function useQuestionnaireRun(
       resumed,
     });
     run.current = started;
-    const onLeave = () =>
+    const onLeave = (): void =>
       useCases.leaveAQuestionnaire.execute(started, current.current);
     window.addEventListener("pagehide", onLeave);
     return () => window.removeEventListener("pagehide", onLeave);

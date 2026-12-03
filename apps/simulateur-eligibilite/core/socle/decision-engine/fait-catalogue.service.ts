@@ -95,7 +95,10 @@ export class FaitCatalogue<Faits extends object> {
 
   // ---- implémentation ----
 
-  #computed(declare: FaitDeclare<string, unknown>, context: FaitContext) {
+  #computed(
+    declare: FaitDeclare<string, unknown>,
+    context: FaitContext,
+  ): unknown {
     const computing = this.#computing;
     if (computing.includes(declare.nom))
       throw new Error(

@@ -26,7 +26,7 @@ export class PhotographAPageService {
   // de 5 mm. Sans hauteur, ces parents laissent de nouveau passer la marge. Les
   // copies arrivent des feuilles vers la racine : un parent qui laisse passer la
   // marge la transmet au sien.
-  static #marginsPassingThrough() {
+  static #marginsPassingThrough(): (copy: Node) => void {
     const passing = new WeakSet<Node>();
     return (copy: Node) => {
       if (!(copy instanceof HTMLElement)) return;

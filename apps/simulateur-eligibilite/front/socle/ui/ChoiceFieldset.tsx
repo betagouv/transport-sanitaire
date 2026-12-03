@@ -6,7 +6,12 @@
 // contenu d'une option dans son libellé. Or l'aide d'une option se rend juste
 // sous elle, et un bouton n'a pas sa place dans un libellé.
 
-import { type ComponentProps, Fragment, type ReactNode } from "react";
+import {
+  type ComponentProps,
+  Fragment,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { type Help, PossibleAnswerHelp } from "./PossibleAnswerHelp";
 import "./checkbox-card.css";
 import "./choice-fieldset.css";
@@ -52,7 +57,7 @@ type Props = {
   boldLabels?: boolean;
 };
 
-export function ChoiceFieldset(props: Props) {
+export function ChoiceFieldset(props: Props): ReactElement {
   const { id, message } = props;
   const error = message?.state === "error";
   return (
@@ -84,7 +89,7 @@ export function ChoiceFieldset(props: Props) {
 
 // ---- implémentation ----
 
-function Legend({ id, legend, hint, lead }: Props) {
+function Legend({ id, legend, hint, lead }: Props): ReactElement {
   return (
     <legend
       id={`${id}-legend`}
@@ -104,7 +109,7 @@ function ChoiceInput({
   type,
   choice,
   boldLabels,
-}: Props & { choice: Choice }) {
+}: Props & { choice: Choice }): ReactElement {
   const inputId = `${id}-${choice.value}`;
   return (
     <>
@@ -132,7 +137,7 @@ function ChoiceInput({
 const CARD = { radio: "fr-radio-rich", checkbox: "socle-checkbox-card" };
 
 // Une ligne par saut de ligne du texte.
-function Lines({ text }: { text: string }) {
+function Lines({ text }: { text: string }): ReactElement[] {
   return text.split("\n").map((line, index) => (
     <Fragment key={line}>
       {index > 0 && <br />}

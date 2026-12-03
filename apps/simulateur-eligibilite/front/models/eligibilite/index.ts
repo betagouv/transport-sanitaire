@@ -23,7 +23,9 @@ export class EligibiliteScreenModule extends Module {
     "lire. Ce module l'affiche : le résultat R2, les documents de R3, " +
     "l'invitation à donner son avis et l'indicateur de parcours ALD. Il " +
     "donne aussi les codes de R2 au journal.";
-  readonly components = [];
+  readonly components = [
+    { package: "react", role: "type ce que ses composants affichent" },
+  ];
   readonly uses = [
     { module: EligibiliteModule, to: "lit ce que disent R2 et R3" },
     { module: SocleModule, to: "lit les cibles" },

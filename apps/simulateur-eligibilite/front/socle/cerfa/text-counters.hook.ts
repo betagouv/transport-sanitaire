@@ -6,7 +6,7 @@
 // Sans cerfa, ou tant que la mesure se charge, pas de compteur.
 
 import type { CerfaDto } from "../../../core/socle/cerfa";
-import type { Cerfa } from "./cerfa.types";
+import type { Cerfa, StrictEntry } from "./cerfa.types";
 import { useMeasure } from "./measure.hook";
 import { StrictEntriesService } from "./strict-entries.service";
 import { StrictVerdict } from "./strict-verdict.vo";
@@ -22,6 +22,9 @@ type TextCounter = {
 /** La question n'a pas de compteur, ou sa mesure se charge encore. */
 type NoCounter = undefined;
 
+/** La réponse de la question ne s'écrit dans aucun texte strict du cerfa. */
+type NotStrict = undefined;
+
 /** Le compteur de cette question pour ce texte. */
 type CounterOf = (question: string, text: string) => TextCounter | NoCounter;
 
@@ -34,7 +37,7 @@ export function useTextCounters(
   measured: Readonly<Record<string, string>>,
 ): CounterOf {
   const entries = cerfa ? StrictEntriesService.of(cerfa) : [];
-  const counted = (question: string) =>
+  const counted = (question: string): StrictEntry | NotStrict =>
     entries.find(({ entry }) => entry === measured[question]);
   const measure = useMeasure(cerfa, Object.keys(measured).some(counted));
   return (question, text) => {

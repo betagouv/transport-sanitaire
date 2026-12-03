@@ -1,6 +1,7 @@
 // Le tableau des seeds : une seed par ligne. Ce qu'elle pose, ce qu'elle attend,
 // ce que la préconisation en dit, et un bouton pour l'ouvrir.
 
+import type { ReactElement } from "react";
 import type { Seed, SeedEvaluation } from "../../../core/socle/simulation";
 
 export type SeedRow = {
@@ -20,7 +21,7 @@ export function SeedsTable({
   section: { title: string; subtitle: string };
   rows: SeedRow[];
   onOpen: (seed: Seed) => void;
-}) {
+}): ReactElement {
   return (
     <section className="fr-mb-6w">
       <div className="fr-table fr-table--bordered">
@@ -56,7 +57,7 @@ function Row({
   seed: Seed;
   evaluation: SeedEvaluation;
   onOpen: () => void;
-}) {
+}): ReactElement {
   return (
     <tr>
       <SeedIdentity seed={seed} />
@@ -80,7 +81,7 @@ function Row({
   );
 }
 
-function TableHead() {
+function TableHead(): ReactElement {
   return (
     <thead>
       <tr>
@@ -97,7 +98,7 @@ function TableHead() {
 
 // Ce qui désigne la seed : son libellé, ce qu'elle raconte, et l'identifiant par
 // lequel les tests la nomment.
-function SeedIdentity({ seed }: { seed: Seed }) {
+function SeedIdentity({ seed }: { seed: Seed }): ReactElement {
   return (
     <th scope="row" style={{ maxWidth: "22rem" }}>
       <span className="fr-text--bold">{seed.label}</span>
@@ -111,7 +112,7 @@ function SeedIdentity({ seed }: { seed: Seed }) {
   );
 }
 
-function ExpectedCibles({ seed }: { seed: Seed }) {
+function ExpectedCibles({ seed }: { seed: Seed }): ReactElement {
   return (
     <ul className="fr-text--xs" style={{ margin: 0, paddingLeft: "1rem" }}>
       {Object.entries(seed.expected).map(([cible, value]) => (
@@ -123,7 +124,7 @@ function ExpectedCibles({ seed }: { seed: Seed }) {
   );
 }
 
-function Status({ evaluation }: Pick<SeedRow, "evaluation">) {
+function Status({ evaluation }: Pick<SeedRow, "evaluation">): ReactElement {
   const matches = evaluation.mismatches.length === 0;
   return (
     <>

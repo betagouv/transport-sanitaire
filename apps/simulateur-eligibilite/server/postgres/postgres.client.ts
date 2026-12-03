@@ -24,7 +24,7 @@ export class PostgresClient implements Sql {
     });
   }
 
-  async query<Row>(text: string, params?: unknown[]) {
+  async query<Row>(text: string, params?: unknown[]): Promise<{ rows: Row[] }> {
     const { rows } = await this.#pool.query(text, params);
     return { rows: rows as Row[] };
   }

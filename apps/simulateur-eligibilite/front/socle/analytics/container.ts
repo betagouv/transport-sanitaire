@@ -29,13 +29,34 @@ import {
 } from "./simulation/start-a-simulation.usecase";
 
 /** Un use case par geste de l'écran, qui parle à l'audience, au journal, ou aux deux. */
-export type AnalyticsUseCases = ReturnType<typeof analyticsUseCases>;
+export type AnalyticsUseCases = {
+  startASimulation: StartASimulation;
+  selectAnIntent: SelectAnIntent;
+  closeASimulation: CloseASimulation;
+  startAQuestionnaire: StartAQuestionnaire;
+  openAPage: OpenAPage;
+  revealQuestions: RevealQuestions;
+  answerAQuestion: AnswerAQuestion;
+  passAStep: PassAStep;
+  correctAnAnswer: CorrectAnAnswer;
+  completeAQuestionnaire: CompleteAQuestionnaire;
+  openAResultScreen: OpenAResultScreen;
+  displayAResult: DisplayAResult;
+  displayADocument: DisplayADocument;
+  failADocument: FailADocument;
+  withdrawADocument: WithdrawADocument;
+  pressAButton: PressAButton;
+  launchADocument: LaunchADocument;
+  deliverADownload: DeliverADownload;
+  leaveAQuestionnaire: LeaveAQuestionnaire;
+  reachAnAldResult: ReachAnAldResult;
+};
 
 export function analyticsUseCases(
   audience: Audience,
   journal: Journal,
   build: Build,
-) {
+): AnalyticsUseCases {
   return {
     startASimulation: new StartASimulation(journal, build),
     selectAnIntent: new SelectAnIntent(journal),

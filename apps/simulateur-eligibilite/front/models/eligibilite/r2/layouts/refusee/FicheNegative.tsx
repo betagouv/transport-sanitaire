@@ -5,12 +5,17 @@
 // ce que l'Assurance Maladie ne rembourse pas, puis les règles de la
 // prescription et le « Le saviez-vous ? ».
 
+import type { ReactElement } from "react";
 import type { TexteDeLaFicheNegative } from "../../../../../../core/models/eligibilite/r2/refusee/texte.types";
 import { Panel, SheetFollowUp } from "../../../../../socle";
 import { BlocDeConsigne } from "../../components/BlocDeConsigne";
 import { TexteEnrichi } from "../../components/TexteEnrichi";
 
-export function FicheNegative({ texte }: { texte: TexteDeLaFicheNegative }) {
+export function FicheNegative({
+  texte,
+}: {
+  texte: TexteDeLaFicheNegative;
+}): ReactElement {
   const information = texte.informationInstitutionnelle;
   return (
     <>
@@ -42,7 +47,7 @@ function Consignes({
   consignes,
 }: {
   consignes: TexteDeLaFicheNegative["consignes"];
-}) {
+}): ReactElement {
   return (
     <section aria-labelledby="consignes-titre">
       <h3 id="consignes-titre">{consignes.titre}</h3>

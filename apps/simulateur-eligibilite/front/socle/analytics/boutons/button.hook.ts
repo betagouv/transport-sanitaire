@@ -18,7 +18,7 @@ export function useButtonTracking(): ButtonTracking {
   const useCases = useAnalyticsUseCases();
   const journeyOf = useJourney();
   return {
-    pressed(button) {
+    pressed(button): void {
       const journey = journeyOf();
       if (useCases && journey) useCases.pressAButton.execute(journey, button);
     },

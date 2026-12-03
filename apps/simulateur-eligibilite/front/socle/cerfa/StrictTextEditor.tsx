@@ -11,7 +11,7 @@
 // génération. Le passage de « déborde » à « tient », et retour, s'annonce une
 // fois, pas à chaque frappe. Rien de la saisie ne part au journal.
 
-import { useId } from "react";
+import { type ReactElement, useId } from "react";
 import type { Strict, StrictMeasure } from "./cerfa.types";
 import { StrictVerdict } from "./strict-verdict.vo";
 
@@ -24,7 +24,7 @@ type Props = {
   readonly onValidate: () => void;
 };
 
-export function StrictTextEditor({ onValidate, ...cell }: Props) {
+export function StrictTextEditor({ onValidate, ...cell }: Props): ReactElement {
   return (
     <div className="fr-mb-3w">
       <Cell {...cell} />
@@ -45,7 +45,12 @@ export function StrictTextEditor({ onValidate, ...cell }: Props) {
 // ---- implémentation ----
 
 // Le champ, son libellé, et ce qu'en dit la mesure, qui le décrit.
-function Cell({ strict, text, measured, onEdit }: Omit<Props, "onValidate">) {
+function Cell({
+  strict,
+  text,
+  measured,
+  onEdit,
+}: Omit<Props, "onValidate">): ReactElement {
   const id = useId();
   const [counter, error] = [`${id}-compteur`, `${id}-erreur`];
   const { valid } = StrictVerdict.of(strict, text, measured);
@@ -77,7 +82,7 @@ function MeasureOf({
   ids: { counter, error },
 }: Pick<Props, "strict" | "text" | "measured"> & {
   ids: { counter: string; error: string };
-}) {
+}): ReactElement {
   const { valid, message } = StrictVerdict.of(strict, text, measured);
   return (
     <>

@@ -11,12 +11,15 @@ import { useSheetUseCases } from "./sheet-use-cases-in-the-tree.hook";
 /** Où en est le téléchargement. */
 export type DownloadStatus = "idle" | "preparing" | "failed";
 
-export function useSheetDownload(sheet: RefObject<HTMLElement | null>) {
+export function useSheetDownload(sheet: RefObject<HTMLElement | null>): {
+  status: DownloadStatus;
+  save: () => Promise<void>;
+} {
   const [status, setStatus] = useState<DownloadStatus>("idle");
   const preparing = useRef(false);
   const shown = useShown();
   const useCases = useSheetUseCases();
-  const save = async () => {
+  const save = async (): Promise<void> => {
     if (preparing.current || !sheet.current) return;
     preparing.current = true;
     setStatus("preparing");

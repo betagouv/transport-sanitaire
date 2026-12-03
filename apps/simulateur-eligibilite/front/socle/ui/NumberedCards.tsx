@@ -2,12 +2,12 @@
 // quand il n'y en a que deux, une seule colonne sur mobile. Le numéro vient de
 // la liste ordonnée, au-dessus de chaque carte. Sans étape, rien ne s'affiche.
 
-import { useId } from "react";
+import { type ReactElement, useId } from "react";
 import "./numbered-cards.css";
 
 type Props = { title: string; items: readonly string[] };
 
-export function NumberedCards({ title, items }: Props) {
+export function NumberedCards({ title, items }: Props): ReactElement | null {
   const id = useId();
   if (items.length === 0) return null;
   const classes = ["socle-numbered-cards"];

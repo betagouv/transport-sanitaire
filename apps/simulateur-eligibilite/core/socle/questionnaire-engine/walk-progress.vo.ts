@@ -116,7 +116,10 @@ export class WalkProgress {
 
 // Ce qu'on retient d'une question validée : ses réponses possibles du moment,
 // et sa réponse s'il y en a une.
-function validatedAs(question: AskedQuestion, answer: Answer | Unanswered) {
+function validatedAs(
+  question: AskedQuestion,
+  answer: Answer | Unanswered,
+): { answer?: Answer | undefined; offered?: readonly string[] | undefined } {
   const offered = question.offeredValues();
   const given = question.kept(answer);
   return {

@@ -2,9 +2,14 @@
 // sont des éléments React, jamais du balisage injecté. Un lien s'ouvre dans un
 // nouvel onglet, et le dit dans son titre.
 
+import type { ReactElement } from "react";
 import { SegmentsDuTexte } from "../../../../../core/models/eligibilite/r2/textes/segments-du-texte.service";
 
-export function TexteEnrichi({ texte }: { texte: string }) {
+export function TexteEnrichi({
+  texte,
+}: {
+  texte: string;
+}): (string | ReactElement)[] {
   return SegmentsDuTexte.de(texte).map(
     ({ cle, gras, lien, texte: morceau }) => {
       if (lien) {

@@ -110,7 +110,10 @@ export class MeasureOnPaperService {
   }
 
   // La hauteur de la copie, et la place de son bloc de suivi.
-  static #heightsOf(copy: HTMLElement) {
+  static #heightsOf(copy: HTMLElement): {
+    height: number;
+    followUp: { top: number; height: number } | undefined;
+  } {
     const followUp = copy.querySelector(".socle-sheet-follow-up");
     const { top, height } = copy.getBoundingClientRect();
     return {
@@ -121,7 +124,10 @@ export class MeasureOnPaperService {
     };
   }
 
-  static #blockOf(block: Element, sheetTop: number) {
+  static #blockOf(
+    block: Element,
+    sheetTop: number,
+  ): { top: number; height: number } {
     const { top, height } = block.getBoundingClientRect();
     return {
       top: MeasureOnPaperService.#millimetres(top - sheetTop),

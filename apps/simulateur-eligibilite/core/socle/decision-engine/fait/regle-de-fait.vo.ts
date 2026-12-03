@@ -31,7 +31,7 @@ export type PassesOn = undefined;
 export class RegleDeFait extends Reading<Fait | PassesOn> {}
 
 /** Ce qu'une règle donne au fait quand sa condition tient. */
-export type Etat = "oui" | "non" | "inconnu";
+type Etat = "oui" | "non" | "inconnu";
 
 /** Une case, lue comme le contrat de l'éditeur la lit. */
 export type AnswerOf<Given extends Answer> = Reading<ValidatedAnswer<Given>> & {
@@ -86,7 +86,7 @@ function citation(reads: Reads, context: Context): string {
 
 // ---- implémentation ----
 
-function regle(etat: Etat, condition: Condition, raison?: string) {
+function regle(etat: Etat, condition: Condition, raison?: string): RegleDeFait {
   return new RegleDeFait(condition.reads, (context) =>
     condition.in(context)
       ? Fait[etat](provenance(citation(condition.reads, context), raison))

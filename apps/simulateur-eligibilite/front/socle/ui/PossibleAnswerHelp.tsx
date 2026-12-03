@@ -1,13 +1,13 @@
 // L'aide d'une option : un lien qui déplie une liste, juste sous l'option. Il
 // s'ouvre au clavier, et l'ouvrir ne répond à rien.
 
-import { useId, useState } from "react";
+import { type ReactElement, useId, useState } from "react";
 
 export type Help = { label: string; items: readonly string[] };
 
 type Props = { help: Help };
 
-export function PossibleAnswerHelp({ help }: Props) {
+export function PossibleAnswerHelp({ help }: Props): ReactElement {
   const [open, setOpen] = useState(false);
   const listId = useId();
   return (

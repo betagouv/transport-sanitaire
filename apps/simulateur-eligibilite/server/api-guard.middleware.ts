@@ -13,7 +13,7 @@
 //   tableau de bord, ce qui borne l'essai de jetons.
 
 import type { Express, NextFunction, Request, Response } from "express";
-import { rateLimit } from "express-rate-limit";
+import { type RateLimitRequestHandler, rateLimit } from "express-rate-limit";
 
 /** Le nombre d'écritures admises par IP et par minute, route par route. */
 export type WriteLimits = { rattachement: number; journal: number };
@@ -49,7 +49,11 @@ const PROBES = 10;
 // Un tableau de bord qui rattrape le journal enchaîne les pages.
 const READS = 120;
 
-function refuseOtherOrigins(req: Request, res: Response, next: NextFunction) {
+function refuseOtherOrigins(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): void {
   const origin = req.get("origin");
   if (req.method !== "POST" || origin === undefined || sameHost(origin, req)) {
     next();
@@ -64,7 +68,7 @@ function sameHost(origin: string, req: Request): boolean {
   return URL.canParse(origin) && new URL(origin).host === req.host;
 }
 
-function perMinute(limit: number) {
+function perMinute(limit: number): RateLimitRequestHandler {
   return rateLimit({
     windowMs: 60_000,
     limit,

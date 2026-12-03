@@ -3,6 +3,7 @@
 // sous le champ, en information, ou en rouge sous ses erreurs.
 
 import { Input } from "@codegouvfr/react-dsfr/Input";
+import type { ReactElement } from "react";
 import { ErrorLines } from "./ErrorLines";
 
 type Props = {
@@ -19,7 +20,7 @@ type Props = {
   lead?: boolean;
 };
 
-export function TextAreaField(props: Props) {
+export function TextAreaField(props: Props): ReactElement {
   const errors = props.errors ?? [];
   const lines = props.counter ? [...errors, props.counter] : errors;
   return (

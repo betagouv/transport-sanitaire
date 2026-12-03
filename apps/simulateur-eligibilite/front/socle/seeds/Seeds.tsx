@@ -4,6 +4,7 @@
 // seeds en deux sections : celles qui ouvrent un résultat, et celles qui
 // s'arrêtent dans le questionnaire.
 
+import type { ReactElement } from "react";
 import {
   EvaluateASeed,
   type Seed,
@@ -44,7 +45,7 @@ const SECTIONS: ReadonlyArray<{
   },
 ];
 
-export function Seeds({ seeds, model, onOpen, onBack }: Props) {
+export function Seeds({ seeds, model, onOpen, onBack }: Props): ReactElement {
   const rows = seeds.map((seed) => rowOf(model, seed));
 
   return (
@@ -72,7 +73,7 @@ export function Seeds({ seeds, model, onOpen, onBack }: Props) {
 
 // ---- implémentation ----
 
-function EmptyCatalogue() {
+function EmptyCatalogue(): ReactElement {
   return (
     <div className="fr-alert fr-alert--info fr-alert--sm fr-mb-4w">
       <p>Le catalogue est vide.</p>
@@ -99,7 +100,7 @@ function CatalogueByScreen({
 }: {
   rows: SeedRow[];
   onOpen: (seed: Seed) => void;
-}) {
+}): ReactElement {
   const mismatching = rows.filter(
     ({ evaluation }) => evaluation.mismatches.length > 0,
   );

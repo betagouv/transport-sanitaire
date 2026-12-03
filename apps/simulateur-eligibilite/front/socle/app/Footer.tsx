@@ -3,10 +3,10 @@
 // Il sert au support. Quand un prescripteur signale un résultat surprenant, on
 // sait quel code il avait sous les yeux.
 
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactElement } from "react";
 import { SHA_COMMIT, VERSION_APP } from "../deployed-version";
 
-export function Footer() {
+export function Footer(): ReactElement {
   return (
     <footer className="fr-text--xs fr-no-print" style={FOOTER_STYLE}>
       Version{" "}

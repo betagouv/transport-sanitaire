@@ -66,7 +66,7 @@ export class AskedText extends AskedCommon {
     this.#missing = data.missingMessage ? stated(data.missingMessage) : MISSING;
   }
 
-  protected override formatProblemOf(answer: Answer) {
+  protected override formatProblemOf(answer: Answer): AnswerProblem | NoError {
     return typeof answer === "string" && answer.trim() !== ""
       ? undefined
       : this.#missing;

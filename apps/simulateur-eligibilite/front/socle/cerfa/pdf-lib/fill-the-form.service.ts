@@ -71,7 +71,7 @@ function isText(entry: FieldEntry): entry is Text {
 }
 
 // Un texte destiné à un champ de `singleLineFields` s'aplatit sur une ligne.
-function oneLineIn(singleLineFields: readonly string[]) {
+function oneLineIn(singleLineFields: readonly string[]): (entry: Text) => Text {
   return (entry: Text): Text =>
     singleLineFields.includes(entry.field)
       ? { ...entry, text: flatten(entry.text) }
@@ -80,7 +80,10 @@ function oneLineIn(singleLineFields: readonly string[]) {
 
 // Une date ISO destinée à un champ de `dateFields` s'écrit selon ses cases : un
 // champ sans limite en a dix.
-function asDateIn(document: PDFDocument, dateFields: readonly string[]) {
+function asDateIn(
+  document: PDFDocument,
+  dateFields: readonly string[],
+): (entry: Text) => Text {
   return (entry: Text): Text => {
     if (!dateFields.includes(entry.field)) return entry;
     const boxCount =

@@ -1,10 +1,10 @@
 # Les règles de code
 
-> Les 20 règles `QUAL-*`. Les conventions du dépôt sont dans
+> Les 21 règles `QUAL-*`. Les conventions du dépôt sont dans
 > [`travailler-dans-le-depot.md`](travailler-dans-le-depot.md), les règles de commit dans
 > [`regles-git.md`](regles-git.md).
 
-**20 règles**. Chacune a son identifiant. Cite-le en revue ou en commit
+**21 règles**. Chacune a son identifiant. Cite-le en revue ou en commit
 (« corrige QUAL-006 ») plutôt que de reformuler la règle.
 
 | Id | Règle | Garde |
@@ -29,6 +29,7 @@
 | QUAL-018 | Un fichier dit son rôle par son suffixe | `roles-par-suffixe.test.ts` |
 | QUAL-019 | Hors de React, une notion est une classe | aucune |
 | QUAL-020 | Pas de test d'absence | aucune |
+| QUAL-021 | Une fonction nommée déclare son type de retour | `types-de-retour.test.ts` |
 
 Huit règles n'ont aucune garde. Une garde serait trop complexe à tenir ou trop
 restrictive : elle dirait *qu'*on a coupé, jamais *si* on a coupé au bon endroit.
@@ -681,3 +682,38 @@ expect((await get("/api/ancienne-route")).status).toBe(404);
 ```
 
 *Aucune garde.* C'est du jugement, pas de la forme.
+
+---
+
+### QUAL-021 - Une fonction nommée déclare son type de retour
+
+> Raison : sans type écrit, le lecteur doit lire le corps pour savoir ce que la
+> fonction rend. Et une erreur dans le corps se signale chez les appelants,
+> loin de sa cause.
+
+Une fonction nommée est une déclaration `function`, une méthode, un accesseur,
+ou une fonction affectée à une `const`. Un callback passé en argument n'en est
+pas une : son contexte le type. Un composant rend `ReactElement`. Un type trop
+long pour se lire prend un nom. Les tests sont hors de la règle.
+
+Seule une fabrique de questions s'en passe : son type porte chaque réponse,
+chaque cible et chaque fait du modèle. Elle est nommée dans la garde.
+
+**Exemples**
+
+```ts
+// ✅ OK
+function digest(token: string): Buffer {
+  return createHash("sha256").update(token).digest();
+}
+```
+
+```ts
+// ❌ KO : il faut lire le corps pour savoir ce qui sort
+function digest(token: string) {
+  return createHash("sha256").update(token).digest();
+}
+```
+
+*Gardé par* `tests/types-de-retour.test.ts › chaque fonction nommée déclare son
+type de retour`, dans `apps/simulateur-eligibilite`.

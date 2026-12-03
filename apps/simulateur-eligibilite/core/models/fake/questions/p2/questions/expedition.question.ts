@@ -36,7 +36,7 @@ function sameAddress(
   second: AddressData | undefined,
 ): boolean {
   if (!first || !second) return false;
-  const key = ({ street, postalCode, city }: AddressData) =>
+  const key = ({ street, postalCode, city }: AddressData): string =>
     [street, postalCode ?? "", city]
       .map((part) =>
         part

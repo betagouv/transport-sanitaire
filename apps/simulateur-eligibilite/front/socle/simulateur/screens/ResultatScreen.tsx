@@ -6,7 +6,7 @@
 // secondaires sont à gauche, l'avis et la complétion à droite (V02). Le titre d'un résultat
 // avec feuille et complétion est vert.
 
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import type { Context } from "../../../../core/socle/questionnaire-engine";
 import {
   type Button,
@@ -41,7 +41,7 @@ export function ResultatScreen({
   onChange,
   DebugTrace,
   onRestart,
-}: ScreenProps) {
+}: ScreenProps): ReactElement {
   const parts = model.core.questionnaire;
   const trace = { title: "résultat", ...simulation.trace() };
   const context = simulation.resultContext(new Date());
@@ -122,7 +122,7 @@ function Content({
   actions,
   feedback,
   codes,
-}: ContentProps) {
+}: ContentProps): ReactElement {
   const loaded = useLoaded(result);
   const completion = completionOf(startLabel, loaded);
   const completes = typeof completion === "object";
@@ -189,7 +189,7 @@ function ResultStepper({
   title,
   part,
   completion,
-}: Step & { completion: Completion }) {
+}: Step & { completion: Completion }): ReactElement {
   return (
     <Stepper
       title={title}
@@ -216,7 +216,13 @@ function titleClass({ tone, sheet }: FirstResult, buttons: Buttons): string {
   return success ? "fr-h2 socle-result-title--success" : "fr-h2";
 }
 
-function Page({ result, buttons }: { result: FirstResult; buttons: Buttons }) {
+function Page({
+  result,
+  buttons,
+}: {
+  result: FirstResult;
+  buttons: Buttons;
+}): ReactElement {
   const { title, intro, body, sheet } = result;
   const page = (
     <>
@@ -253,7 +259,7 @@ function PageActions({
   onRestart,
   feedback,
   tracking,
-}: Buttons & { placement: Placement }) {
+}: Buttons & { placement: Placement }): ReactElement {
   return (
     <div
       className={`socle-page-actions socle-page-actions--${placement} fr-no-print`}

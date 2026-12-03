@@ -208,7 +208,11 @@ export class AnsweredQuestionnaire<
   // posée, aux réponses possibles qu'elle propose, et telle quelle celle d'une
   // question que le graphe masque. Une question qui attend une autre place n'y
   // est pas.
-  #inputsOn(page: Page, draft: Answers, waiting: readonly string[]) {
+  #inputsOn(
+    page: Page,
+    draft: Answers,
+    waiting: readonly string[],
+  ): (readonly [string, Answer])[] {
     const asked = this.questionsOn(page);
     return page.questions
       .filter(({ id }) => !this.#inapplicable.has(id) && !waiting.includes(id))

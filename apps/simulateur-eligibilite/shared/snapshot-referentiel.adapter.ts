@@ -11,10 +11,10 @@ import type {
  * les tests, quand il n'y a pas de clé Grist.
  */
 export const snapshotReferentiel: Referentiel = {
-  async listerEtablissements() {
+  async listerEtablissements(): Promise<Etablissement[]> {
     return ETABLISSEMENTS;
   },
-  async listerServices(etabId) {
+  async listerServices(etabId): Promise<{ id: string; libelle: string }[]> {
     return SERVICES.filter((service) => service.etabId === etabId).map(
       ({ id, libelle }) => ({ id, libelle }),
     );

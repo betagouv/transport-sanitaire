@@ -13,6 +13,7 @@
 // maternité. Le CAMSP ou le CMPP vient de Q2.2.1, sur une autre page : seul ce
 // motif, l'urgence se pose à son rang.
 
+import type { Condition } from "../../../../../socle/index.ts";
 import { given, question } from "../../question.ts";
 import { Q2_3_1 } from "./q2-3-1.question.ts";
 import { Q2_3_2 } from "./q2-3-2.question.ts";
@@ -43,6 +44,6 @@ export const Q2_3_4 = question
 // ---- implémentation ----
 
 // Une place qui ne vaut que tant que ce motif d'accord préalable tient.
-function motif(cible: Parameters<typeof given.cible>[0]) {
+function motif(cible: Parameters<typeof given.cible>[0]): { while: Condition } {
   return { while: given.cible(cible).isOui() };
 }

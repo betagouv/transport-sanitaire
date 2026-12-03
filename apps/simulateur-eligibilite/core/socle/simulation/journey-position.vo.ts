@@ -4,9 +4,13 @@
 // n'accepte d'y aller que vers une page déjà posée, avant le verrou
 // (`Simulation.moveTo`).
 
-import type { Page } from "../questionnaire-engine/index.ts";
+import type { Answers, Page } from "../questionnaire-engine/index.ts";
 import { AnswerCorrection } from "./answer-correction.vo.ts";
-import { type KeptDraft, PageOpening } from "./page-opening.vo.ts";
+import {
+  type KeptDraft,
+  type NoDraft,
+  PageOpening,
+} from "./page-opening.vo.ts";
 import type { SimulationStage } from "./simulation-stage.vo.ts";
 import type { StagePages } from "./stage-pages.vo.ts";
 
@@ -71,7 +75,8 @@ export class JourneyPosition {
     const reached = pages.reachable();
     const page = reached[this.step - 1];
     if (!page) return undefined;
-    const draftOf = (on: Page) => (kept?.page === on ? kept.draft : undefined);
+    const draftOf = (on: Page): Answers | NoDraft =>
+      kept?.page === on ? kept.draft : undefined;
     if (this.returnTo === undefined)
       return new PageOpening(page, undefined, draftOf(page));
     const origin = reached[this.returnTo - 1];

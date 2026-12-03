@@ -61,7 +61,10 @@ export class PostgresJournal implements Journal, JournalPages {
     await this.#insert(COLLISIONS, collision);
   }
 
-  async quarantine(entry: JournalEntry, reason: QuarantineReason) {
+  async quarantine(
+    entry: JournalEntry,
+    reason: QuarantineReason,
+  ): Promise<void> {
     await this.#ready();
     const values = [...valuesOf(entry), reason];
     await this.#sql.query(
@@ -93,7 +96,11 @@ export class PostgresJournal implements Journal, JournalPages {
     return rows;
   }
 
-  async #insert(table: string, entry: JournalEntry, onConflict = "") {
+  async #insert(
+    table: string,
+    entry: JournalEntry,
+    onConflict = "",
+  ): Promise<void> {
     await this.#ready();
     const values = valuesOf(entry);
     await this.#sql.query(

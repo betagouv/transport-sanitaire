@@ -66,7 +66,7 @@ export class RelevanceGraph {
 
   #gate({ reads, gates }: Section): Roots {
     const selectors = gates.map(({ cible }) => this.rule(cible));
-    const gate = (id: number) =>
+    const gate = (id: number): number =>
       gates.length === 0
         ? id
         : this.#diagram.apply(
@@ -129,7 +129,10 @@ export class RestrictedGraph {
 // ---- implémentation ----
 
 // La valeur de la règle quand chaque branche s'ouvre, une même constante sinon.
-function openedBy(gates: readonly Gate[], values: readonly RuleValue[]) {
+function openedBy(
+  gates: readonly Gate[],
+  values: readonly RuleValue[],
+): RuleValue {
   const open = gates.every(({ values: opening }, rank) =>
     opening.includes(values[rank]),
   );

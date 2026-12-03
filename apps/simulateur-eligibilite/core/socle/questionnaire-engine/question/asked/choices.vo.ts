@@ -57,7 +57,7 @@ export class AskedSingleChoice extends AskedCommon {
     );
   }
 
-  protected override formatProblemOf(answer: Answer) {
+  protected override formatProblemOf(answer: Answer): AnswerProblem | NoError {
     if (typeof answer !== "string" || answer.trim() === "") return MISSING;
     return blockOf(this.possibleAnswers, [answer]);
   }
@@ -109,7 +109,7 @@ export class AskedMultipleChoice extends AskedCommon {
     );
   }
 
-  protected override formatProblemOf(answer: Answer) {
+  protected override formatProblemOf(answer: Answer): AnswerProblem | NoError {
     if (!Array.isArray(answer) || answer.length === 0)
       return { kind: "nothing checked" } as const;
     return (

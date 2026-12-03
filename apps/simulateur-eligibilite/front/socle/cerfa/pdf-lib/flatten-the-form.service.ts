@@ -114,7 +114,10 @@ async function drawTexts(
 
 // La marque, en diagonale, centrée sur chaque page, grise et transparente : ce
 // qu'elle couvre reste lisible.
-async function drawWatermark(document: PDFDocument, text: string) {
+async function drawWatermark(
+  document: PDFDocument,
+  text: string,
+): Promise<void> {
   const font = await document.embedFont(StandardFonts.HelveticaBold);
   const angle = Math.PI / 4;
   for (const page of document.getPages()) {

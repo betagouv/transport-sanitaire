@@ -68,15 +68,26 @@ const QUERY = z.object({
   limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(100),
 });
 
+// Une entrée telle que la réponse l'écrit : les noms du contrat, en snake_case.
+type EntryBody = {
+  received_at: string;
+  environment: string;
+  commit_sha: string;
+  schema_version: number;
+  event: JournalEntry["event"];
+};
+
+type PageBody = { entries: EntryBody[]; next: JournalPage["next"] };
+
 function digest(token: string): Buffer {
   return createHash("sha256").update(token).digest();
 }
 
-function bodyOf({ entries, next }: JournalPage) {
+function bodyOf({ entries, next }: JournalPage): PageBody {
   return { entries: entries.map(entryOf), next };
 }
 
-function entryOf(entry: JournalEntry) {
+function entryOf(entry: JournalEntry): EntryBody {
   return {
     received_at: entry.receivedAt,
     environment: entry.environment,

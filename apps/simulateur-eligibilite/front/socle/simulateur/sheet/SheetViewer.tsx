@@ -6,7 +6,7 @@
 // (`download-the-sheet.hook.ts`). Le pied de la feuille la clôt. Les gabarits de
 // l'éditeur en font foi.
 
-import { useRef, useState } from "react";
+import { type ReactElement, useRef, useState } from "react";
 import { PdfActionButton, type PdfSignals } from "../../cerfa";
 import type { Sheet } from "../../model.types";
 import { useSheetDownload } from "./download-the-sheet.hook";
@@ -27,7 +27,7 @@ export function SheetViewer({
 }: {
   sheet: Sheet;
   signals?: PdfSignals;
-}) {
+}): ReactElement {
   const article = useRef<HTMLElement>(null);
   const { layout, print } = usePaperPrint(article);
   const download = useSheetDownload(article);
@@ -73,7 +73,11 @@ const FAILED =
 
 // « Imprimer », puis « Télécharger », qui attend pendant que le PDF se
 // prépare.
-function SheetActions({ print, download, signals }: SheetActionsProps) {
+function SheetActions({
+  print,
+  download,
+  signals,
+}: SheetActionsProps): ReactElement {
   return (
     <div className="socle-viewer__actions fr-no-print">
       <PdfActionButton
@@ -119,7 +123,7 @@ const LOGOS: readonly LogoProps[] = [
 ];
 
 // Les logos en tête de la feuille.
-function Logos() {
+function Logos(): ReactElement {
   return (
     <header className="socle-sheet__logos">
       {LOGOS.map((logo) => (
@@ -130,7 +134,7 @@ function Logos() {
 }
 
 // Un logo qui ne se charge pas laisse son nom à sa place.
-function Logo({ name, src, className }: LogoProps) {
+function Logo({ name, src, className }: LogoProps): ReactElement {
   const [failed, setFailed] = useState(false);
   return (
     <div className={className}>
@@ -144,7 +148,7 @@ function Logo({ name, src, className }: LogoProps) {
 }
 
 // L'imprimante des gabarits.
-function PrintIcon() {
+function PrintIcon(): ReactElement {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24">
       <path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1" />
@@ -153,7 +157,7 @@ function PrintIcon() {
 }
 
 // La flèche vers le bac des gabarits.
-function DownloadIcon() {
+function DownloadIcon(): ReactElement {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24">
       <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />

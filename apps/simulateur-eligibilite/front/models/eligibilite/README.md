@@ -14,7 +14,15 @@ graph TD
   core_models_eligibilite["Modèle de l'éditeur"]
   core_socle["Socle du métier"]
   front_socle["Socle de l'écran"]
+  paquet_react(["react"])
   front_models_eligibilite -- "lit ce que disent R2 et R3" --> core_models_eligibilite
   front_models_eligibilite -- "lit les cibles" --> core_socle
   front_models_eligibilite -- "compose ses résultats et son cerfa" --> front_socle
+  front_models_eligibilite -- "type ce que ses composants affichent" --> paquet_react
 ```
+
+## Composants
+
+| Composant            | Ce qu'il fait ici                    |
+| -------------------- | ------------------------------------ |
+| `react` (paquet npm) | type ce que ses composants affichent |

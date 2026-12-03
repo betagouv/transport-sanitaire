@@ -1,6 +1,7 @@
 // La saisie d'un nombre : l'`Input` du DSFR, avec ses bornes et son unité.
 
 import { Input } from "@codegouvfr/react-dsfr/Input";
+import type { ReactElement } from "react";
 import { ErrorLines } from "./ErrorLines";
 
 type Props = {
@@ -22,7 +23,7 @@ type Props = {
   lead?: boolean;
 };
 
-export function NumberField(props: Props) {
+export function NumberField(props: Props): ReactElement {
   return (
     <Input
       label={props.label}
@@ -50,7 +51,7 @@ export function NumberField(props: Props) {
 // ---- implémentation ----
 
 // L'unité, à droite de la saisie : centrée sur sa hauteur, à 8 px d'elle.
-function Unit({ unit }: { unit: string }) {
+function Unit({ unit }: { unit: string }): ReactElement {
   return (
     <span
       className="fr-label"
@@ -68,7 +69,12 @@ function Unit({ unit }: { unit: string }) {
 // Ce que le navigateur sait du nombre attendu. Sans `step`, il signalerait
 // lui-même toute décimale, dans ses mots à lui : le message vient de la
 // question, pas du navigateur.
-function constraints({ min, max, integer }: Props) {
+function constraints({ min, max, integer }: Props): {
+  readonly min: number | undefined;
+  readonly max: number | undefined;
+  readonly step: 1 | "any";
+  readonly inputMode: "numeric" | "decimal";
+} {
   return {
     min,
     max,

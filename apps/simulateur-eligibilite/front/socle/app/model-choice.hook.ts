@@ -47,6 +47,9 @@ export function useModelChoice(models: Models): OpenedModel {
 
 // ---- implémentation ----
 
-function open({ label, load }: NamedModel) {
+function open({ label, load }: NamedModel): {
+  label: string;
+  source: ModelSource;
+} {
   return { label, source: load() };
 }

@@ -4,7 +4,7 @@
 // reprend les classes du groupe du DSFR, sans en être un : une case seule n'a
 // pas de légende, et son nom lui vient de son propre libellé.
 
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import "./checkbox-card.css";
 
 type Props = {
@@ -22,7 +22,7 @@ type Props = {
   below?: ReactNode;
 };
 
-export function LoneCheckbox(props: Props) {
+export function LoneCheckbox(props: Props): ReactElement {
   const { id, errors = [] } = props;
   const inputId = `${id}-case`;
   const error = errors.length > 0;
@@ -57,7 +57,13 @@ export function LoneCheckbox(props: Props) {
 // ---- implémentation ----
 
 // Les erreurs sous la case, annoncées dès qu'elles changent.
-function Messages({ id, errors }: { id: string; errors: readonly string[] }) {
+function Messages({
+  id,
+  errors,
+}: {
+  id: string;
+  errors: readonly string[];
+}): ReactElement {
   return (
     <div className="fr-messages-group" id={id} aria-live="assertive">
       {errors.map((text) => (
