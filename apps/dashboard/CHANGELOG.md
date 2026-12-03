@@ -4,6 +4,19 @@ Ce qui change d'une version à l'autre. Le titre renvoie à la release GitHub ;
 chaque ligne renvoie à son commit et commence par un verbe, comme le sujet du
 commit lui-même.
 
+## [0.2.3](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.2.3), 3 décembre 2026
+
+Le dashboard peut calculer une période qui contient des parcours pour lesquels le journal fournit un nom d’établissement ou de service.
+
+### TL;DR
+
+- Rétablit les chiffres et les courbes en présence de libellés de rattachement et conserve ces libellés dans les filtres.
+- Permet de sélectionner les deux dates d’une période personnalisée.
+
+### 🐛 Corrections
+
+- [db1c61d](https://github.com/betagouv/transport-sanitaire/commit/db1c61d) : réserve les libellés aux filtres pour que la validation d’un événement accepte les parcours concernés, y compris pour la rétention, et maintient le calendrier ouvert pendant la sélection.
+
 ## [0.2.2](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.2.2), 3 décembre 2026
 
 Les cartes et les courbes s’appuient sur les parcours exploitables du journal. Les six onglets reprennent les composants visuels du dashboard de référence.
