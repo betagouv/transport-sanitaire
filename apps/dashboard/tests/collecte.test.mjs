@@ -52,7 +52,11 @@ test("réserve les mesures aux cohortes couvertes par le schéma et le contrat d
       { establishment_ids: id ? [id] : [] },
     );
   assert.equal(cohorte(date, "courant").rows.length, 1);
-  for (const id of [undefined, "ancien-schema", "autre-contrat"]) {
+  const mixte = cohorte(date);
+  assert.equal(mixte.rows.length, 1);
+  assert.match(mixte.note, /2 parcours hors contrat/);
+  assert.match(mixte.note, /1 parcours de version non qualifiée/);
+  for (const id of ["ancien-schema", "autre-contrat"]) {
     assert.match(cohorte(date, id).reason, /contrat/);
   }
   assert.match(cohorte(date, "autre-modele").reason, /Version non qualifiée/);

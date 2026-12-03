@@ -14,12 +14,30 @@ const optionsParBloc=new Map();
 function pageDuLien(){const key=location.hash.slice(1);return Object.hasOwn(pages,key)?key:Object.keys(pages)[/^page-([0-5])$/.exec(key)?.[1]]??'simulations'}
 let page=pageDuLien(),revision=0,abort=new AbortController(),catalog,filters={},signed=false;
 const api=apiClient(status=>{signed=false;optionsParBloc.clear();revision++;abort.abort();$('dashboard').hidden=true;document.querySelector('.sidebar').hidden=true;$('profile-layer').hidePopover();$('exit').hidden=true;$('manage').hidden=true;$('accounts').close();$('indicator-help').close();$('account-body').replaceChildren();catalog=undefined;$('blocks').replaceChildren();$('entry').hidden=false;$('auth-status').textContent=status===403?'Ce compte ne dispose pas d’un accès actif.':'Connectez-vous pour accéder au dashboard.'});
-function reset(){optionsParBloc.clear();const [a,b]=lastSeven();$('scope').elements.from.value=a;$('scope').elements.to.value=b;filters={establishment_ids:[],service_ids:[],version_ids:[]};resetPeriod?.()}
+function reset(){optionsParBloc.clear();const [a,b]=lastSeven();$('scope').elements.from.value=a;$('scope').elements.to.value=b;filters={establishment_ids:[],service_ids:[],service_keys:[],version_ids:[]};resetPeriod?.()}
 function renderFilters(){
  const area=$('dimensions');area.replaceChildren();
- for(const [key,dim,name] of [['establishment_ids','establishments','Établissement'],['service_ids','services','Service'],['version_ids','versions','Version']]){
-  const options=catalog.references[dim].filter(r=>key!=='service_ids'||!filters.establishment_ids.length||filters.establishment_ids.includes(r.parent_id));
-  area.append(picker(name,options,filters[key],ids=>{filters[key]=ids;if(key==='establishment_ids'){filters.service_ids=filters.service_ids.filter(id=>catalog.references.services.some(s=>s.id===id&&(!ids.length||ids.includes(s.parent_id))));renderFilters()}reload()}, {establishment_ids:'Tous les établissements',service_ids:'Tous les services',version_ids:'Toutes les versions'}[key]))
+ const refs=catalog.references;
+ const noms=new Map(refs.establishments.map(e=>[e.id,e.label]));
+ const services=refs.services.map(s=>({
+  id:JSON.stringify([s.parent_id,s.id]), parent_id:s.parent_id,
+  label:s.label+' · '+(noms.get(s.parent_id)??s.parent_id)
+ }));
+ for(const [key,items,name,empty] of [
+  ['establishment_ids',refs.establishments,'Établissement','Tous les établissements'],
+  ['service_keys',services,'Service','Tous les services'],
+  ['version_ids',refs.versions,'Version','Toutes les versions']
+ ]){
+  const options=items.filter(r=>key!=='service_keys'||!filters.establishment_ids.length||filters.establishment_ids.includes(r.parent_id));
+  area.append(picker(name,options,filters[key],ids=>{
+   filters[key]=ids;
+   if(key==='establishment_ids'){
+    const actifs=new Set(services.filter(s=>!ids.length||ids.includes(s.parent_id)).map(s=>s.id));
+    filters.service_keys=filters.service_keys.filter(id=>actifs.has(id));
+    renderFilters();
+   }
+   reload();
+  },empty));
  }
  if(['product_kpis','product_paths'].includes(page))area.append(select('Intention d’entrée',[['all','Toutes les intentions'],['eligibility','Vérifier une éligibilité'],['eligibility_document','Vérifier et prescrire'],['unknown','Non renseigné']],filters.intention||'all',v=>{filters.intention=v;reload()}))
 }

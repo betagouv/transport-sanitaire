@@ -1,6 +1,6 @@
 // Identifie la première action observée sur l’historique puis compte les retours sur intervalles complets.
 import { reduceLifecycle } from "../reference/cycle.mjs";
-import { grouperParcours, jour } from "./cohorte.mjs";
+import { grouperParcours, jour, serviceSelectionne } from "./cohorte.mjs";
 import { nombre, nommer, ratio } from "./etablissements-mesures.mjs";
 import { bornes, numeroIntervalle } from "./etablissements-series.mjs";
 
@@ -108,6 +108,7 @@ function selectionne(e, f) {
   return (
     dans(f.establishment_ids, e.establishment_id) &&
     dans(f.service_ids, e.service_id) &&
+    serviceSelectionne(e, f, e.contrat_incompatible) &&
     dans(f.version_ids, e.model_version)
   );
 }
