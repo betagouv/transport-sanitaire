@@ -18,14 +18,20 @@ export function construire({ events, asOf }, period, filters) {
     (e) => e.simulation_id ?? e.event_id,
   );
   const selectionnee = selection(byId, period, filters);
-  const { groupes, versions } = selectionnee;
+  const { groupes, versions, exclus, joursExclus, joursObserves } =
+    selectionnee;
+  const note = exclus
+    ? `${exclus} parcours incomplet${exclus > 1 ? "s exclus" : " exclu"} sur la sélection.`
+    : null;
   const raison = couverture(selectionnee, items, period, cutoff);
   if (raison)
-    return { available: false, reason: raison, versions: [...versions] };
+    return { available: false, reason: raison, note, versions: [...versions] };
   const data = groupes.flat(),
     rows = reduceLifecycle(data, { now: asOf }).rows;
   return {
     available: true,
+    note,
+    joursSansParcoursExploitable: joursExclus.difference(joursObserves),
     versions: [...versions],
     data,
     rows: rows.map((r) => ({ ...r, events: byId.get(r.id) })),
@@ -34,7 +40,7 @@ export function construire({ events, asOf }, period, filters) {
   };
 }
 function couverture(
-  { versions, incompatible, lacunes },
+  { versions, incompatible, exclus, groupes },
   items,
   period,
   cutoff,
@@ -43,7 +49,8 @@ function couverture(
     return "Le journal contient un parcours dont le contrat n’est pas pris en charge.";
   if ([...versions].some((v) => !["10.2.2", "10.2.3"].includes(v)))
     return "Version non qualifiée.";
-  if (lacunes) return "Le journal contient un parcours incomplet.";
+  if (exclus && !groupes.length)
+    return "Aucun parcours exploitable sur la sélection.";
   if (!heuresCouvertes(items, period, cutoff))
     return "La collecte horaire ne couvre pas toute la période.";
   return null;
@@ -57,37 +64,46 @@ function visibles(events, cutoff) {
   );
 }
 function selection(byId, period, filters) {
-  const groupes = [],
-    versions = new Set();
-  let lacunes = false,
-    incompatible = false;
+  const selectionnee = {
+    groupes: [],
+    versions: new Set(),
+    joursExclus: new Set(),
+    joursObserves: new Set(),
+    exclus: 0,
+    incompatible: false,
+  };
+  const { groupes, versions, joursExclus, joursObserves } = selectionnee;
   for (const journal of byId.values()) {
     const first =
       journal.find((e) => e.type === "simulation_started") ?? journal[0];
     const intent = journal.find((e) => e.type === "intent_selected")?.intent;
     const horsContrat = journal.some((e) => e.contrat_incompatible);
     if (!accepte(first, intent, filters, horsContrat)) continue;
-    const entrees = journal.filter((e) =>
-      ["simulation_started", "phase_entered"].includes(e.type),
-    );
-    // Sans entrée reconnue, le signal hors contrat porte sur le jour observé.
-    const dates = entrees.length
-      ? entrees
-      : journal.filter((e) => e.contrat_incompatible);
-    const inScope = dates.some((e) => {
-      const date = jour(e.occurred_at);
-      return date >= period.from && date <= period.to;
-    });
-    if (!inScope) continue;
+    const dates = joursDuParcours(journal, period);
+    if (!dates.length) continue;
     if (first.model_version) versions.add(first.model_version);
     if (horsContrat) {
-      incompatible = true;
+      selectionnee.incompatible = true;
       continue;
     }
-    if (incomplet(journal, first)) lacunes = true;
+    if (incomplet(journal, first)) {
+      selectionnee.exclus++;
+      for (const date of dates) joursExclus.add(date);
+      continue;
+    }
+    for (const date of dates) joursObserves.add(date);
     groupes.push(journal);
   }
-  return { groupes, versions, lacunes, incompatible };
+  return selectionnee;
+}
+function joursDuParcours(journal, period) {
+  const entrees = journal.filter((e) =>
+    ["simulation_started", "phase_entered"].includes(e.type),
+  );
+  // Sans entrée reconnue, l’exclusion porte sur les dates des événements observés.
+  return (entrees.length ? entrees : journal)
+    .map((e) => jour(e.occurred_at))
+    .filter((date) => date >= period.from && date <= period.to);
 }
 function incomplet(journal, first) {
   const rangs = new Set(journal.map((e) => e.sequence));
@@ -95,7 +111,7 @@ function incomplet(journal, first) {
     !first.simulation_id ||
     typeof first.model_version !== "string" ||
     first.type !== "simulation_started" ||
-    !rangs.has(1) ||
+    first.sequence !== 1 ||
     rangs.size !== Math.max(...rangs)
   );
 }

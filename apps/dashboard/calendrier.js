@@ -1,9 +1,9 @@
 // Choisit une période dans le fuseau du dashboard et applique les deux dates ensemble.
+import {chevron as filterChevron} from './filtres.js';
 import {datePresets, rangeForPreset} from './periode.js';
 export function periodeDuDashboard(area, form, apply) {
  const iso=date=>date.toISOString().slice(0,10);
  const $=selector=>area.querySelector(selector);
- const filterChevron='<span aria-hidden="true">⌄</span>';
  let preset='last7';
 const calendarMonth=new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric',timeZone:'UTC'});
 const calendarDay=new Intl.DateTimeFormat('fr-FR',{dateStyle:'medium',timeZone:'UTC'});

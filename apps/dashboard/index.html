@@ -1,37 +1,19 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Transport sanitaire · Tableau de bord</title>
-<link rel="stylesheet" href="./dashboard.css">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Observatoire produit du simulateur Transports sanitaires. Usage, parcours, résultats et qualité des données.">
+<title>Transport sanitaire | Analytics</title>
+<link rel="icon" href="./favicon.svg">
+<link rel="stylesheet" href="./socle.css">
+<link rel="stylesheet" href="./composants.css">
+<link rel="stylesheet" href="./apparence.css">
 <link rel="stylesheet" href="./presentation.css">
 </head>
-<body>
-<div class="layout">
-<header>
-<img class="brand-light" src="./logo.png" alt="Transport sanitaire">
-<img class="brand-dark" src="./assets/logo-transport-sanitaire-blanc.png" alt="Transport sanitaire">
-<span>TABLEAUX DE BORD</span>
-<nav aria-label="Onglets du dashboard" hidden>
-</nav>
-<div class="sidebar-bottom">
-<div class="partners">
-<img src="./assets/logo-ministere-sante.svg" alt="Ministère de la Santé">
-<img src="./assets/logo-assurance-maladie.svg" alt="Assurance Maladie">
-</div>
-<details class="settings">
-<summary aria-label="Ouvrir les paramètres">Paramètres</summary>
-<div class="settings-menu">
-<button id="manage" hidden>Gestion des accès</button>
-<button id="theme" type="button">Apparence sombre</button>
-<button id="exit" hidden>Se déconnecter</button>
-</div>
-</details>
-</div>
-</header>
-<main>
+<body class="review-body">
 <section id="entry" aria-labelledby="login-title">
 <div class="login-wrap">
 <img class="brand-light" src="./logo.png" alt="Transport sanitaire">
@@ -64,47 +46,132 @@
 <img src="./assets/logo-assurance-maladie.svg" alt="Assurance Maladie">
 </div>
 </section>
-<dialog id="indicator-help" aria-labelledby="help-title">
-<button type="button" class="dialog-close" aria-label="Fermer l’aide">×</button>
-<small>COMPRENDRE L’INDICATEUR</small>
-<h2 id="help-title">
-</h2>
-<p id="help-definition">
-</p>
-<h3>Base de calcul</h3>
-<p id="help-invalidations" hidden></p>
-<p id="help-base">
-</p>
-</dialog>
-<section id="dashboard" hidden>
-<h1 id="title">
-</h1>
-<p id="subtitle">
-</p>
-<form id="scope">
-<input name="from" type="hidden">
-<input name="to" type="hidden">
+<a class="skip" href="#main">Aller au contenu</a>
+<aside class="sidebar" hidden>
+<a class="brand" href="#page-0" aria-label="Transport sanitaire - Accueil du dashboard">
+<img src="./logo.png" data-theme-logo data-logo-light="./logo.png" data-logo-dark="./assets/logo-transport-sanitaire-blanc.png" alt="transport sanitaire" width="1334" height="396">
+</a>
+<div class="nav-label">TABLEAUX DE BORD</div>
+<nav aria-label="Onglets du dashboard">
+<button data-key="simulations" class="nav active">
+<span class="nav-icon" aria-hidden="true" style="--nav-icon:url(./assets/remixicon/flask-line.svg)">
+</span>Simulations</button>
+<button data-key="issues_documents" class="nav">
+<span class="nav-icon" aria-hidden="true" style="--nav-icon:url(./assets/remixicon/file-chart-line.svg)">
+</span>Issues et documents</button>
+<button data-key="vehicles" class="nav">
+<span class="nav-icon" aria-hidden="true" style="--nav-icon:url(./assets/remixicon/roadster-line.svg)">
+</span>Véhicules</button>
+<button data-key="establishments" class="nav">
+<span class="nav-icon" aria-hidden="true" style="--nav-icon:url(./assets/remixicon/stethoscope-line.svg)">
+</span>Activité établissements</button>
+<button data-key="product_kpis" class="nav">
+<span class="nav-icon" aria-hidden="true" style="--nav-icon:url(./assets/remixicon/user-search-line.svg)">
+</span>Produit : KPIs</button>
+<button data-key="product_paths" class="nav">
+<span class="nav-icon" aria-hidden="true" style="--nav-icon:url(./assets/remixicon/stacked-chart-fill.svg)">
+</span>Produit : Parcours</button>
+</nav>
+<div class="sidebar-end">
+<div class="partner-logos" aria-label="Partenaires institutionnels">
+<img class="partner-ministry" src="./assets/logo-ministere-sante.svg" alt="Ministère de la Santé, des Familles, de l’Autonomie et des Personnes handicapées" width="490" height="212">
+<img src="./assets/logo-assurance-maladie.svg" alt="L’Assurance Maladie" width="600" height="176.88">
+</div>
+<div class="sidebar-settings">
+<button id="profile-toggle" class="settings-toggle" type="button" popovertarget="profile-layer" aria-controls="profile-layer" aria-expanded="false" aria-haspopup="dialog" aria-label="Ouvrir les paramètres" title="Paramètres">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="m9.5 3-.6 2.1-1.6.9-2.1-.5-2.5 4.3 1.5 1.6v1.8l-1.5 1.6 2.5 4.3 2.1-.5 1.6.9.6 2.1h5l.6-2.1 1.6-.9 2.1.5 2.5-4.3-1.5-1.6v-1.8l1.5-1.6-2.5-4.3-2.1.5-1.6-.9L14.5 3z"/>
+<circle cx="12" cy="12" r="3"/>
+</svg>
+</button>
+</div>
+</div>
+<div id="profile-layer" class="profile-layer" popover="auto" role="dialog" aria-label="Profil">
+<div class="profile">
+<span class="avatar" aria-hidden="true">TS</span>
+<div>Dashboard Analytics<small>Transport sanitaire</small>
+</div>
+</div>
+<div class="profile-links">
+<button type="button" id="manage" hidden>
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3a4 4 0 0 1 0 8"/>
+<circle cx="9" cy="7" r="4"/>
+</svg>Gestion des accès</button>
+<button type="button" id="exit" hidden>Se déconnecter</button>
+</div>
+<fieldset class="theme-control">
+<legend>Apparence</legend>
+<div class="theme-options">
+<label>
+<input type="radio" name="theme" value="light" data-theme-choice checked>
+<span>
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<circle cx="12" cy="12" r="4"/>
+<path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+</svg>Clair</span>
+</label>
+<label>
+<input type="radio" name="theme" value="dark" data-theme-choice>
+<span>
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M20.8 13.3A9 9 0 0 1 10.7 3.2 9 9 0 1 0 20.8 13.3Z"/>
+</svg>Sombre</span>
+</label>
+</div>
+</fieldset>
+<span id="theme-announcement" class="sr-only" role="status" aria-live="polite">
+</span>
+</div>
+</aside>
+<div class="shell" id="dashboard" hidden>
+<main id="main" tabindex="-1">
+<div class="heading">
+<div>
+<h1 id="title">Vue d’ensemble</h1>
+<p id="subtitle">L’usage, les résultats et les points de friction, au même endroit.</p>
+</div>
+<div class="journal-actions">
+<span class="review-preview">
+<i>
+</i>Journal de production</span>
+<button type="button" class="live-refresh" id="live-refresh">Actualiser</button>
+</div>
+</div>
+<div id="banner">
+</div>
+<form class="filters" id="scope" aria-label="Filtres communs">
+<input type="hidden" name="from">
+<input type="hidden" name="to">
 <div id="period-picker">
 </div>
 <div id="dimensions">
 </div>
-<button>Appliquer</button>
-<button type="button" id="reset">Réinitialiser</button>
+<button type="button" id="reset" class="filter-reset">Réinitialiser</button>
 </form>
-<p role="status" id="status">
+<p class="scope-note" id="status" role="status">
 </p>
+<div id="view">
 <div id="blocks">
 </div>
-</section>
+</div>
+</main>
+</div>
+
+<dialog id="indicator-help" class="indicator-dialog" aria-labelledby="help-title">
+<header class="dialog-heading"><div><p class="help-eyebrow">COMPRENDRE L’INDICATEUR</p><h2 id="help-title"></h2></div>
+<button type="button" class="icon-btn dialog-close" autofocus aria-label="Fermer l’aide">×</button></header>
+<div class="help-content"><section><p id="help-definition"></p></section>
+<section><h3>Base de calcul</h3><p class="help-formula" id="help-base"></p></section>
+<section><p class="help-example" id="help-invalidations" hidden></p></section></div></dialog>
 <dialog id="accounts" aria-labelledby="accounts-title">
 <h2 id="accounts-title">Gestion des accès</h2>
 <div id="account-body">
 </div>
 <button id="close-accounts">Fermer</button>
 </dialog>
-</main>
-</div>
 <script type="module" src="./dashboard.js">
 </script>
 </body>
 </html>
+

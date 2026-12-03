@@ -11,7 +11,7 @@ import { construire } from "./cohorte.mjs";
 import { dimensions } from "./dimensions.mjs";
 import { etablissements } from "./etablissements.mjs";
 import { membresEtablissements } from "./etablissements-series.mjs";
-import { evolution } from "./evolution.mjs";
+import { evolution, masquerIntervallesExclus } from "./evolution.mjs";
 import { indicateurs } from "./indicateurs.mjs";
 import {
   projectionIssuesVehicules,
@@ -62,6 +62,7 @@ function figer(collecte, references, snapshots) {
     for (const [key, s] of snapshots)
       if (s.expires <= Date.now()) snapshots.delete(key);
     const c = construire(source, period, filters);
+    const totals = c.available ? indicateurs(c) : null;
     snapshots.set(id, {
       c,
       period,
@@ -71,18 +72,26 @@ function figer(collecte, references, snapshots) {
       owner: res.locals.compte.id,
       page,
       expires,
-      totals: c.available ? indicateurs(c) : null,
+      totals,
       parVersion: new Map(),
     });
-    res.json({
-      snapshot_id: id,
-      page,
-      period,
-      filters,
-      as_of: source.asOf,
-      data_watermark: source.asOf,
-      expires_at: new Date(expires).toISOString(),
-    });
+    res.json(decrireSnapshot(id, snapshots.get(id)));
+  };
+}
+function decrireSnapshot(
+  id,
+  { c, totals, period, page, filters, source, expires },
+) {
+  return {
+    snapshot_id: id,
+    initiated: totals?.values.S01.metrics[0].cell.value ?? null,
+    coverage_note: c.note,
+    page,
+    period,
+    filters,
+    as_of: source.asOf,
+    data_watermark: source.asOf,
+    expires_at: new Date(expires).toISOString(),
   };
 }
 function interroger(snapshots) {
@@ -212,6 +221,17 @@ function reponseParVersion(s, q, cap, meta) {
   return { meta, data: null, version_payloads };
 }
 function projection(s, q, cap) {
+  const result = projeterBloc(s, q, cap);
+  if (!s.c.note) return result;
+  return {
+    data: masquerIntervallesExclus(result.data, s.c, q.grain),
+    quality: {
+      status: result.data ? "partial" : "unavailable",
+      warnings: [...result.quality.warnings, s.c.note],
+    },
+  };
+}
+function projeterBloc(s, q, cap) {
   if (!s.c.available)
     return {
       data: null,
