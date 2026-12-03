@@ -3,6 +3,8 @@
 // « ; » (`CONTRAT_ELEMENTS_MEDICAUX.json`). Rien n'y vient de
 // l'autonomie, des critères de Q1.2, du mode, de l'accompagnement ni de son
 // équipement : les cases du mode le disent (DOC-COMMENTAIRES-MEDICAUX-20261104).
+// Ni de l'AT/MP, ni du transport à l'étranger : l'un a sa case et sa date,
+// l'autre sa consigne (DOC-CELLULE-MEDICALE-20261116 § 6).
 //
 // Un segment reprend le libellé d'une réponse, ou le texte du contrat. Il perd
 // la définition de ses sigles et son point final, et sa majuscule s'il ne
@@ -62,10 +64,8 @@ const ENTREES = given.all({
     .answer()
     .compute(lueTelleQuelle),
   aldLiee: given.fait("fait_ald_liee").isOui(),
-  atmp: given.cible("cible_situation_at_mp").isOui(),
   camsp: given.cible("cible_dap_motif_camsp_cmpp").isOui(),
   mineur: given.cible("cible_mineur_ald_non_exonerante_reconnue").isOui(),
-  etranger: given.cible("cible_issue_id").is("ISSUE_DAP_ETRANGER_A_EXAMINER"),
   maternite: given.cible("cible_dap_motif_engagement_maternite").isOui(),
   htnm: given.fait("fait_htnm_hors_maternite").isOui(),
   departHtnm: Q3_2.htnm,
@@ -94,7 +94,6 @@ function texteMedical(entrees: Entrees): string | AucunSegment {
 // Les textes du contrat, tels qu'il les donne.
 const CONTRAT = {
   ald: "Soins en lien avec une ALD (Affection Longue Durée) reconnue",
-  atmp: "Transport en lien avec un accident du travail ou une maladie professionnelle",
   camsp:
     "Soins dans le cadre d’un parcours CAMSP (Centre d’Action Médico-Sociale Précoce) ou CMPP (Centre Médico-Psycho-Pédagogique)",
   engagement: "Engagement maternité : ",
@@ -112,9 +111,7 @@ const CONTRAT = {
     depuis: "Depuis un HTNM",
     lie: "Trajet lié à un HTNM",
   },
-  distance:
-    "Justification médicale du lieu de soins éloigné : [précision du prescripteur]",
-  etranger: "Demande d’examen de la prise en charge du transport à l’étranger",
+  distance: "Lieu de soins éloigné : [précision du prescripteur]",
   mineur:
     "Mineur nécessitant des soins prolongés en raison d’un handicap, d’une incapacité ou d’un accident",
 } as const;
@@ -143,10 +140,8 @@ function complements(entrees: Entrees): readonly string[] {
   return [
     ...etablis([
       [entrees.aldLiee, CONTRAT.ald],
-      [entrees.atmp, CONTRAT.atmp],
       [entrees.camsp, CONTRAT.camsp],
       [entrees.mineur, CONTRAT.mineur],
-      [entrees.etranger, CONTRAT.etranger],
       [entrees.justification !== undefined, CONTRAT.distance],
     ]),
     ...engagementMaternite(entrees),
