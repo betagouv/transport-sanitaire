@@ -22,7 +22,7 @@
 .login-partners img { width:105px; height:45px; object-fit:contain }
 .profile-links button { display:flex; align-items:center; gap:8px; width:100%; border:0; background:transparent; color:inherit; text-align:left; font-size:12px; padding:8px }
 .profile-links button svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.6 }
-#accounts,#indicator-help { color:var(--ink); background:var(--surface); padding:24px; border:1px solid var(--line); border-radius:12px; max-width:min(670px,calc(100vw - 32px)); max-height:88dvh; overflow:auto }
+#accounts { color:var(--ink); background:var(--surface); padding:24px; border:1px solid var(--line); border-radius:12px; max-width:min(670px,calc(100vw - 32px)); max-height:88dvh; overflow:auto }
 #indicator-help .dialog-close { float:right }
 #accounts form { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 }
 #account-body section { border-top:1px solid var(--line); padding:12px 0 }
@@ -38,3 +38,6 @@
 .review-tooltip[hidden] { display:none }
 
 .review-body .filters :is(#dimensions,#period-picker) > .review-multi { flex:0 1 auto; min-width:0; max-width:100%; padding:0; border:0 }
+.details-calcul { color:var(--muted); font-size:11px; line-height:1.55; margin:9px 0 0 }
+.details-calcul summary { cursor:pointer }
+.details-calcul small { display:block }

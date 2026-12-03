@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { construire } from "../server/journal/cohorte.mjs";
-import { evolution } from "../server/journal/evolution.mjs";
+import {
+  evolution,
+  masquerIntervallesExclus,
+} from "../server/journal/evolution.mjs";
 import { indicateurs } from "../server/journal/indicateurs.mjs";
 
 const asOf = "2026-11-18T12:00:00Z";
@@ -150,8 +153,8 @@ test("distingue sur la courbe un jour exclu, un zéro couvert et les simulations
   const plage = { from: "2026-11-16", to: period.to };
   const cohorte = construire({ events: source, asOf }, plage, {});
   const cap = { metric_ids: ["S01"], grains: ["day"], measures: ["count"] };
-  const points = evolution(cohorte, { metric_ids: ["S01"] }, cap).series[0]
-    .points;
+  const data = evolution(cohorte, { metric_ids: ["S01"] }, cap);
+  const points = masquerIntervallesExclus(data, cohorte).series[0].points;
   assert.deepEqual(
     points.map((p) => [p.cell.status, p.cell.value]),
     [

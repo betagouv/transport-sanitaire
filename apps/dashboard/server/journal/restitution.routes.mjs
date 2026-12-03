@@ -11,7 +11,7 @@ import { construire } from "./cohorte.mjs";
 import { dimensions } from "./dimensions.mjs";
 import { etablissements } from "./etablissements.mjs";
 import { membresEtablissements } from "./etablissements-series.mjs";
-import { evolution } from "./evolution.mjs";
+import { evolution, masquerIntervallesExclus } from "./evolution.mjs";
 import { indicateurs } from "./indicateurs.mjs";
 import {
   projectionIssuesVehicules,
@@ -224,7 +224,7 @@ function projection(s, q, cap) {
   const result = projeterBloc(s, q, cap);
   if (!s.c.note) return result;
   return {
-    ...result,
+    data: masquerIntervallesExclus(result.data, s.c, q.grain),
     quality: {
       status: result.data ? "partial" : "unavailable",
       warnings: [...result.quality.warnings, s.c.note],

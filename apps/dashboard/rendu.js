@@ -4,7 +4,7 @@ export function table(head,rows,onSort){
  const wrapper=el('div',undefined,'review-table'),t=el('table'),h=el('thead'),tr=el('tr'),body=el('tbody');
  for(const [label,key] of head){const cell=el('th');if(key&&onSort){const b=el('button',label);b.onclick=()=>onSort(key);cell.append(b)}else cell.textContent=label;tr.append(cell)}
  h.append(tr);t.append(h,body);
- for(const row of rows){const line=el('tr');for(const text of row)line.append(el('td',text));body.append(line)}
+ for(const row of rows){const line=el('tr');for(const text of row){const cell=el('td');cell.append(text instanceof Node?text:document.createTextNode(text));line.append(cell)};body.append(line)}
  wrapper.append(t);return wrapper
 }
 const svg=(tag,attributes)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attributes))n.setAttribute(k,v);return n};
@@ -190,11 +190,12 @@ function barreDistribution(items) {
 }
 function comparaisonTransports(host,data) {
  const eligibilite=data.eligibility_items;
- host.append(el('h3','Éligibilité'),barreDistribution(eligibilite),el('h3','Prescription'),barreDistribution(data.items));
+ const titre = text => {const title=el('div',undefined,'help-title review-mode-subtitle');title.append(el('h3',text));return title};
+ host.append(titre('Éligibilité'),barreDistribution(eligibilite),titre('Prescription'),barreDistribution(data.items));
  const prescription=new Map(data.items.map(item=>[item.label,item]));
- const valeur=item=>item?format(item.count)+' · '+formatEtat(item.share):'Indisponible';
- host.append(table([['Type de véhicule'],['Simulations Éligibilité'],['Simulations Prescription']],
-   eligibilite.map(item=>[item.label,valeur(item),valeur(prescription.get(item.label))])));
+ const valeur=item=>{const span=el('span',undefined,'review-distribution-value');span.append(el('strong',format(item?.count)));if(item?.share.status==='available')span.append(el('small',format(item.share)));return span};
+ const rows=eligibilite.map((item,i)=>{const swatch=el('i',undefined,'review-distribution-swatch');swatch.style.background=colors[i%colors.length];return [swatch,item.label,valeur(item),valeur(prescription.get(item.label))]});
+ const legend=table([[''],['Type de véhicule'],['Simulations Éligibilité'],['Simulations Prescription']],rows);legend.classList.add('review-mode-legend');host.append(legend);
 }
 function summary(host,metrics=[]){for(const m of metrics)host.append(el('small',m.label+' · '+format(m.cell)+' '))}
 export function draw(host,data,options={}) {
@@ -213,10 +214,7 @@ export function draw(host,data,options={}) {
  }else if(options.id==='V07'&&data.eligibility_items){
   comparaisonTransports(host,data);
  }else if(data.kind==='stack'||data.kind==='donut'){
-  const bar=el('div',undefined,'review-distribution-bar');let sum=0;const pieces=[];
-  data.items.forEach((v,i)=>{if(v.share.status!=='available')return;const color=colors[i%colors.length],p=el('button',undefined,'review-distribution-segment');p.append(el('span',format(v.share)));p.style.width=v.share.value+'%';p.style.background=color;p.title=v.label+' · '+format(v.count);bar.append(p);pieces.push(color+' '+sum+'% '+(sum+v.share.value)+'%');sum+=v.share.value});
-  if(data.kind==='donut'&&pieces.length){const d=el('div');d.className='review-donut';d.style.background='conic-gradient('+pieces.join(',')+')';const inner=el('div');inner.append(el('strong',new Intl.NumberFormat('fr-FR').format(data.items.reduce((a,item)=>a+(item.count.value??0),0))));d.append(inner);host.append(d)}else host.append(bar);
-  host.append(table([['Catégorie'],['Nombre'],['Part']],data.items.map(v=>[v.label,format(v.count),format(v.share)])));
+  repartition(host,data,options.id);
  }else if(data.kind==='funnel'){
   host.append(entonnoir(data.stages));
  }else if(data.kind==='retention'){
@@ -236,7 +234,35 @@ export function draw(host,data,options={}) {
    table([['Intervalle'],['Établissements revenus'],['Observables'],['Rétention'],['Actions répétées']],data.points.map(p=>[prefix+'+'+p.offset,format(p.returned_establishments),format(p.observable_establishments),format(p.retention),format(p.repeat_actions)])));
   host.append(detail);
  }
- if(data.summary)summary(host,data.summary)
+ if(data.summary?.length && data.kind!=='donut'){
+  const detail=el('details',undefined,'details-calcul');
+  detail.append(el('summary',data.kind==='series'?'Totaux de la période':'Détail du calcul'));
+  summary(detail,data.summary);host.append(detail);
+ }
+}
+
+function repartition(host,data,id) {
+ const donut=data.kind==='donut', compact=id==='K10';
+ const list=el('ul',undefined,'review-breakdown'+(donut||compact?'':' review-distribution-legend'));
+ const segments=[], thinBar=el('div',undefined,'review-stack');
+ let sum=0,total=0;
+ for(const [index,item] of data.items.entries()) {
+  const color=colors[index%colors.length],part=item.share.value??0;
+  if(item.count.status==='available')total+=item.count.value;
+  const row=el('li'),label=el('span',undefined,'review-distribution-category'),swatch=el('i',undefined,'review-distribution-swatch');
+  swatch.style.background=color;label.append(swatch,document.createTextNode(item.label));
+  const value=el('span',undefined,'review-distribution-value');
+  if(donut||compact)value.append(el('strong',format(item.count)+' · '+formatEtat(item.share)));
+  else {value.append(el('strong',format(item.count)));if(item.share.status==='available')value.append(el('small',format(item.share)))}
+  row.append(label,value);list.append(row);
+  if(part>0) {segments.push(color+' '+sum+'% '+(sum+part)+'%');sum+=part;const segment=el('span');segment.style.background=color;segment.style.width=part+'%';thinBar.append(segment)}
+ }
+ if(donut) {
+  const circle=el('div',undefined,'review-donut'), center=el('div');
+  center.append(el('strong',String(total)),el('small',id==='K08'?'simulations':'établissements'));
+  circle.style.background=segments.length?'conic-gradient('+segments.join(',')+')':'var(--surface-raised)';circle.append(center);host.append(circle);
+ } else host.append(compact?thinBar:barreDistribution(data.items));
+ host.append(list);
 }
 
 function carteIndicateur(host, metrics, id) {
@@ -293,6 +319,6 @@ function entonnoir(stages) {
   badge.append(el('b',formatEtat(stage.from_baseline)),document.createTextNode(formatEtat(stage.reached)));
   track.append(badge);column.append(track,el('div',stage.label,'funnel-label'));columns.append(column);
  }
- const legend=el('div',undefined,'funnel-legend');legend.append(el('span','● Étape atteinte'),el('span','▨ Passage non observé'));scroll.append(legend);
- return scroll;
+ const legend=el('div',undefined,'funnel-legend');legend.append(el('span','● Étape atteinte'),el('span','▨ Passage non observé'));const result=document.createDocumentFragment();result.append(scroll,legend);
+ return result;
 }
