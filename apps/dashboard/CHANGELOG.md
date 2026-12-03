@@ -4,6 +4,19 @@ Ce qui change d'une version à l'autre. Le titre renvoie à la release GitHub ;
 chaque ligne renvoie à son commit et commence par un verbe, comme le sujet du
 commit lui-même.
 
+## [0.2.2](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.2.2), 3 décembre 2026
+
+Les cartes et les courbes s’appuient sur les parcours exploitables du journal. Les six onglets reprennent les composants visuels du dashboard de référence.
+
+### TL;DR
+
+- Affiche les chiffres et les courbes sur les parcours exploitables et indique le nombre de parcours incomplets écartés sur la sélection.
+- Reprend les styles, les filtres, la navigation et la disposition des indicateurs de la référence sur ordinateur et mobile.
+
+### 🐛 Corrections
+
+- [2aa9ded](https://github.com/betagouv/transport-sanitaire/commit/2aa9ded) : calcule les mesures sur les parcours exploitables et restitue les cartes, courbes et répartitions avec les composants de référence.
+
 ## [0.2.1](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.2.1), 3 décembre 2026
 
 Cette version corrige la présentation des indicateurs et des graphiques du dashboard depuis la 0.2.0.
