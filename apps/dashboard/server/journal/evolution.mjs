@@ -7,7 +7,7 @@ const mesures = {
   P10: ["P01"],
   ID08: ["ID09"],
 };
-export function evolution(cohorte, requete, cap) {
+export function evolution(cohorte, requete, cap, totaux) {
   const ids = requete.metric_ids?.length
     ? requete.metric_ids
     : mesures[cap.block_id];
@@ -30,7 +30,13 @@ export function evolution(cohorte, requete, cap) {
       s.points.push({
         period_start: period.from,
         cell: cell ?? cellule(null, unite),
+        interval_metrics: metrics,
       });
+    }
+  }
+  if (totaux) {
+    for (const serie of result) {
+      serie.period_metrics = totaux[serie.id]?.metrics;
     }
   }
   return { kind: "series", series: result };

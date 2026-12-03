@@ -34,6 +34,11 @@ export function indicateurs(c, period = c.period) {
     coverage: { cycle: true, sheet: true },
   });
   const values = base.data;
+  values.S01.metrics.push({
+    key: "services",
+    label: "Services ayant initié une simulation",
+    cell: cellule(nombreServices(p1)),
+  });
   resultats(values, p1);
   values.A13 = kpi(
     p0.filter(
@@ -53,6 +58,18 @@ export function cellule(n, unit = "count") {
     unit,
   };
 }
+function nombreServices(lignes) {
+  const services = new Set();
+  for (const row of lignes) {
+    const start = row.events.find(
+      (event) => event.type === "simulation_started",
+    );
+    if (start?.establishment_id && start.service_id) {
+      services.add(JSON.stringify([start.establishment_id, start.service_id]));
+    }
+  }
+  return services.size;
+}
 function resultats(values, p1) {
   const decisions = p1
     .map((r) => retenu(r, "result_displayed", r.currentR2))
@@ -66,12 +83,8 @@ function resultats(values, p1) {
       favorables.filter((r) => classe(r) === mode).length,
       favorables.length,
     );
-  values.V07 = repartition(
-    documents
-      .filter((r) => r.transport_composition !== "not_applicable")
-      .map(classe),
-    [...idsModes, "TPMR", "Composition indéterminée"],
-  );
+  values.V07 = distributionModes(documents);
+  values.V07.eligibility_items = distributionModes(favorables).items;
   values.ID05 = repartition(
     decisions.map((r) => r.issue),
     codesIssues,
@@ -79,6 +92,14 @@ function resultats(values, p1) {
   values.ID06 = repartition(
     documents.map((r) => r.support),
     ["S3138g", "S3139h", "S3141"],
+  );
+}
+function distributionModes(evenements) {
+  return repartition(
+    evenements
+      .filter((e) => e.transport_composition !== "not_applicable")
+      .map(classe),
+    [...idsModes, "TPMR", "Composition indéterminée"],
   );
 }
 function kpi(n, d) {

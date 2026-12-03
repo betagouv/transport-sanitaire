@@ -177,7 +177,8 @@ function reponse(s, q, cap) {
   ) {
     return reponseParVersion(s, q, cap, meta);
   }
-  if (q.block_id === "S04" && data) meta.abandonDetails = s.totals.abandon;
+  if (["S03", "S04"].includes(q.block_id) && data)
+    meta.abandonDetails = s.totals.abandon;
   return { meta, data };
 }
 function reponseParVersion(s, q, cap, meta) {
@@ -235,7 +236,7 @@ function projection(s, q, cap) {
   }
   const data =
     cap.kind === "series"
-      ? evolution(s.c, q, cap)
+      ? evolution(s.c, q, cap, s.totals.values)
       : s.totals.values[q.block_id];
   return {
     data: data ?? null,

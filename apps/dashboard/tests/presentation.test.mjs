@@ -1,0 +1,35 @@
+// Exerce les trois cartes visibles et les bornes calendaires du dashboard.
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { test } from "node:test";
+import { localToday, rangeForPreset } from "../periode.js";
+import { blocsDePage, cartesSimulations } from "../presentation.js";
+
+test("présente trois cartes dans l’ordre de la maquette puis la courbe", async () => {
+  const contenu = await readFile(
+    new URL("../mesures.json", import.meta.url),
+    "utf8",
+  );
+  const mesures = JSON.parse(contenu);
+  const ids = blocsDePage("simulations", mesures).map((bloc) => bloc.id);
+  assert.deepEqual(ids, ["S01", "S03", "S02", "S_TIME"]);
+  assert.deepEqual(
+    [...cartesSimulations.values()],
+    [
+      "Simulations initiées",
+      "Simulations Éligibilité abouties",
+      "Simulations Éligibilité + Document abouties",
+    ],
+  );
+  assert.equal(blocsDePage("issues_documents", mesures).length, 11);
+});
+
+test("applique les raccourcis en jours civils de Paris", () => {
+  const jour = localToday(new Date("2026-03-31T22:30:00Z"));
+  assert.equal(jour, "2026-04-01");
+  assert.deepEqual(rangeForPreset("last7", jour), {
+    start: "2026-03-26",
+    end: jour,
+  });
+  assert.deepEqual(rangeForPreset("quarter", jour), { start: jour, end: jour });
+});
