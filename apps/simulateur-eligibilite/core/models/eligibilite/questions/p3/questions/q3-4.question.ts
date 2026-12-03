@@ -27,11 +27,21 @@ const JUSTIFICATION_EXIGEE = given
   .cible("cible_dap_motif_longue_distance")
   .isOui();
 
-// L'autre motif de Q2.1 ne dit aucun soin. Une permission, l'Engagement
-// maternité et un HTNM sont déjà le motif du déplacement : rien à demander
-// (05, DOC-CELLULE-MEDICALE-20261116 § 4).
+// Aucun soin n'est dit : Q2.1 vaut l'autre motif, ou ne s'est pas posée (ALD,
+// mineur, ambulance) sans qu'une séance soit cochée en Q1.3. Une permission,
+// l'Engagement maternité et un HTNM sont déjà le motif du déplacement : rien
+// à demander (05, DOC-CELLULE-MEDICALE-20261116 § 4).
+const AUCUN_MOTIF = given
+  .question(Q2_1)
+  .answer()
+  .compute(({ value }) => value === undefined || value === "14_AUTRE");
+const AUCUNE_SEANCE = given
+  .question(Q1_3)
+  .answer()
+  .compute((cochees) => !SEANCES.some((seance) => cochees.checked(seance)));
 const SOIN_MANQUANT = pmtOuDap
-  .and(given.question(Q2_1).answer().is("14_AUTRE"))
+  .and(AUCUN_MOTIF)
+  .and(AUCUNE_SEANCE)
   .and(given.question(Q2_2_1_A).answer().is("1_OUI").not())
   .and(given.cible("cible_dap_motif_engagement_maternite").isOui().not())
   .and(given.fait("fait_htnm_hors_maternite").isOui().not());
