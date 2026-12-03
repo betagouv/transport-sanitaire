@@ -64,6 +64,21 @@ describe("la page du soin (Q3.4.distance, Q3.4.a)", () => {
     ]);
   });
 
+  it("un mineur en soins continus, sans séance, ne dit aucun soin non plus : Q2.1 ne s'est pas posée", () => {
+    const mineur: Reponses = {
+      ...seed("pmt-mineur-soins-continus"),
+      "Q1.3": ["6_PARTAGE_INCOMPATIBLE", "8_MINEUR_SOINS_CONTINUS"],
+    };
+
+    expect(ids("P3/soin", mineur)).toEqual(["Q3.4.nature", "Q3.4.a"]);
+  });
+
+  it("la séance d'un mineur en soins continus est déjà le soin", () => {
+    expect(ids("P3/soin", seed("pmt-mineur-soins-continus"))).toEqual([
+      "Q3.4.a",
+    ]);
+  });
+
   it("l'examen de maternité d'un autre motif est déjà le soin", () => {
     expect(ids("P3/soin", seed("dap-engagement-maternite"))).toEqual([
       "Q3.4.a",

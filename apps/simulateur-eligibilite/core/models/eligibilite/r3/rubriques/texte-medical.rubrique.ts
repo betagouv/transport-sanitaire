@@ -10,7 +10,7 @@
 // Un segment reprend le libellé d'une réponse, ou le texte du contrat. Il perd
 // la définition de ses sigles et son point final, et sa majuscule s'il ne
 // commence pas le texte. La mention du mineur reste littérale. Le point final
-// va à la fin du tout. Quand l'autre motif de Q2.1 ne dit aucun soin, la nature
+// va à la fin du tout. Quand ni Q2.1 ni Q1.3 ne disent le soin, la nature
 // saisie en Q3.4 ouvre le texte, telle quelle. Aucune autre précision libre ne
 // s'y ajoute : la cellule est un seul texte, que le prescripteur réécrit en R3
 // s'il veut la préciser, ou s'il ne tient pas.
@@ -133,11 +133,11 @@ function soin({ motif, seances }: Entrees): readonly string[] {
   );
 }
 
-// La nature du soin, saisie en Q3.4 quand Q2.1 n'en dit aucun : sans la forme
-// des segments.
-function natureSaisie({ motif, nature }: Entrees): readonly string[] {
-  const sansSoin = motif.value !== undefined && SANS_SOIN.includes(motif.value);
-  return sansSoin && nature !== undefined ? [nature] : [];
+// La nature du soin, saisie en Q3.4 quand rien ne le dit : sans la forme des
+// segments.
+function natureSaisie(entrees: Entrees): readonly string[] {
+  const { nature } = entrees;
+  return soin(entrees).length === 0 && nature !== undefined ? [nature] : [];
 }
 
 // Les segments du contrat, chacun sur la cible ou le fait qui porte sa
