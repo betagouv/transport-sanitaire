@@ -1,10 +1,10 @@
 name: CI
 
 on:
-  # `staging` aussi : une PR fusionnée en squash y laisse un commit neuf, que
-  # `main` n'accepte qu'avec ses checks verts (voir GIT-009).
+  # `main` aussi : une PR fusionnée en squash y laisse un commit neuf, et la
+  # mise en production d'un tag exige les checks verts de son commit.
   push:
-    branches: [main, staging]
+    branches: [main]
   pull_request:
 
 # Le dépôt est un **workspace pnpm** : une seule installation à la racine, un

@@ -1,4 +1,4 @@
-// Les branches du dépôt : en tirer une de `staging`.
+// Les branches du dépôt : en tirer une de `main`.
 
 import type { Invocation } from "../core/invocation.ts";
 import { printError } from "../core/output.ts";
@@ -14,9 +14,9 @@ export function branchCommand(invocation: Invocation): number {
     printError(refusal);
     return 1;
   }
-  const fetched = runProgram("git", ["fetch", "origin", "staging"], root);
+  const fetched = runProgram("git", ["fetch", "origin", "main"], root);
   if (fetched !== 0) return fetched;
-  const from = ["switch", "--create", name!, "--no-track", "origin/staging"];
+  const from = ["switch", "--create", name!, "--no-track", "origin/main"];
   return runProgram("git", from, root);
 }
 

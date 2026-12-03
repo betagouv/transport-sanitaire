@@ -10,9 +10,9 @@ versions. Il n'y a pas de tag global : chaque app porte sa version dans son
 `package.json` et suit son propre cycle.
 
 C'est la livraison qui appelle un journal, pas la présence d'un `package.json`.
-Seul le simulateur est livré aujourd'hui. `cli` et `dashboard` portent un
-numéro sans journal ni tag, et `datahub`, en `0.0.0`, tourne sans être
-livrée.
+Le simulateur et le dashboard sont livrés : ce sont les deux apps en
+production. `cli` porte un numéro sans journal ni tag, et `datahub`, en
+`0.0.0`, tourne sans être livrée.
 
 ## Ce qu'une livraison produit
 
@@ -20,7 +20,7 @@ livrée.
 |---|---|
 | le numéro | `apps/<app>/package.json` |
 | ce qu'elle apporte | `apps/<app>/CHANGELOG.md`, la plus récente en haut |
-| le commit | `chore(<scope>): livre la version X.Y.Z`, par une PR vers `staging` (GIT-009) |
+| le commit | `chore(<scope>): livre la version X.Y.Z`, par une PR vers `main` (GIT-009) |
 | le tag | annoté, `<app>@X.Y.Z`, sur ce commit |
 | la page publique | une release GitHub sur ce tag |
 
@@ -33,18 +33,27 @@ publiée fait un lien mort en production.
 
 ## Ce qui part en production
 
-`main` ne reçoit que des fusions de `staging` (GIT-009), et Scalingo déploie
-depuis `main`. Une livraison suit donc cet ordre :
+`main` part en préprod à chaque fusion : Scalingo y déploie les apps de
+recette, sans action manuelle. **La production ne suit aucune branche.** Elle se
+déploie par le tag d'une app, et ne déploie que cette app
+([ADR-0012](../adr/0012-la-production-se-deploie-par-le-tag-d-une-app.md)).
+Une livraison suit donc cet ordre :
 
-1. le commit de livraison rejoint `staging` par sa PR ;
-2. le tag et la release se posent sur ce commit ;
-3. `staging` est fusionné dans `main`.
+1. le commit de livraison rejoint `main` par sa PR ;
+2. le tag se pose sur ce commit ;
+3. la release se publie sur ce tag ;
+4. la publication lance le workflow `mise-en-production`, qui demande à Scalingo
+   de déployer le tag sur l'app de production.
 
-Le tag et la release existent avant que `main` bouge : le lien du pied de page
-marche dès le déploiement.
+Le tag et la release existent avant que la production bouge : le lien du pied
+de page marche dès le déploiement.
 
-`main` doit toujours être contenu dans `staging`. Sinon, le journal et le numéro
-de `staging` ignorent la dernière livraison.
+Avant de déployer, le workflow refuse un tag dont le `package.json` de l'app ne
+porte pas la version, et un commit sans CI verte. Lancé à la main avec un tag
+(`gh workflow run mise-en-production.yml -f tag=<app>@X.Y.Z`), il redéploie
+cette version : c'est le retour arrière.
+
+*Gardé par* `.github/workflows/mise-en-production.yml`.
 
 ## Le numéro
 
@@ -58,11 +67,11 @@ tranche pas seul.
 
 Le périmètre d'une version, ce sont les commits de `apps/<app>/` entre le tag
 précédent et le commit de livraison. **Chacun apparaît une fois et une seule
-dans le journal.** Un commit fusionné dans `staging` pendant que la PR de
+dans le journal.** Un commit fusionné dans `main` pendant que la PR de
 livraison est ouverte entre dans le périmètre : il faut l'ajouter au journal.
 
 Le journal renvoie à chaque commit par son sha. Les commits cités doivent donc
-déjà être sur `origin/staging`.
+déjà être sur `origin/main`.
 
 ## L'entrée du journal
 
