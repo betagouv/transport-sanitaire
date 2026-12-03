@@ -12,8 +12,8 @@ export function git(root: string, args: string[]): string {
 }
 
 /** La branche vers laquelle tout travail est fusionné, telle que le distant la connaît. */
-export function stagingRef(root: string): string {
-  const remote = "origin/staging";
+export function mainRef(root: string): string {
+  const remote = "origin/main";
   const args = ["rev-parse", "--verify", "--quiet", remote];
-  return captureProgram("git", args, root).code === 0 ? remote : "staging";
+  return captureProgram("git", args, root).code === 0 ? remote : "main";
 }

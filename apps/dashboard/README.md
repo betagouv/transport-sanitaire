@@ -19,9 +19,11 @@ restent côté serveur.
 
 ## Configuration de l’application
 
-Scalingo déploie le dépôt depuis `main`. Le `Procfile` et les scripts racine
-sélectionnent cette app avec `DEPLOY_APP=dashboard`. La recette précède la
-fusion de `staging` dans `main`.
+Scalingo déploie la préprod depuis `main`, à chaque fusion. La production se
+déploie par le tag `dashboard@X.Y.Z`, à la publication de sa release
+([`livraisons.md`](../../docs/knowledge/contributing/livraisons.md)) : la recette
+se fait en préprod, avant de poser le tag. Le `Procfile` et les scripts racine
+sélectionnent cette app avec `DEPLOY_APP=dashboard`.
 
 | Variable serveur | Usage |
 |---|---|

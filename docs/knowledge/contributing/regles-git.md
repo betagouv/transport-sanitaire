@@ -17,7 +17,7 @@ reformuler la règle.
 | GIT-006 | Terminer par l'état de vérification | aucune |
 | GIT-007 | Aucune métadonnée d'IA | hook `commit-msg` |
 | GIT-008 | Relire le diff et le message avant de commiter sur `datahub` | aucune |
-| GIT-009 | Toujours passer par une branche, fusionnée par PR vers `staging` | hook `pre-commit`, rulesets GitHub |
+| GIT-009 | Toujours passer par une branche, fusionnée par PR vers `main` | hook `pre-commit`, rulesets GitHub |
 
 GIT-003 et GIT-007 sont gardées par [`.githooks/commit-msg`](../../../.githooks/commit-msg),
 GIT-009 par [`.githooks/pre-commit`](../../../.githooks/pre-commit). Le `prepare`
@@ -194,15 +194,17 @@ raison même de la règle.
 
 ---
 
-### GIT-009 - Toujours passer par une branche, fusionnée par PR vers `staging`
+### GIT-009 - Toujours passer par une branche, fusionnée par PR vers `main`
 
-> Raison : un commit posé sur `main` part en production sans relecture. La PR
-> vers `staging` est le seul endroit où le diff se relit et où la CI tourne avant
-> la fusion.
+> Raison : un commit posé sur `main` part en préprod sans relecture, et le
+> prochain tag l'emmène en production. La PR vers `main` est le seul endroit où
+> le diff se relit et où la CI tourne avant la fusion.
 
-Tout travail part d'une branche tirée de `staging`, même un correctif d'une
-ligne. Il rejoint `staging` par une PR, puis `main` avec le reste de `staging`.
-On ne commite jamais directement sur `main` ni sur `staging`.
+Tout travail part d'une branche tirée de `main`, même un correctif d'une
+ligne. Il rejoint `main` par une PR. On ne commite jamais directement sur
+`main`. `main` est la seule branche longue : la production ne suit pas une
+branche, mais le tag d'une app
+([`livraisons.md`](livraisons.md#ce-qui-part-en-production)).
 
 La branche s'appelle `<type>/<slug>`, sans préfixe d'outil (`claude/`) ni suffixe
 aléatoire. On la renomme avant d'ouvrir la PR : renommer la tête d'une PR
@@ -211,7 +213,7 @@ ouverte la ferme.
 **Exemples**
 
 ```bash
-# ✅ OK : une branche tirée de staging, qui finira en PR vers staging
+# ✅ OK : une branche tirée de main, qui finira en PR vers main
 tsp branch fix/libelle-article-80
 tsp pr
 ```
@@ -222,15 +224,22 @@ git switch main
 git commit -m "fix(simulateur): corrige le libellé de l'article 80"
 ```
 
-*Gardé par* `.githooks/pre-commit`. Il refuse tout commit sur `main` ou
-`staging`, sauf celui qui conclut une fusion en conflit : c'est ainsi que
-`staging` rejoint `main`. `tsp pr` impose `staging` comme cible.
+**Le correctif urgent.** Quand `main` porte du travail qui n'est pas prêt pour
+la production, le correctif part du tag en production, et non de `main` :
 
-Le hook ne garde que le poste. Deux rulesets GitHub gardent le distant :
+```bash
+git switch --create fix/libelle-article-80 simulateur-eligibilite@1.3.1
+```
+
+Sa PR vise `main`, comme toute PR : la CI y tourne sur le commit de la branche.
+La version corrective se tague sur ce commit, avant la fusion, puis la PR est
+fusionnée pour que `main` porte le correctif, son numéro et son journal.
+
+*Gardé par* `.githooks/pre-commit`. Il refuse tout commit sur `main`.
+`tsp pr` impose `main` comme cible.
+
+Le hook ne garde que le poste. Un ruleset GitHub garde le distant :
 
 | Branche | Ce que le ruleset refuse |
 |---|---|
-| `staging` | un push sans PR, une PR dont un job de la CI n'est pas vert, le push forcé, la suppression |
-| `main` | un commit dont un job de la CI n'est pas vert, le push forcé, la suppression |
-
-`main` n'exige pas de PR : elle avance par le push de `staging`, à la livraison.
+| `main` | un push sans PR, une PR dont un job de la CI n'est pas vert, le push forcé, la suppression |

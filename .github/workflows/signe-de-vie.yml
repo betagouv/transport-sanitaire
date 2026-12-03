@@ -7,7 +7,7 @@ name: Signe de vie de la collecte
 # le dépôt.
 #
 # Un workflow planifié ne tourne que depuis la branche par défaut : il veille
-# donc à partir de la livraison qui l'amène dans `main`.
+# donc dès sa fusion dans `main`.
 on:
   schedule:
     # À la demie : le signe de vie de l'heure est écrit au démarrage puis à

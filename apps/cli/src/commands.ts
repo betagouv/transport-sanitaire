@@ -55,13 +55,13 @@ const COMMANDS: Entry[] = [
   {
     name: "branch",
     usage: "branch <type>/<sujet>",
-    summary: "tire une branche de staging",
+    summary: "tire une branche de main",
     run: branchCommand,
   },
   {
     name: "pr",
     usage: "pr",
-    summary: "pousse la branche et ouvre la PR vers staging",
+    summary: "pousse la branche et ouvre la PR vers main",
     run: prCommand,
   },
 ];

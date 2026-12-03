@@ -2,6 +2,9 @@
 
 > Statut : **décidé** · 2026-11-24 · Remplace les lanceurs d'actions et les commandes de lecture de `tsp`
 
+> **Mise à jour 2026-12-03, `main` remplace `staging`.** `branch` tire de `main`
+> et `pr` vise `main` : `staging` a disparu avec l'ADR-0012.
+
 **Contexte.** Les agents passaient 4 à 100 fois plus souvent par `pnpm`, `gh` et
 `git` que par `tsp`. Les lanceurs doublaient les scripts `pnpm`, les commandes
 de lecture doublaient la lecture d'un fichier, et le suivi des chantiers part

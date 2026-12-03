@@ -1,0 +1,139 @@
+name: Mise en production
+
+# La production d'une app se déploie par son tag `<app>@X.Y.Z`, jamais par une
+# branche : livrer une app ne touche pas les autres (ADR-0012). Scalingo ne
+# déploie de lui-même que la préprod, depuis `main`.
+#
+# La release publiée déclenche le déploiement : le tag et la release existent
+# donc avant que la production bouge, et le lien du pied de page marche dès le
+# premier affichage. Le lancement à la main redéploie un tag, ou revient à un
+# tag antérieur.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Le tag à déployer, par exemple simulateur-eligibilite@1.3.1"
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+# Deux livraisons de la même app se suivent, elles ne se doublent pas.
+concurrency:
+  group: mise-en-production-${{ inputs.tag || github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  deployer:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+      SCALINGO_REGION: ${{ vars.SCALINGO_REGION }}
+      SCALINGO_APP_SIMULATEUR_ELIGIBILITE: ${{ vars.SCALINGO_APP_SIMULATEUR_ELIGIBILITE }}
+      SCALINGO_APP_DASHBOARD: ${{ vars.SCALINGO_APP_DASHBOARD }}
+    steps:
+      - name: Le tag nomme une app et sa version
+        id: cible
+        run: |
+          if ! printf '%s' "$TAG" | grep -Eq '^[a-z][a-z-]*@[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Le tag « $TAG » n'a pas la forme <app>@X.Y.Z."
+            exit 1
+          fi
+          app=${TAG%@*}
+          case "$app" in
+            simulateur-eligibilite) scalingo=$SCALINGO_APP_SIMULATEUR_ELIGIBILITE ;;
+            dashboard) scalingo=$SCALINGO_APP_DASHBOARD ;;
+            *)
+              echo "::error::« $app » n'a pas d'app de production."
+              exit 1
+              ;;
+          esac
+          if [ -z "$scalingo" ] || [ -z "$SCALINGO_REGION" ]; then
+            echo "::error::Il manque la variable de dépôt SCALINGO_REGION ou celle de l'app Scalingo de « $app »."
+            exit 1
+          fi
+          {
+            echo "app=$app"
+            echo "version=${TAG#*@}"
+            echo "scalingo=$scalingo"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.TAG }}
+
+      - name: Le package.json porte la version du tag
+        env:
+          APP: ${{ steps.cible.outputs.app }}
+          VERSION: ${{ steps.cible.outputs.version }}
+        run: |
+          portee=$(jq -r .version "apps/$APP/package.json")
+          if [ "$portee" != "$VERSION" ]; then
+            echo "::error::apps/$APP/package.json porte $portee, le tag dit $VERSION."
+            exit 1
+          fi
+
+      # Pas de contrôle « le commit est dans `main` » : un correctif urgent se
+      # tague sur une branche tirée du tag précédent (GIT-009). Sa PR a passé
+      # la CI, c'est ce qu'on exige ici.
+      - name: La CI est verte sur le commit du tag
+        id: commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          vertes=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml \
+            --commit "$sha" --status success --json databaseId --jq length)
+          if [ "$vertes" -eq 0 ]; then
+            echo "::error::Aucune CI verte sur $sha."
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      # Scalingo construit depuis l'archive que GitHub sert pour le tag. Le
+      # `git_ref` est le sha du commit : c'est lui que le simulateur affiche
+      # dans son pied de page et écrit dans son journal.
+      - name: Scalingo déploie le tag
+        env:
+          SCALINGO_API_TOKEN: ${{ secrets.SCALINGO_API_TOKEN }}
+          APP: ${{ steps.cible.outputs.app }}
+          VERSION: ${{ steps.cible.outputs.version }}
+          SCALINGO_APP: ${{ steps.cible.outputs.scalingo }}
+          SHA: ${{ steps.commit.outputs.sha }}
+        run: |
+          jeton=$(curl --fail --silent --show-error --request POST \
+            --user ":$SCALINGO_API_TOKEN" \
+            https://auth.scalingo.com/v1/tokens/exchange | jq -r .token)
+          echo "::add-mask::$jeton"
+
+          api="https://api.$SCALINGO_REGION.scalingo.com/v1/apps/$SCALINGO_APP/deployments"
+          # Le `@` du tag s'écrit `%40` dans l'adresse de l'archive.
+          archive="https://github.com/$GITHUB_REPOSITORY/archive/refs/tags/$APP%40$VERSION.tar.gz"
+
+          id=$(jq --null-input --arg ref "$SHA" --arg url "$archive" \
+            '{deployment: {git_ref: $ref, source_url: $url}}' |
+            curl --fail --silent --show-error --request POST \
+              --header "Authorization: Bearer $jeton" \
+              --header "Content-Type: application/json" \
+              --data @- "$api" | jq -r .deployment.id)
+          echo "Déploiement $id de $TAG sur $SCALINGO_APP."
+
+          # Vingt minutes au plus, un état toutes les dix secondes.
+          for _ in $(seq 120); do
+            sleep 10
+            etat=$(curl --fail --silent --show-error \
+              --header "Authorization: Bearer $jeton" "$api/$id" | jq -r .deployment.status)
+            echo "État : $etat"
+            case "$etat" in
+              success) exit 0 ;;
+              aborted | *-error) break ;;
+            esac
+          done
+
+          curl --silent --header "Authorization: Bearer $jeton" "$api/$id/output" |
+            jq -r '.deployment.output // .'
+          echo "::error::Le déploiement de $TAG finit en « $etat »."
+          exit 1
