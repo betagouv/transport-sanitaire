@@ -30,6 +30,7 @@ export function evolution(cohorte, requete, cap, totaux) {
       s.points.push({
         period_start: period.from,
         cell: cell ?? cellule(null, unite),
+        interval_metrics: metrics,
       });
     }
   }

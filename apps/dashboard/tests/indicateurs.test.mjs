@@ -97,6 +97,7 @@ test("restitue les sept simulations sur la courbe journalière et la semaine par
       {
         period_start: period.from,
         cell: { status: "available", value: 7, unit: "count" },
+        interval_metrics: indicateurs(c).values.S01.metrics,
       },
     ]);
   }

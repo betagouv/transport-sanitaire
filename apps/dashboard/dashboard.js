@@ -17,7 +17,7 @@ function select(label,options,value,fn){
 }
 function picker(label,options,selected,change){
  const group=el('details',undefined,'pick'),summary=el('summary'),list=el('div',undefined,'choices');group.append(summary,list);
- const caption=()=>summary.textContent=label+' · '+(selected.length?selected.length:'Tous');caption();
+ const caption=()=>summary.textContent=label+' · '+(selected.length?selected.length:label==='Indicateur'?'Aucun':'Tous');caption();
  for(const r of options){const line=el('label'),check=el('input');check.type='checkbox';check.checked=selected.includes(r.id);check.onchange=()=>{selected=check.checked?[...selected,r.id]:selected.filter(k=>k!==r.id);caption();change(selected)};line.append(check,document.createTextNode(r.label));list.append(line)}return group
 }
 function renderFilters(){
@@ -33,7 +33,7 @@ function localControls(cap,q,change){
  const area=el('div',undefined,'local');
  if(cap.kind==='series'&&cap.metric_ids.length){
   const opts=cap.metric_ids.map(id=>({id,label:labelFor(id)}));const init=cap.block_id==='S_TIME'?['S01','S03','S02'].filter(k=>cap.metric_ids.includes(k)):[cap.metric_ids[0]];
-  q.metric_ids=init;area.append(picker('Indicateur',opts,init,a=>{q.metric_ids=a.length?a:cap.metric_ids;change()}))
+  q.metric_ids=init;area.append(picker('Indicateur',opts,init,a=>{q.metric_ids=a;change()}))
  }
  const grains={day:'Jour',week:'Semaine',month:'Mois',quarter:'Trimestre'},units={count:'Nombre',percent:'Pourcentage',seconds:'Secondes',per_establishment:'Par établissement',pt:'Points'};
  for(const [field,values,names,label] of [['grain',cap.grains,grains,'Granularité'],['measure',cap.measures,units,'Mesure']]){
@@ -71,6 +71,7 @@ async function reload(){
     if(my!==revision)return;
     const gen=++generation;blockCtl?.abort();blockCtl=new AbortController();
     const current=()=>my===revision&&gen===generation;
+    if(q.metric_ids?.length===0){host.removeAttribute('aria-busy');host.replaceChildren(el('p','Sélectionnez au moins un indicateur.'));return}
     const loop=()=>run();const delay=setTimeout(()=>{if(current())host.textContent='Calcul en cours…'},500),slow=setTimeout(()=>{if(current())host.textContent='Le calcul prend plus de temps que prévu…'},10000);
     host.setAttribute('aria-busy','true');
     try{

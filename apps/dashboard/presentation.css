@@ -95,3 +95,7 @@ body:has(#entry:not([hidden])) main{padding:0}
  #blocks :is([data-indicateur="A01"],[data-indicateur="A02"],[data-indicateur="A03"],[data-indicateur="A04"],[data-indicateur="A13"],[data-indicateur="A05"],[data-indicateur="A06"],[data-indicateur="A07"],[data-indicateur="K04"],[data-indicateur="K05"],[data-indicateur="K06"],[data-indicateur="K07"],[data-indicateur="ID01"],[data-indicateur="ID02"],[data-indicateur="ID03"],[data-indicateur="ID04"]):not(.wide){grid-column:span 3}
  #blocks :is([data-indicateur="ID05"],[data-indicateur="ID06"],[data-indicateur="K08"],[data-indicateur="K09"],[data-indicateur="K10"],[data-indicateur="K11"],[data-indicateur="A14"],[data-indicateur="A15"]).wide{grid-column:span 6}
 }
+.chart-tooltip{position:fixed;z-index:90;pointer-events:none;display:grid;gap:5px;max-width:min(310px,90vw);padding:10px 12px;border:1px solid var(--border);border-left:3px solid #2652f2;border-radius:7px;box-shadow:0 3px 10px #27274722;background:var(--surface);color:var(--ink);font-size:12px}
+.chart-tooltip[hidden]{display:none}
+.chart-tooltip span:nth-child(3){font-size:14px;font-weight:700}
+.plot circle:focus-visible{outline:2px solid currentColor;outline-offset:3px}

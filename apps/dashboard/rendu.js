@@ -8,6 +8,37 @@ export function table(head,rows,onSort){
  wrapper.append(t);return wrapper
 }
 const svg=(tag,attributes)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attributes))n.setAttribute(k,v);return n};
+function infobulle(graphique) {
+ const panneau = el('div', undefined, 'chart-tooltip');
+ panneau.hidden = true;
+ panneau.id = 'chart-tip-' + crypto.randomUUID();
+ panneau.setAttribute('role', 'tooltip');
+ graphique.append(panneau);
+ let actif;
+ function fermer() {
+  actif?.removeAttribute('aria-describedby');
+  actif = undefined;
+  panneau.hidden = true;
+ }
+ return (point, lignes) => {
+  point.setAttribute('aria-label', lignes.join(' · '));
+  function ouvrir() {
+   fermer();
+   actif = point;
+   panneau.replaceChildren(...lignes.map((ligne, i) => el(i === 0 ? 'strong' : 'span', ligne)));
+   panneau.hidden = false;
+   point.setAttribute('aria-describedby', panneau.id);
+   const rect = point.getBoundingClientRect();
+   panneau.style.left = Math.max(8, Math.min(innerWidth - panneau.offsetWidth - 8, rect.right + 8)) + 'px';
+   panneau.style.top = Math.max(8, Math.min(innerHeight - panneau.offsetHeight - 8, rect.top)) + 'px';
+  }
+  point.addEventListener('pointerenter', ouvrir);
+  point.addEventListener('pointerleave', () => { if (actif === point && document.activeElement !== point) fermer(); });
+  point.addEventListener('focus', ouvrir);
+  point.addEventListener('blur', () => { if (actif === point) fermer(); });
+  point.addEventListener('keydown', e => { if (e.key === 'Escape') fermer(); });
+ };
+}
 function formatEtat(cell) {
  if (cell?.status === 'not_calculable' && (cell.denominator === 0 || cell.reason_code === 'zero_denominator')) {
   return 'Non calculable (base nulle)';
@@ -68,6 +99,7 @@ function detailsEtablissements(options) {
 }
 function trend(series, options) {
  const box=el('div'), dates=[...new Set(series.flatMap(s=>s.points.map(p=>p.period_start)))].sort(options.comparePeriods);
+ const expliquer = infobulle(box);
  const values = series.flatMap(s=>s.points.filter(p=>p.cell.status==='available').map(p=>p.cell.value));
  const unit=series.flatMap(s=>s.points).find(p=>p.cell.status==='available')?.cell.unit;
  const peak=values.reduce((max,n)=>Math.max(max,n),0);
@@ -112,21 +144,24 @@ function trend(series, options) {
    const point=[x(index),y(p.cell.value)];
    if(last)plot.append(svg('line',{x1:last[0],y1:last[1],x2:point[0],y2:point[1],stroke:color,'stroke-width':2}));
    const circle=svg('circle',{cx:point[0],cy:point[1],r:hasMembers?6:3.5,fill:color,tabindex:0});
-   const tip=svg('title',{});
-   tip.textContent=name+' · '+dateLabel(date)+' · '+format(p.cell);
-   circle.setAttribute('aria-label',tip.textContent);
+   const lignes = [name, dateLabel(date), format(p.cell)];
+   for (const m of p.interval_metrics ?? []) {
+    if (m.cell.unit !== p.cell.unit || m.key === 'services' || m.key === 'denominator') {
+     lignes.push(m.label + ' · ' + formatEtat(m.cell));
+    }
+   }
+   if (p.details) lignes.push(...p.details);
    if (hasMembers) {
     const labels=p.establishment_ids.slice(0,5).map(options.memberLabel);
-    tip.textContent+=' · '+labels.join(', ')+(p.establishment_count>labels.length?'…':'');
+    lignes.push(labels.join(', ')+(p.establishment_count>labels.length?'…':''), 'Afficher les établissements');
     circle.setAttribute('role','button');
-    circle.setAttribute('aria-label',tip.textContent+' · Afficher les établissements');
     circle.style.cursor='pointer';
     circle.onclick=()=>members.open(circle,s,p);
     circle.onkeydown=e=>{
      if(e.key==='Enter'||e.key===' '){e.preventDefault();members.open(circle,s,p)}
     };
    }
-   circle.append(tip);plot.append(circle);last=point;
+   expliquer(circle, lignes);plot.append(circle);last=point;
   }
  }
  for(const [i,date] of dates.entries()){
@@ -198,6 +233,8 @@ export function draw(host,data,options={}) {
   const unit=volume?'Nombre de retours':'Rétention';
   const points=data.points.map(point=>({
    period_start:point.offset,
+   details:[format(point.returned_establishments)+' / '+format(point.observable_establishments)+' établissements observables',
+    format(point.repeat_actions)+' occurrences après la première'],
    cell:point.complete_interval?(volume?point.repeat_actions:point.retention):{status:'not_calculable'}
   }));
   const prefix={day:'J',week:'S',month:'M',quarter:'T'}[options.grain]??'J';
