@@ -56,6 +56,48 @@ describe("la page du soin (Q3.4.distance, Q3.4.a)", () => {
     ]);
   });
 
+  it("un autre motif ne dit aucun soin : la DAP demande d'abord sa nature", () => {
+    expect(ids("P3/soin", seed("finalite-longue-distance-oui"))).toEqual([
+      "Q3.4.nature",
+      "Q3.4.distance",
+      "Q3.4.a",
+    ]);
+  });
+
+  it("l'examen de maternité d'un autre motif est déjà le soin", () => {
+    expect(ids("P3/soin", seed("dap-engagement-maternite"))).toEqual([
+      "Q3.4.a",
+    ]);
+  });
+
+  it("la nature du soin reprend le catalogue, se rappelle le motif, et vide, elle bloque", () => {
+    const dap = seed("finalite-longue-distance-oui");
+    const soin = pages.filter(({ id }) => id === "P3/soin");
+    const reponses = (nature: string): Reponses => ({
+      ...dap,
+      "Q3.4.nature": nature,
+      "Q3.4.distance": "Centre expert",
+      "Q3.4.a": "2_NON",
+    });
+    const [nature, justification] = posees("P3/soin", dap);
+
+    expect(nature?.label).toBe(
+      "Nature du soin, de l’examen ou motif médical du déplacement",
+    );
+    expect(nature?.reminder).toEqual([
+      { label: "Motif", value: "Autre motif de déplacement." },
+    ]);
+    expect(justification?.reminder).toBeUndefined();
+    expect(
+      new Questionnaire(soin).readWith(reponses(""), cibles(dap)).isComplete(),
+    ).toBe(false);
+    expect(
+      new Questionnaire(soin)
+        .readWith(reponses("Bilan de cardiologie"), cibles(dap))
+        .isComplete(),
+    ).toBe(true);
+  });
+
   it("le S3141 n'a pas de rubrique médicale : rien ne s'y pose", () => {
     expect(ids("P3/soin", seed("issue-s3141"))).toEqual([]);
   });

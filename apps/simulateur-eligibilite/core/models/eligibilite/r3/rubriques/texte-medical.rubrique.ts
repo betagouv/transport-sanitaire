@@ -3,15 +3,17 @@
 // « ; » (`CONTRAT_ELEMENTS_MEDICAUX.json`). Rien n'y vient de
 // l'autonomie, des critères de Q1.2, du mode, de l'accompagnement ni de son
 // équipement : les cases du mode le disent (DOC-COMMENTAIRES-MEDICAUX-20261104).
-// Ni de l'AT/MP, ni du transport à l'étranger : l'un a sa case et sa date,
-// l'autre sa consigne (DOC-CELLULE-MEDICALE-20261116 § 6).
+// Ni de l'AT/MP, ni de l'ALD, ni du transport à l'étranger : les deux
+// premières ont leurs cases, le dernier sa consigne
+// (DOC-CELLULE-MEDICALE-20261116 § 6).
 //
 // Un segment reprend le libellé d'une réponse, ou le texte du contrat. Il perd
 // la définition de ses sigles et son point final, et sa majuscule s'il ne
 // commence pas le texte. La mention du mineur reste littérale. Le point final
-// va à la fin du tout. Aucune précision libre ne s'y ajoute : la cellule est
-// un seul texte, que le prescripteur réécrit en R3 s'il veut la préciser, ou
-// s'il ne tient pas.
+// va à la fin du tout. Quand l'autre motif de Q2.1 ne dit aucun soin, la nature
+// saisie en Q3.4 ouvre le texte, telle quelle. Aucune autre précision libre ne
+// s'y ajoute : la cellule est un seul texte, que le prescripteur réécrit en R3
+// s'il veut la préciser, ou s'il ne tient pas.
 
 import type {
   AddressData,
@@ -59,11 +61,11 @@ const ENTREES = given.all({
     .question("Q2.14.motif")
     .answer()
     .checked("2_HEBERGEMENT_ENGAGEMENT"),
+  nature: given.question("Q3.4.nature").answer().compute(lueTelleQuelle),
   justification: given
     .question("Q3.4.distance")
     .answer()
     .compute(lueTelleQuelle),
-  aldLiee: given.fait("fait_ald_liee").isOui(),
   camsp: given.cible("cible_dap_motif_camsp_cmpp").isOui(),
   mineur: given.cible("cible_mineur_ald_non_exonerante_reconnue").isOui(),
   maternite: given.cible("cible_dap_motif_engagement_maternite").isOui(),
@@ -82,10 +84,10 @@ export const TEXTE_MEDICAL: Rubrique<TexteMedical> = {
 type Entrees = typeof ENTREES extends Reading<infer Lues> ? Lues : never;
 
 function texteMedical(entrees: Entrees): string | AucunSegment {
-  const segments = [...soin(entrees), ...complements(entrees)]
+  const composes = [...soin(entrees), ...complements(entrees)]
     .map(forme)
     .map((segment) => segment.replace(VARIABLE, entrees.justification ?? ""));
-  const texte = segments
+  const texte = [...natureSaisie(entrees), ...composes]
     .map((segment, rang) => (rang === 0 ? segment : enMinuscule(segment)))
     .join(" ; ");
   return texte === "" ? undefined : `${texte}.`;
@@ -93,7 +95,6 @@ function texteMedical(entrees: Entrees): string | AucunSegment {
 
 // Les textes du contrat, tels qu'il les donne.
 const CONTRAT = {
-  ald: "Soins en lien avec une ALD (Affection Longue Durée) reconnue",
   camsp:
     "Soins dans le cadre d’un parcours CAMSP (Centre d’Action Médico-Sociale Précoce) ou CMPP (Centre Médico-Psycho-Pédagogique)",
   engagement: "Engagement maternité : ",
@@ -132,6 +133,13 @@ function soin({ motif, seances }: Entrees): readonly string[] {
   );
 }
 
+// La nature du soin, saisie en Q3.4 quand Q2.1 n'en dit aucun : sans la forme
+// des segments.
+function natureSaisie({ motif, nature }: Entrees): readonly string[] {
+  const sansSoin = motif.value !== undefined && SANS_SOIN.includes(motif.value);
+  return sansSoin && nature !== undefined ? [nature] : [];
+}
+
 // Les segments du contrat, chacun sur la cible ou le fait qui porte sa
 // condition. Ce que Q3.8 recueille suit le motif de l'Engagement
 // maternité, avant l'HTNM. L'examen se coche en Q2.2.1, l'hébergement du
@@ -139,7 +147,6 @@ function soin({ motif, seances }: Entrees): readonly string[] {
 function complements(entrees: Entrees): readonly string[] {
   return [
     ...etablis([
-      [entrees.aldLiee, CONTRAT.ald],
       [entrees.camsp, CONTRAT.camsp],
       [entrees.mineur, CONTRAT.mineur],
       [entrees.justification !== undefined, CONTRAT.distance],

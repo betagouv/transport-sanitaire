@@ -70,6 +70,7 @@ describe("les questions que les résultats lisent telles quelles", () => {
       "Q3.3.service",
       "Q3.4.a",
       "Q3.4.distance",
+      "Q3.4.nature",
       "Q3.5",
       "Q3.6.1",
       "Q3.7",
@@ -169,10 +170,7 @@ describe("les cibles et les faits que les résultats lisent", () => {
       "cible_urgence_attestee",
       "cible_urgence_autre",
     ]);
-    expect([...faits].sort()).toEqual([
-      "fait_ald_liee",
-      "fait_htnm_hors_maternite",
-    ]);
+    expect([...faits].sort()).toEqual(["fait_htnm_hors_maternite"]);
   });
 });
 

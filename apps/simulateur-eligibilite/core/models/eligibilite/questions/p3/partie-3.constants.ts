@@ -12,7 +12,11 @@ import { Q3_1_2 } from "./questions/q3-1-2.question.ts";
 import { Q3_1_3 } from "./questions/q3-1-3.question.ts";
 import { Q3_2 } from "./questions/q3-2.question.ts";
 import { Q3_3 } from "./questions/q3-3.question.ts";
-import { Q3_4_A, Q3_4_DISTANCE } from "./questions/q3-4.question.ts";
+import {
+  Q3_4_A,
+  Q3_4_DISTANCE,
+  Q3_4_NATURE,
+} from "./questions/q3-4.question.ts";
 import { Q3_5 } from "./questions/q3-5.question.ts";
 import { Q3_6_1 } from "./questions/q3-6-1.question.ts";
 import { Q3_7 } from "./questions/q3-7.question.ts";
@@ -56,7 +60,7 @@ export const COMPLEMENT = afterLock({
     ),
     // Le soin ne se redemande pas : il se rappelle au-dessus de la première
     // précision qui manque. Sans précision à demander, la page est sautée.
-    page("P3/soin", Q3_4_DISTANCE, Q3_4_A),
+    page("P3/soin", Q3_4_NATURE, Q3_4_DISTANCE, Q3_4_A),
     page("P3/urgence", Q3_5),
     page("P3/evenements", Q3_6_1),
     page("P3/exoneration", Q3_7),
