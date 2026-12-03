@@ -17,7 +17,7 @@ import { DAP, donnees, gabarit, PMT, type Reponses } from "./reponses-du-cerfa";
 
 const SEANCE = "Ce déplacement concerne une séance de dialyse en centre";
 const ALD = "soins en lien avec une ALD reconnue";
-const ELOIGNEMENT = "justification médicale du lieu de soins éloigné : ";
+const ELOIGNEMENT = "lieu de soins éloigné : ";
 const LONG = "Suivi pluridisciplinaire au long cours ".repeat(20).trim();
 
 // Un support, son parcours et son champ médical.

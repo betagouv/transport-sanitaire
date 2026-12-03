@@ -103,19 +103,31 @@ describe("les compléments", () => {
       [
         SEANCE,
         "soins en lien avec une ALD reconnue",
-        "transport en lien avec un accident du travail ou une maladie professionnelle",
         "soins dans le cadre d’un parcours CAMSP ou CMPP",
-        MINEUR,
-        "demande d’examen de la prise en charge du transport à l’étranger.",
+        `${MINEUR}.`,
       ].join(" ; "),
     );
   });
 
   it("commencent par une majuscule quand ils ouvrent le texte", () => {
-    const cibles = { cible_situation_at_mp: true };
+    const cibles = { cible_dap_motif_camsp_cmpp: true };
 
     expect(texte({}, cibles).elements_medicaux).toBe(
-      "Transport en lien avec un accident du travail ou une maladie professionnelle.",
+      "Soins dans le cadre d’un parcours CAMSP ou CMPP.",
+    );
+  });
+
+  // L'AT/MP a sa case et sa date, le transport à l'étranger sa consigne
+  // (05, DOC-CELLULE-MEDICALE-20261116 § 6).
+  it("d'une demande d'examen à l'étranger en AT/MP, gardent le soin et la justification", () => {
+    const cibles: ValeursDesCibles = {
+      cible_situation_at_mp: true,
+      cible_issue_id: "ISSUE_DAP_ETRANGER_A_EXAMINER",
+    };
+    const reponses = { ...dap(), "Q3.4.distance": "Test fictif." };
+
+    expect(texte(reponses, cibles).elements_medicaux).toBe(
+      `${SEANCE} ; lieu de soins éloigné : Test fictif.`,
     );
   });
 
@@ -127,12 +139,12 @@ describe("les compléments", () => {
     };
 
     expect(texte(reponses).elements_medicaux).toMatch(
-      / ; justification médicale du lieu de soins éloigné : Seul le CHU \(centre hospitalier universitaire\) de Lyon(?: ; [^;]*)?\.$/,
+      / ; lieu de soins éloigné : Seul le CHU \(centre hospitalier universitaire\) de Lyon(?: ; [^;]*)?\.$/,
     );
   });
 
   it("n'impriment pas la distance sans sa justification", () => {
-    expect(texte(dap()).elements_medicaux).not.toMatch(/justification|\[/);
+    expect(texte(dap()).elements_medicaux).not.toMatch(/éloigné|\[/);
   });
 
   // L'examen se coche en Q2.2.1 : l'autre motif de Q2.1 n'écrit aucun soin.

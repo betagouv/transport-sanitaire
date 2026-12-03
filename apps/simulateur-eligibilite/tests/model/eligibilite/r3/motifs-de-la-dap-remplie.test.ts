@@ -44,14 +44,6 @@ describe("les motifs de la DAP", () => {
     expect(await marquees(ETRANGER, {}, "km")).toEqual(["non"]);
     expect(await marquees(ETRANGER, {}, "bat ou av")).toEqual([]);
   });
-
-  it("laissent la demande d'examen à l'étranger au seul volet médical", async () => {
-    const pdf = await rempli(ETRANGER);
-    const examen = "demande d’examen de la prise en charge du transport";
-
-    expect((await textsOn(pdf, 2)).join(" ")).toContain(examen);
-    expect((await textsOn(pdf, 3)).join(" ")).not.toContain("examen");
-  });
 });
 
 describe("le transport par avion ou bateau", () => {
