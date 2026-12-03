@@ -4,6 +4,23 @@ Ce qui change d'une version à l'autre. Le titre renvoie à la release GitHub ;
 chaque ligne renvoie à son commit et commence par un verbe, comme le sujet du
 commit lui-même.
 
+## [0.2.4](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.2.4), 3 décembre 2026
+
+Les cartes et les courbes conservent les simulations exploitables lorsqu’une partie de la période est mal couverte.
+
+### TL;DR
+
+- Signale les jours partiellement couverts et préserve les observations de la période. Une absence de collecte reste indéterminée.
+- Distingue deux services de même identifiant dans des établissements différents.
+- Conserve les motifs observés et situe la première action des établissements dans l’historique disponible.
+- Affiche les motifs relevés, les modes de chaque groupe observé et les résultats confirmés par établissement.
+
+### 🐛 Corrections
+
+- [2e76ece](https://github.com/betagouv/transport-sanitaire/commit/2e76ece) : isole les parcours inexploitables, vérifie les heures écoulées et applique le filtre Service au couple établissement–service.
+- [75c1075](https://github.com/betagouv/transport-sanitaire/commit/75c1075) : restitue les motifs renseignés et la rétention des établissements sur les parcours exploitables, avec les limites de lecture de chaque mesure.
+- [4d86872](https://github.com/betagouv/transport-sanitaire/commit/4d86872) : sélectionne les lignes de tableaux correspondant aux observations et applique les filtres par issue ou document aux courbes des modes.
+
 ## [0.2.3](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.2.3), 3 décembre 2026
 
 Le dashboard peut calculer une période qui contient des parcours pour lesquels le journal fournit un nom d’établissement ou de service.
