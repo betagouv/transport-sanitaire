@@ -82,6 +82,7 @@ export class CoreModelFactory {
       result.reading,
       cerfa.document,
       cerfa.title,
+      ...(cerfa.pendingTitle ? [cerfa.pendingTitle] : []),
       cerfa.reading,
       cerfa.startLabel,
       ...(intent ? [intent] : []),

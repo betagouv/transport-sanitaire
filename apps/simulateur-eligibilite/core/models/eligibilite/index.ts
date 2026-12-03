@@ -70,6 +70,7 @@ export const model = CoreModelFactory.define<
     document: R3.document,
     values: R3.valeurs,
     title: R3.titre,
+    pendingTitle: R3.titreEnAttente,
     reading: R3.lit,
     startLabel: R3.boutonDeDepart,
     measured: R3.mesurees,
