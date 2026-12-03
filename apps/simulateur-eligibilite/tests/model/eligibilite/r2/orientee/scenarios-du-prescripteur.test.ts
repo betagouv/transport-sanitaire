@@ -15,7 +15,7 @@ import { SEEDS } from "../../../../../core/models/eligibilite/seeds-catalogue";
 
 type LuParLesScenarios = Parameters<typeof ScenariosDuPrescripteur.de>[2];
 
-import { lectureDe } from "../../p2/reponses-de-la-permission";
+import { lectureDe, PATIENT_SEUL } from "../../p2/reponses-de-la-permission";
 import { faux, trace, vrai } from "../traces-du-prescripteur";
 
 const { issues } = await R2.catalogue();
@@ -138,6 +138,22 @@ describe("le contexte prouvé choisit le scénario le plus précis", () => {
       trace({}, {}, { convocationContext: { kind: "control" } }),
     );
     expect(choisis.map(({ id }) => id)).toEqual(["controle"]);
+  });
+});
+
+// `cible_couverture_inconnue_decisive` ouvre le point de la permission dès
+// qu'un de ses deux faits reste inconnu, l'autre valant « non ».
+describe("la permission d'un adulte dont la facturation n'est pas confirmée", () => {
+  it("prend le scénario du cadre financier inconnu", () => {
+    const { trace: lue } = R2.of(
+      lectureDe({
+        ...PATIENT_SEUL,
+        "Q2.1": "1_CONSULTATION",
+        "Q2.7": "4_ADULTE_A_SA_CHARGE",
+        "Q2.7.a": "2_NON",
+      }),
+    );
+    expect(ids("ISSUE_CAISSE", lue)).toEqual(["permission-inconnue"]);
   });
 });
 

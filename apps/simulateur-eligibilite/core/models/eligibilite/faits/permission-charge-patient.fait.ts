@@ -2,6 +2,8 @@
 //
 // Q2.7 ne se pose qu'avec une permission acquise : sans elle, il vaut « non ».
 // Un adulte à sa charge l'établit quand l'établissement le confirme (Q2.7.a).
+// Sans cette confirmation, il reste inconnu : un « non » en ferait une
+// permission ordinaire, et l'hospitalisation ouvrirait une PMT.
 // La charge patient ne vaut que pour 20 ans ou plus.
 //
 // Il suit `CONTRAT_REPONSES_FAITS.json`.
@@ -21,7 +23,10 @@ export const permissionChargePatient = unFait("fait_permission_charge_patient")
     "La charge patient ne vaut que pour 20 ans ou plus.",
   )
   .ouiSi(A_SA_CHARGE.and(CONFIRMATION.is("1_OUI")))
-  .nonSi(A_SA_CHARGE.and(CONFIRMATION.is("2_NON")))
+  .inconnuSi(
+    A_SA_CHARGE.and(CONFIRMATION.is("2_NON")),
+    "L'établissement ne confirme pas la facturation au patient.",
+  )
   .inconnuSi(A_SA_CHARGE, "Q2.7.a attend sa réponse.")
   .nonSi(TRANCHE.isPresent())
   .sinon(PAS_ENCORE_ETABLI);

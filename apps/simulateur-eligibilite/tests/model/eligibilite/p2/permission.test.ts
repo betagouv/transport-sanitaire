@@ -29,6 +29,10 @@ const ADULTE_A_SA_CHARGE: Reponses = {
   "Q2.7": "4_ADULTE_A_SA_CHARGE",
   "Q2.7.a": "1_OUI",
 };
+const ADULTE_NON_CONFIRME: Reponses = {
+  ...ADULTE_A_SA_CHARGE,
+  "Q2.7.a": "2_NON",
+};
 
 describe("quand Q2.7 se pose", () => {
   it("pose Q2.7, et aucune des pages du transfert, après une permission de Q2.2.1.a", () => {
@@ -150,16 +154,21 @@ describe("les faits de la permission", () => {
     ]);
   });
 
-  it.each([
-    ["1_OUI", true],
-    ["2_NON", false],
-  ] as const)(
-    "4 avec Q2.7.a = %s : la charge patient vaut %s",
-    (confirmation, charge) => {
-      const reponses = { ...ADULTE_A_SA_CHARGE, "Q2.7.a": confirmation };
-      expect(deux(reponses)).toEqual([charge, false]);
-    },
-  );
+  it("4 avec Q2.7.a = Oui : la charge patient est établie", () => {
+    expect(deux(ADULTE_A_SA_CHARGE)).toEqual([true, false]);
+  });
+
+  // `CONTRAT_REPONSES_FAITS.json` : une facturation non établie garde le fait
+  // inconnu. Un « non » rendrait la permission ordinaire, et l'hospitalisation
+  // ouvrirait une PMT.
+  it("4 avec Q2.7.a = Non : la charge patient reste inconnue, et dit pourquoi", () => {
+    expect(
+      unFait(ADULTE_NON_CONFIRME, "fait_permission_charge_patient"),
+    ).toEqual({
+      provenance:
+        "Q2.7 : « 4_ADULTE_A_SA_CHARGE », Q2.7.a : « 2_NON ». L'établissement ne confirme pas la facturation au patient.",
+    });
+  });
 
   it("4 sans réponse à Q2.7.a : la charge patient reste absente, jamais « non »", () => {
     const { "Q2.7.a": _, ...sansConfirmation } = ADULTE_A_SA_CHARGE;
@@ -246,11 +255,31 @@ describe("l'issue des règles", () => {
     expect(issue(ADULTE_A_SA_CHARGE)).toBe("ISSUE_PERMISSION_PATIENT");
   });
 
+  // Recette de production du 19 novembre 2026 : la consultation de Q2.1 et
+  // l'hospitalisation ouvraient une PMT à une facturation non confirmée.
   it.each([
+    ["pour un autre motif", ADULTE_NON_CONFIRME],
     [
-      "un adulte à sa charge non confirmé",
-      { ...ADULTE_A_SA_CHARGE, "Q2.7.a": "2_NON" },
+      "pour une consultation",
+      { ...ADULTE_NON_CONFIRME, "Q2.1": "1_CONSULTATION" },
     ],
+    [
+      "après un retour arrière depuis la permission d'un mineur",
+      { ...MINEUR, ...ADULTE_NON_CONFIRME },
+    ],
+  ] as const)(
+    "un adulte à sa charge non confirmé, %s, donne ISSUE_CAISSE",
+    (_, reponses) => {
+      expect(issue(reponses)).toBe("ISSUE_CAISSE");
+    },
+  );
+
+  it("un adulte à sa charge retrouve ISSUE_PERMISSION_PATIENT quand « Non » redevient « Oui »", () => {
+    const deNonAOui = { ...ADULTE_NON_CONFIRME, "Q2.7.a": "1_OUI" } as const;
+    expect(issue(deNonAOui)).toBe("ISSUE_PERMISSION_PATIENT");
+  });
+
+  it.each([
     [
       "une permission adulte autorisée",
       { ...PATIENT_SEUL, "Q2.7": "3_ADULTE_AUTORISEE" },
