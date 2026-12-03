@@ -4,6 +4,18 @@ Ce qui change d'une version à l'autre. Le titre renvoie à la release GitHub ;
 chaque ligne renvoie à son commit et commence par un verbe, comme le sujet du
 commit lui-même.
 
+## [0.2.5](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.2.5), 3 décembre 2026
+
+Le bandeau des six pages distingue les simulations initiées sur la sélection et les parcours incomplets exclus depuis le début du journal.
+
+### TL;DR
+
+- Affiche le même nombre de parcours incomplets lorsqu’on change les dates, l’établissement, le service ou la version à heure de mise à jour identique.
+
+### 🐛 Corrections
+
+- [0961200](https://github.com/betagouv/transport-sanitaire/commit/0961200f665823ccbdb9cc756f32c973b32cb699) : compte une seule fois les parcours dont le démarrage ou un événement manque et conserve la disponibilité propre aux indicateurs de la sélection.
+
 ## [0.2.4](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.2.4), 3 décembre 2026
 
 Les cartes et les courbes conservent les simulations exploitables lorsqu’une partie de la période est mal couverte.
