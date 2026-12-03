@@ -93,3 +93,26 @@ function depuis(id, schema_version, version, model_version = "10.2.2") {
     },
   };
 }
+
+test("garde sur l’événement les noms que le journal donne à son rattachement", async () => {
+  const entries = [
+    {
+      ...depuis("nomme", 4, "10.2.2"),
+      establishment_name: "CH de Voiron",
+      service_name: "Urgences",
+    },
+    { ...depuis("hors-contrat", 3, "10.2.2"), establishment_name: "CHU" },
+  ];
+  const collecte = new Collecte({
+    async *pages() {
+      yield { entries, next: null };
+    },
+  });
+  await collecte.actualiser();
+  const [nomme, horsContrat] = collecte.lire().events;
+  assert.equal(nomme.contrat_incompatible, undefined);
+  assert.equal(nomme.establishment_name, "CH de Voiron");
+  assert.equal(nomme.service_name, "Urgences");
+  assert.equal(horsContrat.contrat_incompatible, true);
+  assert.equal(horsContrat.establishment_name, "CHU");
+});

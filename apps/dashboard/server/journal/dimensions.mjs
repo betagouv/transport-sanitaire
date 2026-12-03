@@ -188,17 +188,20 @@ function libelleChamp(id) {
   return mots.charAt(0).toUpperCase() + mots.slice(1);
 }
 
+// Le libellé est le dernier nom que le journal a gardé, sinon l’identifiant.
+// Le référentiel le remplace ensuite par le nom du jour, s’il le connaît encore.
 function rattacher(e, etablissements, services) {
   if (!e.establishment_id) return;
+  const etab = etablissements.get(e.establishment_id);
   etablissements.set(e.establishment_id, {
     id: e.establishment_id,
-    label: e.establishment_id,
+    label: e.establishment_name ?? etab?.label ?? e.establishment_id,
   });
   if (e.service_id) {
     const cle = JSON.stringify([e.establishment_id, e.service_id]);
     services.set(cle, {
       id: e.service_id,
-      label: e.service_id,
+      label: e.service_name ?? services.get(cle)?.label ?? e.service_id,
       parent_id: e.establishment_id,
     });
   }
