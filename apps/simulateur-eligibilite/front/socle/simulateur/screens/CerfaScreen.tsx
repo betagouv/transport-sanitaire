@@ -9,6 +9,7 @@
 //
 // Le stepper ne dit « Préparation terminée. » qu'avec un document prêt : pas
 // pendant sa génération, ni après un échec, ni tant qu'un texte se réécrit.
+// D'ici là, il prend le titre d'attente du modèle, s'il en donne un.
 //
 // Un texte strict qui ne tient pas se réécrit au-dessus des actions. La
 // simulation garde son brouillon et son texte validé : le
@@ -55,7 +56,7 @@ export function CerfaScreen({
   onChange,
   onRestart,
 }: ScreenProps & { completedAt: Date }) {
-  const { title, reading: lecture } = model.core.cerfa;
+  const { title, pendingTitle, reading: lecture } = model.core.cerfa;
   const { Resultat } = model.cerfa;
   const trace = { title: "cerfa", ...simulation.trace() };
   const context = simulation.resultContext(completedAt);
@@ -66,7 +67,7 @@ export function CerfaScreen({
   const edits = editsOf(simulation, onChange, () => titleRef.current?.focus());
   return (
     <CerfaFrame
-      title={title.in(context)}
+      title={(prepared ? title : (pendingTitle ?? title)).in(context)}
       part={model.core.questionnaire.length + 1}
       trace={trace}
       DebugTrace={DebugTrace}
