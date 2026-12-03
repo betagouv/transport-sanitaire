@@ -144,7 +144,7 @@ function ServiceField({ saisie, modifier }: FieldsProps) {
   return (
     <SelectField
       id="service"
-      label="Nom du service"
+      label="Nom du service et du site"
       placeholder="Sélectionnez le nom de votre service"
       value={saisie.champs.serviceId}
       options={saisie.services.map((s) => ({ value: s.id, label: s.libelle }))}
