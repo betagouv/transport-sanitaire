@@ -192,7 +192,7 @@ function applicable(support, mode) {
   return true;
 }
 function transports(lignes, options) {
-  const { cap, filtres, avertissements } = options;
+  const { cap, filtres } = options;
   const source =
     cap.block_id === "V08"
       ? "R2"
@@ -203,7 +203,7 @@ function transports(lignes, options) {
     champ = r2 ? "decision" : "document",
     cle = r2 ? "issue" : "support";
   const ventiler = (records) =>
-    ventilation(records, { cap, r2, champ, cle, source, avertissements });
+    ventilation(records, { cap, r2, champ, cle, source, filtres });
   if (cap.block_id !== "V10")
     return tableauModes(lignes, { r2, cle, filtres, ventiler });
 
@@ -233,19 +233,16 @@ function tableauModes(lignes, { r2, cle, filtres, ventiler }) {
     ),
   );
 }
-function ventilation(records, { cap, r2, champ, cle, source, avertissements }) {
+function ventilation(records, { cap, r2, champ, cle, source, filtres }) {
   const parGroupe = new Map(),
-    bases = new Map(),
-    inconnus = new Set();
+    bases = new Map();
   for (const l of records) {
     const e = l[champ];
     if (!e) continue;
     if (cap.block_id === "V10" && r2 && !favorable.has(e.issue)) continue;
     const group = cap.block_id === "V10" ? source : e[cle];
-    if (!e.transport_composition) {
-      inconnus.add(group);
+    if (!selection(r2 ? filtres.issue_ids : filtres.document_ids, e[cle]))
       continue;
-    }
     if (e.transport_composition === "not_applicable") continue;
     const k = JSON.stringify([group, classe(e)]);
     parGroupe.set(k, (parGroupe.get(k) ?? 0) + 1);
@@ -255,24 +252,11 @@ function ventilation(records, { cap, r2, champ, cle, source, avertissements }) {
     lireMode(group, k, unit, {
       parGroupe,
       bases,
-      inconnus,
       cap,
       source,
-      avertissements,
     });
 }
-function lireMode(
-  group,
-  k,
-  unit,
-  { parGroupe, bases, inconnus, cap, source, avertissements },
-) {
-  if (inconnus.has(group)) {
-    avertissements.add(
-      "La composition du transport manque sur un résultat retenu. Sa répartition est indisponible.",
-    );
-    return manquante(unit, "unavailable", "composition_missing");
-  }
+function lireMode(group, k, unit, { parGroupe, bases, cap, source }) {
   const n = parGroupe.get(JSON.stringify([group, k])) ?? 0;
   if (cap.block_id !== "V10" && !n && !applicable(supportDe(group, source), k))
     return manquante(unit, "not_applicable", "mode_not_applicable");

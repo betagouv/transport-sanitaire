@@ -231,3 +231,22 @@ test("sans filtre ID08 compte une fois une simulation aux motifs multiples", () 
   assert.equal(c.numerator, 2);
   assert.equal(c.denominator, 4);
 });
+
+test("filtre la courbe sur les issues choisies et compte le mode renseigné des anciens résultats", () => {
+  const rows = cas();
+  const sansAmbulance = calcul(
+    "V10",
+    rows,
+    { issue_ids: [dap] },
+    { measure: "count", grain: "week" },
+  );
+  assert.equal(
+    sansAmbulance.data.series.find((s) => s.id === "Ambulance").points[0].cell
+      .value,
+    0,
+  );
+  const anterieurs = cas();
+  delete anterieurs[0].events[1].transport_composition;
+  const anciensModes = calcul("V08", anterieurs);
+  assert.equal(cell(anciensModes, pmt, "Ambulance", "count").value, 1);
+});
