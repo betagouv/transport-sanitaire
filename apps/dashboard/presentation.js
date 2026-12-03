@@ -28,3 +28,15 @@ export const lignesDePage = {
  product_kpis:[['K01','K02','K03'],['K04','K05','K06','K07'],['K08','K09'],['K10','K11'],['K12']],
  product_paths:[['P01','P02','P03'],['P04','P05','P06'],['P07'],['P08'],['P09'],['P10']]
 };
+
+
+// Le contrat conserve le catalogue complet. Les tableaux du dashboard présentent
+// les motifs relevés et, pour les modes, l’ensemble des catégories d’un groupe observé.
+export function lignesDuTableau(id, rows) {
+ const compte=row=>row.metrics.find(m=>m.key==='count')?.cell;
+ if(id==='ID07')return rows.filter(row=>compte(row)?.value>0);
+ if(id!=='V08'&&id!=='V09')return rows;
+ const groupe=row=>row.dimensions[0].id;
+ const observes=new Set(rows.filter(row=>compte(row)?.value>0).map(groupe));
+ return rows.filter(row=>observes.has(groupe(row)));
+}

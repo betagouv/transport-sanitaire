@@ -3,7 +3,11 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { localToday, rangeForPreset } from "../periode.js";
-import { blocsDePage, cartesSimulations } from "../presentation.js";
+import {
+  blocsDePage,
+  cartesSimulations,
+  lignesDuTableau,
+} from "../presentation.js";
 
 test("présente trois cartes dans l’ordre de la maquette puis la courbe", async () => {
   const contenu = await readFile(
@@ -32,4 +36,16 @@ test("applique les raccourcis en jours civils de Paris", () => {
     end: jour,
   });
   assert.deepEqual(rangeForPreset("quarter", jour), { start: jour, end: jour });
+});
+
+test("présente les motifs observés et conserve les modes à zéro au sein d’une issue observée", () => {
+  const ligne = (issue, n) => ({
+    dimensions: [{ id: issue }],
+    metrics: [{ key: "count", cell: { value: n } }],
+  });
+  const rows = [ligne("PMT", 0), ligne("PMT", 3), ligne("DAP", 0)];
+  assert.deepEqual(lignesDuTableau("ID07", rows), [rows[1]]);
+  assert.deepEqual(lignesDuTableau("V08", rows), rows.slice(0, 2));
+  assert.deepEqual(lignesDuTableau("V09", rows), rows.slice(0, 2));
+  assert.deepEqual(lignesDuTableau("A08", rows), rows);
 });

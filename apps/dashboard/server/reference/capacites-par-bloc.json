@@ -443,7 +443,9 @@
     ],
     "sort_keys": [],
     "local_filter_keys": [
-      "transport_source"
+      "transport_source",
+      "issue_ids",
+      "document_ids"
     ],
     "grains": [
       "day",

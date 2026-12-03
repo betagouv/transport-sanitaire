@@ -1,4 +1,5 @@
 import {colors,format} from './client.js';
+import {lignesDuTableau} from './presentation.js';
 export function el(tag,text,cls){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node}
 export function table(head,rows,onSort){
  const wrapper=el('div',undefined,'review-table'),t=el('table'),h=el('thead'),tr=el('tr'),body=el('tbody');
@@ -203,9 +204,29 @@ export function draw(host,data,options={}) {
  if(data.kind==='kpi'){
   carteIndicateur(host,data.metrics,options.id);
  }else if(data.kind==='table'){
-  host.append(table(data.columns.map(c=>[c.label,c.sortable?c.key:null]),data.rows.map(row=>{
-   const d=new Map(row.dimensions.map(d=>[d.key,d.label])),m=new Map(row.metrics.map(m=>[m.key,format(m.cell)]));
-   return data.columns.map(c=>d.get(c.key)??m.get(c.key)??'Indisponible')}),options.onSort));
+  const focus=options.id==='A16';
+  const noms={r2:'Simulations avec résultat d’éligibilité',favorable:'Simulation avec éligibilité confirmée',non:'Simulation avec non-éligibilité confirmée'};
+  const colonnes=focus?data.columns.filter(c=>c.type==='dimension'||['establishment','service','r2','favorable','non'].includes(c.key)):data.columns;
+  const lignes=lignesDuTableau(options.id,data.rows);
+  const cellules=lignes.map(row=>{
+   const dims=new Map(row.dimensions.map(d=>[d.key,d.label]));
+   const mesures=new Map(row.metrics.map(m=>[m.key,m.cell]));
+   return colonnes.map(c=>{
+    if(dims.has(c.key))return dims.get(c.key);
+    const valeur=mesures.get(c.key);
+    if((options.id==='V08'||options.id==='V09') && valeur?.status==='not_applicable')return c.key==='share'?'0 %':'0';
+    if(focus && ['favorable','non'].includes(c.key)){
+     const part=mesures.get(c.key+'_rate');
+     const groupe=el('span',undefined,'review-distribution-value');
+     groupe.append(el('strong',format(valeur)),el('small',format(part)));
+     return groupe;
+    }
+    return valeur?format(valeur):'Indisponible';
+   });
+  });
+  const entetes=colonnes.map(c=>[(focus&&noms[c.key])||c.label,c.sortable?c.key:null]);
+  host.append(table(entetes,cellules,options.onSort));
+  if(!cellules.length)host.append(el('p','Aucune donnée dans le périmètre.'));
   if(data.next_cursor&&options.next){const next=el('button','Page suivante');next.onclick=()=>options.next(data.next_cursor);host.append(next)}
  }else if(data.kind==='series'){
   const groups=Map.groupBy?Map.groupBy(data.series,s=>s.points[0]?.cell.unit):data.series.reduce((map,s)=>{const u=s.points[0]?.cell.unit;map.set(u,[...(map.get(u)||[]),s]);return map},new Map());
