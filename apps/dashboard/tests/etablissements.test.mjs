@@ -190,7 +190,10 @@ test("la rétention exclut les établissements déjà présents avant la périod
   );
   source.events.splice(0, 4); // Le journal conserve un signal antérieur, puis une interruption survient.
   source.events.splice(10, 1);
-  assert.equal(read("A10", { grain: "day" }, { source }).data, null);
+  const partiel = read("A10", { grain: "day" }, { source });
+  assert.equal(partiel.data.history_start, "2026-01-01");
+  assert.deepEqual(partiel.data.points, data.points);
+  assert.match(partiel.warnings.join(" "), /Couverture partielle/);
 });
 
 test("borne les semaines, mois et trimestres partiels sur les vraies dates ISO", () => {

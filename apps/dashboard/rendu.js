@@ -218,6 +218,7 @@ export function draw(host,data,options={}) {
  }else if(data.kind==='funnel'){
   host.append(entonnoir(data.stages));
  }else if(data.kind==='retention'){
+  if(data.history_start)host.append(el('p','Première action observée depuis le '+new Intl.DateTimeFormat('fr-FR',{dateStyle:'long',timeZone:'UTC'}).format(new Date(data.history_start))+'.','kpi-note'));
   const volume=data.mode==='volume'||options.measure==='count';
   const unit=volume?'Nombre de retours':'Rétention';
   const points=data.points.map(point=>({
