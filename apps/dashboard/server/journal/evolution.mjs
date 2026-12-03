@@ -54,14 +54,19 @@ export function* intervalles(p, grain) {
 }
 
 export function masquerIntervallesExclus(data, cohorte, grain = "day") {
-  if (data?.kind !== "series" || !cohorte.joursSansParcoursExploitable?.size)
+  if (
+    data?.kind !== "series" ||
+    (!cohorte.joursSansParcoursExploitable?.size &&
+      !cohorte.joursPartiels?.size)
+  )
     return data;
   const nonObservables = new Set();
   for (const period of intervalles(cohorte.period, grain)) {
+    const jours = [...intervalles(period, "day")].map((p) => p.from);
     if (
-      [...intervalles(period, "day")].every((p) =>
-        cohorte.joursSansParcoursExploitable.has(p.from),
-      )
+      jours.every((d) => cohorte.joursSansParcoursExploitable.has(d)) ||
+      (jours.some((d) => cohorte.joursPartiels.has(d)) &&
+        !jours.some((d) => cohorte.joursObserves.has(d)))
     )
       nonObservables.add(period.from);
   }

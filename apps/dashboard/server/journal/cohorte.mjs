@@ -17,6 +17,13 @@ export function grouperParcours(events) {
     (e) => e.simulation_id ?? e.event_id,
   );
 }
+export function serviceSelectionne(e, f, horsContrat = false) {
+  return (
+    !f.service_keys?.length ||
+    (horsContrat && (e.establishment_id == null || e.service_id == null)) ||
+    f.service_keys.includes(JSON.stringify([e.establishment_id, e.service_id]))
+  );
+}
 function evenementDuParcours(entree) {
   if (
     entree.establishment_name === undefined &&
@@ -31,19 +38,19 @@ export function construire({ events, asOf }, period, filters) {
   const items = visibles(events, cutoff);
   const byId = grouperParcours(items);
   const selectionnee = selection(byId, period, filters);
-  const { groupes, versions, exclus, joursExclus, joursObserves } =
-    selectionnee;
-  const note = exclus
-    ? `${exclus} parcours incomplet${exclus > 1 ? "s exclus" : " exclu"} sur la sélection.`
-    : null;
-  const raison = couverture(selectionnee, items, period, cutoff);
-  if (raison)
-    return { available: false, reason: raison, note, versions: [...versions] };
+  const { groupes, versions, joursExclus, joursObserves } = selectionnee;
+  const joursPartiels = couvertureHoraire(items, period, cutoff);
+  const note = noteDeCouverture(selectionnee, joursPartiels);
+  const absence = indisponibilite(selectionnee, joursPartiels);
+  if (absence)
+    return { available: false, reason: absence, note, versions: [...versions] };
   const data = groupes.flat(),
     rows = reduceLifecycle(data, { now: asOf }).rows;
   return {
     available: true,
     note,
+    joursPartiels,
+    joursObserves,
     joursSansParcoursExploitable: joursExclus.difference(joursObserves),
     versions: [...versions],
     data,
@@ -52,20 +59,37 @@ export function construire({ events, asOf }, period, filters) {
     period,
   };
 }
-function couverture(
-  { versions, incompatible, exclus, groupes },
-  items,
-  period,
-  cutoff,
+function noteDeCouverture(
+  { exclus, horsContrat, nonQualifies },
+  joursPartiels,
 ) {
-  if (incompatible)
+  const notes = [];
+  if (exclus)
+    notes.push(
+      `${exclus} parcours incomplet${exclus > 1 ? "s exclus" : " exclu"} sur la sélection.`,
+    );
+  if (horsContrat)
+    notes.push(`${horsContrat} parcours hors contrat sur la sélection.`);
+  if (nonQualifies)
+    notes.push(
+      `${nonQualifies} parcours de version non qualifiée sur la sélection.`,
+    );
+  if (joursPartiels?.size) notes.push(decrireCouverture(joursPartiels));
+  return notes.join(" ") || null;
+}
+function indisponibilite(
+  { horsContrat, nonQualifies, exclus, groupes },
+  joursPartiels,
+) {
+  if (joursPartiels === null)
+    return "La période dépasse la plage de consultation du journal.";
+  if (groupes.length) return null;
+  if (horsContrat)
     return "Le journal contient un parcours dont le contrat n’est pas pris en charge.";
-  if ([...versions].some((v) => !["10.2.2", "10.2.3"].includes(v)))
-    return "Version non qualifiée.";
-  if (exclus && !groupes.length)
-    return "Aucun parcours exploitable sur la sélection.";
-  if (!heuresCouvertes(items, period, cutoff))
-    return "La collecte horaire ne couvre pas toute la période.";
+  if (nonQualifies) return "Version non qualifiée.";
+  if (exclus) return "Aucun parcours exploitable sur la sélection.";
+  if (joursPartiels.size)
+    return "Aucune donnée observable dans cette sélection.";
   return null;
 }
 function visibles(events, cutoff) {
@@ -83,7 +107,8 @@ function selection(byId, period, filters) {
     joursExclus: new Set(),
     joursObserves: new Set(),
     exclus: 0,
-    incompatible: false,
+    horsContrat: 0,
+    nonQualifies: 0,
   };
   const { groupes, versions, joursExclus, joursObserves } = selectionnee;
   for (const journal of byId.values()) {
@@ -94,29 +119,37 @@ function selection(byId, period, filters) {
     if (!accepte(first, intent, filters, horsContrat)) continue;
     const dates = joursDuParcours(journal, period);
     if (!dates.length) continue;
-    if (first.model_version) versions.add(first.model_version);
-    if (horsContrat) {
-      selectionnee.incompatible = true;
-      continue;
-    }
-    if (incomplet(journal, first)) {
-      selectionnee.exclus++;
+    const motif = motifExclusion(journal, first, horsContrat);
+    if (motif) {
+      selectionnee[motif]++;
       for (const date of dates) joursExclus.add(date);
       continue;
     }
+    versions.add(first.model_version);
     for (const date of dates) joursObserves.add(date);
     groupes.push(journal);
   }
   return selectionnee;
 }
 function joursDuParcours(journal, period) {
-  const entrees = journal.filter((e) =>
-    ["simulation_started", "phase_entered"].includes(e.type),
+  const entrees = journal.filter(
+    (e) =>
+      e.type === "simulation_started" ||
+      (e.type === "phase_entered" && e.screen === "P1"),
   );
   // Sans entrée reconnue, l’exclusion porte sur les dates des événements observés.
   return (entrees.length ? entrees : journal)
     .map((e) => jour(e.occurred_at))
     .filter((date) => date >= period.from && date <= period.to);
+}
+function motifExclusion(journal, first, horsContrat) {
+  if (horsContrat) return "horsContrat";
+  if (
+    first.model_version &&
+    !["10.2.2", "10.2.3"].includes(first.model_version)
+  )
+    return "nonQualifies";
+  return incomplet(journal, first) ? "exclus" : null;
 }
 function incomplet(journal, first) {
   const rangs = new Set(journal.map((e) => e.sequence));
@@ -136,6 +169,7 @@ function accepte(e, intent, f, horsContrat) {
   return (
     selected(f.establishment_ids, e.establishment_id) &&
     selected(f.service_ids, e.service_id) &&
+    serviceSelectionne(e, f, horsContrat) &&
     selected(f.version_ids, e.model_version) &&
     (!f.intention ||
       f.intention === "all" ||
@@ -147,22 +181,47 @@ function accepte(e, intent, f, horsContrat) {
       }[f.intention] === intent)
   );
 }
-function heuresCouvertes(events, period, end) {
-  const hours = new Set(
+// Une heure en cours ne peut pas encore être exigée. Le fuseau de Paris
+// détermine quelles heures appartiennent aux journées de 23 ou 25 heures.
+function couvertureHoraire(events, period, end) {
+  const hour = 3600000;
+  const start = Date.parse(period.from) / hour - 2;
+  const last = Date.parse(period.to) / hour + 23;
+  if (last - start > 24 * 366 * 5) return null;
+  const signaux = new Set(
     events
       .filter((e) => e.type === "alive")
-      .map((e) => Math.floor(Date.parse(e.occurred_at) / 3600000)),
+      .map((e) => Math.floor(Date.parse(e.occurred_at) / hour)),
   );
-  const start =
-    Math.floor(Date.parse(`${period.from}T00:00:00Z`) / 3600000) - 2;
-  const last = Math.min(
-    Math.floor(end / 3600000),
-    Math.floor(Date.parse(`${period.to}T23:59:59Z`) / 3600000),
-  );
-  if (period.to > jour(end) || last - start > 24 * 366 * 5) return false;
-  for (let h = start; h <= last; h++) {
-    const date = jour(h * 3600000);
-    if (date >= period.from && date <= period.to && !hours.has(h)) return false;
+  const joursVerifies = new Set();
+  const partiels = new Set();
+  for (let h = start; h <= Math.min(last, Math.floor(end / hour) - 1); h++) {
+    const date = jour(h * hour);
+    if (date < period.from || date > period.to) continue;
+    joursVerifies.add(date);
+    if (!signaux.has(h)) partiels.add(date);
   }
-  return true;
+  for (
+    let t = Date.parse(period.from);
+    t <= Date.parse(period.to);
+    t += 86400000
+  ) {
+    const date = new Date(t).toISOString().slice(0, 10);
+    if (!joursVerifies.has(date)) partiels.add(date);
+  }
+  return partiels;
+}
+function decrireCouverture(jours) {
+  const format = new Intl.DateTimeFormat("fr-FR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  const dates = [...jours].sort();
+  const detail =
+    dates.length <= 3
+      ? dates.map((d) => format.format(new Date(d))).join(", ")
+      : `${dates.length} jours concernés`;
+  return `Couverture partielle du journal sur la période (${detail}).`;
 }

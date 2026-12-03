@@ -281,6 +281,9 @@ function perimetreValide(p, f) {
     ["service_ids", "establishment_ids", "version_ids"].every(
       (k) => Array.isArray(f[k]) && f[k].every((v) => typeof v === "string"),
     ) &&
+    (f.service_keys === undefined ||
+      (Array.isArray(f.service_keys) &&
+        f.service_keys.every((v) => typeof v === "string"))) &&
     (!f.intention ||
       ["all", "eligibility", "eligibility_document", "unknown"].includes(
         f.intention,

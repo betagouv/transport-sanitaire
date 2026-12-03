@@ -55,9 +55,26 @@ test("rattache les fiches et les documents à la révision retenue", async () =>
 });
 test("signale une heure sans collecte et conserve un zéro observé", async () => {
   const events = await donnees();
+  const partielle = construire({ events: events.slice(1), asOf }, period, {});
+  assert.equal(partielle.available, true);
+  assert.match(partielle.note, /Couverture partielle.*18 novembre 2026/);
+  assert.deepEqual(
+    indicateurs(partielle),
+    indicateurs(construire({ events, asOf }, period, {})),
+  );
+  const sansObservation = construire(
+    { events: events.slice(1), asOf },
+    period,
+    { establishment_ids: ["absent"] },
+  );
+  assert.equal(sansObservation.available, false);
+  assert.match(sansObservation.reason, /Aucune donnée observable/);
+  const heureEnCours = events.filter(
+    (e) => e.type !== "alive" || e.occurred_at !== "2026-11-18T12:00:00.000Z",
+  );
   assert.equal(
-    construire({ events: events.slice(1), asOf }, period, {}).available,
-    false,
+    construire({ events: heureEnCours, asOf }, period, {}).note,
+    null,
   );
   const c = construire(
     { events: events.filter((e) => e.type === "alive"), asOf },
@@ -163,4 +180,65 @@ test("distingue sur la courbe un jour exclu, un zéro couvert et les simulations
       ["available", 7],
     ],
   );
+});
+
+test("ne trace pas un zéro sur une journée ou une semaine sans base observable", async () => {
+  const events = await donnees();
+  const plage = { from: "2026-11-14", to: period.to };
+  // Dimanche et mardi sont entièrement couverts, samedi et lundi n’ont aucune observation.
+  for (const debut of ["2026-11-14T23:00:00Z", "2026-11-16T23:00:00Z"]) {
+    for (let i = 0; i < 24; i++) {
+      const t = new Date(Date.parse(debut) + 3600000 * i).toISOString();
+      events.push({ type: "alive", occurred_at: t, received_at: t });
+    }
+  }
+  const cohorte = construire({ events, asOf }, plage, {});
+  const cap = {
+    metric_ids: ["S01"],
+    grains: ["day", "week"],
+    measures: ["count"],
+  };
+  function nombres(grain) {
+    const data = evolution(cohorte, { grain, metric_ids: ["S01"] }, cap);
+    return masquerIntervallesExclus(data, cohorte, grain).series[0].points.map(
+      (p) => p.cell.value,
+    );
+  }
+  assert.deepEqual(nombres("day"), [null, 0, null, 0, 7]);
+  assert.deepEqual(nombres("week"), [null, 7]);
+  assert.deepEqual(
+    indicateurs(cohorte).values.S01.metrics,
+    indicateurs(construire({ events, asOf }, period, {})).values.S01.metrics,
+  );
+});
+
+test("distingue deux services de même identifiant dans des établissements différents", async () => {
+  const evenements = await donnees();
+  const parcours = evenements.find(
+    (e) => e.type === "simulation_started",
+  ).simulation_id;
+  const groupe = evenements.filter((e) => e.simulation_id === parcours);
+  const groupes = ["étab-A", "étab-B"].flatMap((id) =>
+    groupe.map((e) => ({
+      ...e,
+      simulation_id: id,
+      event_id: id + e.event_id,
+      ...(e.type === "simulation_started" && { establishment_id: id }),
+      ...(e.type === "simulation_started" && { service_id: "commun" }),
+    })),
+  );
+  const events = evenements.filter((e) => e.type === "alive").concat(groupes);
+  const lignes = (filters) =>
+    construire({ events, asOf }, period, filters).rows.map((r) => r.id);
+  const choix = (id) => JSON.stringify([id, "commun"]);
+  assert.deepEqual(lignes({ service_keys: [choix("étab-B")] }), ["étab-B"]);
+  assert.deepEqual(
+    lignes({ service_keys: [choix("étab-A"), choix("étab-B")] }),
+    ["étab-A", "étab-B"],
+  );
+  assert.deepEqual(
+    lignes({ establishment_ids: ["étab-A"], service_keys: [choix("étab-B")] }),
+    [],
+  );
+  assert.deepEqual(lignes({ service_ids: ["commun"] }), ["étab-A", "étab-B"]);
 });
