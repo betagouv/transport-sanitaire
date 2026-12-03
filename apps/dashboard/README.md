@@ -19,11 +19,12 @@ restent côté serveur.
 
 ## Configuration de l’application
 
-Scalingo déploie la préprod depuis `main`, à chaque fusion. La production se
-déploie par le tag `dashboard@X.Y.Z`, à la publication de sa release
-([`livraisons.md`](../../docs/knowledge/contributing/livraisons.md)) : la recette
-se fait en préprod, avant de poser le tag. Le `Procfile` et les scripts racine
-sélectionnent cette app avec `DEPLOY_APP=dashboard`.
+Le dashboard est hébergé en production. La recette locale utilise des données
+de test. Après publication de la release du tag « dashboard@X.Y.Z », vérifier
+le rendu et les volumes sur le domaine officiel avec un compte autorisé.
+Le dashboard ne dispose pas de préproduction. Le Procfile et les scripts
+racine sélectionnent cette app avec `DEPLOY_APP=dashboard`.
+Voir la [procédure de livraison](../../docs/knowledge/contributing/livraisons.md).
 
 | Variable serveur | Usage |
 |---|---|
@@ -31,7 +32,7 @@ sélectionnent cette app avec `DEPLOY_APP=dashboard`.
 | `JOURNAL_READ_TOKEN` | Secret de lecture du simulateur. Le front ne le reçoit jamais. |
 | `DASHBOARD_OWNER_EMAIL` | Adresse du propriétaire qui gère les accès. |
 | `DASHBOARD_OWNER_PASSWORD_HASH` | Empreinte du mot de passe du premier compte, utilisée à l’initialisation. |
-| `DASHBOARD_ORIGIN` | Origine HTTPS autorisée pour les requêtes du navigateur. Valeur par défaut : `https://data.transportsanitaire.beta.gouv.fr`. Définir l’origine exacte de la recette sur son propre environnement. |
+| `DASHBOARD_ORIGIN` | Origine HTTPS autorisée pour les requêtes du navigateur. Valeur par défaut : `https://data.transportsanitaire.beta.gouv.fr`. |
 | `DASHBOARD_JOURNAL_ENVIRONMENT` | Environnement producteur à restituer. Par défaut : `simulateur-transports-sanitaires-production`. |
 
 Préparer l’empreinte sur un poste de confiance. Exemple pour Bash dans
