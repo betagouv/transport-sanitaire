@@ -167,6 +167,7 @@ function history() {
       version: "10.2.2",
       model_version: "10.2.2",
       establishment_id: est,
+      establishment_name: "Établissement témoin",
       activity_origin: "user",
       occurred_at: at,
       received_at: at,

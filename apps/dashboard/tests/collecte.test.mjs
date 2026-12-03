@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { construire } from "../server/journal/cohorte.mjs";
 import { Collecte } from "../server/journal/collecte.mjs";
+import { indicateurs } from "../server/journal/indicateurs.mjs";
 
 test("reprend au curseur précédent sans doubler une entrée de la dernière page", async () => {
   const asked = [];
@@ -115,4 +116,36 @@ test("garde sur l’événement les noms que le journal donne à son rattachemen
   assert.equal(nomme.service_name, "Urgences");
   assert.equal(horsContrat.contrat_incompatible, true);
   assert.equal(horsContrat.establishment_name, "CHU");
+});
+
+test("calcule les indicateurs quand le journal nomme l’établissement et le service", async () => {
+  const depart = depuis("site", 4, "10.2.2");
+  depart.event.service_id = "service";
+  const phase = {
+    ...depart,
+    event: {
+      ...depart.event,
+      type: "phase_entered",
+      event_id: "phase",
+      sequence: 2,
+      screen: "P1",
+    },
+    establishment_name: "Établissement témoin",
+    service_name: "Service témoin",
+  };
+  const collecte = new Collecte({
+    async *pages() {
+      yield { entries: [...signesHoraires(), depart, phase], next: null };
+    },
+  });
+  await collecte.actualiser();
+  const source = collecte.lire();
+  const date = "2026-01-02";
+  const cohorte = construire(
+    source,
+    { from: date, to: date },
+    { service_ids: ["service"] },
+  );
+  assert.equal(indicateurs(cohorte).values.S01.metrics[0].cell.value, 1);
+  assert.equal(source.events.at(-1).service_name, "Service témoin");
 });

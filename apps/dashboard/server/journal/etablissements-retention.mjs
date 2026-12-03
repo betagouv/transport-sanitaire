@@ -1,6 +1,6 @@
 // Identifie la première action observée sur l’historique puis compte les retours sur intervalles complets.
 import { reduceLifecycle } from "../reference/cycle.mjs";
-import { jour } from "./cohorte.mjs";
+import { grouperParcours, jour } from "./cohorte.mjs";
 import { nombre, nommer, ratio } from "./etablissements-mesures.mjs";
 import { bornes, numeroIntervalle } from "./etablissements-series.mjs";
 
@@ -51,10 +51,7 @@ function historique(source, p, f) {
       Date.parse(e.occurred_at) <= fin,
   );
   if (!couverture(ev, p, fin)) return null;
-  const groupes = Map.groupBy(
-    ev.filter((e) => e.type !== "alive"),
-    (e) => e.simulation_id ?? e.event_id,
-  );
+  const groupes = grouperParcours(ev);
   return projeter(groupes, p, f, source.asOf);
 }
 function projeter(groupes, p, f, asOf) {
