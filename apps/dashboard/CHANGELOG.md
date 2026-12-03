@@ -1,0 +1,41 @@
+# Journal des versions
+
+Ce qui change d'une version à l'autre. Le titre renvoie à la release GitHub ;
+chaque ligne renvoie à son commit et commence par un verbe, comme le sujet du
+commit lui-même.
+
+## [0.1.0](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.1.0), 3 décembre 2026
+
+La première version livrée du tableau de bord. Elle remplace la page vide qui
+servait à éprouver le déploiement d'une seconde app, et rassemble les 11 commits
+de l'app depuis sa création.
+
+### TL;DR
+
+- Le tableau de bord restitue en six pages les parcours du simulateur, lus dans son journal.
+- L'accès est réservé à des comptes nominatifs, que le propriétaire crée et retire depuis le tableau de bord.
+- Le navigateur ne reçoit que des agrégats : les identifiants de simulation et le jeton du journal restent sur le serveur.
+- C'est la première app mise en production par son tag, sans redéployer le simulateur.
+
+### ✨ Nouveautés
+
+- [727cddd](https://github.com/betagouv/transport-sanitaire/commit/727cddd) : ajoute un tableau de bord minimal, une page vide servie à part du simulateur, pour éprouver le déploiement d'une seconde app.
+- [bde106b](https://github.com/betagouv/transport-sanitaire/commit/bde106b) : lit le journal du simulateur depuis le serveur, page après page ; une commande vérifie l'accès au journal sans rien en afficher d'autre que des effectifs.
+- [9725170](https://github.com/betagouv/transport-sanitaire/commit/9725170) : publie les six pages du tableau de bord et réserve leur accès à des comptes nominatifs, gardés avec leurs sessions dans PostgreSQL ; un indicateur dont la source ne couvre qu'une partie affiche ce qui est observé, avec sa limite.
+
+### 🐛 Corrections
+
+- [ce6f9d5](https://github.com/betagouv/transport-sanitaire/commit/ce6f9d5) : répond sur `data.transportsanitaire.beta.gouv.fr`, qui recevait une erreur 403.
+- [66c6e4e](https://github.com/betagouv/transport-sanitaire/commit/66c6e4e) : répond sur tous les sous-domaines de `transportsanitaire.beta.gouv.fr`, pour que l'adresse du tableau de bord puisse changer sans retoucher l'app.
+- [1b138ed](https://github.com/betagouv/transport-sanitaire/commit/1b138ed) : se connecte à PostgreSQL dans le mode que Scalingo demande, et garde ses connexions après une coupure : les comptes et les retraits d'accès survivent à un redémarrage.
+
+### ♻️ Sous le capot
+
+- [8dff9a1](https://github.com/betagouv/transport-sanitaire/commit/8dff9a1) : fait vérifier l'app par la CI, avec son lint, son contrôle des types et son build.
+- [cc3b7c0](https://github.com/betagouv/transport-sanitaire/commit/cc3b7c0) : fait échouer le lint sur tout avertissement Biome.
+- [6510955](https://github.com/betagouv/transport-sanitaire/commit/6510955) : déploie la production par le tag `dashboard@X.Y.Z`, à la publication de sa release ; `main` ne déploie plus que la préprod.
+
+### 📝 Documentation
+
+- [7ab8fa8](https://github.com/betagouv/transport-sanitaire/commit/7ab8fa8) : décrit dans le README pourquoi l'app existe et comment `DEPLOY_APP` choisit l'app servie.
+- [61d0836](https://github.com/betagouv/transport-sanitaire/commit/61d0836) : note que `DEPLOY_APP=dashboard` est bien posée sur l'app Scalingo du tableau de bord.
