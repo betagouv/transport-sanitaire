@@ -20,6 +20,8 @@ import {
   tableau,
 } from "./restitution-issues-vehicules.mjs";
 
+const noteMotifs =
+  "Certains résultats ne renseignent pas leurs motifs. Seuls les motifs observés sont comptés, sur la base de tous les résultats retenus.";
 const labelsFiches = {
   ID09: "Fiches patient - Éligibilité",
   ID10: "Fiches patient - Non-éligibilité",
@@ -80,28 +82,18 @@ function compterMotifs(records, unit, paires, { filtres, avertissements }) {
   const base = records
     .map((r) => r.decision)
     .filter((e) => e && selection(filtres.issue_ids, e.issue));
-  const inconnues = new Set(),
-    counts = new Map();
+  const counts = new Map();
   for (const e of base) {
     const codes = motifsRenseignes(e);
-    if (!codes) {
-      inconnues.add(e.issue);
-      continue;
-    }
-    for (const m of new Set(codes)) {
+    if (!codes) avertissements.add(noteMotifs);
+    for (const m of new Set(codes ?? [])) {
       const k = JSON.stringify([e.issue, m]);
       counts.set(k, (counts.get(k) ?? 0) + 1);
     }
   }
   const cells = new Map();
-  for (const { id, issue } of paires) {
-    if (inconnues.has(issue)) {
-      avertissements.add(
-        "Des R2 retenus ne renseignent pas leurs motifs. Les effectifs et les parts des motifs concernés sont indisponibles.",
-      );
-      cells.set(id, manquante(unit, "unavailable", "reason_codes_missing"));
-    } else cells.set(id, effectif(counts.get(id) ?? 0, base.length, unit));
-  }
+  for (const { id } of paires)
+    cells.set(id, effectif(counts.get(id) ?? 0, base.length, unit));
   return cells;
 }
 function motifs(lignes, options) {
@@ -131,14 +123,9 @@ function sansFiltreMotif(filtres) {
 }
 function motifsConsolides(records, unit, avertissements) {
   const base = records.map((r) => r.decision).filter(Boolean);
-  if (base.some((e) => !motifsRenseignes(e))) {
-    avertissements.add(
-      "Des R2 retenus ne renseignent pas leurs motifs. Le nombre de simulations avec motif est indisponible.",
-    );
-    return manquante(unit, "unavailable", "reason_codes_missing");
-  }
+  if (base.some((e) => !motifsRenseignes(e))) avertissements.add(noteMotifs);
   const n = base.filter((e) =>
-    e.reason_codes.some((code) => code !== "AUCUN_MOTIF_TRANSPORT"),
+    motifsRenseignes(e)?.some((code) => code !== "AUCUN_MOTIF_TRANSPORT"),
   ).length;
   return effectif(n, base.length, unit);
 }

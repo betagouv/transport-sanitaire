@@ -1,6 +1,5 @@
 // Identifie la première action observée sur l’historique puis compte les retours sur intervalles complets.
-import { reduceLifecycle } from "../reference/cycle.mjs";
-import { grouperParcours, jour, serviceSelectionne } from "./cohorte.mjs";
+import { construire, jour } from "./cohorte.mjs";
 import { nombre, nommer, ratio } from "./etablissements-mesures.mjs";
 import { bornes, numeroIntervalle } from "./etablissements-series.mjs";
 
@@ -18,99 +17,56 @@ export function retentionEtablissements(cohorte, q, { source, filters = {} }) {
   if (!obs || !Object.hasOwn(datesActions, action))
     return {
       data: null,
-      warnings: [
-        "L’historique antérieur et la continuité de la collecte sont nécessaires pour identifier la première action observée.",
-      ],
+      warnings: ["Aucun historique observable pour cette sélection."],
     };
-  const sites = parSite(obs, datesActions[action], cohorte.period, grain);
-  const end = numeroIntervalle(cohorte.period.to, grain);
+  const periode = { ...cohorte.period, to: obs.fin };
+  const sites = parSite(obs.rows, datesActions[action], periode, grain);
+  const end = numeroIntervalle(periode.to, grain);
   const debut = sites.reduce((v, s) => Math.min(v, s.origine), end + 1);
   const points = [];
   for (let k = 0; k <= end - debut; k++)
-    points.push(retour(sites, k, grain, cohorte));
+    points.push(retour(sites, k, grain, periode.to));
   return {
     data: {
       kind: "retention",
       action,
+      history_start: obs.debut,
       mode: sites.length === 1 ? "volume" : "percent",
       points,
       summary: [
         nommer("cohort", "Établissements de la cohorte", nombre(sites.length)),
       ],
     },
-    warnings: [],
+    warnings: obs.note ? [obs.note] : [],
   };
 }
 function historique(source, p, f) {
   if (!source?.events?.length) return null;
-  const fin = Date.parse(source.asOf);
-  const ev = source.events.filter(
-    (e) =>
-      !e.is_test &&
-      Date.parse(e.received_at) <= fin &&
-      Date.parse(e.occurred_at) <= fin,
-  );
-  if (!couverture(ev, p, fin)) return null;
-  const groupes = grouperParcours(ev);
-  return projeter(groupes, p, f, source.asOf);
-}
-function projeter(groupes, p, f, asOf) {
-  const rows = [];
-  for (const journal of groupes.values()) {
-    const origin =
-      journal.find((e) => e.type === "simulation_started") ?? journal[0];
-    if (jour(origin.occurred_at) > p.to || !selectionne(origin, f)) continue;
+  const arret = Date.parse(source.asOf);
+  let min = Infinity,
+    max = -Infinity;
+  for (const event of source.events) {
+    const at = Date.parse(event.occurred_at);
     if (
-      journal.some((e) => e.contrat_incompatible) ||
-      !origin.simulation_id ||
-      !["10.2.2", "10.2.3"].includes(origin.model_version)
+      event.is_test ||
+      !(at <= arret && Date.parse(event.received_at) <= arret)
     )
-      return null;
-    const rangs = new Set(journal.map((e) => e.sequence));
-    if (
-      origin.type !== "simulation_started" ||
-      origin.sequence !== 1 ||
-      rangs.size !== Math.max(...rangs)
-    )
-      return null;
-    if (!origin.establishment_id) continue;
-    const {
-      rows: [r],
-    } = reduceLifecycle(journal, { now: asOf });
-    rows.push({ est: origin.establishment_id, row: r });
+      continue;
+    min = Math.min(min, at);
+    max = Math.max(max, at);
   }
-  return rows;
-}
-function couverture(events, p, asOf) {
-  if (!events.length) return false;
-  const hour = (k) => Math.floor(Date.parse(k) / 3600000);
-  const start = events.reduce(
-    (a, e) => Math.min(a, hour(e.occurred_at)),
-    Infinity,
-  );
-  if (jour(start * 3600000) >= p.from) return false;
-  const pulse = new Set(
-    events.filter((e) => e.type === "alive").map((e) => hour(e.occurred_at)),
-  );
-  for (
-    let h = start;
-    h <= Math.floor(asOf / 3600000) && jour(h * 3600000) <= p.to;
-    h++
-  )
-    if (!pulse.has(h)) return false;
-  return true;
-}
-function selectionne(e, f) {
-  const dans = (selection, valeur) =>
-    !selection?.length ||
-    selection.includes(valeur) ||
-    (e.contrat_incompatible && valeur == null);
-  return (
-    dans(f.establishment_ids, e.establishment_id) &&
-    dans(f.service_ids, e.service_id) &&
-    serviceSelectionne(e, f, e.contrat_incompatible) &&
-    dans(f.version_ids, e.model_version)
-  );
+  if (!Number.isFinite(min) || jour(min) > p.to) return null;
+  const debut = jour(min),
+    fin = [jour(max), p.to].sort()[0];
+  const historique = construire(source, { from: debut, to: fin }, f);
+  if (!historique.available) return null;
+  const rows = historique.rows.flatMap((row) => {
+    const est = row.events.find(
+      (e) => e.type === "simulation_started",
+    )?.establishment_id;
+    return est ? [{ est, row }] : [];
+  });
+  return { debut, fin, rows, note: historique.note };
 }
 function parSite(obs, key, p, grain) {
   const groupes = Map.groupBy(
@@ -120,7 +76,7 @@ function parSite(obs, key, p, grain) {
   const result = [];
   for (const rs of groupes.values()) {
     const dates = rs
-      .map((r) => jour(r.row[key]))
+      .map((r) => jour(r.row.started))
       .filter((d) => d <= p.to)
       .sort();
     if (!dates.length || dates[0] < p.from) continue;
@@ -133,13 +89,13 @@ function parSite(obs, key, p, grain) {
   }
   return result;
 }
-function retour(sites, offset, grain, c) {
+function retour(sites, offset, grain, dernierJour) {
   let observables = 0,
     revenus = 0,
     actions = 0;
   for (const s of sites) {
     const fin = bornes(s.origine + offset, grain)[1];
-    if (offset > 0 && (fin > c.period.to || fin >= jour(c.asOf))) continue;
+    if (offset > 0 && fin > dernierJour) continue;
     observables++;
     const n = s.actions.get(offset)?.length ?? 0;
     actions += n;

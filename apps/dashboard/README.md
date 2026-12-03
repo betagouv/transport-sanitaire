@@ -75,7 +75,7 @@ Avec les réglages initiaux du navigateur, les 67 blocs restituent au moins une
 valeur chiffrée sur les parcours fictifs contenant un historique antérieur à
 la période. Sur cette sélection, 55 blocs ont une couverture complète et 12
 une couverture partielle : ID07, ID08, A01 à A03, A08, A09, A11, A16 et P07 à
-P09. Sans preuve de continuité antérieure, la rétention A10 est indisponible.
+P09. La rétention A10 indique depuis quelle date la première action est observable dans le journal. Une interruption de collecte signale une couverture partielle.
 Le nombre d’établissements observés reste affiché lorsque le référentiel daté
 nécessaire au taux d’adoption manque. Les expositions aux questions sont
 restituées même si l’abandon ne peut pas être attribué à une page.
