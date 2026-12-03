@@ -3,7 +3,7 @@
 Le modèle d'éligibilité est **écrit par l'éditeur**, pas par nous. Il arrive en
 paquet, version après version. Ce document dit ce qu'on en garde, ce qui fait
 foi, et comment on lui répond. La marche à suivre pour intégrer une version est
-dans le skill `implement-publicodes-version`.
+dans [`integrer-une-version-du-modele.md`](../contributing/integrer-une-version-du-modele.md).
 
 ## Le dossier d'une version
 

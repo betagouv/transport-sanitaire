@@ -75,6 +75,7 @@ Le lint n'a pas d'avertissement : une règle est une erreur, ou éteinte avec sa
 | Une connaissance métier actée | `docs/knowledge/domain/` de l'app concernée, ou celui de la racine si elle traverse plusieurs apps. Ce qu'une décision d'architecture change pour le métier y va aussi |
 | Le détail d'une implémentation | le code, que ses tests documentent. Ni un ADR ni un README. Un code obscur se corrige (un nom, une étape explicite), il ne s'explique pas dans une doc |
 | Ce qu'une version apporte | le `CHANGELOG.md` de l'app : voir [`livraisons.md`](livraisons.md) |
+| La marche à suivre d'un geste récurrent | une page de `docs/knowledge/contributing/`, celui de l'app ou celui de la racine. Jamais un skill : il y renvoie |
 | Une règle de code ou de commit | ce dossier : voir [`ecrire-une-regle.md`](ecrire-une-regle.md) |
 | Une garde, quand la règle en a une | **un test ou une règle de lint**, pas une phrase. Elle n'est pas obligatoire : voir [`ecrire-une-regle.md`](ecrire-une-regle.md#la-garde) |
 | Une consigne aux agents | la source de la connaissance qu'elle porte, parmi les lignes ci-dessus. Les `AGENTS.md` sont générés par `pnpm agents` : on ne les édite jamais |
@@ -95,8 +96,11 @@ cadrage d'un chantier, qui vit dans Notion.
 
 ## Les skills
 
-Trois gestes récurrents ont leur marche à suivre dans `.claude/skills/`, chargée
-à la demande. Un skill ne porte que la marche à suivre et des liens : toute règle
-vit dans `docs/knowledge/`. Il désigne un rôle (le relecteur, le porteur), jamais
-une personne. Son nom et sa description sont repris dans l'`AGENTS.md` de la
+Trois gestes récurrents ont un skill dans `.claude/skills/`, chargé à la
+demande : livrer une version, intégrer une version du modèle, faire la revue
+d'une PR. **Un skill ne porte aucune connaissance.** La marche à suivre d'un
+geste vit dans `docs/knowledge/`, comme ses règles : un contributeur sans ce
+skill, ou avec un autre agent, la lit au même endroit. Le skill y renvoie, et
+n'ajoute que ce qui tient à l'outil qui le charge. Il désigne un rôle (le
+relecteur, le porteur), jamais une personne. Son nom et sa description sont repris dans l'`AGENTS.md` de la
 racine, depuis son en-tête.

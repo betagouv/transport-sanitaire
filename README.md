@@ -54,5 +54,5 @@ pas de la CLI. Ce qu'on lance avant de pousser, et pourquoi, est dans
   code, commiter, livrer, écrire une règle ou une décision.
 - [`docs/knowledge/adr/`](docs/knowledge/adr/) : les décisions d'architecture
   qui traversent plusieurs apps.
-- [`.claude/skills/`](.claude/skills/) : trois marches à suivre, chargées à la demande.
+- [`.claude/skills/`](.claude/skills/) : trois skills, chargés à la demande, qui renvoient à la marche à suivre écrite dans `docs/knowledge/`.
 - Chaque app a son `README.md`. Le simulateur et datahub ont aussi leur dossier `docs/knowledge/`.
