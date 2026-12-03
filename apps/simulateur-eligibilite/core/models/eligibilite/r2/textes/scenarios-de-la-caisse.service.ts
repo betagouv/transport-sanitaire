@@ -85,12 +85,17 @@ const RAISONS: readonly RaisonIssueCaisse[] = [
   ["maternite-urgence", materniteEnUrgence],
 ];
 
+// Les trois branches de la règle : aucun des deux faits n'est établi, et l'un
+// au moins reste inconnu.
 function permissionInconnue({ cibles, faits }: LuParLaCaisse): boolean {
+  const mineur = faits.fait_permission_mineur_admissible;
+  const charge = faits.fait_permission_charge_patient;
   return (
     cibles.cible_couverture_inconnue_decisive.isOui() &&
     faits.fait_permission.isOui() &&
-    faits.fait_permission_mineur_admissible.isInconnu() &&
-    faits.fait_permission_charge_patient.isInconnu()
+    !mineur.isOui() &&
+    !charge.isOui() &&
+    (mineur.isInconnu() || charge.isInconnu())
   );
 }
 
