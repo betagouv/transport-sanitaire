@@ -133,7 +133,7 @@ app sur Scalingo est dans son `README.md`.
 
 ### Les quatre valeurs d'une livraison
 
-La marche est la même pour toute app livrée. Seules quatre valeurs changent,
+D'une app à l'autre, seules quatre valeurs changent,
 et les commandes ci-dessous les lisent dans des variables :
 
 | Variable | Ce qu'elle porte | Simulateur | Dashboard |
