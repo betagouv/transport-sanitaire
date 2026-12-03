@@ -92,12 +92,23 @@ test("les motifs filtrent les lignes, une simulation compte au plus une fois par
   assert.equal(filtered.quality.status, "complete");
   assert.equal(filtered.data.rows.length, 2);
 });
-test("un motif absent est inconnu, une liste vide établit l’absence de motifs", () => {
+test("compte les seuls motifs observés même si un autre R2 ne renseigne pas ses motifs", () => {
   const rows = cas();
   rows[0].events[1].reason_codes = undefined;
   const result = calcul("ID07", rows, { reason_ids: [motif] });
   assert.equal(result.quality.status, "partial");
-  assert.equal(cell(result, pmt, motif).status, "unavailable");
+  assert.equal(cell(result, pmt, motif).value, 0);
+  assert.match(result.quality.warnings.join(" "), /motifs observés/);
+  const mixte = calcul(
+    "ID08",
+    rows,
+    {},
+    { metric_ids: ["presented_reason"], measure: "count", grain: "day" },
+  );
+  assert.deepEqual(
+    mixte.data.series[0].points.map((p) => p.cell.value),
+    [0, 1],
+  );
   assert.equal(cell(result, dap, motif).value, 25);
   const empty = calcul("ID07", rows.slice(2, 3), {
     issue_ids: [pmt],
