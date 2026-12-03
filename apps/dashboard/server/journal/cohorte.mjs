@@ -40,15 +40,20 @@ export function construire({ events, asOf }, period, filters) {
   const selectionnee = selection(byId, period, filters);
   const { groupes, versions, joursExclus, joursObserves } = selectionnee;
   const joursPartiels = couvertureHoraire(items, period, cutoff);
-  const note = noteDeCouverture(selectionnee, joursPartiels);
+  const notes = notesDeCouverture(selectionnee, joursPartiels);
   const absence = indisponibilite(selectionnee, joursPartiels);
   if (absence)
-    return { available: false, reason: absence, note, versions: [...versions] };
+    return {
+      available: false,
+      reason: absence,
+      ...notes,
+      versions: [...versions],
+    };
   const data = groupes.flat(),
     rows = reduceLifecycle(data, { now: asOf }).rows;
   return {
     available: true,
-    note,
+    ...notes,
     joursPartiels,
     joursObserves,
     joursSansParcoursExploitable: joursExclus.difference(joursObserves),
@@ -59,15 +64,17 @@ export function construire({ events, asOf }, period, filters) {
     period,
   };
 }
-function noteDeCouverture(
-  { exclus, horsContrat, nonQualifies },
+function noteAvecExclusions(nombre, portee, communes) {
+  const exclusion = nombre
+    ? `${nombre} parcours incomplet${nombre > 1 ? "s exclus" : " exclu"} sur ${portee}.`
+    : null;
+  return [exclusion, ...communes].filter(Boolean).join(" ") || null;
+}
+function notesDeCouverture(
+  { exclus, exclusJournal, horsContrat, nonQualifies },
   joursPartiels,
 ) {
   const notes = [];
-  if (exclus)
-    notes.push(
-      `${exclus} parcours incomplet${exclus > 1 ? "s exclus" : " exclu"} sur la sélection.`,
-    );
   if (horsContrat)
     notes.push(`${horsContrat} parcours hors contrat sur la sélection.`);
   if (nonQualifies)
@@ -75,7 +82,14 @@ function noteDeCouverture(
       `${nonQualifies} parcours de version non qualifiée sur la sélection.`,
     );
   if (joursPartiels?.size) notes.push(decrireCouverture(joursPartiels));
-  return notes.join(" ") || null;
+  return {
+    note: noteAvecExclusions(exclus, "la sélection", notes),
+    noteBandeau: noteAvecExclusions(
+      exclusJournal,
+      "l’ensemble du journal",
+      notes,
+    ),
+  };
 }
 function indisponibilite(
   { horsContrat, nonQualifies, exclus, groupes },
@@ -107,11 +121,13 @@ function selection(byId, period, filters) {
     joursExclus: new Set(),
     joursObserves: new Set(),
     exclus: 0,
+    exclusJournal: 0,
     horsContrat: 0,
     nonQualifies: 0,
   };
   const { groupes, versions, joursExclus, joursObserves } = selectionnee;
   for (const journal of byId.values()) {
+    if (sequenceIncompleteDuJournal(journal)) selectionnee.exclusJournal++;
     const first =
       journal.find((e) => e.type === "simulation_started") ?? journal[0];
     const intent = journal.find((e) => e.type === "intent_selected")?.intent;
@@ -130,6 +146,25 @@ function selection(byId, period, filters) {
     groupes.push(journal);
   }
   return selectionnee;
+}
+// Le bandeau suit les rangs des événements identifiables du contrat courant,
+// y compris ceux dont la charge utile ne peut pas alimenter un indicateur.
+function sequenceIncompleteDuJournal(journal) {
+  const rangs = new Set();
+  let debut = false;
+  let dernier = 0;
+  for (const e of journal) {
+    if (
+      !e.simulation_id ||
+      !Number.isSafeInteger(e.sequence) ||
+      rangs.has(e.sequence)
+    )
+      continue;
+    rangs.add(e.sequence);
+    dernier = Math.max(dernier, e.sequence);
+    if (e.sequence === 1 && e.type === "simulation_started") debut = true;
+  }
+  return rangs.size > 0 && (!debut || rangs.size !== dernier);
 }
 function joursDuParcours(journal, period) {
   const entrees = journal.filter(

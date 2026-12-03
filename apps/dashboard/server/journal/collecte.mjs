@@ -75,6 +75,12 @@ function lireEntree(entree) {
   }
   return {
     contrat_incompatible: true,
+    // Un rang reconnu reste utilisable pour vérifier la continuité du journal.
+    ...(schema_version === 4 &&
+      ["10.2.2", "10.2.3"].includes(event.version) &&
+      Number.isFinite(Date.parse(event.occurred_at)) && {
+        sequence: event.sequence,
+      }),
     type: event.type,
     event_id: event.event_id,
     simulation_id: event.simulation_id,
