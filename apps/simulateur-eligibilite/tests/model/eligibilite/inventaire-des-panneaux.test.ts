@@ -77,7 +77,7 @@ const INVENTAIRE: Readonly<Record<string, Ligne>> = {
   "Q3.1": { autonome: ["Q3.1.2", "Q3.1.3"] },
   "Q3.2": { autonome: ["Q3.2.categorie", "Q3.2.adresse"] },
   "Q3.3": { autonome: ["Q3.3.categorie", "Q3.3.adresse"] },
-  "Q3.4": { autonome: ["Q3.4.distance"] },
+  "Q3.4": { autonome: ["Q3.4.nature", "Q3.4.distance"] },
   "Q3.4.a": { autonome: ["Q3.4.a"] },
   "Q3.5": { autonome: ["Q3.5"] },
   "Q2.14.trajet": { autonome: ["Q2.14.trajet"] },

@@ -107,6 +107,7 @@ const ATTENDU: Record<string, readonly [string[], string[]]> = {
     // Ni soin ni séjour : l'arrivée se dit par sa catégorie, sans Q3.7.
     ["Q3.1.2", "Q3.2.categorie", "Q3.2.adresse", "Q3.3.categorie"].concat([
       "Q3.3.adresse",
+      "Q3.4.nature",
       "Q3.4.distance",
       "Q3.4.a",
     ]),

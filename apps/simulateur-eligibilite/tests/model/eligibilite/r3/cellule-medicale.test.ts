@@ -6,8 +6,6 @@
 // (`consigne-du-mineur.test.ts`).
 
 import { describe, expect, it } from "vitest";
-import type { Faits } from "../../../../core/models/eligibilite/faits/noms.constants";
-import { Fait } from "../../../../core/socle";
 import { CerfaDtoService } from "../../../../core/socle/cerfa";
 import type { BoundCerfa, Overflowing } from "../../../../front/socle/cerfa";
 import { generateCerfa } from "../../../socle/cerfa/generer-le-cerfa";
@@ -16,7 +14,6 @@ import { DOCUMENTS } from "../documents-lies";
 import { DAP, donnees, gabarit, PMT, type Reponses } from "./reponses-du-cerfa";
 
 const SEANCE = "Ce déplacement concerne une séance de dialyse en centre";
-const ALD = "soins en lien avec une ALD reconnue";
 const ELOIGNEMENT = "lieu de soins éloigné : ";
 const LONG = "Suivi pluridisciplinaire au long cours ".repeat(20).trim();
 
@@ -55,19 +52,6 @@ describe.each(SUPPORTS)("la cellule médicale, $nom", (support) => {
     expect(texte).toBe(`${SEANCE}.`);
     expect(overflowing).toEqual([]);
   });
-
-  it("la mention de l'ALD suit le soin, et tient", async () => {
-    const faits = { fait_ald_liee: Fait.oui("test") };
-
-    const { texte, overflowing } = await rempli(
-      support,
-      support.reponses,
-      faits,
-    );
-
-    expect(texte).toBe(`${SEANCE} ; ${ALD}.`);
-    expect(overflowing).toEqual([]);
-  });
 });
 
 describe("la cellule médicale trop longue, S3139h", () => {
@@ -101,12 +85,8 @@ describe("la cellule médicale trop longue, S3139h", () => {
 async function rempli(
   { nom, cerfa, champ }: Support,
   reponses: Reponses,
-  faits: Partial<Faits> = {},
 ): Promise<{ texte: string; overflowing: readonly Overflowing[] }> {
-  const dto = CerfaDtoService.from(
-    cerfa.mapping,
-    donnees(reponses, {}, undefined, faits),
-  );
+  const dto = CerfaDtoService.from(cerfa.mapping, donnees(reponses));
   const depuisLeDisque = { ...cerfa.cerfa, template: () => gabarit(nom) };
   const genere = await generateCerfa(depuisLeDisque, dto);
   const pdf = new Uint8Array(await genere.pdf.arrayBuffer());

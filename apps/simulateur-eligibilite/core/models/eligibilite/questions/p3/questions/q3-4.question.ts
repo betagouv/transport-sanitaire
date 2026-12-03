@@ -1,6 +1,7 @@
 // Q3.4 : les précisions du soin qui manquent au volet médical de la PMT et de
-// la DAP, la justification d'un lieu éloigné (Q3.4.distance) et le centre de
-// référence (Q3.4.a). Q3.4 n'est plus une question : la précision générique
+// la DAP, la nature du soin qu'un autre motif ne dit pas (Q3.4.nature), la
+// justification d'un lieu éloigné (Q3.4.distance) et le centre de référence
+// (Q3.4.a). Q3.4 n'est plus une question : la précision générique
 // facultative est retirée (TXT-PARCOURS-COMPLETION-20261116). Le
 // prescripteur réécrit la cellule médicale en R3 s'il veut préciser.
 // Le S3141 n'a pas de volet médical. Rien de ce qu'elles recueillent ne
@@ -13,6 +14,7 @@ import type {
 } from "../../../../../socle/index.ts";
 import { Q1_3, Q1_3_A } from "../../p1/questions/q1-3.question.ts";
 import { Q2_1, Q2_1_F, Q2_1_G } from "../../p2/questions/q2-1.question.ts";
+import { Q2_2_1_A } from "../../p2/questions/q2-2-1-a.question.ts";
 import { given, question } from "../../question.ts";
 import { pmtOuDap } from "../conditions/supports-du-complement.condition.ts";
 import { SensDuTrajet } from "../lieux/sens-du-trajet.service.ts";
@@ -25,11 +27,32 @@ const JUSTIFICATION_EXIGEE = given
   .cible("cible_dap_motif_longue_distance")
   .isOui();
 
+// L'autre motif de Q2.1 ne dit aucun soin. Une permission, l'Engagement
+// maternité et un HTNM sont déjà le motif du déplacement : rien à demander
+// (05, DOC-CELLULE-MEDICALE-20261116 § 4).
+const SOIN_MANQUANT = pmtOuDap
+  .and(given.question(Q2_1).answer().is("14_AUTRE"))
+  .and(given.question(Q2_2_1_A).answer().is("1_OUI").not())
+  .and(given.cible("cible_dap_motif_engagement_maternite").isOui().not())
+  .and(given.fait("fait_htnm_hors_maternite").isOui().not());
+
+export const Q3_4_NATURE = question
+  .longText(
+    "Q3.4.nature",
+    "Nature du soin, de l’examen ou motif médical du déplacement",
+  )
+  .mattersWhile(SOIN_MANQUANT)
+  .reminderFrom(({ answers }) => recapitulatifDuSoin(answers));
+
 export const Q3_4_DISTANCE = question
   .longText("Q3.4.distance", "Justification médicale du lieu de soins éloigné")
   .hint("Au-delà de 150 km, la demande d’accord préalable l’exige.")
   .mattersWhile(JUSTIFICATION_EXIGEE)
-  .reminderFrom(({ answers }) => recapitulatifDuSoin(answers));
+  .reminderFrom((contexte) =>
+    SOIN_MANQUANT.in(contexte)
+      ? undefined
+      : recapitulatifDuSoin(contexte.answers),
+  );
 
 export const Q3_4_A = question
   .singleChoice(
@@ -43,7 +66,7 @@ export const Q3_4_A = question
   // Un retour seul ne va pas vers le centre : Non, sans question.
   .mattersWhile(pmtOuDap.and(unRetourSeul.not()))
   .reminderFrom((contexte) =>
-    JUSTIFICATION_EXIGEE.in(contexte)
+    SOIN_MANQUANT.in(contexte) || JUSTIFICATION_EXIGEE.in(contexte)
       ? undefined
       : recapitulatifDuSoin(contexte.answers),
   );

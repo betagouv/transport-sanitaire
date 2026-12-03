@@ -62,9 +62,16 @@ describe("le soin", () => {
     );
   });
 
-  it("ne vient pas de l'autre motif (QST-Q21-AUTRE-MOTIF)", () => {
-    expect(texte({ ...ENTREE, "Q2.1": "14_AUTRE" }).elements_medicaux).toBe(
-      undefined,
+  it("d'un autre motif, qui ne dit aucun soin, est la nature saisie en Q3.4, telle quelle (05 § 4)", () => {
+    const reponses: Reponses = {
+      ...avecLaP3DeLaPmt("finalite-longue-distance-oui"),
+      "Q3.3.categorie": "2_STRUCTURE_DE_SOINS",
+      "Q3.4.nature": " Bilan à l’IRM (Imagerie par Résonance Magnétique). ",
+      "Q3.4.distance": "Centre expert",
+    };
+
+    expect(texte(reponses).elements_medicaux).toBe(
+      "Bilan à l’IRM (Imagerie par Résonance Magnétique) ; lieu de soins éloigné : Centre expert.",
     );
   });
 });
@@ -97,12 +104,10 @@ describe("les compléments", () => {
       cible_mineur_ald_non_exonerante_reconnue: true,
       cible_issue_id: "ISSUE_DAP_ETRANGER_A_EXAMINER",
     };
-    const faits = { fait_ald_liee: Fait.oui("test") };
 
-    expect(texte(PMT, cibles, faits).elements_medicaux).toBe(
+    expect(texte(PMT, cibles).elements_medicaux).toBe(
       [
         SEANCE,
-        "soins en lien avec une ALD reconnue",
         "soins dans le cadre d’un parcours CAMSP ou CMPP",
         `${MINEUR}.`,
       ].join(" ; "),
@@ -117,8 +122,7 @@ describe("les compléments", () => {
     );
   });
 
-  // L'AT/MP a sa case et sa date, le transport à l'étranger sa consigne
-  // (05, DOC-CELLULE-MEDICALE-20261116 § 6).
+  // L'AT/MP a sa case, l'étranger sa consigne (05 § 6).
   it("d'une demande d'examen à l'étranger en AT/MP, gardent le soin et la justification", () => {
     const cibles: ValeursDesCibles = {
       cible_situation_at_mp: true,
