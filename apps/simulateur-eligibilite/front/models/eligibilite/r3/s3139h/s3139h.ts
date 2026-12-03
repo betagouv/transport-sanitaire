@@ -34,6 +34,10 @@ import {
 } from "../../../../socle";
 import gabarit from "../gabarits/S3139h.pdf?url";
 import {
+  LIBELLE_DU_TEXTE_MEDICAL,
+  TEXTE_MEDICAL_RELU,
+} from "../rubriques/texte-medical";
+import {
   LIBELLE_DE_LA_PRECISION,
   PRECISION_STRICTE,
 } from "../rubriques/urgence";
@@ -90,7 +94,8 @@ export const S3139H: Cerfa<DtoS3139h> = {
     }),
     elements_medicaux: strictText(
       "elmedic",
-      "Éléments d’ordre médical et commentaires",
+      LIBELLE_DU_TEXTE_MEDICAL,
+      TEXTE_MEDICAL_RELU,
     ),
     // Le widget n'a pas d'état d'export valide : sa marque est dessinée.
     centre_rare: drawnBox("malrare", "Oui"),

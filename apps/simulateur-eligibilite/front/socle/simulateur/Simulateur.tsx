@@ -11,6 +11,7 @@
 // du navigateur y revient (`follow-the-address.hook.ts`).
 
 import { type ComponentType, type ReactNode, useState } from "react";
+import { CerfaDtoService } from "../../../core/socle/cerfa";
 import type { Answers } from "../../../core/socle/questionnaire-engine";
 import { Simulation } from "../../../core/socle/simulation";
 import {
@@ -19,9 +20,18 @@ import {
   useNewSimulation,
   useRecordTheJourney,
 } from "../analytics";
-import { useTextCounters } from "../cerfa";
+import {
+  type BoundCerfa,
+  StrictTextReview,
+  useStrictTextsReview,
+  useTextCounters,
+} from "../cerfa";
 import type { Model } from "../model.types";
-import { type DebugTraceProps, QuestionnaireForm } from "../questionnaire";
+import {
+  type ClosingOf,
+  type DebugTraceProps,
+  QuestionnaireForm,
+} from "../questionnaire";
 import { AldPathwayService } from "./ald-pathway.service";
 import { useFollowTheAddress } from "./follow-the-address.hook";
 import { BoundCerfaService } from "./screens/bound-cerfa.service";
@@ -150,7 +160,7 @@ function FirstQuestionnaire({
 }
 
 // Le second questionnaire n'est pas compté par la mesure d'audience : seul le
-// journal le suit.
+// journal le suit. Sa dernière page se clôt sur les textes du cerfa à relire.
 function SecondQuestionnaire({
   model,
   simulation,
@@ -167,10 +177,12 @@ function SecondQuestionnaire({
     bound?.cerfa ?? null,
     model.core.cerfa.measured ?? {},
   );
+  const closingOf = useReviewBeforeTheCerfa(bound, simulation);
   return (
     <QuestionnaireForm
       parts={[model.core.complement]}
       counterOf={counterOf}
+      closingOf={closingOf}
       partsBefore={partsBefore}
       partCount={partsBefore + 1}
       simulation={simulation}
@@ -181,4 +193,36 @@ function SecondQuestionnaire({
       onChange={onChange}
     />
   );
+}
+
+// Les textes du cerfa à relire, sous la dernière page du complément : lus sur
+// les réponses de cette page, brouillon compris, car le texte en dépend. Un
+// texte qui déborde retient « Suivant ». Ce que le prescripteur a saisi devient
+// son texte validé, même vide ; un texte qu'il n'a pas touché reste composé.
+function useReviewBeforeTheCerfa(
+  bound: BoundCerfa | null,
+  simulation: Simulation,
+): ClosingOf {
+  const reviewOf = useStrictTextsReview(bound?.cerfa ?? null, simulation);
+  return (draft) => {
+    const validated = simulation.validate(draft);
+    if (validated.stage.name !== "cerfa") return undefined;
+    const context = validated.resultContext(validated.stage.completedAt);
+    const dto = bound && CerfaDtoService.from(bound.mapping, context);
+    const review = dto && reviewOf(dto, simulation.edits.accepted);
+    if (!review) return undefined;
+    return {
+      below: review.texts.map(({ entry, ...text }) => (
+        <StrictTextReview key={entry} {...text} />
+      )),
+      blocked: review.overflowing,
+      commit: (done) =>
+        done.withEdits(
+          Object.entries(review.typed).reduce(
+            (edits, [entry, text]) => edits.draft(entry, text).accept(entry),
+            done.edits,
+          ),
+        ),
+    };
+  };
 }

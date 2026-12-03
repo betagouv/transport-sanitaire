@@ -4,8 +4,8 @@
 //
 // Le gabarit range les trois accompagnements sous un même nom de champ, `acc` :
 // comme les cases groupées de la DAP, ils se marquent par un dessin. Les
-// instructions sont un texte strict : s'il ne tient pas, le client le réécrit
-// avant tout téléchargement. Le nom du client n'a pas de champ : il se dessine
+// instructions sont un texte strict, relu sous la dernière question du
+// complément : s'il ne tient pas, le client le raccourcit avant le bon. Le nom du client n'a pas de champ : il se dessine
 // dans son cadre.
 
 import type { BonDeCommande } from "../../../core/models/fake/r3/bon-de-commande.types";
@@ -25,7 +25,17 @@ export const BON_DE_COMMANDE: Cerfa<BonDeCommande> = {
     avec_lait: drawnBox("acc", "lait"),
     avec_sucre: drawnBox("acc", "sucre"),
     avec_citron: drawnBox("acc", "citron"),
-    instructions: strictText("instructions", "Instructions"),
+    instructions: strictText("instructions", "Instructions", {
+      review: {
+        label: "Instructions",
+        overflowing:
+          "Ces instructions sont trop longues pour le bon. Raccourcissez-les pour continuer.",
+        fitting:
+          "Ces instructions figureront sur le bon. Vous pouvez les modifier.",
+        empty:
+          "Vous pouvez ajouter des instructions, ou laisser ce champ vide.",
+      },
+    }),
   },
   drawings: { au_nom_de: at({ page: 1, x: 36, y: 174, width: 348 }) },
 };
