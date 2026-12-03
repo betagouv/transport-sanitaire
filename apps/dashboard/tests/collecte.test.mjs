@@ -153,3 +153,54 @@ test("calcule les indicateurs quand le journal nomme l’établissement et le se
   assert.equal(indicateurs(cohorte).values.S01.metrics[0].cell.value, 1);
   assert.equal(source.events.at(-1).service_name, "Service témoin");
 });
+
+function entreesAvecRangsHeterogenes() {
+  const depart = depuis("site", 4, "10.2.2");
+  const evenement = (id, sequence) => ({
+    ...depart,
+    event: {
+      ...depart.event,
+      type: "phase_entered",
+      event_id: id,
+      sequence,
+      screen: "P1",
+    },
+  });
+  const invalide = evenement("contenu-invalide", 2);
+  invalide.event.screen = "hors-catalogue";
+  const versionInconnue = depuis("ancienne-version", 4, "7.0.0");
+  versionInconnue.event.sequence = 4;
+  const schemaInconnu = depuis("ancien-schema", 3, "10.2.2");
+  schemaInconnu.event.sequence = 2;
+  const orphelin = evenement("orphelin", 2);
+  orphelin.event.simulation_id = "sans-demarrage";
+  return [
+    depart,
+    evenement("phase", 3),
+    invalide,
+    versionInconnue,
+    schemaInconnu,
+    orphelin,
+    ...signesHoraires(),
+  ];
+}
+
+test("vérifie la continuité sur les rangs identifiables du contrat courant", async () => {
+  const collecte = new Collecte({
+    async *pages() {
+      yield { entries: entreesAvecRangsHeterogenes() };
+    },
+  });
+  await collecte.actualiser();
+  const source = collecte.lire();
+  const autre = construire(
+    source,
+    { from: "2026-01-03", to: "2026-01-03" },
+    {},
+  );
+  assert.equal(
+    autre.noteBandeau,
+    "1 parcours incomplet exclu sur l’ensemble du journal.",
+  );
+  assert.equal(autre.note, null);
+});

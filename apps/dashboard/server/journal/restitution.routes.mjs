@@ -85,7 +85,8 @@ function decrireSnapshot(
   return {
     snapshot_id: id,
     initiated: totals?.values.S01.metrics[0].cell.value ?? null,
-    coverage_note: c.note,
+    coverage_note: c.noteBandeau,
+    selection_coverage_note: c.note,
     page,
     period,
     filters,

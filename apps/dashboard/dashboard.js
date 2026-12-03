@@ -127,7 +127,7 @@ async function reload(){
      if(result.meta.comparison.mode==='by_version'){for(const v of result.version_payloads||[]){host.append(el('h3',v.version_id));draw(host,v.data,opts);for(const w of v.quality.warnings)host.append(el('small',w))}}
      else if(result.meta.comparison.mode==='incompatible'){host.append(el('p',result.meta.comparison.message||'Versions incompatibles pour cette mesure.'))}
      else draw(host,result.data,opts);
-     const warnings=result.meta.quality.warnings.filter(w=>w!==snapshot.coverage_note);
+     const warnings=result.meta.quality.warnings.filter(w=>w!==snapshot.selection_coverage_note);
      const qualite=warnings.join(' ');
      card.dataset.qualite=qualite;
      if(qualite&&(!['A01','A02','A03'].includes(def.id)||result.meta.quality.status==='unavailable')){

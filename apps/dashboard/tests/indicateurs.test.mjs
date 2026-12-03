@@ -147,6 +147,54 @@ test("exclut un parcours incomplet une seule fois sans masquer les mesures quali
   assert.match(sansTemoin.reason, /Aucun parcours exploitable/);
 });
 
+async function journalAvecTroisIncomplets() {
+  const events = await donnees();
+  const depart = events.find((e) => e.type === "simulation_started");
+  const incomplet = (id, quand, service_id) => ({
+    ...depart,
+    simulation_id: id,
+    service_id,
+    sequence: 3,
+    received_at: quand,
+    occurred_at: quand,
+  });
+  const a = incomplet("a", "2026-11-18T09:00:00Z", "S1");
+  const b = incomplet("b", "2026-11-18T11:00:00Z", "S2");
+  const c = incomplet("c", "2026-11-16T08:00:00Z", "S3");
+  return {
+    asOf,
+    events: events.concat(
+      a,
+      a,
+      b,
+      c,
+      { ...a, simulation_id: "test", is_test: true },
+      {
+        ...a,
+        simulation_id: "recu-plus-tard",
+        received_at: "2026-11-19T10:00:00Z",
+      },
+    ),
+  };
+}
+
+test("compte les parcours incomplets du journal avant les filtres du bandeau", async () => {
+  const source = await journalAvecTroisIncomplets();
+  const lesTrois = "3 parcours incomplets exclus sur l’ensemble du journal.";
+  const tous = construire(source, period, {});
+  assert.equal(tous.noteBandeau, lesTrois);
+  assert.equal(tous.note, "2 parcours incomplets exclus sur la sélection.");
+  assert.equal(indicateurs(tous).values.S01.metrics[0].cell.value, 7);
+  const seul = construire(source, period, { service_ids: ["S1"] });
+  assert.equal(seul.noteBandeau, lesTrois);
+  assert.equal(seul.note, "1 parcours incomplet exclu sur la sélection.");
+  assert.match(seul.reason, /Aucun parcours exploitable/);
+  const autre = construire(source, period, { service_ids: ["absent"] });
+  assert.equal(autre.noteBandeau, lesTrois);
+  assert.equal(autre.note, null);
+  assert.equal(indicateurs(autre).values.S01.metrics[0].cell.value, 0);
+});
+
 test("distingue sur la courbe un jour exclu, un zéro couvert et les simulations exploitables", async () => {
   const events = await donnees();
   const depart = events.find((e) => e.type === "simulation_started");
