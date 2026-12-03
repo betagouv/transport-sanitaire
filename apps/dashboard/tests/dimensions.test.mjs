@@ -83,6 +83,29 @@ test("préserve les identifiants en cas d’indisponibilité du référentiel sa
   await dimensions(events, ref);
   assert.equal(tentatives, 3);
 });
+test("garde le nom du journal pour un établissement que le référentiel ne connaît plus", async () => {
+  const supprime = [
+    {
+      type: "simulation_started",
+      simulation_id: "s1",
+      establishment_id: "E9",
+      establishment_name: "CH de Voiron",
+      service_id: "S9",
+      service_name: "Urgences",
+    },
+    {
+      type: "simulation_started",
+      simulation_id: "s0",
+      establishment_id: "E9",
+      service_id: "S9",
+    },
+  ];
+  const d = await dimensions(supprime, simulerReferentiel([]));
+  assert.deepEqual(d.establishments, [{ id: "E9", label: "CH de Voiron" }]);
+  assert.deepEqual(d.services, [
+    { id: "S9", label: "Urgences", parent_id: "E9" },
+  ]);
+});
 
 function simulerReferentiel(demandes) {
   return new ReferentielLibelles(async (url, init) => {

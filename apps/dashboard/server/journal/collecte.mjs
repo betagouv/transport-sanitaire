@@ -1,5 +1,7 @@
 // Partage une lecture complète entre les visiteurs du dashboard. L’API du
 // simulateur conserve l’historique ; le cache de lecture reste en mémoire.
+// Chaque événement garde le nom que le journal donne à son établissement et à
+// son service : il sert quand le référentiel ne les connaît plus.
 import { validateAnalyticsEvent } from "../reference/contrat-analytics.mjs";
 
 export class Collecte {
@@ -58,13 +60,15 @@ export class Collecte {
 
 // ---- implémentation ----
 
-function lireEntree({ event, received_at, schema_version }) {
+function lireEntree(entree) {
+  const { event, received_at, schema_version } = entree;
   const date = { ...event, received_at };
   if (event.type === "alive") return date;
   if (schema_version === 4) {
     try {
       // Le contrat valide event.version. model_version sert au filtre produit.
-      return validateAnalyticsEvent(date);
+      // Les noms s’ajoutent après : le contrat ne les porte pas.
+      return { ...validateAnalyticsEvent(date), ...nomsDe(entree) };
     } catch {
       // La cohorte reste identifiable même quand le contenu est hors contrat.
     }
@@ -83,5 +87,12 @@ function lireEntree({ event, received_at, schema_version }) {
     service_id: event.service_id,
     intent: event.intent,
     is_test: event.is_test === true,
+    ...nomsDe(entree),
+  };
+}
+function nomsDe({ establishment_name, service_name }) {
+  return {
+    ...(typeof establishment_name === "string" && { establishment_name }),
+    ...(typeof service_name === "string" && { service_name }),
   };
 }
