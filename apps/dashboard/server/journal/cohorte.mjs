@@ -10,13 +10,26 @@ const paris = new Intl.DateTimeFormat("sv-SE", {
 export function jour(at) {
   return paris.format(new Date(at));
 }
+// Les noms du journal servent aux filtres. Seul l’événement contractuel entre dans les calculs.
+export function grouperParcours(events) {
+  return Map.groupBy(
+    events.filter((e) => e.type !== "alive").map(evenementDuParcours),
+    (e) => e.simulation_id ?? e.event_id,
+  );
+}
+function evenementDuParcours(entree) {
+  if (
+    entree.establishment_name === undefined &&
+    entree.service_name === undefined
+  )
+    return entree;
+  const { establishment_name, service_name, ...evenement } = entree;
+  return evenement;
+}
 export function construire({ events, asOf }, period, filters) {
   const cutoff = Date.parse(asOf);
   const items = visibles(events, cutoff);
-  const byId = Map.groupBy(
-    items.filter((e) => e.type !== "alive"),
-    (e) => e.simulation_id ?? e.event_id,
-  );
+  const byId = grouperParcours(items);
   const selectionnee = selection(byId, period, filters);
   const { groupes, versions, exclus, joursExclus, joursObserves } =
     selectionnee;

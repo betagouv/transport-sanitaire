@@ -53,7 +53,7 @@ export function picker(label, options, initial, change, empty = 'Tous', defaults
 
 document.addEventListener('click', event => {
   for (const group of document.querySelectorAll('.review-multi[open]')) {
-    if (!group.contains(event.target)) group.open = false;
+    if (!event.composedPath().includes(group)) group.open = false;
   }
 });
 document.addEventListener('keydown', event => {
