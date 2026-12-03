@@ -7,12 +7,16 @@
 // une fois le document prêt (V02) ; « Imprimer » et « Télécharger » ; l'aperçu
 // du document.
 //
+// Le stepper ne dit « Préparation terminée. » qu'avec un document prêt : pas
+// pendant sa génération, ni après un échec, ni tant qu'un texte se réécrit.
+//
 // Un texte strict qui ne tient pas se réécrit au-dessus des actions. La
 // simulation garde son brouillon et son texte validé : le
 // texte validé remplace celui du modèle, et chaque validation remonte le
-// document, régénéré. Le focus va alors au titre de la page.
+// document, régénéré. Le focus va alors au titre de la page. Un texte relu en
+// fin de complément arrive ici validé (`Simulateur.tsx`).
 
-import { type ComponentType, type ReactNode, type Ref, useRef } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { type CerfaDto, CerfaDtoService } from "../../../../core/socle/cerfa";
 import type { Context } from "../../../../core/socle/questionnaire-engine";
 import type { Simulation } from "../../../../core/socle/simulation";
@@ -32,11 +36,11 @@ import {
 } from "../../cerfa";
 
 import type { CerfaInput, Model } from "../../model.types";
-import { type DebugTraceProps, Stepper } from "../../questionnaire";
 
 import { SecondaryButton } from "../../ui";
 import type { ScreenProps } from "../Simulateur";
 import { BoundCerfaService } from "./bound-cerfa.service";
+import { CerfaFrame } from "./CerfaFrame";
 import { FeedbackLink, type FeedbackOffer, feedbackOf } from "./FeedbackLink";
 import "./resultat-screen.css";
 
@@ -57,15 +61,17 @@ export function CerfaScreen({
   const context = simulation.resultContext(completedAt);
   const reading = lecture.in(context);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const [prepared, setPrepared] = useState(false);
   useResultScreen("R3", simulation);
   const edits = editsOf(simulation, onChange, () => titleRef.current?.focus());
   return (
-    <Frame
+    <CerfaFrame
       title={title.in(context)}
       part={model.core.questionnaire.length + 1}
       trace={trace}
       DebugTrace={DebugTrace}
       titleRef={titleRef}
+      prepared={prepared}
     >
       <Cerfa
         model={model}
@@ -75,8 +81,9 @@ export function CerfaScreen({
         actions={{ onReopen: () => onChange(simulation.reopen()), onRestart }}
         feedback={feedbackOf(model, context)}
         edits={edits}
+        onPrepared={setPrepared}
       />
-    </Frame>
+    </CerfaFrame>
   );
 }
 
@@ -148,6 +155,8 @@ type CerfaProps = {
   actions: CerfaActionsProps;
   feedback: FeedbackOffer | null;
   edits: Edits;
+  /** Le document est prêt, ou ne l'est plus. */
+  onPrepared: (prepared: boolean) => void;
 };
 
 // Les textes réécrits, et ceux qui sont validés.
@@ -182,6 +191,7 @@ function Cerfa({
   actions,
   feedback,
   edits,
+  onPrepared,
 }: CerfaProps) {
   const { standIn, printLabel, downloadLabel } = model.cerfa;
   const tracking = useDocumentTracking(offered(feedback));
@@ -207,12 +217,32 @@ function Cerfa({
       text={text}
       standIn={standIn?.(input)}
       above={aboveTheDocument(actions, feedback, tracking)}
-      onReady={(typography) => tracking.displayed({ file, dto, typography })}
-      onFailure={tracking.failed}
-      onWithdrawn={tracking.withdrawn}
+      {...lifecycle(tracking, onPrepared, { file, dto })}
       signals={documentSignals(tracking)}
     />
   );
+}
+
+type Shown = Parameters<DocumentTracking["displayed"]>[0];
+
+// Le document prêt, raté, puis retiré : le journal l'apprend, et le stepper sait
+// s'il est prêt.
+function lifecycle(
+  tracking: DocumentTracking,
+  onPrepared: (prepared: boolean) => void,
+  shown: Omit<Shown, "typography">,
+) {
+  return {
+    onReady: (typography: Shown["typography"]) => {
+      onPrepared(true);
+      tracking.displayed({ ...shown, typography });
+    },
+    onFailure: tracking.failed,
+    onWithdrawn: () => {
+      onPrepared(false);
+      tracking.withdrawn();
+    },
+  };
 }
 
 // Ce qui précède le document : l'avis attend que son PDF soit prêt.
@@ -247,43 +277,4 @@ function documentSignals(tracking: DocumentTracking): PdfSignals {
     onDownloadLaunched: () => tracking.launched("download"),
     onDownloaded: tracking.delivered,
   };
-}
-
-// Le stepper titre la page du titre du document : c'est son `h1`. Le second
-// résultat est la dernière partie, que rien ne suit.
-function Frame({
-  title,
-  part,
-  trace,
-  DebugTrace,
-  titleRef,
-  children,
-}: {
-  titleRef: Ref<HTMLHeadingElement>;
-  title: string;
-  part: number;
-  trace: DebugTraceProps;
-  DebugTrace?: ComponentType<DebugTraceProps>;
-  children: ReactNode;
-}) {
-  return (
-    <>
-      <div className="fr-no-print">
-        <Stepper
-          title={title}
-          level={1}
-          part={part}
-          total={part}
-          titleRef={titleRef}
-          details={<span className="fr-text--bold">Préparation terminée.</span>}
-        />
-      </div>
-      {children}
-      {DebugTrace && (
-        <div className="fr-no-print">
-          <DebugTrace {...trace} />
-        </div>
-      )}
-    </>
-  );
 }

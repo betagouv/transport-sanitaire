@@ -26,6 +26,10 @@ import {
 } from "../../../../socle";
 import gabarit from "../gabarits/S3138g.pdf?url";
 import {
+  LIBELLE_DU_TEXTE_MEDICAL,
+  TEXTE_MEDICAL_RELU,
+} from "../rubriques/texte-medical";
+import {
   LIBELLE_DE_LA_PRECISION,
   PRECISION_STRICTE,
 } from "../rubriques/urgence";
@@ -90,7 +94,8 @@ export const S3138G: Cerfa<DtoS3138g> = {
     urgence_autre: box("autres", "On"),
     elements_medicaux: strictText(
       "comm évent",
-      "Éléments d’ordre médical et commentaires",
+      LIBELLE_DU_TEXTE_MEDICAL,
+      TEXTE_MEDICAL_RELU,
     ),
     centre_rare: box("transp autre cent", "On"),
     exoneration_oui: box("oui1", "OUI"),

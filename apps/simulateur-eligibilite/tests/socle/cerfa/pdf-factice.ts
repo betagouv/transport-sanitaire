@@ -10,7 +10,7 @@ import type { CerfaPdf } from "../../../front/socle/cerfa/cerfa-pdf.port";
 
 const TOUJOURS_ASSEZ = 1_000;
 
-const pdfFactice: CerfaPdf = {
+const pdfFactice = (maximum: number): CerfaPdf => ({
   async fill() {
     return {
       pdf: new TextEncoder().encode("%PDF-factice"),
@@ -26,11 +26,19 @@ const pdfFactice: CerfaPdf = {
     return new Map();
   },
   async measureStrictTexts() {
-    return () => ({ fits: true, maximum: TOUJOURS_ASSEZ });
+    return (_entry, text) => ({
+      fits: Array.from(text).length <= maximum,
+      maximum,
+    });
   },
-};
+});
 
-/** Les cas d'usage du cerfa sur un PDF factice : rien ne se charge. */
-export function casDUsageDuCerfaFactice(): CerfaUseCases {
-  return cerfaUseCases(pdfFactice);
+/**
+ * Les cas d'usage du cerfa sur un PDF factice : rien ne se charge. Un texte
+ * strict y tient jusqu'à `maximum` caractères.
+ */
+export function casDUsageDuCerfaFactice(
+  maximum = TOUJOURS_ASSEZ,
+): CerfaUseCases {
+  return cerfaUseCases(pdfFactice(maximum));
 }

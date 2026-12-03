@@ -92,6 +92,7 @@ export function QuestionnaireForm({
         <PartStepper {...stepper} />
         <form {...pageForm}>
           <QuestionFields questionnaire={questionnaire} counterOf={counterOf} />
+          {questionnaire.closing?.below}
           <NavigationButtons
             questionnaire={questionnaire}
             endLabel={endLabel}
@@ -198,7 +199,9 @@ function NavigationButtons({
         <button
           type="submit"
           className="fr-btn"
-          disabled={questionnaire.hasPendingQuestions}
+          disabled={
+            questionnaire.hasPendingQuestions || questionnaire.closing?.blocked
+          }
         >
           {questionnaire.isLast ? endLabel : "Suivant"}
         </button>

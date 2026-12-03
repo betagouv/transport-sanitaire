@@ -12,8 +12,8 @@
 // commence pas le texte. La mention du mineur reste littérale. Le point final
 // va à la fin du tout. Quand ni Q2.1 ni Q1.3 ne disent le soin, la nature
 // saisie en Q3.4 ouvre le texte, telle quelle. Aucune autre précision libre ne
-// s'y ajoute : la cellule est un seul texte, que le prescripteur réécrit en R3
-// s'il veut la préciser, ou s'il ne tient pas.
+// s'y ajoute : la cellule est un seul texte, que le prescripteur relit en fin
+// de P3 : il le précise s'il le veut, et le raccourcit s'il ne tient pas.
 
 import type {
   AddressData,

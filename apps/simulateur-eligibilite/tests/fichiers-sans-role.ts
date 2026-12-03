@@ -66,8 +66,9 @@ const SANS_ROLE = [
   "front/models/eligibilite/codes-du-resultat.ts",
   "front/models/eligibilite/indicateur-ald.ts",
   // où chaque entrée d'un document s'écrit dans son gabarit : une déclaration
-  // `Cerfa`, et les réglages d'écran de l'urgence
+  // `Cerfa`, et les réglages d'écran de l'urgence et du texte médical
   "front/models/eligibilite/r3/documents.ts",
+  "front/models/eligibilite/r3/rubriques/texte-medical.ts",
   "front/models/eligibilite/r3/rubriques/urgence.ts",
   "front/models/eligibilite/r3/s3138g/s3138g.ts",
   "front/models/eligibilite/r3/s3139h/s3139h.ts",

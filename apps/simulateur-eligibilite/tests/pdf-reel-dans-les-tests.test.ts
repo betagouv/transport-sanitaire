@@ -18,6 +18,7 @@ const LE_VRAI_PDF =
 // ajout ici se justifie : le test attend son PDF jusqu'au bout.
 const PORTENT_SUR_LE_PDF = [
   "tests/model/eligibilite/p3/compteur-de-l-urgence.test.tsx",
+  "tests/model/eligibilite/p3/relecture-du-texte-medical.test.tsx",
   "tests/model/eligibilite/r3/cellule-medicale.test.ts",
   "tests/model/eligibilite/r3/consigne-du-mineur.test.ts",
   "tests/model/eligibilite/r3/precision-de-l-urgence.test.ts",

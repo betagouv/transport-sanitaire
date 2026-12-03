@@ -67,6 +67,23 @@ export type StrictOptions = {
   readonly overflowMessage?: string;
   /** Le message d'un texte vide. Sans lui, un texte vide se valide. */
   readonly requiredMessage?: string;
+  /**
+   * Il se relit avant le document, sous les dernières questions du
+   * complément. Sans elle, il ne se réécrit que sur le document, s'il déborde.
+   */
+  readonly review?: StrictReview;
+};
+
+/** Ce que l'écran dit d'un texte strict à relire : une phrase à la fois. */
+export type StrictReview = {
+  /** Son nom au-dessus du champ. */
+  readonly label: string;
+  /** Il déborde : « Suivant » attend. */
+  readonly overflowing: string;
+  /** Il tient, et n'est pas vide. */
+  readonly fitting: string;
+  /** Il est vide : il peut le rester. */
+  readonly empty: string;
 };
 
 /**

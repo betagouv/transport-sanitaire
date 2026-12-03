@@ -4,7 +4,6 @@
 // revoir (`core/socle/simulation/`) ; l'écran n'y ajoute que le brouillon,
 // l'avancement automatique, le focus et la mesure d'audience.
 
-import { useState } from "react";
 import type {
   Answer,
   Answers,
@@ -21,7 +20,8 @@ import {
 } from "../analytics";
 import { type AutoAdvance, useAutoAdvance } from "./advance-alone.hook";
 import { AdvanceAloneService } from "./advance-alone.service";
-import { DraftAnAnswerService } from "./draft-an-answer.service";
+import type { Closing, ClosingOf, NoClosing } from "./closing.types";
+import { type Move, useOpenedPage } from "./opened-page.hook";
 import { usePlacement } from "./placement.hook";
 import type { Placement } from "./placement.vo";
 import {
@@ -38,6 +38,8 @@ export type QuestionnaireOptions = {
   // La mesure d'audience compte-t-elle ce questionnaire ? Le journal les suit
   // tous les deux.
   counted: boolean;
+  // Ce qui clôt le questionnaire sous sa dernière page. Sans lui, rien.
+  closingOf?: ClosingOf;
 };
 
 type View = {
@@ -83,6 +85,8 @@ export type QuestionnaireScreen = View &
     // Les incohérences s'affichent : on a tenté de quitter la page. Une page
     // qui avance d'elle-même le tente à chaque choix.
     showsInconsistencies: boolean;
+    // Ce qui clôt le questionnaire : la page est la dernière, et répondue.
+    closing: Closing | NoClosing;
     // Les liens vers les réponses à revoir de cette question.
     revisitsOf: (question: AskedQuestion) => readonly RevisitLink[];
     // Où chaque question s'affiche : à son rang, ou dans le panneau d'une
@@ -94,6 +98,7 @@ export function useQuestionnaire({
   simulation,
   onChange,
   counted,
+  closingOf,
 }: QuestionnaireOptions): QuestionnaireScreen {
   const { draft, setDraft, focus, move, checked, check } = useOpenedPage(
     simulation,
@@ -108,19 +113,15 @@ export function useQuestionnaire({
     resumed: Object.keys(simulation.answers).length > 0,
   });
   const placed = usePlacement(view, draft);
-  const context = { simulation, view, tracking, setDraft, move, check };
-  const handlers = withRemembered(actions(context), placed.remember);
-  // Pendant une correction, une sélection seule n'avance pas.
-  const autoAdvance = useAutoAdvance(
-    view.page.id,
-    new AdvanceAloneService(view.questions).isSingleChoicePage() &&
-      !simulation.correcting,
-    view.hasPendingQuestions || view.hasInconsistencies,
-    handlers.next,
-  );
+  const closes = view.isLast && !view.hasInconsistencies;
+  const closing = closes ? closingOf?.(draft) : undefined;
+  const page = { simulation, view, tracking, setDraft, move, check, closing };
+  const handlers = withRemembered(actions(page), placed.remember);
+  const autoAdvance = useAdvanceAlone(page, handlers.next);
   return {
     ...view,
     ...withRestart(handlers, autoAdvance),
+    closing,
     showsInconsistencies: checked || autoAdvance.autoAdvances,
     revisitsOf: revisitsOn(simulation, draft),
     placement: placed.placement,
@@ -129,7 +130,21 @@ export function useQuestionnaire({
 
 // ---- implémentation ----
 
-type Move = (next: Simulation, focus?: string) => void;
+// Une page autonome avance d'elle-même, sauf pendant une correction, et sauf
+// si elle clôt le questionnaire : ce qui s'y relit attend son bouton.
+function useAdvanceAlone(
+  { simulation, view, closing }: Context,
+  next: () => void,
+) {
+  return useAutoAdvance(
+    view.page.id,
+    new AdvanceAloneService(view.questions).isSingleChoicePage() &&
+      !simulation.correcting &&
+      !closing,
+    view.hasPendingQuestions || view.hasInconsistencies,
+    next,
+  );
+}
 
 // Les liens vers les réponses à revoir, de la question d'une page.
 function revisitsOn(simulation: Simulation, draft: Answers) {
@@ -145,46 +160,8 @@ type Context = {
   move: Move;
   // Montre les incohérences de la page : on a tenté de la quitter.
   check: () => void;
+  closing: Closing | NoClosing;
 };
-
-// Le brouillon de la page ouverte, et la question qui y prend le focus. Une
-// autre simulation, qu'un bouton ou l'adresse de la page l'ouvre, repart de ses
-// réponses validées, et du brouillon qu'elle retrouve au retour d'une
-// correction.
-function useOpenedPage(
-  simulation: Simulation,
-  onChange: (simulation: Simulation) => void,
-) {
-  const draftOn = (opened: Simulation) =>
-    DraftAnAnswerService.draftOf(opened.page, {
-      ...opened.answers,
-      ...opened.restoredDraft,
-    });
-  const [opened, setOpened] = useState(simulation);
-  const [draft, setDraft] = useState<Answers>(() => draftOn(simulation));
-  const [focus, setFocus] = useState<{ on: Simulation; question: string }>();
-  const [checkedOn, setCheckedOn] = useState<Simulation>();
-  // Le brouillon de la nouvelle page vaut dès ce rendu : ce qui suit le lit.
-  let shown = draft;
-  if (opened !== simulation) {
-    shown = draftOn(simulation);
-    setOpened(simulation);
-    setDraft(shown);
-  }
-  const move: Move = (next, question) => {
-    setFocus(question === undefined ? undefined : { on: next, question });
-    onChange(next);
-  };
-  const focused = focus?.on === simulation ? focus.question : undefined;
-  return {
-    draft: shown,
-    setDraft,
-    focus: focused,
-    move,
-    checked: checkedOn === simulation,
-    check: () => setCheckedOn(simulation),
-  };
-}
 
 // Le brouillon passe par-dessus les réponses validées : ce que la page pose
 // peut en dépendre.
@@ -253,6 +230,7 @@ function actions({
   setDraft,
   move,
   check,
+  closing,
 }: Context): Actions {
   return {
     // Une saisie vide les questions de la page qui en dépendent, et celles
@@ -263,10 +241,11 @@ function actions({
     },
     next: () => {
       // Le bouton est déjà désactivé, ceci couvre une soumission au clavier.
-      if (view.hasPendingQuestions) return;
+      if (view.hasPendingQuestions || closing?.blocked) return;
       // Une incohérence se dit au clic, et la page reste avec ses saisies.
       if (view.hasInconsistencies) return check();
-      const next = simulation.validate(view.draft);
+      const validated = simulation.validate(view.draft);
+      const next = closing ? closing.commit(validated) : validated;
       if (next.stage.name !== simulation.stage.name) {
         tracking.questionnaireCompleted(next);
       } else if (simulation.correcting) {
