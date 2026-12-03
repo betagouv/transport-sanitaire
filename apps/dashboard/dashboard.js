@@ -56,7 +56,8 @@ function localControls(cap,q,change){
  const enums={phase:{all:'Toutes les parties',P0:'P0',P1:'P1',P2:'P2',P3:'P3'},intention:{all:'Les deux parcours',eligibility:'Vérifier une éligibilité',eligibility_document:'Vérifier et prescrire',unknown:'Non renseigné'},retention_action:{p0_viewed:'P0',p1_started:'P1',r2_viewed:'R2',r3_viewed:'R3'},group_by_service:{true:'Afficher la colonne Service',false:'Regrouper par établissement'},top:{10:'Top 10',20:'Top 20',30:'Top 30',40:'Top 40',all:'Toutes'},font_size_class:{all:'Toutes les tailles',gte_9:'9 pt ou plus',gte_8_lt_9:'8 à moins de 9 pt',gte_7_lt_8:'7 à moins de 8 pt',lt_7:'Moins de 7 pt'},transport_source:{R2:'Éligibilité',R3:'Prescription'}};
  const names={phase:'Partie',intention:'Intention',retention_action:'Action',group_by_service:'Service',top:'Affichage',font_size_class:'Taille',transport_source:'Source'};
  for(const key of cap.local_filter_keys){
-  const save=v=>{if(v===undefined)delete q.local_filters[key];else q.local_filters[key]=v;change()};
+  if(cap.block_id==='V10' && key===(q.local_filters.transport_source==='R3'?'issue_ids':'document_ids'))continue;
+  const save=v=>{if(v===undefined)delete q.local_filters[key];else q.local_filters[key]=v;change(key==='transport_source')};
   if(lists[key]){const [d,l,empty]=lists[key];area.append(picker(l,catalog.references[d],q.local_filters[key]??[],save,empty))}
   else if(enums[key]){const entries=Object.entries(enums[key]);if(key==='top' && !Object.hasOwn(q.local_filters,key))q.local_filters.top=10;
    area.append(select(names[key],entries,String(q.local_filters[key]??entries[0][0]),v=>save(key==='group_by_service'?v==='true':key==='top'?(v==='all'?'all':Number(v)):v)))}
@@ -137,7 +138,11 @@ async function reload(){
     }catch(e){if(!current())return;host.replaceChildren(el('p','Échec du chargement.'));const b=el('button',e.status===409?'Actualiser la période':'Réessayer');b.onclick=e.status===409?reload:loop;host.append(b)}
     finally{clearTimeout(delay);clearTimeout(slow);if(current())host.removeAttribute('aria-busy')}
    }
-   const controls=localControls(cap,q,()=>run());if(controls.children.length)header.append(controls);
+   function actualiserBloc(nouvelleSource){
+    if(nouvelleSource){const nouveaux=localControls(cap,q,actualiserBloc);controls.replaceWith(nouveaux);controls=nouveaux}
+    run();
+   }
+   let controls=localControls(cap,q,actualiserBloc);if(controls.children.length)header.append(controls);
    if(def.kind!=='series'){
     const help=el('button','i','info indicator-info');
     help.type='button'; help.setAttribute('aria-label','Comprendre '+title);
