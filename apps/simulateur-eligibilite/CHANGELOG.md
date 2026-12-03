@@ -7,6 +7,55 @@ commit lui-même.
 Le simulateur affiche en bas de page la version qu'il exécute, le commit déployé
 et la version du modèle de règles.
 
+## [1.4.0](https://github.com/betagouv/transport-sanitaire/releases/tag/simulateur-eligibilite%401.4.0), 3 décembre 2026
+
+Le simulateur passe au modèle v10.2.3 de l'éditeur : la convocation se qualifie
+plus finement, et plusieurs libellés du questionnaire et du Cerfa suivent le
+référentiel. Le journal des parcours garde le nom de l'établissement et du
+service. 19 commits depuis la 1.3.1.
+
+### TL;DR
+
+- Le modèle d'éligibilité passe en v10.2.3 : une convocation n'envoie plus à la caisse que si sa condition est réellement invérifiable.
+- Le questionnaire pose moins de questions en double : l'admission en HAD se déduit du départ de l'établissement, et le nom d'un autre lieu attend sa nature.
+- Les libellés suivent le référentiel : cinq questions réécrites, l'hébergement maternité en libellés courts sur le Cerfa, et la liste des services intitulée « Nom du service et du site ».
+- Le journal des parcours garde le nom de l'établissement et du service, pour qu'un établissement retiré du référentiel reste lisible.
+- C'est la première version du simulateur mise en production par son tag.
+
+### ✨ Nouveautés
+
+- [8af67b7](https://github.com/betagouv/transport-sanitaire/commit/8af67b7) : intègre le modèle v10.2.3, qui distingue la convocation qualifiée, la convocation sans effet, la condition invérifiable, seule à envoyer à la caisse, et la précision encore accessible, qui suspend la décision.
+- [8f630ab](https://github.com/betagouv/transport-sanitaire/commit/8f630ab) : réécrit cinq libellés du questionnaire d'après le référentiel v10.2.3 (Q0.1, les choix 3 et 7 de Q2.1, Q2.1.g, Q2.3.4) ; aucun code de réponse ne change.
+- [e585afc](https://github.com/betagouv/transport-sanitaire/commit/e585afc) : demande, par Q2.13.admission_had, si le patient part de l'établissement où il est hospitalisé ; un « Oui » établit l'admission en HAD sans reposer Q2.5 ni Q2.6.
+- [53f857e](https://github.com/betagouv/transport-sanitaire/commit/53f857e) : affiche le nom d'un autre lieu, au départ (Q3.2) comme à l'arrivée (Q3.3), seulement une fois sa nature connue ; une nature retirée efface le nom saisi.
+- [37dd5fa](https://github.com/betagouv/transport-sanitaire/commit/37dd5fa) : écrit sur la PMT et la DAP les libellés courts de l'Engagement maternité et du HTNM, avec le sens du trajet (vers, depuis ou lié à un HTNM), lu des lieux de Q3.2 et Q3.3.
+- [a96c435](https://github.com/betagouv/transport-sanitaire/commit/a96c435) : garde au journal des parcours le nom de l'établissement et du service, pris par le serveur dans le référentiel ; le navigateur n'envoie toujours que des ids.
+- [ce98952](https://github.com/betagouv/transport-sanitaire/commit/ce98952) : intitule « Nom du service et du site » la liste des services de la page de rattachement.
+
+### 🐛 Corrections
+
+- [bcd268c](https://github.com/betagouv/transport-sanitaire/commit/bcd268c) : affiche le résultat sur le serveur de dev, où tout parcours finissait sur « Le résultat n'a pas pu être affiché » ; le front construit n'était pas touché.
+
+### ♻️ Sous le capot
+
+- [868b965](https://github.com/betagouv/transport-sanitaire/commit/868b965) : porte le PDF de la fiche derrière un port : `pdf-lib` et `modern-screenshot` ne sont plus cités que par leur adaptateur, et restent hors du chunk d'entrée.
+- [a159675](https://github.com/betagouv/transport-sanitaire/commit/a159675) : étend la garde des suffixes de rôle à tout le simulateur (`core`, `front`, `server`, `shared`).
+- [b38de0c](https://github.com/betagouv/transport-sanitaire/commit/b38de0c) : range dans le fichier de leur rôle les calculs, les types et les fabriques qui étaient classés sans rôle.
+- [2a34944](https://github.com/betagouv/transport-sanitaire/commit/2a34944) : sort dans un service le calcul des cibles du modèle de démonstration, qui reçoit le moteur de décision par son port.
+- [d70006d](https://github.com/betagouv/transport-sanitaire/commit/d70006d) : casse le cycle d'imports entre le moteur de questionnaire et le moteur de décision ; le calcul de pertinence prend son module, `core/socle/relevance`.
+- [1b911d9](https://github.com/betagouv/transport-sanitaire/commit/1b911d9) : range la mesure d'audience de l'écran en six dossiers, par moment du parcours ; aucun fichier ne change de nom ni de code.
+- [6510955](https://github.com/betagouv/transport-sanitaire/commit/6510955) : met en production par la release du tag `simulateur-eligibilite@X.Y.Z`, sans redéployer le dashboard ; `main` devient la seule branche longue, déployée en préprod.
+
+### ✅ Tests
+
+- [5911bf0](https://github.com/betagouv/transport-sanitaire/commit/5911bf0) : compare la fin d'un texte par `endsWith` plutôt que par une expression régulière mal échappée, que CodeQL signalait.
+
+### 📝 Documentation
+
+- [b5ec71c](https://github.com/betagouv/transport-sanitaire/commit/b5ec71c) : génère le README de chaque module du socle du métier depuis la classe `Module` de son `index.ts`, avec le schéma de ses composants et de ses dépendances.
+- [ddd0197](https://github.com/betagouv/transport-sanitaire/commit/ddd0197) : décrit de la même façon les dix-huit modules restants ; un `index.ts` sans classe `Module` fait échouer un test.
+- [092e4c6](https://github.com/betagouv/transport-sanitaire/commit/092e4c6) : écrit dans la documentation la marche à suivre pour intégrer une version du modèle, que seul un skill portait.
+
 ## [1.3.1](https://github.com/betagouv/transport-sanitaire/releases/tag/simulateur-eligibilite%401.3.1), 1 décembre 2026
 
 Une version de rangement : rien ne change à l'écran. Le résultat (R2, R3) et la
