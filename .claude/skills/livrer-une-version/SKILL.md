@@ -11,9 +11,36 @@ Ce skill ne porte que la marche à suivre. Les règles sont ailleurs :
 |---|---|
 | ce qu'une livraison produit, l'ordre de mise en production, le numéro, le format du journal, du tag et de la release | [`docs/knowledge/contributing/livraisons.md`](../../../docs/knowledge/contributing/livraisons.md) |
 | la branche, la PR vers `main`, le message de commit | [`docs/knowledge/contributing/regles-git.md`](../../../docs/knowledge/contributing/regles-git.md) (GIT-003 à GIT-009) |
-| le déploiement sur Scalingo | `apps/simulateur-eligibilite/README.md` § « Déployer », `.github/workflows/mise-en-production.yml` |
+| la configuration de l'app sur Scalingo | le `README.md` de l'app |
+| le déploiement lui-même | `.github/workflows/mise-en-production.yml` |
 
-Les exemples livrent `simulateur-eligibilite@0.5.0`, après la `0.4.0`.
+## Les quatre valeurs d'une livraison
+
+La marche est la même pour toute app livrée. Seules quatre valeurs changent,
+et les commandes de ce skill les lisent dans des variables :
+
+| Variable | Ce qu'elle porte | Simulateur | Dashboard |
+|---|---|---|---|
+| `APP` | le dossier sous `apps/`, et le préfixe du tag | `simulateur-eligibilite` | `dashboard` |
+| `SCOPE` | le scope des commits (GIT-003) | `simulateur` | `dashboard` |
+| `VERSION` | la version livrée | `1.4.0` | `0.2.0` |
+| `PRECEDENTE` | la version livrée juste avant | `1.3.1` | `0.1.0` |
+
+```bash
+APP=dashboard
+SCOPE=dashboard
+VERSION=0.2.0
+PRECEDENTE=0.1.0
+```
+
+Repose-les dans chaque nouveau shell : elles ne survivent pas d'une commande
+lancée à part à la suivante. Écris-les toujours avec leurs accolades,
+`${VERSION}` : sous zsh, `$SHA:a` lit `:a` comme un modificateur de chemin.
+
+`git tag -l "${APP}@*"` liste les versions déjà livrées. Une app sans aucun tag
+en est à sa première livraison : son périmètre est toute son histoire, et les
+commandes qui citent `${APP}@${PRECEDENTE}..origin/main` s'écrivent
+`origin/main` seul.
 
 ## 1. Recetter en préprod
 
@@ -21,11 +48,14 @@ Les exemples livrent `simulateur-eligibilite@0.5.0`, après la `0.4.0`.
 avant d'écrire la livraison : le tag emmène en production tout ce que `main`
 porte pour l'app.
 
+Une app sans préprod ne peut pas être recettée ainsi : dis-le au relecteur
+avant de continuer, et écris-le dans le corps du commit de livraison.
+
 ## 2. Lister le périmètre
 
 ```bash
 git fetch origin --tags
-git log --oneline simulateur-eligibilite@0.4.0..origin/main -- apps/simulateur-eligibilite
+git log --oneline "${APP}@${PRECEDENTE}..origin/main" -- "apps/${APP}"
 ```
 
 Lis le corps de chaque commit : c'est de lui que vient la ligne du journal.
@@ -37,9 +67,9 @@ Propose-le au relecteur, avec sa raison, et attends sa réponse.
 ## 4. Écrire la livraison
 
 ```bash
-tsp branch chore/livre-simulateur-0.5.0
-cd apps/simulateur-eligibilite
-pnpm version 0.5.0 --no-git-tag-version
+tsp branch "chore/livre-${APP}-${VERSION}"
+cd "apps/${APP}"
+pnpm version "${VERSION}" --no-git-tag-version
 ```
 
 `--no-git-tag-version` empêche pnpm de commiter et de poser le tag lui-même :
@@ -49,7 +79,7 @@ le tag vient plus tard, sur le commit de `main`.
 doivent être égaux :
 
 ```bash
-git log --oneline simulateur-eligibilite@0.4.0..origin/main -- apps/simulateur-eligibilite | wc -l
+git log --oneline "${APP}@${PRECEDENTE}..origin/main" -- "apps/${APP}" | wc -l
 awk '/^## \[/{n++} n==1' CHANGELOG.md | grep -c '^- \[[0-9a-f]\{7\}\]'
 ```
 
@@ -59,7 +89,8 @@ bouge, regarde pourquoi avant de commiter.
 Avant de commiter : [`travailler-dans-le-depot.md`](../../../docs/knowledge/contributing/travailler-dans-le-depot.md#vérifier), section « Vérifier ».
 
 ```bash
-git commit -am "chore(simulateur): livre la version 0.5.0"   # corps : GIT-005, GIT-006
+git add CHANGELOG.md package.json
+git commit -m "chore(${SCOPE}): livre la version ${VERSION}"   # corps : GIT-005, GIT-006
 tsp pr
 ```
 
@@ -67,7 +98,8 @@ Si `main` reçoit un commit de l'app pendant que la PR est ouverte, ajoute-le
 au journal et refais le compte.
 
 La PR ne se fusionne qu'une fois la CI verte : `gh pr checks --watch`. `main`
-refuse de toute façon une PR dont un check manque.
+refuse de toute façon une PR dont un check manque. La fusion reste le geste du
+relecteur.
 
 ## 5. Poser le tag et la release
 
@@ -76,9 +108,9 @@ Une fois la PR fusionnée, le tag se pose sur le commit qu'elle a laissé sur
 
 ```bash
 git fetch origin
-SHA=$(git log origin/main -1 --format=%H --grep='livre la version 0.5.0')
-git tag -a simulateur-eligibilite@0.5.0 "$SHA" -m "<titre, puis le TL;DR>"
-git push origin simulateur-eligibilite@0.5.0
+SHA=$(git log origin/main -1 --format=%H --grep="livre la version ${VERSION}" -- "apps/${APP}")
+git tag -a "${APP}@${VERSION}" "${SHA}" -m "${APP} ${VERSION}" -m "<le TL;DR>"
+git push origin "${APP}@${VERSION}"
 ```
 
 **Publier la release déploie la production.** Attends d'abord la CI du commit
@@ -92,16 +124,13 @@ gh run watch --exit-status "$(gh run list --workflow CI --branch main --commit "
 Le corps de la release est l'entrée du journal, sans son titre :
 
 ```bash
-git show "${SHA}:apps/simulateur-eligibilite/CHANGELOG.md" |
+git show "${SHA}:apps/${APP}/CHANGELOG.md" |
   awk '/^## \[/{n++} n==1' | tail -n +2 |
-  gh release create simulateur-eligibilite@0.5.0 \
-    --title "simulateur-eligibilite 0.5.0" --verify-tag --notes-file -
-gh release view simulateur-eligibilite@0.5.0 --web
+  gh release create "${APP}@${VERSION}" \
+    --title "${APP} ${VERSION}" --verify-tag --notes-file -
 ```
 
-Les accolades de `${SHA}` comptent : sous zsh, `$SHA:a` lit `:a` comme un
-modificateur de chemin, et la release part vide. `gh auth status` dit si tu es
-connecté.
+`gh auth status` dit si tu es connecté.
 
 ## 6. Mettre en production
 
@@ -115,9 +144,20 @@ S'il échoue, le journal du run dit pourquoi. Une fois la cause levée, relance-
 sans refaire la release :
 
 ```bash
-gh workflow run mise-en-production.yml -f tag=simulateur-eligibilite@0.5.0
+gh workflow run mise-en-production.yml -f tag="${APP}@${VERSION}"
 ```
 
-Seule l'app du tag est déployée. Une fois le déploiement passé, ouvre le
-simulateur en production : le pied de page annonce `0.5.0` et le sha déployé,
-et le lien de la version ouvre la release.
+Seule l'app du tag est déployée : aucun accès à Scalingo n'est nécessaire, le
+workflow porte le sien. Une fois le déploiement passé, ouvre l'app en
+production et vérifie qu'elle sert la nouvelle version :
+
+| App | Ce qu'on regarde |
+|---|---|
+| simulateur | le pied de page annonce la version et le sha déployé, et le lien de la version ouvre la release |
+| dashboard | la page de connexion répond, et une session ouverte affiche les pages |
+
+Revenir en arrière, c'est relancer le workflow avec le tag précédent :
+
+```bash
+gh workflow run mise-en-production.yml -f tag="${APP}@${PRECEDENTE}"
+```
