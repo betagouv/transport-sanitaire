@@ -3,6 +3,8 @@
 // La collecte vérifie l'établissement et le service de chaque événement contre
 // le référentiel (ANA22-01) : un id inconnu, ou un service hors de son
 // établissement, va en quarantaine, et ne compte pas comme un événement valide.
+// Un événement gardé l'est avec le nom que le référentiel donne à son
+// établissement et à son service.
 // Sur le vrai serveur Express, le journal en mémoire et le référentiel
 // snapshot, sans mock.
 
@@ -27,6 +29,29 @@ describe("la collecte vérifie le rattachement d'un événement", () => {
     expect(journal.quarantined).toEqual([]);
   });
 
+  it("garde le nom de l'établissement et du service, lus au référentiel", async () => {
+    const journal = await collecteSur();
+
+    await collecter(simulationStarted);
+
+    expect((await journal.find("s-1:1"))?.names).toEqual({
+      establishment: "CHU Grenoble Alpes",
+      service: "Cardiologie",
+    });
+  });
+
+  it("garde le nom qu'un établissement portait, une fois retiré du référentiel", async () => {
+    const { referentiel, etablissements } = await referentielQuiCompte();
+    const journal = await collecteSur(referentiel);
+    await collecter(simulationStarted);
+
+    etablissements.splice(0, etablissements.length);
+
+    expect((await journal.find("s-1:1"))?.names.establishment).toBe(
+      "CHU Grenoble Alpes",
+    );
+  });
+
   it("garde un événement sans rattachement : le référentiel n'a pas répondu", async () => {
     const journal = await collecteSur();
     const { establishment_id, service_id, ...sansRattachement } =
@@ -35,7 +60,7 @@ describe("la collecte vérifie le rattachement d'un événement", () => {
     const { status } = await collecter(sansRattachement);
 
     expect(status).toBe(204);
-    expect(await journal.find("s-1:1")).toBeDefined();
+    expect((await journal.find("s-1:1"))?.names).toEqual({});
   });
 
   it("met en quarantaine un établissement inconnu, et le compte", async () => {

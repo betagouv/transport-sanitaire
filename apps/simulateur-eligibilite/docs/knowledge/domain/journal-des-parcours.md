@@ -21,11 +21,12 @@ navigateur, la validation (`zod`) pour le serveur.
 | le navigateur | envoie chaque événement seul, en `keepalive`, vers `POST /api/journal/v1/events` |
 | le serveur | refuse (400) tout champ hors liste, tout champ mal formé et toute règle croisée enfreinte (`shared/analytics/contract-rule.vo.ts`) |
 | le serveur | ajoute la date de réception, l'environnement, le commit du serveur et la version de nos colonnes (`schema_version`) |
+| le serveur | lit au référentiel le nom de l'établissement et du service, et l'écrit à côté de l'événement |
 | le serveur | refuse (422) un établissement absent du référentiel, ou un service hors de son établissement : l'événement va en quarantaine, avec sa raison |
 | le serveur | ignore un renvoi identique, et met à part (409) un autre contenu sous le même `event_id` |
 
-Un contrat fermé empêche une réponse ou un texte saisi d'entrer dans le
-journal. Un onglet ouvert sur un autre contrat est refusé de même. Le refus
+Un contrat fermé empêche une réponse ou un texte saisi de partir du navigateur
+vers le journal. Un onglet ouvert sur un autre contrat est refusé de même. Le refus
 laisse sa raison dans les traces du serveur (version, noms de champs, numéro de
 règle), jamais le contenu.
 
@@ -66,6 +67,19 @@ un nom. Un service ne part qu'avec son établissement. Une saisie libre attend q
 le référentiel la crée, et part avec les ids créés. Si le référentiel ne répond
 pas, le parcours part sans rattachement. Voir
 [`rattachement.md`](rattachement.md).
+
+**Les noms du rattachement.** Le serveur vérifie déjà les ids contre le
+référentiel. Il y lit aussi le nom de l'établissement et celui du service, et
+les écrit à côté de l'événement, hors du contrat.
+
+- Exemple : l'événement arrive avec l'établissement `42`. Le serveur écrit `42`
+  et « CH de Voiron ». Si l'établissement est retiré du référentiel, le journal
+  garde ce nom.
+- Le nom est celui du référentiel à la réception, lu en cache dix minutes. Un nom
+  corrigé ensuite ne change pas les entrées déjà écrites.
+- Un événement sans rattachement n'a pas de nom. Un événement en quarantaine
+  garde le nom de son établissement, s'il est connu.
+- Les entrées écrites avant cette collecte n'ont pas de nom.
 
 ## Le questionnaire
 
@@ -220,7 +234,8 @@ Le journal ne dit que ce qui est arrivé : une coupure n'y laisse aucune trace.
 - **Aucun référentiel stocké.** Les questions, issues, modes, documents et champs
   d'une version se tirent de son code, au tag `simulateur-eligibilite@<app_version>`
   ou au commit de ses événements : le stocker ne ferait que le recopier. Les
-  établissements et services sont dans le référentiel Grist.
+  établissements et services sont dans le référentiel Grist, qui peut en
+  retirer : chaque entrée garde donc le nom des siens.
 
 ## Le stockage et la lecture
 
@@ -236,8 +251,10 @@ les événements sans en garder aucun : la mémoire ne grossit pas avec le trafi
 
 Chaque ligne a des colonnes communes pour filtrer (identifiants, `type`, dates,
 `environment`, `commit_sha`, `schema_version`, `is_test`, établissement et
-service) et l'événement entier en `jsonb` dans `payload` : la table ne bouge pas
-quand le contrat gagne un champ. Elle se crée à la première requête.
+service, `establishment_name` et `service_name`) et l'événement entier en
+`jsonb` dans `payload` : la table ne bouge pas quand le contrat gagne un champ.
+Elle se crée à la première requête, et une table d'avant les noms reçoit alors
+leurs deux colonnes.
 
 **La lecture** sert le tableau de bord : `GET /api/journal/v1/events`, avec
 `after` (un curseur) et `limit` (100 par défaut, 1 000 au plus). Elle exige
@@ -245,4 +262,8 @@ quand le contrat gagne un champ. Elle se crée à la première requête.
 journal porte l'établissement et le service de chaque parcours. Sans jeton
 configuré, la route n'est pas montée. Les entrées viennent dans l'ordre
 d'arrivée, par curseur et non par numéro de page : le journal grossit pendant
-qu'on le lit. La réponse donne `entries` et `next`, nul en fin de journal.
+qu'on le lit. La réponse donne `entries` et `next`, nul en fin de journal. Une
+entrée porte `event`, ce que le serveur a noté à sa réception, et
+`establishment_name` et `service_name` quand elle en a. Le tableau de bord
+affiche le nom du référentiel, et celui de l'entrée quand le référentiel ne
+connaît plus l'id.

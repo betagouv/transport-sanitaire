@@ -5,18 +5,27 @@
 // autre `event_id` est ignorée, une mesure contradictoire mise à part
 // (ANA22-03). Un événement dont l'établissement n'est pas au référentiel, ou
 // dont le service n'est pas sous son établissement, va en quarantaine
-// (ANA22-01). La collecte ne connaît le stockage et le référentiel que par
-// leurs ports.
+// (ANA22-01). Les autres gardent le nom que le référentiel donne à leur
+// établissement et à leur service : il reste lisible quand le référentiel les
+// retire. La collecte ne connaît le stockage et le référentiel que par leurs
+// ports.
 
 import type { AnalyticsEvent } from "../../shared/analytics/analytics-event.types.ts";
 import type { Journal, QuarantineReason } from "./journal.port.ts";
-import { type Build, JournalEntry } from "./journal-entry.entity.ts";
+import {
+  type Build,
+  JournalEntry,
+  type RattachementNames,
+} from "./journal-entry.entity.ts";
 import type { KnownRattachements } from "./known-rattachements.port.ts";
 
 export type Collected = "added" | "duplicate" | "collision" | "quarantined";
 
-/** L'événement n'a pas de rattachement, ou le référentiel le connaît. */
-type InTheReferentiel = undefined;
+/**
+ * Ce que le référentiel dit du rattachement d'un événement : les noms qu'il lui
+ * donne, et ce qu'il n'en connaît pas.
+ */
+type Rattachement = { names: RattachementNames; outside?: QuarantineReason };
 
 export class CollectAnEvent {
   readonly #journal: Journal;
@@ -37,12 +46,13 @@ export class CollectAnEvent {
   }
 
   async execute(event: AnalyticsEvent): Promise<Collected> {
+    const { names, outside } = await this.#rattachementOf(event);
     const entry = JournalEntry.receivedNow(
       event,
       this.#environment,
       this.#build.commit_sha,
+      names,
     );
-    const outside = await this.#outsideTheReferentiel(event);
     if (outside) {
       await this.#journal.quarantine(entry, outside);
       return "quarantined";
@@ -59,23 +69,27 @@ export class CollectAnEvent {
     return "collision";
   }
 
-  // Ce que le référentiel ne connaît pas du rattachement de l'événement. Le
-  // contrat garantit qu'un service vient avec son établissement.
-  async #outsideTheReferentiel(
-    event: AnalyticsEvent,
-  ): Promise<QuarantineReason | InTheReferentiel> {
-    if (!event.establishment_id) return undefined;
+  // Le contrat garantit qu'un service vient avec son établissement.
+  async #rattachementOf(event: AnalyticsEvent): Promise<Rattachement> {
     const { establishment_id, service_id } = event;
-    if (!(await this.#rattachements.hasEstablishment(establishment_id))) {
-      return "unknown_establishment";
+    if (!establishment_id) return { names: {} };
+    const establishment =
+      await this.#rattachements.establishmentName(establishment_id);
+    if (establishment === undefined) {
+      return { names: {}, outside: "unknown_establishment" };
     }
-    if (
-      service_id &&
-      !(await this.#rattachements.hasService(establishment_id, service_id))
-    ) {
-      return "service_outside_establishment";
+    if (!service_id) return { names: { establishment } };
+    const service = await this.#rattachements.serviceName(
+      establishment_id,
+      service_id,
+    );
+    if (service === undefined) {
+      return {
+        names: { establishment },
+        outside: "service_outside_establishment",
+      };
     }
-    return undefined;
+    return { names: { establishment, service } };
   }
 
   // La mesure déjà reçue du document que cet événement mesure.
