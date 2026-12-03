@@ -2,7 +2,7 @@
 
 `tsp` (pour « transport sanitaire ») est le point d'entrée du dépôt. Il ne fait
 que ce que `pnpm`, `gh` et `git` ne font pas : préparer la machine, ouvrir les
-outils du projet, tirer une branche de `staging`, ouvrir une PR vers `staging`.
+outils du projet, tirer une branche de `main`, ouvrir une PR vers `main`.
 
 ## Installer
 
@@ -31,8 +31,8 @@ Il se rejoue sans risque. Un agent passe `--yes` pour ne recevoir aucune questio
 | `tsp doctor` | dit ce qui manque, et la commande qui le répare |
 | `tsp open` | liste les outils du projet |
 | `tsp open <outil> […]` | ouvre un ou plusieurs outils dans le navigateur |
-| `tsp branch <type>/<sujet>` | tire une branche de `staging` |
-| `tsp pr` | pousse la branche et ouvre la PR vers `staging` |
+| `tsp branch <type>/<sujet>` | tire une branche de `main` |
+| `tsp pr` | pousse la branche et ouvre la PR vers `main` |
 
 `tsp help` affiche cette liste. `doctor` et `open` acceptent `--json`.
 
@@ -82,7 +82,7 @@ tsp pr
 
 - `branch` refuse un type hors Conventional Commits. Le nom est
   `<type>/<sujet>`, sans numéro d'issue.
-- `pr` vise toujours `staging` (GIT-009). Son titre est le sujet du premier
+- `pr` vise toujours `main` (GIT-009). Son titre est le sujet du premier
   commit de la branche, ou `--title`. Il doit respecter GIT-003.
 - `--body-file <fichier>` donne le corps de la PR. Un chemin relatif part du
   dossier courant. Sans lui, le corps est celui des commits. Le corps cite le
@@ -121,7 +121,7 @@ ni `git`, ni la lecture d'un fichier ne fait le même geste (ADR-0010).
 |---|---|
 | Une erreur prévue rend un code non nul et une ligne sur stderr | un agent lit le code de sortie, pas le texte |
 | Une commande retirée dit ce qui la remplace, et rend un code non nul | un agent habitué à l'ancienne CLI sait où aller |
-| La cible d'une PR est `staging`, sans option pour en changer | c'est ce qui applique GIT-009 |
+| La cible d'une PR est `main`, sans option pour en changer | c'est ce qui applique GIT-009 |
 | `tsp` ne lit ni n'écrit dans Notion ni dans les issues | le suivi se tient à la main (ADR-0009) |
 | `setup` se rejoue sans risque | il sert aussi à réparer |
 | La liste des outils de `tsp open` n'entre jamais dans git | elle nomme l'infrastructure, le dépôt est public |

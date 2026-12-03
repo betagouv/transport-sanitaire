@@ -3,14 +3,13 @@
 # par paquet : le lock est unique au dépôt, dix PR qui le touchent se marchent
 # dessus.
 #
-# Les PR visent `staging`, comme toute PR du dépôt (GIT-009), et portent un
-# sujet en `chore(deps)` (GIT-003).
+# Les PR visent `main`, la branche par défaut, comme toute PR du dépôt
+# (GIT-009), et portent un sujet en `chore(deps)` (GIT-003).
 version: 2
 updates:
   # Le workspace pnpm : un seul lock à la racine, le catalogue compris.
   - package-ecosystem: npm
     directory: /
-    target-branch: staging
     schedule:
       interval: weekly
       day: monday
@@ -26,7 +25,6 @@ updates:
   # Les actions des workflows.
   - package-ecosystem: github-actions
     directory: /
-    target-branch: staging
     schedule:
       interval: weekly
       day: monday

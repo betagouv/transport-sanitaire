@@ -249,11 +249,15 @@ le contrat ([`livrable-de-l-editeur.md`](docs/knowledge/domain/livrable-de-l-edi
 
 ## Déployer
 
-Scalingo construit et sert cette app, et déploie depuis `main`.
+Scalingo construit et sert cette app. La préprod se déploie depuis `main`, à chaque
+fusion. La production se déploie par le tag `simulateur-eligibilite@X.Y.Z`
+([`livraisons.md`](../../docs/knowledge/contributing/livraisons.md)).
 
-1. **Attendre la CI verte.** Elle passe les étapes du `verifier` sur `staging` : c'est elle
-   qui fait foi avant de pousser sur `main`.
-2. **Pousser sur `main`.** Scalingo part de là, sans action manuelle.
+1. **Recetter en préprod.** Une PR fusionnée dans `main` y part sans action manuelle,
+   une fois la CI verte.
+2. **Publier la release du tag.** Le workflow `.github/workflows/mise-en-production.yml`
+   demande alors à Scalingo de déployer ce tag en production, et lui seul. L'app de
+   production n'a pas de déploiement automatique.
 3. **Laisser construire depuis la racine du dépôt**, et non depuis
    `apps/simulateur-eligibilite/` : le `pnpm-lock.yaml` et le `pnpm-workspace.yaml`
    vivent à la racine, et un sous-dossier installerait des versions non verrouillées. Le

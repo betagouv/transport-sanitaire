@@ -9,7 +9,7 @@ Il y a **un recueil par domaine**, et non un fichier par règle.
 | Recueil | Préfixe | Ce qu'il couvre |
 |---|---|---|
 | `regles-de-code.md` | `QUAL-` | forme d'un fichier, découpage, noms, exports, suppressions de lint |
-| `regles-git.md` | `GIT-` | branche et PR vers `staging`, forme du message, métadonnée d'IA, confidentialité |
+| `regles-git.md` | `GIT-` | branche et PR vers `main`, forme du message, métadonnée d'IA, confidentialité |
 | `apps/simulateur-eligibilite/docs/knowledge/contributing/regles-d-architecture.md` | `ARCH-` | frontières, modèles, adaptateurs, lecture des faits, déclaration des questions du simulateur |
 
 Les skills ne portent qu'un pointeur vers ce dossier, et les `AGENTS.md`

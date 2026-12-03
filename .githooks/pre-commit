@@ -5,14 +5,8 @@
 
 branche=$(git symbolic-ref --short -q HEAD)
 
-# Une fusion qui conclut un conflit reste permise : c'est ainsi que `staging`
-# rejoint `main`.
-if [ -f "$(git rev-parse --git-path MERGE_HEAD)" ]; then
-  exit 0
-fi
-
 case "$branche" in
-  main | staging)
+  main)
     echo "GIT-009 : pas de commit direct sur $branche." >&2
     echo "  tsp branch <type>/<sujet>, puis tsp pr." >&2
     echo "Voir docs/knowledge/contributing/regles-git.md." >&2
