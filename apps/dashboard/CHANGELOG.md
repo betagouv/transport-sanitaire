@@ -4,6 +4,19 @@ Ce qui change d'une version à l'autre. Le titre renvoie à la release GitHub ;
 chaque ligne renvoie à son commit et commence par un verbe, comme le sujet du
 commit lui-même.
 
+## [0.3.3](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.3.3), 4 décembre 2026
+
+Depuis la 0.3.2, les tableaux d’activité présentent les établissements et services dans l’ordre du staging, y compris lorsqu’une simulation est reçue en retard.
+
+### TL;DR
+
+- Un établissement ou un service manquant est nommé dans sa colonne. Le tri manuel reste appliqué avant la pagination.
+- Les infobulles de répartition, de parcours et de rétention précisent le nombre et la part. Les pourcentages sans base et la mention de couverture partielle reprennent la présentation du staging.
+
+### 🐛 Corrections
+
+- [0d5c09d](https://github.com/betagouv/transport-sanitaire/commit/0d5c09d4fd6efa254aacb8920fc09a8193ac5896) : restitue l’ordre du journal et les libellés vérifiés en comparant les six onglets sur trois périodes. Validateurs de données, calculs du cycle de vie et regroupement des abandons par questionnaire conservés.
+
 ## [0.3.2](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.3.2), 4 décembre 2026
 
 Depuis la 0.3.1, les six onglets reprennent les tableaux, les graphiques et les libellés validés sur le staging.
