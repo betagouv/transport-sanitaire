@@ -17,7 +17,7 @@
 #login .input-wrap input { padding-right:45px }
 #show-password { position:absolute; inset:4px 4px 4px auto; width:37px; border:0; border-radius:5px; background:transparent }
 #show-password svg { width:18px; fill:none; stroke:currentColor; stroke-width:1.7 }
-#login-submit { min-height:43px; margin-top:12px; color:white; background:#000091; border:0; border-radius:7px }
+
 .login-partners { display:flex; align-items:center; gap:24px }
 .login-partners img { width:105px; height:45px; object-fit:contain }
 .profile-links button { display:flex; align-items:center; gap:8px; width:100%; border:0; background:transparent; color:inherit; text-align:left; font-size:12px; padding:8px }
@@ -41,3 +41,13 @@
 .details-calcul { color:var(--muted); font-size:11px; line-height:1.55; margin:9px 0 0 }
 .details-calcul summary { cursor:pointer }
 .details-calcul small { display:block }
+
+.filter-bulk{display:flex;flex-wrap:wrap;gap:0 6px;padding:2px 4px 5px;margin-bottom:4px;border-bottom:1px solid var(--theme-border,#dedfe4)}
+.filter-bulk .filter-clear{width:auto;margin:0;padding:7px 4px;border:0;background:transparent;color:var(--theme-accent,#000091);font:inherit;font-size:12px;cursor:pointer}
+.filter-bulk .filter-clear:hover{text-decoration:underline;text-underline-offset:2px}
+.filter-bulk .filter-clear:focus-visible{outline:2px solid currentColor;outline-offset:-1px}
+.filter-bulk .filter-clear:disabled{opacity:.55;cursor:default}
+.filter-no-options{display:block;color:var(--muted,#626774);padding:6px 8px;font-size:12px}
+.filter-empty-state{padding:32px 24px;text-align:center;background:var(--surface,#fff);border:1px solid var(--theme-border,#dedfe4);border-radius:8px}
+.filter-empty-state h2{color:var(--ink,#20242f);font-size:17px;margin:0 0 6px}
+.filter-empty-state p{color:var(--muted,#626774);font-size:13px;margin:0}

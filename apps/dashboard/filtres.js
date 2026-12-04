@@ -30,25 +30,42 @@ export function select(label, options, initial, change) {
   return group;
 }
 
-export function picker(label, options, initial, change, empty = 'Tous', defaults = []) {
+const emptyLabels = {
+  Établissement:'Aucun établissement', Service:'Aucun service', Version:'Aucune version',
+  Issue:'Aucune issue', Document:'Aucun document', Indicateur:'Aucun indicateur',
+  'Motif ou situation':'Aucun motif ou situation','Mode de transport':'Aucun mode de transport'
+};
+export function picker(label, options, initial, change, allLabel, defaults) {
   const {group, value, list} = menu(label);
-  const checks = new Map(), selected = new Set(initial);
+  const ids = options.map(option=>option.id);
+  const selected = new Set(initial == null ? ids : initial.filter(id=>ids.includes(id)));
+  const checks = new Map(), actions = el('div', undefined, 'filter-bulk');
+  list.append(actions);
   function paint() {
-    value.textContent = selected.size > 1 ? selected.size + ' sélectionnés'
-      : options.find(option => selected.has(option.id))?.label ?? empty;
-    checks.forEach((input,id) => {input.checked = selected.has(id)});
+    value.textContent = !selected.size && (options.length || initial != null) ? emptyLabels[label]
+      : selected.size === ids.length ? allLabel
+      : selected.size === 1 ? options.find(o=>selected.has(o.id)).label : selected.size+' sélectionnés';
+    for (const [id, input] of checks) input.checked = selected.has(id);
   }
-  const clear = el('button', label === 'Indicateur' ? 'Sélection par défaut' : empty, 'filter-clear');
-  clear.type = 'button';
-  clear.onclick = () => {selected.clear(); defaults.forEach(id => selected.add(id)); paint(); change([...selected])};
-  list.append(clear);
-  for (const option of options) {
-    const row = el('label'), input = el('input');
-    input.type = 'checkbox'; checks.set(option.id,input);
-    input.onchange = () => {if(input.checked) selected.add(option.id); else selected.delete(option.id); paint(); change([...selected])};
-    row.append(input, document.createTextNode(option.label)); list.append(row);
+  function notify() {
+    paint();
+    change(!defaults && selected.size === ids.length ? undefined : [...selected]);
   }
-  paint(); return group;
+  function action(title, values) {
+    const button = el('button',title,'filter-clear');
+    button.type='button';button.disabled=!ids.length;
+    button.onclick=()=>{selected.clear();for(const id of values)selected.add(id);notify()};
+    actions.append(button);
+  }
+  action('Tout sélectionner',ids);action('Tout désélectionner',[]);
+  if(defaults)action('Sélection par défaut',defaults);
+  for(const {id,label:title} of options) {
+    const row=el('label'),input=el('input');input.type='checkbox';checks.set(id,input);
+    input.onchange=()=>{if(input.checked)selected.add(id);else selected.delete(id);notify()};
+    row.append(input,document.createTextNode(title));list.append(row);
+  }
+  if(!ids.length)list.append(el('span','Aucune option disponible.','filter-no-options'));
+  paint();return group;
 }
 
 document.addEventListener('click', event => {

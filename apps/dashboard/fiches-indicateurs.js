@@ -1,4 +1,3 @@
-// Fiches de lecture du staging publié (version 40, source 81cdfaf).
 const number = value => new Intl.NumberFormat('fr-FR', {maximumFractionDigits:1}).format(value);
 const percent = value => number(value) + ' %';
 const rate = (a, b) => b ? percent(a / b * 100) : 'Non calculable';
@@ -30,11 +29,12 @@ const abandonBeforeResult = [
   'Abandons confirmés avant R2 ÷ simulations initiées × 100',
   'Un taux élevé invite à rechercher les questions bloquantes. S’il baisse, vérifier que le taux de résultat obtenu progresse.',
 ];
-const successfulObjective = [
-  'Simulations ayant atteint le résultat attendu selon l’intention choisie au départ.',
-  'Savoir si le simulateur permet au prescripteur de remplir son objectif.',
-  'Nombre = A + B + C\nTaux = (A + B + C) ÷ simulations initiées × 100\nA = intention éligibilité avec R2 affiché.\nB = intention vérifier et prescrire avec R2 affiché, sans document possible.\nC = intention vérifier et prescrire avec document possible en R2, puis R3 correspondant.',
-  'Si le taux est faible, comparer les abandons avant R2 et avant R3. S’il est élevé, suivre les impressions et téléchargements pour comprendre l’usage final.',
+export const preparedDocumentTitle = 'Simulations avec un document de prescription affiché';
+const preparedDocument = [
+  'Simulations initiées pour lesquelles le simulateur a affiché en fin de parcours l’un des trois documents : une PMT, une DAP ou une PMT pour un enfant de moins de 20 ans (S3141).',
+  'Le nombre indique combien de simulations ont abouti à un document. Le pourcentage rapporte ce nombre à toutes les simulations initiées de la sélection, quelle que soit l’intention de départ.',
+  'Nombre = simulations distinctes avec une PMT, une DAP ou une PMT enfant de moins de 20 ans affichée et toujours valide\nTaux = nombre ÷ simulations initiées × 100',
+  'Ce taux mesure la part des démarrages qui aboutissent à un document. Il dépend aussi des situations rencontrées : certaines se terminent normalement au résultat d’éligibilité.',
 ];
 
 export function patientSheetHelp({key,scope}, {requested,displayed}) {
@@ -64,8 +64,12 @@ export function metricHelp(page, title, {a, b, value, kind}, extra={}) {
         'Si le volume baisse, vérifier quels établissements et services utilisent moins le simulateur. S’il augmente, suivre aussi les résultats obtenus.',
       ];
       example = number(a) + ' simulations ont été initiées par ' + number(extra.services) + ' services sur la période.';
+    } else if (title === preparedDocumentTitle) {
+      copy = preparedDocument;
+      example = b ? 'Sur '+number(b)+(b===1?' simulation initiée':' simulations initiées')+', '+number(a)+(a===1?' a abouti':' ont abouti')+' à l’affichage d’un document de prescription ('+rate(a,b)+').' : noBase;
+      precision = 'Un résultat d’éligibilité seul, une fiche patient ou un échec de génération ne comptent pas. Un document réaffiché compte une seule fois. S’il est invalidé, seul son éventuel remplacement valide est retenu. L’impression, le téléchargement et la remise au patient ne sont pas nécessaires pour compter la simulation.';
     } else {
-      copy = title.includes('+ Document') ? successfulObjective : result;
+      copy = result;
       example = b ? number(a) + ' simulations sur ' + number(b) + ' initiées, soit ' + rate(a,b) + ', ' +
         'ont obtenu le résultat attendu par cet indicateur.' : noBase;
     }

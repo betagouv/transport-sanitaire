@@ -296,7 +296,7 @@ function carteIndicateur(host, metrics, id) {
  if (id === 'S01') {
   const services=byKey.get('services');
   if(services?.status==='available')note=services.value===1?'1 service a initié une simulation':compact(services)+' services ont initié une simulation';
- } else if (['S02','S03'].includes(id)) {
+ } else if (['S08','S03'].includes(id)) {
   note=formatEtat(rate)+' des simulations initiées';
  } else if (['ID09','ID10','ID11'].includes(id)) {
   host.append(el('div','Impression ou téléchargement demandé','kpi-note'));

@@ -42,6 +42,10 @@ test("rattache les fiches et les documents à la révision retenue", async () =>
   assert.equal(c.available, true);
   const { values, abandon } = indicateurs(c);
   assert.deepEqual(
+    values.S08.metrics.map((m) => m.cell.value),
+    [1, 7, 100 / 7],
+  );
+  assert.deepEqual(
     values.ID11.metrics.map((m) => m.cell.value),
     [2, 4, 50],
   );

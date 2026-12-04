@@ -2,7 +2,7 @@
 import { cellule, indicateurs } from "./indicateurs.mjs";
 
 const mesures = {
-  S_TIME: ["S01", "S03", "S02"],
+  S_TIME: ["S01", "S03", "S08"],
   K12: ["K01"],
   P10: ["P01"],
   ID08: ["ID09"],

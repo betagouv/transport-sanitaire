@@ -112,6 +112,22 @@
     "definition_revision": "dashboard-1.0-sim-10.2.3"
   },
   {
+    "block_id": "S08",
+    "page": "simulations",
+    "kind": "kpi",
+    "metric_ids": [
+      "S08"
+    ],
+    "sort_keys": [],
+    "local_filter_keys": [],
+    "grains": [],
+    "measures": [],
+    "time_bases": [
+      "cohort_p1"
+    ],
+    "definition_revision": "dashboard-1.0-sim-10.2.3"
+  },
+  {
     "block_id": "S_TIME",
     "page": "simulations",
     "kind": "series",
@@ -119,10 +135,12 @@
       "S01",
       "S02",
       "S03",
+      "S08",
       "S04",
       "S05",
       "S06",
-      "S07"
+      "S07",
+      "P01"
     ],
     "sort_keys": [],
     "local_filter_keys": [],

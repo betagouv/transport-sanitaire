@@ -16,13 +16,13 @@ test("présente trois cartes dans l’ordre de la maquette puis la courbe", asyn
   );
   const mesures = JSON.parse(contenu);
   const ids = blocsDePage("simulations", mesures).map((bloc) => bloc.id);
-  assert.deepEqual(ids, ["S01", "S03", "S02", "S_TIME"]);
+  assert.deepEqual(ids, ["S01", "S03", "S08", "S_TIME"]);
   assert.deepEqual(
     [...cartesSimulations.values()],
     [
       "Simulations initiées",
       "Simulations Éligibilité abouties",
-      "Simulations Éligibilité + Document abouties",
+      "Simulations avec un document de prescription affiché",
     ],
   );
   assert.equal(blocsDePage("issues_documents", mesures).length, 11);

@@ -2,7 +2,7 @@
 export const cartesSimulations=new Map([
  ['S01','Simulations initiées'],
  ['S03','Simulations Éligibilité abouties'],
- ['S02','Simulations Éligibilité + Document abouties']
+ ['S08','Simulations avec un document de prescription affiché']
 ]);
 
 export function blocsDePage(page, mesures) {
@@ -21,7 +21,7 @@ export function blocsDePage(page, mesures) {
 
 // Chaque ligne reproduit le regroupement des blocs dans les six onglets validés.
 export const lignesDePage = {
- simulations:[['S01','S03','S02'],['S_TIME']],
+ simulations:[['S01','S03','S08'],['S_TIME']],
  issues_documents:[['ID09','ID10','ID11'],['ID01','ID02','ID03','ID04'],['ID05','ID06'],['ID07'],['ID08']],
  vehicles:[['V07'],['V08'],['V09'],['V10']],
  establishments:[['A01','A02','A03','A04'],['A13','A05','A06','A07'],['A14','A15'],['A08'],['A16'],['A09'],['A10'],['A11'],['A12']],
