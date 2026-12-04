@@ -4,6 +4,19 @@ Ce qui change d'une version à l'autre. Le titre renvoie à la release GitHub ;
 chaque ligne renvoie à son commit et commence par un verbe, comme le sujet du
 commit lui-même.
 
+## [0.3.2](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.3.2), 4 décembre 2026
+
+Depuis la 0.3.1, les six onglets reprennent les tableaux, les graphiques et les libellés validés sur le staging.
+
+### TL;DR
+
+- Chaque tableau de données permet de trier les lignes par colonne. Les parts sont représentées par des barres et les libellés reprennent ceux du staging.
+- Les légendes présentent les totaux de la période. Le tableau des abandons distingue les questionnaires différents.
+
+### 🐛 Corrections
+
+- [9d8ae0d](https://github.com/betagouv/transport-sanitaire/commit/9d8ae0d55d0283250cf25faf1a3941a71ce62a92) : restitue les sous-titres, les proportions et les totaux à côté des graphiques, et trie toute la sélection sur la valeur affichée.
+
 ## [0.3.1](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.3.1), 4 décembre 2026
 
 Les fenêtres de gestion des accès et les états de connexion retrouvent les dimensions et les styles du staging de référence, en clair et en sombre.
