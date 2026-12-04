@@ -47,7 +47,7 @@
 :where(.connexion-page) .message{display:flex;gap:9px;align-items:flex-start;font-size:12px;line-height:1.6;padding:11px 12px;border-radius:6px;margin-bottom:22px}
 :where(.connexion-page) .message svg{width:16px;height:16px;flex:none;margin-top:2px}
 :where(.connexion-page) .message.error{border:1px solid #f0d7cb;background:#fff7f2;color:#9c3a0b}
-:where(.connexion-page) .message.info{border:1px solid #dfe5fb;background:#f5f7ff;color:#364e8a}
+:where(.connexion-page) .message.info{height:auto;min-width:0;border:1px solid #dfe5fb;background:#f5f7ff;color:#364e8a}
 :where(.connexion-page) .message.success{border:1px solid #cee5d8;background:#f3faf6;color:#246343}
 :where(.connexion-page) .status-icon{display:grid;place-items:center;width:42px;height:42px;margin-bottom:20px;border-radius:50%;background:#f2f4ff;color:#000091}
 :where(.connexion-page) .status-icon svg{width:22px;height:22px}
