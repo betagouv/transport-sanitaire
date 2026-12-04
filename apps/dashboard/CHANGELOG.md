@@ -4,6 +4,18 @@ Ce qui change d'une version à l'autre. Le titre renvoie à la release GitHub ;
 chaque ligne renvoie à son commit et commence par un verbe, comme le sujet du
 commit lui-même.
 
+## [0.2.7](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.2.7), 4 décembre 2026
+
+Les aides des indicateurs s’ouvrent avec un exemple correspondant à la sélection en cours, même lorsque les cartes se chargent à des vitesses différentes.
+
+### TL;DR
+
+- Rend le bouton d’information disponible dès que son indicateur a reçu les données de la sélection.
+
+### 🐛 Corrections
+
+- [36826ab](https://github.com/betagouv/transport-sanitaire/commit/36826ab289aa3a57c0d013e8553828a9d43dd7d2) : évite de conserver un message de chargement dans l’exemple de lecture après un clic rapide ou un changement de filtre.
+
 ## [0.2.6](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.2.6), 4 décembre 2026
 
 Les boutons d’information expliquent les indicateurs des six pages avec les fiches du staging et des exemples calculés sur la sélection affichée.
