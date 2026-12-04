@@ -189,10 +189,11 @@ function barreDistribution(items) {
  }
  return bar.childElementCount?bar:el('p','Aucune simulation dans le périmètre.');
 }
-function comparaisonTransports(host,data) {
- const eligibilite=data.eligibility_items;
- const titre = text => {const title=el('div',undefined,'help-title review-mode-subtitle');title.append(el('h3',text));return title};
- host.append(titre('Éligibilité'),barreDistribution(eligibilite),titre('Prescription'),barreDistribution(data.items));
+function comparaisonTransports(host,data,options) {
+ const eligibilite=data?.eligibility_items ?? [];
+ const titre = (text,screen) => {const title=el('div',undefined,'help-title review-mode-subtitle');title.append(el('h3',text),options.boutonMode(text,screen,data));return title};
+ host.append(titre('Éligibilité','R2'),barreDistribution(eligibilite),titre('Prescription','R3'),barreDistribution(data?.items ?? []));
+ if(!data)return;
  const prescription=new Map(data.items.map(item=>[item.label,item]));
  const valeur=item=>{const span=el('span',undefined,'review-distribution-value');span.append(el('strong',format(item?.count)));if(item?.share.status==='available')span.append(el('small',format(item.share)));return span};
  const rows=eligibilite.map((item,i)=>{const swatch=el('i',undefined,'review-distribution-swatch');swatch.style.background=colors[i%colors.length];return [swatch,item.label,valeur(item),valeur(prescription.get(item.label))]});
@@ -200,6 +201,7 @@ function comparaisonTransports(host,data) {
 }
 function summary(host,metrics=[]){for(const m of metrics)host.append(el('small',m.label+' · '+format(m.cell)+' '))}
 export function draw(host,data,options={}) {
+ if(options.id==='V07'){comparaisonTransports(host,data,options);return}
  if(!data){host.append(el('p','Indisponible'));return}
  if(data.kind==='kpi'){
   carteIndicateur(host,data.metrics,options.id);
@@ -232,15 +234,14 @@ export function draw(host,data,options={}) {
   const groups=Map.groupBy?Map.groupBy(data.series,s=>s.points[0]?.cell.unit):data.series.reduce((map,s)=>{const u=s.points[0]?.cell.unit;map.set(u,[...(map.get(u)||[]),s]);return map},new Map());
   if(!groups.size)host.append(el('p','Aucune série disponible.'));
   for(const series of groups.values())host.append(trend(series,options));
- }else if(options.id==='V07'&&data.eligibility_items){
-  comparaisonTransports(host,data);
+
  }else if(data.kind==='stack'||data.kind==='donut'){
   repartition(host,data,options.id);
  }else if(data.kind==='funnel'){
   host.append(entonnoir(data.stages));
  }else if(data.kind==='retention'){
   if(data.history_start)host.append(el('p','Première action observée depuis le '+new Intl.DateTimeFormat('fr-FR',{dateStyle:'long',timeZone:'UTC'}).format(new Date(data.history_start))+'.','kpi-note'));
-  const volume=data.mode==='volume'||options.measure==='count';
+  const volume=options.singleEstablishment||options.measure==='count';
   const unit=volume?'Nombre de retours':'Rétention';
   const points=data.points.map(point=>({
    period_start:point.offset,

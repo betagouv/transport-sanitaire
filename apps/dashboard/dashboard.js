@@ -1,5 +1,6 @@
 import {select,picker} from './filtres.js';
 import {blocsDePage,cartesSimulations,lignesDePage} from './presentation.js';
+import {aideDuBloc,boutonAide,titreDuBloc} from './aides.js';
 import {periodeDuDashboard} from './calendrier.js';
 import {apiClient,lastSeven} from './client.js';
 import measures from './mesures.json';
@@ -87,17 +88,22 @@ async function reload(){
    const cap=catalog.blocks.find(b=>b.block_id===def.id),kpi=def.kind==='kpi';
    const card=el(kpi?'article':'section',undefined,kpi?'card kpi review-kpi':'card panel review-panel');
    const body=el('div',undefined,'block-body'),host=el('div',undefined,'block-content');
-   const title=def.id==='V07'?'Répartition globale des modes de transport par type de page de résultat':cartesSimulations.get(def.id)??def.title;
+   const title=titreDuBloc(def);
    const heading=el('div',undefined,kpi?'kpi-top':'help-title');heading.append(el('h2',title));
    const header=kpi?heading:el('header',undefined,'panel-header');
    if(!kpi)header.append(heading);
    card.dataset.indicateur=def.id;card.append(header,body);body.append(host);containers.get(def.id).append(card);
    if(!cap){card.append(el('p','Indisponible · mesure absente du catalogue de cette API.'));continue}
    const q={...structuredClone(optionsParBloc.get(def.id)??{local_filters:{}}),snapshot_id:snapshot.snapshot_id,block_id:def.id};let generation=0,blockCtl;
+   let donneesAide=null, exempleIndisponible='Chargement de la période…';
+   const lireAide=(screen,data=donneesAide)=>aideDuBloc(def,data,{
+    ...q,screen,intention:f.intention,singleEstablishment:f.establishment_ids.length===1,exempleIndisponible
+   });
    async function run(cursor){
     if(my!==revision)return;
     const {snapshot_id,block_id,...selection}=q;optionsParBloc.set(def.id,structuredClone(selection));
     const filtresLocaux={...q.local_filters};if(filtresLocaux.top==='all')delete filtresLocaux.top;
+    donneesAide=null; exempleIndisponible='Chargement de la période…';
     const gen=++generation;blockCtl?.abort();blockCtl=new AbortController();
     const current=()=>my===revision&&gen===generation;
     if(q.metric_ids?.length===0){host.removeAttribute('aria-busy');host.replaceChildren(el('p','Sélectionnez au moins un indicateur.'));return}
@@ -107,7 +113,7 @@ async function reload(){
      const result=await api.call('/analytics/query',{...q,local_filters:filtresLocaux,...(cursor?{cursor}:{})},AbortSignal.any([signal,blockCtl.signal]));
      if(!current())return;
      if(result.meta.snapshot_id!==q.snapshot_id||result.meta.block_id!==q.block_id)throw Error('Réponse hors périmètre');
-     host.replaceChildren();const opts={id:def.id,grain:q.grain,measure:q.measure,metricLabel:s=>s.label===s.id?labelFor(s.id):s.label,onSort:key=>{q.sort=[{key,direction:q.sort?.[0]?.key===key&&q.sort[0].direction==='asc'?'desc':'asc'}];run()},next:run};
+     host.replaceChildren();const opts={id:def.id,singleEstablishment:f.establishment_ids.length===1,grain:q.grain,measure:q.measure,metricLabel:s=>s.label===s.id?labelFor(s.id):s.label,onSort:key=>{q.sort=[{key,direction:q.sort?.[0]?.key===key&&q.sort[0].direction==='asc'?'desc':'asc'}];run()},next:run};
      if (def.id === 'A12') {
       const labels = new Map(catalog.references.establishments.map(e => [e.id, e.label]));
       const requestSignal = AbortSignal.any([signal, blockCtl.signal]);
@@ -124,18 +130,24 @@ async function reload(){
        return response;
       };
      }
+     donneesAide=result.data ?? result.version_payloads?.find(v=>v.data)?.data ?? null;
+     exempleIndisponible=result.meta.comparison.mode==='incompatible'?result.meta.comparison.message:undefined;
+     opts.boutonMode=(titre,screen,data)=>boutonAide(titre,()=>lireAide(screen,data));
      if(result.meta.comparison.mode==='by_version'){for(const v of result.version_payloads||[]){host.append(el('h3',v.version_id));draw(host,v.data,opts);for(const w of v.quality.warnings)host.append(el('small',w))}}
      else if(result.meta.comparison.mode==='incompatible'){host.append(el('p',result.meta.comparison.message||'Versions incompatibles pour cette mesure.'))}
      else draw(host,result.data,opts);
      const warnings=result.meta.quality.warnings.filter(w=>w!==snapshot.selection_coverage_note);
      const qualite=warnings.join(' ');
-     card.dataset.qualite=qualite;
      if(qualite&&(!['A01','A02','A03'].includes(def.id)||result.meta.quality.status==='unavailable')){
       const detail=el('details',undefined,'details-calcul');
       detail.append(el('summary',result.meta.quality.status==='unavailable'?'Couverture indisponible':'Couverture partielle'),el('p',qualite));host.append(detail);
      }
-     if(result.meta.abandonDetails){const c=result.meta.abandonDetails.afterResultInvalidation;card.dataset.invalidations=c.value??'Indisponible'}
-    }catch(e){if(!current())return;host.replaceChildren(el('p','Échec du chargement.'));const b=el('button',e.status===409?'Actualiser la période':'Réessayer');b.onclick=e.status===409?reload:loop;host.append(b)}
+     if(result.meta.abandonDetails){
+      const detail=el('details',undefined,'details-calcul');
+      detail.append(el('summary','Invalidations du résultat'),el('p','Simulations clôturées après invalidation du résultat, sans nouveau résultat · '+(result.meta.abandonDetails.afterResultInvalidation.value??'Indisponible')));
+      host.append(detail);
+     }
+    }catch(e){if(!current())return;donneesAide=null;exempleIndisponible='Échec du chargement.';host.replaceChildren(el('p','Échec du chargement.'));const b=el('button',e.status===409?'Actualiser la période':'Réessayer');b.onclick=e.status===409?reload:loop;host.append(b)}
     finally{clearTimeout(delay);clearTimeout(slow);if(current())host.removeAttribute('aria-busy')}
    }
    function actualiserBloc(nouvelleSource){
@@ -143,13 +155,7 @@ async function reload(){
     run();
    }
    let controls=localControls(cap,q,actualiserBloc);if(controls.children.length)header.append(controls);
-   if(def.kind!=='series'){
-    const help=el('button','i','info indicator-info');
-    help.type='button'; help.setAttribute('aria-label','Comprendre '+title);
-    help.setAttribute('aria-haspopup','dialog'); help.title='Comprendre cet indicateur';
-    help.onclick=()=>{$('help-title').textContent=title;$('help-definition').textContent=def.id==='V07'?'Répartition des modes parmi les résultats R2 éligibles et parmi les documents R3 en vigueur.':def.definition;$('help-base').textContent=def.id==='V07'?'Chaque barre utilise sa propre base, après exclusion des modes sans objet.':def.base;const detail=$('help-invalidations');detail.textContent=[card.dataset.qualite,card.dataset.invalidations===undefined?'':'Simulations clôturées après invalidation du résultat, sans nouveau résultat · '+card.dataset.invalidations].filter(Boolean).join(' ');detail.hidden=!detail.textContent;$('indicator-help').showModal()};
-    heading.append(help);
-   }
+   if(def.kind!=='series' && def.id!=='V07')heading.append(boutonAide(title,()=>lireAide()));
    work.push(()=>run())
   }
   // Limiter la concurrence pour garder l’API disponible avec 16 cartes par page.
@@ -197,4 +203,10 @@ const profile=$('profile-layer'),toggle=$('profile-toggle');
 function positionProfile(){const rect=toggle.getBoundingClientRect();profile.style.left=Math.max(16,Math.min(rect.left,innerWidth-Math.min(236,innerWidth-32)-16))+'px';profile.style.bottom=Math.max(12,innerHeight-rect.top+10)+'px'}
 profile.addEventListener('beforetoggle',e=>{if(e.newState==='open')positionProfile();toggle.setAttribute('aria-expanded',String(e.newState==='open'))});
 window.addEventListener('resize',()=>{if(profile.matches(':popover-open'))positionProfile()});
+const aide=$('indicator-help');
+aide.addEventListener('click',event=>{
+ if(event.target!==aide)return;
+ const r=aide.getBoundingClientRect();
+ if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)aide.close();
+});
 reset();resetPeriod=periodeDuDashboard($('period-picker'),$('scope'),reload);$('indicator-help').querySelector('button').onclick=()=>$('indicator-help').close();navState();accessTools(api);try{await open()}catch(e){if(![401,403].includes(e.status))$('auth-status').textContent='Le service de connexion est indisponible.'}
