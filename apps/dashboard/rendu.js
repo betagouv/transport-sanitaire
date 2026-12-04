@@ -157,7 +157,7 @@ function trend(series, options) {
    const point=[x(index),y(p.cell.value)];
    if(last)plot.append(svg('line',{x1:last[0],y1:last[1],x2:point[0],y2:point[1],stroke:color,'stroke-width':2}));
    const circle=svg('circle',{cx:point[0],cy:point[1],r:hasMembers?6:3.5,class:'review-marker',fill:color,tabindex:0});
-   const lignes = [name, dateLabel(date), format(p.cell)];
+   const lignes = options.retention ? [dateLabel(date),format(p.cell)+(options.volume?' retours':'')] : [name, dateLabel(date), format(p.cell)];
    for (const m of p.interval_metrics ?? []) {
     if (m.cell.unit !== p.cell.unit || m.key === 'services' || m.key === 'denominator') {
      lignes.push(m.label + ' · ' + formatEtat(m.cell));
@@ -192,14 +192,17 @@ function trend(series, options) {
 }
 function barreDistribution(items) {
  const bar=el('div',undefined,'review-distribution-bar');
+ if(!items.some(item=>item.share.status==='available'&&item.share.value>0))return el('p','Aucune simulation dans le périmètre.');
+ const expliquer=infobulle(bar);
  for(const [index,item] of items.entries()){
   if(item.share.status!=='available'||item.share.value<=0)continue;
   const segment=el('button',undefined,'review-distribution-segment');segment.append(el('span',format(item.share)));segment.tabIndex=0;
   segment.style.width=item.share.value+'%';segment.style.background=colors[index%colors.length];segment.style.color=index===0||index===3?'#fff':'#161616';
-  segment.title=item.label+' · '+format(item.count)+' · '+format(item.share);
-  segment.setAttribute('aria-label',segment.title);bar.append(segment);
+  segment.type='button';
+  expliquer(segment,[item.label,format(item.share),format(item.count)+(item.count.value===1?' simulation':' simulations')]);
+  bar.append(segment);
  }
- return bar.childElementCount?bar:el('p','Aucune simulation dans le périmètre.');
+ return bar;
 }
 function comparaisonTransports(host,data,options) {
  const traduit=item=>({...item,label:modes[item.label]??item.label});
@@ -207,7 +210,7 @@ function comparaisonTransports(host,data,options) {
  const titre = (text,screen) => {const title=el('div',undefined,'help-title review-mode-subtitle');title.append(el('h3',text),options.boutonMode(text,screen,data));return title};
  host.append(titre('Éligibilité','R2'),barreDistribution(eligibilite),titre('Prescription','R3'),barreDistribution(documents));
  const prescription=new Map(documents.map(item=>[item.label,item]));
- const valeur=item=>{const span=el('span',undefined,'review-distribution-value');span.append(el('strong',format(item?.count)));if(item?.share.status==='available')span.append(el('small',format(item.share)));return span};
+ const valeur=item=>{const span=el('span',undefined,'review-distribution-value');span.append(el('strong',format(item?.count)));if(item?.share.status==='available')span.append(' ',el('small',format(item.share)));return span};
  const rows=eligibilite.map((item,i)=>{const swatch=el('i',undefined,'review-distribution-swatch');swatch.style.background=colors[i%colors.length];return [swatch,item.label,valeur(item),valeur(prescription.get(item.label))]});
  const legend=table([[''],['Type de véhicule'],['Simulations Éligibilité'],['Simulations Prescription']],rows);legend.classList.add('review-mode-legend');host.append(legend);
 }
@@ -266,17 +269,18 @@ export function draw(host,data,options={}) {
   if(volume)host.append(el('p','Occurrences après la première action, y compris dans la période de départ.','kpi-note'));
   if(!data.points.length){host.append(el('p','Aucun premier événement observé dans la période pour ces filtres.','review-empty'));return}
   const unit=volume?'Nombre de retours':'Rétention';
-  const points=data.points.map(point=>({
-   period_start:point.offset,
-   details:[format(point.returned_establishments)+' / '+format(point.observable_establishments)+' établissements observables',
-    format(point.repeat_actions)+' occurrences après la première'],
-   cell:point.complete_interval?(volume?point.repeat_actions:point.retention):{status:'not_calculable'}
-  }));
+  const cohort=data.summary.find(m=>m.key==='cohort').cell.value;
+  const points=data.points.map(point=>{
+   const observables=point.observable_establishments;
+   const details=[point.offset===0?cohort+' établissements au départ':format(point.returned_establishments)+' / '+format(observables)+' établissements observables',
+    format(point.repeat_actions)+' occurrences après la première'];
+   if(observables.value<cohort)details.push((cohort-observables.value)+' établissements sans recul suffisant');
+   return {period_start:point.offset,details,cell:point.complete_interval?(volume?point.repeat_actions:point.retention):{status:'not_calculable'}};
+  });
   const prefix={day:'J',week:'S',month:'M',quarter:'T'}[options.grain]??'J';
   host.append(trend([{id:'A10',label:unit,points}],{
-    retention:true,comparePeriods:(left,right)=>left-right,periodLabel:offset=>prefix+'+'+offset
+    retention:true,volume,comparePeriods:(left,right)=>left-right,periodLabel:offset=>prefix+'+'+offset
   }));
-  const cohort=data.summary.find(m=>m.key==='cohort').cell.value;
   const last=data.points.at(-1), totals=el('div',undefined,'review-totals');
   const missing=last.complete_interval?'':' · '+prefix+'+'+last.offset+' non observable';
   const coverage=data.points.some(p=>p.observable_establishments.value<cohort)?' · Les établissements sans recul suffisant sont écartés du calcul à l’intervalle concerné.':'';
@@ -301,8 +305,11 @@ function repartition(host,data,id) {
   const row=el('li'),label=el('span',undefined,'review-distribution-category'),swatch=el('i',undefined,'review-distribution-swatch');
   swatch.style.background=color;label.append(swatch,document.createTextNode(id==='K08'?intentions[item.label]??item.label:item.label));
   const value=el('span',undefined,'review-distribution-value');
-  if(donut||compact)value.append(el('strong',format(item.count)+' · '+formatEtat(item.share)));
-  else {value.append(el('strong',format(item.count)));if(item.share.status==='available')value.append(el('small',format(item.share)))}
+  if(donut||compact){
+   const part=item.share.status==='not_calculable'?'—':formatEtat(item.share);
+   value.append(el('strong',format(item.count)+' · '+part));
+  }
+  else {value.append(el('strong',format(item.count)));if(item.share.status==='available')value.append(' ',el('small',format(item.share)))}
   row.append(label,value);list.append(row);
   if(part>0) {segments.push(color+' '+sum+'% '+(sum+part)+'%');sum+=part;const segment=el('span');segment.style.background=color;segment.style.width=part+'%';thinBar.append(segment)}
  }
@@ -357,7 +364,7 @@ function entonnoir(stages) {
   const column=el('div',undefined,'funnel-col'),track=el('div',undefined,'funnel-track');
   for(const [cell,count,previous,cls,label] of [
     [stage.loss_from_baseline,stage.lost_from_previous,stage.loss_from_previous,'funnel-loss','Passage non observé'],
-    [stage.from_baseline,stage.reached,stage.from_previous,'funnel-full','Étape atteinte']
+    [stage.from_baseline,stage.reached,stage.from_previous,'funnel-full','Conversion']
   ]){
    if(cell.status!=='available'||!cell.value)continue;
    const bar=el('button',undefined,cls);bar.type='button';bar.style.height=cell.value+'%';
@@ -366,7 +373,11 @@ function entonnoir(stages) {
    bar.addEventListener('pointerenter',highlight);bar.addEventListener('focus',highlight);
    bar.addEventListener('pointerleave',clear);bar.addEventListener('blur',clear);bar.addEventListener('keydown',e=>{if(e.key==='Escape')clear()});
    if(cls==='funnel-loss')bar.style.bottom=(stage.from_baseline.value??0)+'%';
-   expliquer(bar,[stage.label,label,format(cell),format(count)+' simulations',formatEtat(previous)+' depuis l’étape précédente']);track.append(bar);
+   const lignes=['Cohorte filtrée',stage.label,format(cell)+' · '+label,format(count)+' / '+format(stages[0].reached)+' simulations'+(cls==='funnel-loss'?' sans passage observé':'')];
+   if(previous.status!=='not_applicable')lignes.push(formatEtat(previous)+' depuis l’étape précédente');
+   expliquer(bar,lignes);
+   bar.setAttribute('aria-label',stage.label+' · '+label);
+   track.append(bar);
   }
   const badge=el('span',undefined,'funnel-badge');badge.style.bottom=(stage.from_baseline.value??0)+'%';
   badge.append(el('b',formatEtat(stage.from_baseline)),document.createTextNode(formatEtat(stage.reached)));

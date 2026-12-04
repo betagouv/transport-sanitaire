@@ -103,7 +103,12 @@ function dimension(key, id, label) {
   return {
     key,
     id,
-    label: label ?? id ?? "Non renseigné",
+    label:
+      label ??
+      id ??
+      (key === "establishment"
+        ? "Établissement non renseigné"
+        : "Service non renseigné"),
     status: id == null ? "not_provided" : "available",
   };
 }

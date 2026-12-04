@@ -51,6 +51,7 @@ export function construire({ events, asOf }, period, filters) {
     };
   const data = groupes.flat(),
     rows = reduceLifecycle(data, { now: asOf }).rows;
+  const rangJournal = new Map(groupes.map((journal, i) => [journal, i]));
   return {
     available: true,
     ...notes,
@@ -59,7 +60,10 @@ export function construire({ events, asOf }, period, filters) {
     joursSansParcoursExploitable: joursExclus.difference(joursObserves),
     versions: [...versions],
     data,
-    rows: rows.map((r) => ({ ...r, events: byId.get(r.id) })),
+    rows: rows.map((r) => {
+      const events = byId.get(r.id);
+      return { ...r, events, rangJournal: rangJournal.get(events) };
+    }),
     asOf,
     period,
   };
@@ -81,14 +85,22 @@ function notesDeCouverture(
     notes.push(
       `${nonQualifies} parcours de version non qualifiée sur la sélection.`,
     );
+  const exclusionGlobale = noteAvecExclusions(
+    exclusJournal,
+    "l’ensemble du journal",
+    [],
+  );
+  const bandeau = [
+    joursPartiels?.size
+      ? "Couverture partielle du journal sur la période."
+      : null,
+    exclusionGlobale,
+    ...notes,
+  ].filter(Boolean);
   if (joursPartiels?.size) notes.push(decrireCouverture(joursPartiels));
   return {
     note: noteAvecExclusions(exclus, "la sélection", notes),
-    noteBandeau: noteAvecExclusions(
-      exclusJournal,
-      "l’ensemble du journal",
-      notes,
-    ),
+    noteBandeau: bandeau.join(" · ") || null,
   };
 }
 function indisponibilite(
