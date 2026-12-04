@@ -1,5 +1,6 @@
 import {select,picker} from './filtres.js';
-import {blocsDePage,cartesSimulations,lignesDePage} from './presentation.js';
+import {blocsDePage, cartesSimulations, lignesDePage, sousTitreBloc} from './presentation.js';
+import {modes, actions} from './libelles.js';
 import {aideDuBloc,boutonAide,titreDuBloc} from './aides.js';
 import {periodeDuDashboard} from './calendrier.js';
 import {apiClient,lastSeven} from './client.js';
@@ -52,7 +53,7 @@ function renderFilters(servicesOnly=false){
   control.dataset.key=key;
   if(servicesOnly)area.querySelector('[data-key=service_keys]').replaceWith(control);else area.append(control);
  }
- if(!servicesOnly&&['product_kpis','product_paths'].includes(page))area.append(select('Intention d’entrée',[['all','Toutes les intentions'],['eligibility','Vérifier une éligibilité'],['eligibility_document','Vérifier et prescrire'],['unknown','Non renseigné']],filters.intention||'all',v=>{filters.intention=v;reload()}))
+ if(!servicesOnly&&['product_kpis','product_paths'].includes(page))area.append(select('Intention d’entrée',[['all','Toutes les intentions'],['eligibility','Vérifier une éligibilité'],['eligibility_document','Vérifier et prescrire si la situation le permet'],['unknown','Non renseigné']],filters.intention||'all',v=>{filters.intention=v;reload()}))
 }
 function labelFor(id){const speciale={presented_reason:'Simulations avec motif',establishments_over_threshold_r2:'Établissements au seuil de résultats d’éligibilité',establishments_over_threshold_r3:'Établissements au seuil de documents préparés'};if(speciale[id])return speciale[id];if(cartesSimulations.has(id))return cartesSimulations.get(id);const r=measures.find(m=>m.id===id);return r?r.title+(['ID09','ID10','ID11'].includes(id)?' · Impression ou téléchargement demandé':''):id}
 function localControls(cap,q,change){
@@ -67,12 +68,12 @@ function localControls(cap,q,change){
   if(!values.length||!['series','retention'].includes(cap.kind))continue;const initial=cap.kind==='retention'?(field==='grain'?'week':'percent'):values[0];q[field]??=values.includes(initial)?initial:values[0];area.append(select(label,values.map(v=>[v,names[v]||v]),q[field],v=>{q[field]=v;change()}))
  }
  const lists={issue_ids:['issues','Issue','Toutes les issues'],reason_ids:['reasons','Motif ou situation','Tous les motifs ou situations'],document_ids:['documents','Document','Tous les documents'],transport_mode_ids:['transport_modes','Mode de transport','Tous les modes']};
- const enums={phase:{all:'Toutes les parties',P0:'P0',P1:'P1',P2:'P2',P3:'P3'},intention:{all:'Les deux parcours',eligibility:'Vérifier une éligibilité',eligibility_document:'Vérifier et prescrire',unknown:'Non renseigné'},retention_action:{p0_viewed:'P0',p1_started:'P1',r2_viewed:'R2',r3_viewed:'R3'},group_by_service:{true:'Afficher la colonne Service',false:'Regrouper par établissement'},top:{10:'Top 10',20:'Top 20',30:'Top 30',40:'Top 40',all:'Toutes'},font_size_class:{all:'Toutes les tailles',gte_9:'9 pt ou plus',gte_8_lt_9:'8 à moins de 9 pt',gte_7_lt_8:'7 à moins de 8 pt',lt_7:'Moins de 7 pt'},transport_source:{R2:'Éligibilité',R3:'Prescription'}};
+ const enums={phase:{all:'Toutes les parties',P0:'P0',P1:'P1',P2:'P2',P3:'P3'},intention:{all:'Les deux parcours',eligibility:'Vérifier une éligibilité',eligibility_document:'Vérifier et prescrire si la situation le permet',unknown:'Non renseigné'},retention_action:actions,group_by_service:{true:'Afficher la colonne',false:'Masquer et regrouper par établissement'},top:{10:'Top 10',20:'Top 20',30:'Top 30',40:'Top 40',all:'Toutes'},font_size_class:{all:'Toutes les tailles',gte_9:'9 pt ou plus',gte_8_lt_9:'De 8 à moins de 9 pt',gte_7_lt_8:'De 7 à moins de 8 pt',lt_7:'Moins de 7 pt'},transport_source:{R2:'Éligibilité',R3:'Prescription'}};
  const names={phase:'Partie',intention:'Intention',retention_action:'Action',group_by_service:'Service',top:'Affichage',font_size_class:'Taille',transport_source:'Source'};
  for(const key of cap.local_filter_keys){
   if(cap.block_id==='V10' && key===(q.local_filters.transport_source==='R3'?'issue_ids':'document_ids'))continue;
-  const save=v=>{if(v===undefined)delete q.local_filters[key];else q.local_filters[key]=v;change(key==='transport_source')};
-  if(lists[key]){const [d,l,empty]=lists[key];area.append(picker(l,catalog.references[d],q.local_filters[key],save,empty))}
+  const save=v=>{if(key==='group_by_service')delete q.sort;if(v===undefined)delete q.local_filters[key];else q.local_filters[key]=v;change(key==='transport_source')};
+  if(lists[key]){const [d,l,empty]=lists[key];area.append(picker(l,d==='transport_modes'?catalog.references[d].map(x=>({...x,label:modes[x.id]??x.label})):catalog.references[d],q.local_filters[key],save,empty))}
   else if(enums[key]){const entries=Object.entries(enums[key]);if(key==='top' && !Object.hasOwn(q.local_filters,key))q.local_filters.top=10;
    area.append(select(names[key],entries,String(q.local_filters[key]??entries[0][0]),v=>save(key==='group_by_service'?v==='true':key==='top'?(v==='all'?'all':Number(v)):v)))}
   else if(key==='start_stage_id')area.append(select('Étape atteinte',[['','Toutes les simulations'],...catalog.references.milestones.filter(m=>m.block_id===cap.block_id).map(m=>[m.id,m.label])],q.local_filters[key]??'',v=>save(v||undefined)));
@@ -108,14 +109,14 @@ async function reload(){
    const cap=catalog.blocks.find(b=>b.block_id===def.id),kpi=def.kind==='kpi';
    const card=el(kpi?'article':'section',undefined,kpi?'card kpi review-kpi':'card panel review-panel');
    const body=el('div',undefined,'block-body'),host=el('div',undefined,'block-content');
-   const title=titreDuBloc(def);
+   const title=titreDuBloc(def),note=el('p');note.hidden=true;
    const heading=el('div',undefined,kpi?'kpi-top':'help-title');heading.append(el('h2',title));
    const header=kpi?heading:el('header',undefined,'panel-header');
-   if(!kpi)header.append(heading);
+   if(!kpi){const group=el('div');group.append(heading,note);header.append(group)}
    card.dataset.indicateur=def.id;card.append(header,body);body.append(host);containers.get(def.id).append(card);
    if(!cap){card.append(el('p','Indisponible · mesure absente du catalogue de cette API.'));continue}
    const q={...structuredClone(optionsParBloc.get(def.id)??{local_filters:{}}),snapshot_id:snapshot.snapshot_id,block_id:def.id};let generation=0,blockCtl;
-   async function run(cursor){
+   async function run(){
     if(my!==revision)return;
     const {snapshot_id,block_id,...selection}=q;optionsParBloc.set(def.id,structuredClone(selection));
     const filtresLocaux={...q.local_filters};if(filtresLocaux.top==='all')delete filtresLocaux.top;
@@ -129,10 +130,17 @@ async function reload(){
     const loop=()=>run();const delay=setTimeout(()=>{if(current())host.textContent='Calcul en cours…'},500),slow=setTimeout(()=>{if(current())host.textContent='Le calcul prend plus de temps que prévu…'},10000);
     host.setAttribute('aria-busy','true');
     try{
-     const result=await api.call('/analytics/query',{...q,local_filters:filtresLocaux,...(cursor?{cursor}:{})},AbortSignal.any([signal,blockCtl.signal]));
+     const params={...q,local_filters:filtresLocaux}, requestSignal=AbortSignal.any([signal,blockCtl.signal]);
+     const result=await api.call('/analytics/query',params,requestSignal);
+     // Le tri et la lecture portent sur toutes les lignes de la sélection.
+     while(result.data?.next_cursor && current()){
+      const suite=await api.call('/analytics/query',{...params,cursor:result.data.next_cursor},requestSignal);
+      if(suite.meta.snapshot_id!==q.snapshot_id||suite.meta.block_id!==q.block_id)throw Error('Réponse hors périmètre');
+      result.data.rows.push(...suite.data.rows);result.data.next_cursor=suite.data.next_cursor;
+     }
      if(!current())return;
      if(result.meta.snapshot_id!==q.snapshot_id||result.meta.block_id!==q.block_id)throw Error('Réponse hors périmètre');
-     host.replaceChildren();const opts={id:def.id,singleEstablishment:f.establishment_ids.length===1,grain:q.grain,measure:q.measure,metricLabel:s=>s.label===s.id?labelFor(s.id):s.label,onSort:key=>{q.sort=[{key,direction:q.sort?.[0]?.key===key&&q.sort[0].direction==='asc'?'desc':'asc'}];run()},next:run};
+     host.replaceChildren();const opts={id:def.id,sort:q.sort?.[0],singleEstablishment:f.establishment_ids.length===1,grain:q.grain,measure:q.measure,metricLabel:s=>def.id==='V10'?(modes[s.id]??s.id):s.id.startsWith('A')&&def.id==='A12'?labelFor(s.id):s.label===s.id?labelFor(s.id):s.label,onSort:key=>{q.sort=[{key,direction:q.sort?.[0]?.key===key&&q.sort[0].direction==='asc'?'desc':'asc'}];run()}};
      if (def.id === 'A12') {
       const labels = new Map(catalog.references.establishments.map(e => [e.id, e.label]));
       const requestSignal = AbortSignal.any([signal, blockCtl.signal]);
@@ -151,23 +159,19 @@ async function reload(){
      }
      const donneesAide=result.data ?? result.version_payloads?.find(v=>v.data)?.data ?? null;
      const exempleIndisponible=result.meta.comparison.mode==='incompatible'?result.meta.comparison.message:undefined;
+     note.textContent=sousTitreBloc(def.id,donneesAide,q.local_filters,result.meta.abandonDetails?.afterResultInvalidation?.value);note.hidden=!note.textContent;
      const lireAide=(screen,data=donneesAide)=>aideDuBloc(def,data,{
       ...q,screen,intention:f.intention,singleEstablishment:opts.singleEstablishment,exempleIndisponible
      });
      opts.boutonMode=(titre,screen,data)=>boutonAide(titre,()=>lireAide(screen,data));
-     if(result.meta.comparison.mode==='by_version'){for(const v of result.version_payloads||[]){host.append(el('h3',v.version_id));draw(host,v.data,opts);for(const w of v.quality.warnings)host.append(el('small',w))}}
+     if(result.meta.comparison.mode==='by_version'){for(const v of result.version_payloads||[]){host.append(el('h3',v.version_id));draw(host,v.data,opts);if(!v.data)for(const w of v.quality.warnings)host.append(el('small',w))}}
      else if(result.meta.comparison.mode==='incompatible'){host.append(el('p',result.meta.comparison.message||'Versions incompatibles pour cette mesure.'))}
      else draw(host,result.data,opts);
-     const warnings=result.meta.quality.warnings.filter(w=>w!==snapshot.selection_coverage_note);
+     const warnings=result.meta.quality.warnings.filter(w=>w!==snapshot.selection_coverage_note && !(result.data && ['A08','A09','A11','A16'].includes(def.id) && w.includes('référentiel daté')) && !(def.id==='P09' && donneesAide && w.startsWith('Le journal mesure les expositions.')));
      const qualite=warnings.join(' ');
      if(qualite&&(!['A01','A02','A03'].includes(def.id)||result.meta.quality.status==='unavailable')){
       const detail=el('details',undefined,'details-calcul');
       detail.append(el('summary',result.meta.quality.status==='unavailable'?'Couverture indisponible':'Couverture partielle'),el('p',qualite));host.append(detail);
-     }
-     if(result.meta.abandonDetails){
-      const detail=el('details',undefined,'details-calcul');
-      detail.append(el('summary','Invalidations du résultat'),el('p','Simulations clôturées après invalidation du résultat, sans nouveau résultat · '+(result.meta.abandonDetails.afterResultInvalidation.value??'Indisponible')));
-      host.append(detail);
      }
      if(def.kind!=='series' && def.id!=='V07')heading.append(boutonAide(title,()=>lireAide()));
     }catch(e){if(!current())return;host.replaceChildren(el('p','Échec du chargement.'));const b=el('button',e.status===409?'Actualiser la période':'Réessayer');b.onclick=e.status===409?reload:loop;host.append(b)}

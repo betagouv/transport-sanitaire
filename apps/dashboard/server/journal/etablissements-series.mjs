@@ -35,6 +35,11 @@ export function serieEtablissements(rows, period, q) {
   const serie = ids.map((id) => ({ id, label: noms[id], points: [] }));
   definirPoints(serie, rows, period, grain, unit, threshold);
   const total = statistiques(rows);
+  for (const s of serie) {
+    s.period_metrics = mesure(s.id, total) ?? [
+      nommer("count", noms[s.id], point(s.id, total, "count", threshold).cell),
+    ];
+  }
   const summary = ids.map((id) =>
     nommer(id, noms[id], point(id, total, unit, threshold).cell),
   );

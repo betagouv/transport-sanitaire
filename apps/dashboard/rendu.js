@@ -1,11 +1,13 @@
 import {colors,format} from './client.js';
-import {lignesDuTableau} from './presentation.js';
+import {lignesDuTableau, tableaux} from './presentation.js';
+import {modes, intentions, ecrans, actions} from './libelles.js';
 export function el(tag,text,cls){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node}
-export function table(head,rows,onSort){
+export function table(head,rows,onSort,sort){
  const wrapper=el('div',undefined,'review-table'),t=el('table'),h=el('thead'),tr=el('tr'),body=el('tbody');
- for(const [label,key] of head){const cell=el('th');if(key&&onSort){const b=el('button',label);b.onclick=()=>onSort(key);cell.append(b)}else cell.textContent=label;tr.append(cell)}
+ for(const [label,key] of head){const cell=el('th');if(key&&onSort){const active=sort?.key===key,asc=sort?.direction==='asc';const b=el('button',label+' '+(active?(asc?'↑':'↓'):'↕'));b.type='button';b.dataset.sort=key;if(active)cell.setAttribute('aria-sort',asc?'ascending':'descending');b.onclick=()=>onSort(key);cell.append(b)}else cell.textContent=label;tr.append(cell)}
  h.append(tr);t.append(h,body);
  for(const row of rows){const line=el('tr');for(const text of row){const cell=el('td');cell.append(text instanceof Node?text:document.createTextNode(text));line.append(cell)};body.append(line)}
+ if(!rows.length){const line=el('tr'),cell=el('td','Aucune donnée dans le périmètre.');cell.colSpan=head.length;line.append(cell);body.append(line)}
  wrapper.append(t);return wrapper
 }
 const svg=(tag,attributes)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attributes))n.setAttribute(k,v);return n};
@@ -98,6 +100,20 @@ function detailsEtablissements(options) {
   }
  };
 }
+function totalPeriode(s) {
+ const metrics=new Map(s.period_metrics.map(m=>[m.key,m.cell]));
+ const valeur=key=>{const cell=metrics.get(key);return cell?.status==='available'?format(cell):'—'};
+ if(metrics.has('average'))return valeur('average');
+ if(metrics.has('seconds')){const seconds=metrics.get('seconds').value;return seconds==null?'—':new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1}).format(seconds/60)+' min'}
+ if(['ID09','ID10','ID11'].includes(s.id)) {
+  const d=metrics.get('denominator')?.value, n=metrics.get('count')?.value;
+  const base=d==null?'Base indisponible':valeur('denominator')+(d===1?' fiche affichée':' fiches affichées');
+  const rate=d===0?'Non calculable':n==null||d==null?'Taux indisponible':valeur('rate');
+  return (n==null||d==null?base:valeur('count')+' sur '+base)+' · '+rate;
+ }
+ if(metrics.has('rate')&&s.id!=='S01')return valeur('count')+' · '+valeur('rate');
+ return valeur('count');
+}
 function trend(series, options) {
  const box=el('div'), dates=[...new Set(series.flatMap(s=>s.points.map(p=>p.period_start)))].sort(options.comparePeriods);
  const expliquer = infobulle(box);
@@ -121,15 +137,11 @@ function trend(series, options) {
  for (const [i,s] of series.entries()) {
   let last=null;
   const name=options.metricLabel?.(s)??s.label;
-  const color=colors[i%colors.length], line=el('li'), dot=el('i');
-  dot.style.background=color;
-  const states = s.points.some(p=>p.cell.status==='available') ? [] :
-   [...new Set(s.points.map(p=>formatEtat(p.cell)))];
-  line.append(dot,document.createTextNode(name + (states.length ? ' · ' + states.join(' / ') : '')));
-  if (s.period_metrics) {
-   const metrics=s.period_metrics.filter(m=>['count','rate'].includes(m.key));
-   if(metrics.length)line.append(el('b',' '+metrics.map(m=>formatEtat(m.cell)).join(' · ')));
-  }
+  const color=colors[((options.colorOffset??0)+i)%colors.length], line=el('li');
+  const mark=svg('svg',{width:18,height:8,viewBox:'0 0 18 8','aria-hidden':true});
+  mark.append(svg('path',{d:'M0 4H18',stroke:color,'stroke-width':2}));
+  line.append(mark,document.createTextNode(name+' '));
+  if (s.period_metrics) line.append(el('b',totalPeriode(s)));
   legend.append(line);
   const byDate=new Map(s.points.map(p=>[p.period_start,p]));
   for (const [index,date] of dates.entries()) {
@@ -172,8 +184,8 @@ function trend(series, options) {
  if (values.length) box.append(plot);
  else if (!dates.length) box.append(el('p','Aucune donnée dans le périmètre.'));
  const totals=el('div',undefined,'review-totals');
- if(series.some(s=>s.period_metrics))totals.append(el('strong','Sur la période'));
- legend.setAttribute('aria-label','Légende des courbes');totals.append(legend);box.append(totals);
+ if(!options.retention)totals.append(el('strong','Sur la période'));
+ legend.setAttribute('aria-label','Légende des courbes');if(!options.retention){totals.append(legend);box.append(totals)}
  if(nonTraces.children.length>1)box.append(nonTraces);
  if(members)box.append(members.panel);
  return box;
@@ -183,20 +195,28 @@ function barreDistribution(items) {
  for(const [index,item] of items.entries()){
   if(item.share.status!=='available'||item.share.value<=0)continue;
   const segment=el('button',undefined,'review-distribution-segment');segment.append(el('span',format(item.share)));segment.tabIndex=0;
-  segment.style.width=item.share.value+'%';segment.style.background=colors[index%colors.length];
+  segment.style.width=item.share.value+'%';segment.style.background=colors[index%colors.length];segment.style.color=index===0||index===3?'#fff':'#161616';
   segment.title=item.label+' · '+format(item.count)+' · '+format(item.share);
   segment.setAttribute('aria-label',segment.title);bar.append(segment);
  }
  return bar.childElementCount?bar:el('p','Aucune simulation dans le périmètre.');
 }
 function comparaisonTransports(host,data,options) {
- const eligibilite=data.eligibility_items;
+ const traduit=item=>({...item,label:modes[item.label]??item.label});
+ const eligibilite=data.eligibility_items.map(traduit),documents=data.items.map(traduit);
  const titre = (text,screen) => {const title=el('div',undefined,'help-title review-mode-subtitle');title.append(el('h3',text),options.boutonMode(text,screen,data));return title};
- host.append(titre('Éligibilité','R2'),barreDistribution(eligibilite),titre('Prescription','R3'),barreDistribution(data.items));
- const prescription=new Map(data.items.map(item=>[item.label,item]));
+ host.append(titre('Éligibilité','R2'),barreDistribution(eligibilite),titre('Prescription','R3'),barreDistribution(documents));
+ const prescription=new Map(documents.map(item=>[item.label,item]));
  const valeur=item=>{const span=el('span',undefined,'review-distribution-value');span.append(el('strong',format(item?.count)));if(item?.share.status==='available')span.append(el('small',format(item.share)));return span};
  const rows=eligibilite.map((item,i)=>{const swatch=el('i',undefined,'review-distribution-swatch');swatch.style.background=colors[i%colors.length];return [swatch,item.label,valeur(item),valeur(prescription.get(item.label))]});
  const legend=table([[''],['Type de véhicule'],['Simulations Éligibilité'],['Simulations Prescription']],rows);legend.classList.add('review-mode-legend');host.append(legend);
+}
+function partDansTableau(cell) {
+ const available=cell?.status==='available'||cell?.status==='not_applicable';
+ const value=cell?.value??0;
+ const share=el('span',available?(cell.value==null?'0 %':format(cell)):'Non calculable','review-share');
+ const track=el('span'),fill=el('i');track.setAttribute('aria-hidden','true');
+ fill.style.width=Math.max(0,Math.min(100,value))+'%';track.append(fill);share.append(track);return share;
 }
 function summary(host,metrics=[]){for(const m of metrics)host.append(el('small',m.label+' · '+format(m.cell)+' '))}
 export function draw(host,data,options={}) {
@@ -206,33 +226,35 @@ export function draw(host,data,options={}) {
   carteIndicateur(host,data.metrics,options.id);
  }else if(data.kind==='table'){
   const focus=options.id==='A16';
-  const noms={r2:'Simulations avec résultat d’éligibilité',favorable:'Simulation avec éligibilité confirmée',non:'Simulation avec non-éligibilité confirmée'};
-  const colonnes=focus?data.columns.filter(c=>c.type==='dimension'||['establishment','service','r2','favorable','non'].includes(c.key)):data.columns;
+  const noms=tableaux[options.id]?.[1]??{};
+  const colonnes=focus?data.columns.filter(c=>c.type==='dimension'||['r2','favorable','non'].includes(c.key)):data.columns;
   const lignes=lignesDuTableau(options.id,data.rows);
   const cellules=lignes.map(row=>{
    const dims=new Map(row.dimensions.map(d=>[d.key,d.label]));
    const mesures=new Map(row.metrics.map(m=>[m.key,m.cell]));
    return colonnes.map(c=>{
-    if(dims.has(c.key))return dims.get(c.key);
+    if(dims.has(c.key)){
+     const label=dims.get(c.key);
+     return c.key==='mode'?(modes[label]??label):c.key==='screen'?(ecrans[label]??label):label;
+    }
     const valeur=mesures.get(c.key);
-    if((options.id==='V08'||options.id==='V09') && valeur?.status==='not_applicable')return c.key==='share'?'0 %':'0';
+    if(c.key==='share'||(c.key==='rate'&&['A09','A11','K09'].includes(options.id)))return partDansTableau(valeur);
+    if((options.id==='V08'||options.id==='V09') && valeur?.status==='not_applicable')return '0';
     if(focus && ['favorable','non'].includes(c.key)){
-     const part=mesures.get(c.key+'_rate');
-     const groupe=el('span',undefined,'review-distribution-value');
-     groupe.append(el('strong',format(valeur)),el('small',format(part)));
+     const groupe=el('div',undefined,'review-count-share');
+     groupe.style.setProperty('--share-color',colors[c.key==='favorable'?0:1]);
+     groupe.append(el('strong',format(valeur)),partDansTableau(mesures.get(c.key+'_rate')));
      return groupe;
     }
     return valeur?format(valeur):'Indisponible';
    });
   });
-  const entetes=colonnes.map(c=>[(focus&&noms[c.key])||c.label,c.sortable?c.key:null]);
-  host.append(table(entetes,cellules,options.onSort));
-  if(!cellules.length)host.append(el('p','Aucune donnée dans le périmètre.'));
-  if(data.next_cursor&&options.next){const next=el('button','Page suivante');next.onclick=()=>options.next(data.next_cursor);host.append(next)}
+  const entetes=colonnes.map(c=>[options.id==='P09'?c.label:noms[c.key]||c.label,c.sortable?c.key:null]);
+  host.append(table(entetes,cellules,options.onSort,options.sort));
  }else if(data.kind==='series'){
   const groups=Map.groupBy?Map.groupBy(data.series,s=>s.points[0]?.cell.unit):data.series.reduce((map,s)=>{const u=s.points[0]?.cell.unit;map.set(u,[...(map.get(u)||[]),s]);return map},new Map());
   if(!groups.size)host.append(el('p','Aucune série disponible.'));
-  for(const series of groups.values())host.append(trend(series,options));
+  let offset=0;for(const series of groups.values()){host.append(trend(series,{...options,colorOffset:offset}));offset+=series.length}
 
  }else if(data.kind==='stack'||data.kind==='donut'){
   repartition(host,data,options.id);
@@ -241,6 +263,8 @@ export function draw(host,data,options={}) {
  }else if(data.kind==='retention'){
   if(data.history_start)host.append(el('p','Première action observée depuis le '+new Intl.DateTimeFormat('fr-FR',{dateStyle:'long',timeZone:'UTC'}).format(new Date(data.history_start))+'.','kpi-note'));
   const volume=options.singleEstablishment||options.measure==='count';
+  if(volume)host.append(el('p','Occurrences après la première action, y compris dans la période de départ.','kpi-note'));
+  if(!data.points.length){host.append(el('p','Aucun premier événement observé dans la période pour ces filtres.','review-empty'));return}
   const unit=volume?'Nombre de retours':'Rétention';
   const points=data.points.map(point=>({
    period_start:point.offset,
@@ -250,13 +274,16 @@ export function draw(host,data,options={}) {
   }));
   const prefix={day:'J',week:'S',month:'M',quarter:'T'}[options.grain]??'J';
   host.append(trend([{id:'A10',label:unit,points}],{
-    comparePeriods:(left,right)=>left-right,periodLabel:offset=>prefix+'+'+offset
+    retention:true,comparePeriods:(left,right)=>left-right,periodLabel:offset=>prefix+'+'+offset
   }));
-  const detail=el('details');detail.append(el('summary','Données par intervalle'),
-   table([['Intervalle'],['Établissements revenus'],['Observables'],['Rétention'],['Actions répétées']],data.points.map(p=>[prefix+'+'+p.offset,format(p.returned_establishments),format(p.observable_establishments),format(p.retention),format(p.repeat_actions)])));
-  host.append(detail);
+  const cohort=data.summary.find(m=>m.key==='cohort').cell.value;
+  const last=data.points.at(-1), totals=el('div',undefined,'review-totals');
+  const missing=last.complete_interval?'':' · '+prefix+'+'+last.offset+' non observable';
+  const coverage=data.points.some(p=>p.observable_establishments.value<cohort)?' · Les établissements sans recul suffisant sont écartés du calcul à l’intervalle concerné.':'';
+  totals.append(el('strong',cohort+(cohort===1?' établissement':' établissements')+' au départ'),el('span',actions[data.action]+missing+coverage));host.append(totals);
+
  }
- if(data.summary?.length && data.kind!=='donut'){
+ if(data.summary?.length && !['series','retention','donut'].includes(data.kind) && !['P09','K10','K11'].includes(options.id)){
   const detail=el('details',undefined,'details-calcul');
   detail.append(el('summary',data.kind==='series'?'Totaux de la période':'Détail du calcul'));
   summary(detail,data.summary);host.append(detail);
@@ -272,7 +299,7 @@ function repartition(host,data,id) {
   const color=colors[index%colors.length],part=item.share.value??0;
   if(item.count.status==='available')total+=item.count.value;
   const row=el('li'),label=el('span',undefined,'review-distribution-category'),swatch=el('i',undefined,'review-distribution-swatch');
-  swatch.style.background=color;label.append(swatch,document.createTextNode(item.label));
+  swatch.style.background=color;label.append(swatch,document.createTextNode(id==='K08'?intentions[item.label]??item.label:item.label));
   const value=el('span',undefined,'review-distribution-value');
   if(donut||compact)value.append(el('strong',format(item.count)+' · '+formatEtat(item.share)));
   else {value.append(el('strong',format(item.count)));if(item.share.status==='available')value.append(el('small',format(item.share)))}
@@ -334,6 +361,10 @@ function entonnoir(stages) {
   ]){
    if(cell.status!=='available'||!cell.value)continue;
    const bar=el('button',undefined,cls);bar.type='button';bar.style.height=cell.value+'%';
+   const highlight=()=>{graph.dataset.hover=cls==='funnel-loss'?'loss':'full';column.dataset.active='true'};
+   const clear=()=>{delete graph.dataset.hover;delete column.dataset.active};
+   bar.addEventListener('pointerenter',highlight);bar.addEventListener('focus',highlight);
+   bar.addEventListener('pointerleave',clear);bar.addEventListener('blur',clear);bar.addEventListener('keydown',e=>{if(e.key==='Escape')clear()});
    if(cls==='funnel-loss')bar.style.bottom=(stage.from_baseline.value??0)+'%';
    expliquer(bar,[stage.label,label,format(cell),format(count)+' simulations',formatEtat(previous)+' depuis l’étape précédente']);track.append(bar);
   }
