@@ -11,20 +11,21 @@
 <link rel="stylesheet" href="./socle.css">
 <link rel="stylesheet" href="./composants.css">
 <link rel="stylesheet" href="./connexion.css">
-<link rel="stylesheet" href="./apparence.css">
 <link rel="stylesheet" href="./presentation.css">
 <link rel="stylesheet" href="./gestion-acces.css">
+<link rel="stylesheet" href="./apparence.css">
 </head>
 <body class="review-body">
-<section id="entry" aria-labelledby="login-title">
+<section id="entry" class="connexion-page" aria-labelledby="login-title">
 <div class="login-wrap">
 <img class="brand-light" src="./logo.png" alt="Transport sanitaire">
 <img class="brand-dark" src="./assets/logo-transport-sanitaire-blanc.png" alt="Transport sanitaire">
 <div class="login-card" id="login-card"></div>
 </div>
-<div class="login-partners">
-<img src="./assets/logo-ministere-sante.svg" alt="Ministère de la Santé">
-<img src="./assets/logo-assurance-maladie.svg" alt="Assurance Maladie">
+<div class="partners" aria-label="Partenaires institutionnels">
+<img class="ministry" src="./assets/logo-ministere-sante.svg" alt="Ministère de la Santé">
+<span aria-hidden="true"></span>
+<img class="insurance" src="./assets/logo-assurance-maladie.svg" alt="Assurance Maladie">
 </div>
 </section>
 <a class="skip" href="#main">Aller au contenu</a>
@@ -74,11 +75,11 @@
 </div>
 </div>
 <div class="profile-links">
-<button type="button" id="manage" hidden>
+<a id="manage" href="#acces" hidden>
 <svg viewBox="0 0 24 24" aria-hidden="true">
 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3a4 4 0 0 1 0 8"/>
 <circle cx="9" cy="7" r="4"/>
-</svg>Gestion des accès</button>
+</svg>Gestion des accès</a>
 
 </div>
 <fieldset class="theme-control">

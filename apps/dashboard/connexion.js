@@ -49,10 +49,10 @@ function validate(form){
 
  card.addEventListener('click',event=>{
   const go=event.target.closest('[data-go]');
-  if(go){event.preventDefault();show(go.dataset.go);$('#login-title').tabIndex=-1;$('#login-title').focus();return;}
+  if(go){event.preventDefault();if(go.getAttribute('aria-disabled')==='true')return;show(go.dataset.go);$('#login-title').tabIndex=-1;$('#login-title').focus();return;}
   if(event.target.closest('.show-password')){
    const input=$('#password'),button=$('.show-password'),visible=input.type==='password';
-   input.type=visible?'text':'password';
+   input.type=visible?'text':'password';input.classList.toggle('password-visible',visible);
    button.setAttribute('aria-label',visible?'Masquer le mot de passe':'Afficher le mot de passe');button.setAttribute('aria-pressed',String(visible));
   }
  });
@@ -66,9 +66,9 @@ function validate(form){
   if(button.disabled||!validate(form))return;
   const current=revision,email=form.elements.email.value,password=form.elements.password.value;
   button.disabled=true;button.setAttribute('aria-busy','true');button.innerHTML='<span class="spinner" aria-hidden="true"></span>Connexion en cours…';
-  for(const field of form.querySelectorAll('input,button'))field.disabled=true;
+  for(const field of form.querySelectorAll('input'))field.disabled=true;
   const notice=$('#login-notice');notice.replaceChildren();
-  form.querySelector('.forgot-row').hidden=true;
+  form.querySelector('[data-go=forgot]').setAttribute('aria-disabled','true');
   const timer=setTimeout(()=>{if(current===revision)notice.innerHTML=message('La connexion prend plus de temps que prévu…','info')},2500);
   try{await authenticate(email,password);}
   catch(error){
@@ -80,7 +80,7 @@ function validate(form){
    clearTimeout(timer);form.elements.password.value='';
    for(const field of form.querySelectorAll('input,button'))field.disabled=false;
    button.removeAttribute('aria-busy');button.textContent='Se connecter';
-   form.querySelector('.forgot-row').hidden=false;
+   form.querySelector('[data-go=forgot]').removeAttribute('aria-disabled');
    if(form.isConnected&&!card.closest('[hidden]'))form.elements.password.focus();
   }
  });

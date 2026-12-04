@@ -217,7 +217,7 @@ window.addEventListener('resize',actualiserBarreFixe);
 function navState(){for(const b of nav.children){const active=b.dataset.key===page;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}}
 for(const b of nav.children)b.onclick=()=>{location.hash='page-'+Object.keys(pages).indexOf(b.dataset.key)};
 window.addEventListener('hashchange',navigate);
-$('manage').onclick=()=>{location.hash='acces'};
+$('manage').onclick=()=>{$('profile-layer').hidePopover()};
 $('scope').onsubmit=e=>{e.preventDefault();reload()};
 $('reset').onclick=()=>{reset();renderFilters();reload()};
 $('live-refresh').onclick=async()=>{const btn=$('live-refresh');btn.disabled=true;try{await reload()}finally{btn.disabled=false}};

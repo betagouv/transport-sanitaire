@@ -37,7 +37,7 @@
 .am-list-tools{padding:0 25px 19px}
 .am-search{position:relative;max-width:325px;display:block}
 .am-search svg{position:absolute;top:11px;left:11px;color:var(--muted,#626774);width:16px;height:16px}
-.am-search input,.am-dialog input select{width:100%;border:1px solid var(--theme-border);background:var(--surface);color:var(--ink,#242a34);font:inherit;border-radius:6px;min-height:38px;padding:8px 11px;font-size:13px}
+.am-search input,.am-dialog input{width:100%;border:1px solid var(--theme-border);background:var(--surface);color:var(--ink,#242a34);font:inherit;border-radius:6px;min-height:38px;padding:8px 11px;font-size:13px}
 .am-search input{padding-left:34px}
 .am-column,.am-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 25px}
 .am-column{background:var(--surface-raised);color:var(--muted,#626774);font-size:11px;font-weight:600;padding-block:9px}
