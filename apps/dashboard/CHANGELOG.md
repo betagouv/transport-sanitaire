@@ -4,6 +4,19 @@ Ce qui change d'une version à l'autre. Le titre renvoie à la release GitHub ;
 chaque ligne renvoie à son commit et commence par un verbe, comme le sujet du
 commit lui-même.
 
+## [0.2.6](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.2.6), 4 décembre 2026
+
+Les boutons d’information expliquent les indicateurs des six pages avec les fiches du staging et des exemples calculés sur la sélection affichée.
+
+### TL;DR
+
+- Affiche la définition, la formule, l’interprétation et un exemple de lecture pour chaque indicateur doté d’une aide.
+- Détaille les colonnes et les états des tableaux. Distingue les aides Éligibilité et Prescription dans la répartition des modes de transport.
+
+### 🐛 Corrections
+
+- [b66344b](https://github.com/betagouv/transport-sanitaire/commit/b66344b25df3304630947afcd28fd0ea570e2e36) : remplace les résumés techniques par les 52 aides validées et relie leurs exemples aux données et aux filtres du bloc.
+
 ## [0.2.5](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.2.5), 3 décembre 2026
 
 Le bandeau des six pages distingue les simulations initiées sur la sélection et les parcours incomplets exclus depuis le début du journal.
