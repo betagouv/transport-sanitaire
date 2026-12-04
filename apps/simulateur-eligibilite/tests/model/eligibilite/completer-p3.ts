@@ -62,13 +62,13 @@ function listeVide(): Geste | PageRemplie {
 }
 
 function texteVide(): Geste | PageRemplie {
-  const champ = screen
-    .queryAllByRole("textbox")
-    .find(
-      (element) =>
-        (element as HTMLInputElement).value === "" &&
-        !nomDe(element).includes("facultatif"),
-    );
+  const champ = screen.queryAllByRole("textbox").find(
+    (element) =>
+      (element as HTMLInputElement).value === "" &&
+      !nomDe(element).includes("facultatif") &&
+      // Le texte médical à relire peut rester vide.
+      !nomDe(element).startsWith("Éléments d’ordre médical"),
+  );
   return champ && ((user) => user.type(champ, saisiePour(nomDe(champ))));
 }
 

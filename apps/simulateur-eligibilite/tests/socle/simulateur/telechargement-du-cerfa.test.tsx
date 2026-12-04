@@ -139,6 +139,30 @@ describe("le cerfa", () => {
     expect(screen.getByRole("status")).toHaveTextContent("");
   });
 
+  it("prend le titre d'attente tant qu'il se génère, puis son titre", async () => {
+    const gabarit = gabaritRetenu();
+    const user = await ouvrirLeSimulateurAuVraiPdf({
+      modele: auTitreDAttente(auGabarit(gabarit.charge)),
+    });
+    await allerAuCerfa(user);
+
+    expect(titre()).toHaveTextContent(/^Commande en attente/);
+    gabarit.lache();
+    await waitFor(() =>
+      expect(titre()).toHaveTextContent(/^Commande complétée : thé, lait/),
+    );
+  });
+
+  it("garde le titre d'attente quand il ne se génère pas", async () => {
+    const user = await ouvrirLeSimulateurAuVraiPdf({
+      modele: auTitreDAttente(sansGabarit()),
+    });
+    await allerAuCerfa(user);
+
+    await screen.findByRole("alert");
+    expect(titre()).toHaveTextContent(/^Commande en attente/);
+  });
+
   it("dit « Préparation du PDF » sur « Télécharger » tant qu'il se génère", async () => {
     const gabarit = gabaritRetenu();
     const user = await ouvrirLeSimulateurAuVraiPdf({
@@ -216,6 +240,18 @@ async function imprimer(user: User) {
   const blob = cadre && resolveObjectURL(cadre.src);
   if (!blob) throw new Error("Aucun PDF à imprimer.");
   return new Uint8Array(await blob.arrayBuffer());
+}
+
+const titre = () => screen.getByRole("heading", { level: 1 });
+
+// `modele`, qui titre autrement le document pas encore prêt.
+function auTitreDAttente(modele: Model): Model {
+  const { cerfa } = modele.core;
+  const pendingTitle = cerfa.title.compute(() => "Commande en attente");
+  return {
+    ...modele,
+    core: { ...modele.core, cerfa: { ...cerfa, pendingTitle } },
+  } as Model;
 }
 
 // Le modèle de test, dont le gabarit ne se charge pas.

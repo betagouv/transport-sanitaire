@@ -113,6 +113,11 @@ export type CoreModel<
      */
     title: Reading<string>;
     /**
+     * Le titre tant que le document n'est pas prêt : pendant sa génération,
+     * après un échec, ou quand un texte reste à réécrire. Sans lui, `title`.
+     */
+    pendingTitle?: Reading<string>;
+    /**
      * Ce que le texte du second résultat et ce qui tient la place de l'aperçu
      * lisent des questions validées, des faits et des cibles, en une valeur.
      */

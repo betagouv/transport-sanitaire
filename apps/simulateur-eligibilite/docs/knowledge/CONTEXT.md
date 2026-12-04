@@ -361,7 +361,9 @@ Un texte du cerfa que le socle ne rapetisse ni ne coupe : il s'écrit à 9 pt da
 son champ, ou ne s'écrit pas (la cellule médicale de la PMT et de la DAP). Quand
 il déborde, la génération le dit avec son maximum de caractères, le PDF n'est
 qu'un aperçu marqué « Aperçu – texte à valider », et l'écran fait réécrire le
-texte avant d'ouvrir les exports. Les autres textes rapetissent jusqu'à tenir
+texte avant d'ouvrir les exports. Un texte strict que son cerfa dit à relire
+se relit plus tôt, sous la dernière page du complément : trop long, il retient
+le bouton qui mène au document. Les autres textes rapetissent jusqu'à tenir
 _Chez l'éditeur_: aucun mot.
 
 **Segment**:

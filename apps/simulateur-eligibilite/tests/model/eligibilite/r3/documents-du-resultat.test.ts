@@ -45,4 +45,12 @@ describe("le titre de R3", () => {
   ] as const)("de %s est « %s »", (issue, titre) => {
     expect(lu(R3.titre, { cible_issue_id: issue })).toBe(titre);
   });
+
+  it.each([
+    ["ISSUE_PMT", "Prescription préremplie"],
+    ["ISSUE_DAP_SANS_URGENCE", "Demande d’accord préalable préremplie"],
+    ["ISSUE_DAP_ETRANGER_A_EXAMINER", "Demande d’examen préremplie"],
+  ] as const)("de %s, pas encore prêt, est « %s »", (issue, titre) => {
+    expect(lu(R3.titreEnAttente, { cible_issue_id: issue })).toBe(titre);
+  });
 });

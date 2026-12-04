@@ -30,6 +30,9 @@
 // l'issue, pas sur le support. Sans issue, les règles n'ont pas conclu : rien
 // à compléter. « Précédent » et « Faire une nouvelle simulation » sont ceux
 // du socle : ils ne dépendent d'aucune issue.
+//
+// Tant que le document n'est pas prêt, le titre perd « prête à imprimer » :
+// « Prescription préremplie ». Ce titre d'attente n'est pas au contrat.
 
 import {
   type CerfaDto,
@@ -52,17 +55,17 @@ const DOCUMENTS = given.all({
   S3141: lecture("S3141", VERS_LE_S3141),
 } satisfies Record<Support, unknown>);
 
-const PRESCRIPTION = "Prescription préremplie prête à imprimer";
-const ACCORD_PREALABLE =
-  "Demande d’accord préalable préremplie prête à imprimer";
+const PRESCRIPTION = "Prescription préremplie";
+const ACCORD_PREALABLE = "Demande d’accord préalable préremplie";
 
-// Les issues qui ont un document. R3 ne s'ouvre pas pour les autres.
-const TITRES: Partial<Record<IssueId, string>> = {
+// Le document de chaque issue qui en a un, tel que son titre le nomme. R3 ne
+// s'ouvre pas pour les autres.
+const DOCUMENTS_NOMMES: Partial<Record<IssueId, string>> = {
   ISSUE_PMT: PRESCRIPTION,
   ISSUE_S3141: PRESCRIPTION,
   ISSUE_DAP_SANS_URGENCE: ACCORD_PREALABLE,
   ISSUE_DAP_URGENCE_ATTESTEE: ACCORD_PREALABLE,
-  ISSUE_DAP_ETRANGER_A_EXAMINER: "Demande d’examen préremplie prête à imprimer",
+  ISSUE_DAP_ETRANGER_A_EXAMINER: "Demande d’examen préremplie",
 };
 
 const COMPLETER_LA_PRESCRIPTION = "Compléter la prescription";
@@ -103,7 +106,12 @@ export class R3 {
 
   /** Le titre de R3, selon le document que la préconisation complète. */
   static readonly titre = ISSUE.compute(
-    ({ value: issue }) => (issue && TITRES[issue]) ?? PRESCRIPTION,
+    ({ value: issue }) => `${documentNomme(issue)} prête à imprimer`,
+  );
+
+  /** Le titre de R3 tant que son document n'est pas prêt. */
+  static readonly titreEnAttente = ISSUE.compute(({ value: issue }) =>
+    documentNomme(issue),
   );
 
   /** Le libellé de l'action qui complète. `null` retire le bouton. */
@@ -117,6 +125,10 @@ export class R3 {
 }
 
 // ---- implémentation ----
+
+function documentNomme(issue: IssueId | null | undefined): string {
+  return (issue && DOCUMENTS_NOMMES[issue]) || PRESCRIPTION;
+}
 
 // Le support, quand il est choisi, en lecture de ce que lit son cerfa : ce que
 // lisent les cases d'un cerfa ne compte que pour son support.
