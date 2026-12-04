@@ -241,4 +241,4 @@ aide.addEventListener('click',event=>{
  const r=aide.getBoundingClientRect();
  if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)aide.close();
 });
-reset();resetPeriod=periodeDuDashboard($('period-picker'),$('scope'),reload);$('indicator-help').querySelector('button').onclick=()=>$('indicator-help').close();navState();login.show('normal');try{await open()}catch(e){login.show(e.status===401?'normal':e.status===403?'denied':'network')}
+reset();resetPeriod=periodeDuDashboard($('period-picker'),$('scope'),reload);$('indicator-help').querySelector('button').onclick=()=>$('indicator-help').close();navState();login.show('normal');try{await open()}catch(e){if(e.status!==401)login.show(e.status===403?'denied':'network')}
