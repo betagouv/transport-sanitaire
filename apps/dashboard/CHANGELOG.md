@@ -4,6 +4,20 @@ Ce qui change d'une version à l'autre. Le titre renvoie à la release GitHub ;
 chaque ligne renvoie à son commit et commence par un verbe, comme le sujet du
 commit lui-même.
 
+## [0.3.0](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.3.0), 4 décembre 2026
+
+Les propriétaires et les lecteurs disposent de parcours de connexion et de paramètres adaptés à leur rôle. Les sélections multiples et la mesure des documents affichés reprennent le comportement validé sur le staging.
+
+### TL;DR
+
+- Permet au propriétaire de créer, rechercher, réinitialiser et retirer les accès lecteurs depuis une page dédiée.
+- Affiche toutes les cases cochées par défaut et permet d’exclure une seule option ou de vider une sélection.
+- Compte et représente dans la courbe les simulations avec une PMT, une DAP ou une PMT enfant affichée et toujours valide.
+
+### ✨ Nouveautés
+
+- [092bf4c](https://github.com/betagouv/transport-sanitaire/commit/092bf4ca115dc2a76de7f7663b415d1fbfcd7771) : réunit les actions de compte dans les paramètres, simplifie la sélection dans les filtres et rapporte les prescriptions affichées à toutes les simulations initiées.
+
 ## [0.2.7](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.2.7), 4 décembre 2026
 
 Les aides des indicateurs s’ouvrent avec un exemple correspondant à la sélection en cours, même lorsque les cartes se chargent à des vitesses différentes.
