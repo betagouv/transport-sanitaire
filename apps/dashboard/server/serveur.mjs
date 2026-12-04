@@ -43,9 +43,7 @@ function monterRoutes(app, comptes) {
   app.use("/api", (_req, res) =>
     res.status(404).json({ title: "Route inconnue." }),
   );
-  app.get("/connexion", (_req, res) =>
-    res.sendFile(fileURLToPath(new URL("../dist/index.html", import.meta.url))),
-  );
+  app.get("/connexion", (_req, res) => res.redirect("/"));
   app.use(express.static(fileURLToPath(new URL("../dist/", import.meta.url))));
 }
 function connexionPostgres(url) {
