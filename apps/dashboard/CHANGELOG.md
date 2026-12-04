@@ -4,6 +4,19 @@ Ce qui change d'une version à l'autre. Le titre renvoie à la release GitHub ;
 chaque ligne renvoie à son commit et commence par un verbe, comme le sujet du
 commit lui-même.
 
+## [0.3.1](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.3.1), 4 décembre 2026
+
+Les fenêtres de gestion des accès et les états de connexion retrouvent les dimensions et les styles du staging de référence, en clair et en sombre.
+
+### TL;DR
+
+- Rétablit les champs pleine largeur dans les fenêtres de création et de changement de mot de passe.
+- Aligne le panneau Paramètres et les écrans de connexion sur ordinateur et mobile.
+
+### 🐛 Corrections
+
+- [5f1f374](https://github.com/betagouv/transport-sanitaire/commit/5f1f3745f605001cdc3c9e378f087fefd719e44f) : applique les bordures, les espacements et la typographie prévus aux formulaires et à leurs états.
+
 ## [0.3.0](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.3.0), 4 décembre 2026
 
 Les propriétaires et les lecteurs disposent de parcours de connexion et de paramètres adaptés à leur rôle. Les sélections multiples et la mesure des documents affichés reprennent le comportement validé sur le staging.
