@@ -63,13 +63,22 @@
     "filters": ""
   },
   {
+    "id": "S08",
+    "page": "simulations",
+    "title": "Simulations avec un document de prescription affiché",
+    "kind": "kpi",
+    "definition": "Simulations initiées distinctes avec une PMT, une DAP ou une PMT enfant de moins de 20 ans affichée et toujours valide.",
+    "base": "Toutes les simulations initiées (P1)",
+    "filters": ""
+  },
+  {
     "id": "S_TIME",
     "page": "simulations",
     "title": "Évolution dans le temps",
     "kind": "series",
     "definition": "Valeur de chaque carte choisie, par intervalle de démarrage.",
     "base": "Base propre à chaque indicateur, recalculée sur la période.",
-    "filters": "Choix multiple. Par défaut S01, S03 et S02 en volume. Choix du grain et de l’unité."
+    "filters": "Choix multiple. Par défaut S01, S03 et S08 en volume. Choix du grain et de l’unité."
   },
   {
     "id": "ID01",

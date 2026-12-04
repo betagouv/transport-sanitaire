@@ -23,22 +23,29 @@ async function demarrer() {
   app.disable("x-powered-by");
   // Scalingo ajoute l’adresse du client à droite dans X-Forwarded-For.
   app.set("trust proxy", 1);
-  app.use(express.json({ limit: "8kb" }));
-  const origin = new URL(
-    process.env.DASHBOARD_ORIGIN ||
-      "https://data.transportsanitaire.beta.gouv.fr",
-  ).origin;
-  app.use("/api/v1", accesRoutes(comptes, origin));
-  monterJournal(app);
-  app.use("/api", (_req, res) =>
-    res.status(404).json({ title: "Route inconnue." }),
-  );
-  app.use(express.static(fileURLToPath(new URL("../dist/", import.meta.url))));
+  monterRoutes(app, comptes);
   app.use(erreur);
   nettoyerRegulierement(comptes);
   app.listen(Number(process.env.PORT || 4173), "0.0.0.0");
 }
 // ---- implémentation ----
+function monterRoutes(app, comptes) {
+  app.use(["/api/v1/auth", "/api/v1/admin"], express.json({ limit: "8kb" }));
+  const origin = new URL(
+    process.env.DASHBOARD_ORIGIN ||
+      "https://data.transportsanitaire.beta.gouv.fr",
+  ).origin;
+  app.use("/api/v1", accesRoutes(comptes, origin));
+  // Les grandes sélections de services transitent après la vérification de session.
+  app.use("/api/v1/analytics/snapshots", express.json({ limit: "1mb" }));
+  app.use("/api/v1/analytics", express.json({ limit: "8kb" }));
+  monterJournal(app);
+  app.use("/api", (_req, res) =>
+    res.status(404).json({ title: "Route inconnue." }),
+  );
+  app.get("/connexion", (_req, res) => res.redirect("/"));
+  app.use(express.static(fileURLToPath(new URL("../dist/", import.meta.url))));
+}
 function connexionPostgres(url) {
   // Respecte les modes libpq de l’URI Scalingo, comme le client du simulateur.
   // Le dashboard doit aussi démarrer avec les seules dépendances de son workspace.

@@ -10,36 +10,17 @@
 <link rel="icon" href="./favicon.svg">
 <link rel="stylesheet" href="./socle.css">
 <link rel="stylesheet" href="./composants.css">
+<link rel="stylesheet" href="./connexion.css">
 <link rel="stylesheet" href="./apparence.css">
 <link rel="stylesheet" href="./presentation.css">
+<link rel="stylesheet" href="./gestion-acces.css">
 </head>
 <body class="review-body">
 <section id="entry" aria-labelledby="login-title">
 <div class="login-wrap">
 <img class="brand-light" src="./logo.png" alt="Transport sanitaire">
 <img class="brand-dark" src="./assets/logo-transport-sanitaire-blanc.png" alt="Transport sanitaire">
-<div class="login-card">
-<h1 id="login-title">Connexion au dashboard</h1>
-<p class="intro">Connectez-vous avec votre compte autorisé.</p>
-<form id="login">
-<label for="email">Adresse email</label>
-<input id="email" name="email" type="email" autocomplete="username" required placeholder="prenom.nom@exemple.fr">
-<label for="password">Mot de passe</label>
-<div class="input-wrap">
-<input id="password" name="password" type="password" autocomplete="current-password" required>
-<button id="show-password" type="button" aria-label="Afficher le mot de passe" aria-pressed="false">
-<svg viewBox="0 0 24 24" aria-hidden="true">
-<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/>
-<circle cx="12" cy="12" r="3"/>
-</svg>
-</button>
-</div>
-<button id="login-submit" type="submit">Se connecter</button>
-</form>
-<p role="status" id="auth-status">
-</p>
-<p class="contact">Pour obtenir un accès ou réinitialiser votre mot de passe, contactez Loïc Chevalier.</p>
-</div>
+<div class="login-card" id="login-card"></div>
 </div>
 <div class="login-partners">
 <img src="./assets/logo-ministere-sante.svg" alt="Ministère de la Santé">
@@ -89,7 +70,7 @@
 <div id="profile-layer" class="profile-layer" popover="auto" role="dialog" aria-label="Profil">
 <div class="profile">
 <span class="avatar" aria-hidden="true">TS</span>
-<div>Dashboard Analytics<small>Transport sanitaire</small>
+<div>Dashboard Analytics<small id="role"></small>
 </div>
 </div>
 <div class="profile-links">
@@ -98,7 +79,7 @@
 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3a4 4 0 0 1 0 8"/>
 <circle cx="9" cy="7" r="4"/>
 </svg>Gestion des accès</button>
-<button type="button" id="exit" hidden>Se déconnecter</button>
+
 </div>
 <fieldset class="theme-control">
 <legend>Apparence</legend>
@@ -120,6 +101,7 @@
 </label>
 </div>
 </fieldset>
+<div class="profile-links"><button type="button" id="exit" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5m5-12 4 4-4 4m-6-4h10"/></svg>Se déconnecter</button></div>
 <span id="theme-announcement" class="sr-only" role="status" aria-live="polite">
 </span>
 </div>
@@ -162,12 +144,6 @@
 <header class="dialog-heading"><div><p class="help-eyebrow">COMPRENDRE L’INDICATEUR</p><h2 id="help-title"></h2></div>
 <button type="button" class="icon-btn dialog-close" autofocus aria-label="Fermer l’aide">×</button></header>
 <div class="help-content" id="help-content"></div></dialog>
-<dialog id="accounts" aria-labelledby="accounts-title">
-<h2 id="accounts-title">Gestion des accès</h2>
-<div id="account-body">
-</div>
-<button id="close-accounts">Fermer</button>
-</dialog>
 <script type="module" src="./dashboard.js">
 </script>
 </body>

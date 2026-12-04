@@ -4,7 +4,8 @@ import {aideDuBloc,boutonAide,titreDuBloc} from './aides.js';
 import {periodeDuDashboard} from './calendrier.js';
 import {apiClient,lastSeven} from './client.js';
 import measures from './mesures.json';
-import {accessTools} from './comptes.js';
+import {AccessManager} from './comptes.js';
+import {connexion} from './connexion.js';
 import {el,draw} from './rendu.js';
 const $=id=>document.getElementById(id);
 const pages={simulations:'Simulations',issues_documents:'Issues et documents',vehicles:'Véhicules',establishments:'Activité établissements',product_kpis:'Produit : KPIs',product_paths:'Produit : Parcours'};
@@ -14,10 +15,18 @@ let resetPeriod;
 const optionsParBloc=new Map();
 function pageDuLien(){const key=location.hash.slice(1);return Object.hasOwn(pages,key)?key:Object.keys(pages)[/^page-([0-5])$/.exec(key)?.[1]]??'simulations'}
 let page=pageDuLien(),revision=0,abort=new AbortController(),catalog,filters={},signed=false;
-const api=apiClient(status=>{signed=false;optionsParBloc.clear();revision++;abort.abort();$('dashboard').hidden=true;document.querySelector('.sidebar').hidden=true;$('profile-layer').hidePopover();$('exit').hidden=true;$('manage').hidden=true;$('accounts').close();$('indicator-help').close();$('account-body').replaceChildren();catalog=undefined;$('blocks').replaceChildren();$('entry').hidden=false;$('auth-status').textContent=status===403?'Ce compte ne dispose pas d’un accès actif.':'Connectez-vous pour accéder au dashboard.'});
-function reset(){optionsParBloc.clear();const [a,b]=lastSeven();$('scope').elements.from.value=a;$('scope').elements.to.value=b;filters={establishment_ids:[],service_ids:[],service_keys:[],version_ids:[]};resetPeriod?.()}
-function renderFilters(){
- const area=$('dimensions');area.replaceChildren();
+let account,manager;
+function disconnect(state){
+ signed=false;account=undefined;manager?.destroy();manager=undefined;optionsParBloc.clear();revision++;abort.abort();
+ $('dashboard').hidden=true;document.querySelector('.sidebar').hidden=true;$('profile-layer').hidePopover();
+ $('exit').hidden=true;$('manage').hidden=true;$('indicator-help').close();catalog=undefined;$('blocks').replaceChildren();$('dimensions').replaceChildren();reset();
+ $('entry').hidden=false;login.show(state);
+}
+const api=apiClient(status=>{if(signed)disconnect(status===403?'denied':'expired')});
+const login=connexion($('login-card'),async(email,password)=>{await api.call('/auth/login',{email,password});await open()});
+function reset(){optionsParBloc.clear();const [a,b]=lastSeven();$('scope').elements.from.value=a;$('scope').elements.to.value=b;filters={};resetPeriod?.()}
+function renderFilters(servicesOnly=false){
+ const area=$('dimensions');if(!servicesOnly)area.replaceChildren();
  const refs=catalog.references;
  const noms=new Map(refs.establishments.map(e=>[e.id,e.label]));
  const services=refs.services.map(s=>({
@@ -29,25 +38,29 @@ function renderFilters(){
   ['service_keys',services,'Service','Tous les services'],
   ['version_ids',refs.versions,'Version','Toutes les versions']
  ]){
-  const options=items.filter(r=>key!=='service_keys'||!filters.establishment_ids.length||filters.establishment_ids.includes(r.parent_id));
-  area.append(picker(name,options,filters[key],ids=>{
+  if(servicesOnly&&key!=='service_keys')continue;
+  const options=items.filter(r=>key!=='service_keys'||!filters.establishment_ids||filters.establishment_ids.includes(r.parent_id));
+  const control=picker(name,options,filters[key],ids=>{
    filters[key]=ids;
    if(key==='establishment_ids'){
-    const actifs=new Set(services.filter(s=>!ids.length||ids.includes(s.parent_id)).map(s=>s.id));
-    filters.service_keys=filters.service_keys.filter(id=>actifs.has(id));
-    renderFilters();
+    const actifs=new Set(services.filter(s=>!ids||ids.includes(s.parent_id)).map(s=>s.id));
+    if(filters.service_keys)filters.service_keys=filters.service_keys.filter(id=>actifs.has(id));
+    renderFilters(true);
    }
    reload();
-  },empty));
+  },empty);
+  control.dataset.key=key;
+  if(servicesOnly)area.querySelector('[data-key=service_keys]').replaceWith(control);else area.append(control);
  }
- if(['product_kpis','product_paths'].includes(page))area.append(select('Intention d’entrée',[['all','Toutes les intentions'],['eligibility','Vérifier une éligibilité'],['eligibility_document','Vérifier et prescrire'],['unknown','Non renseigné']],filters.intention||'all',v=>{filters.intention=v;reload()}))
+ if(!servicesOnly&&['product_kpis','product_paths'].includes(page))area.append(select('Intention d’entrée',[['all','Toutes les intentions'],['eligibility','Vérifier une éligibilité'],['eligibility_document','Vérifier et prescrire'],['unknown','Non renseigné']],filters.intention||'all',v=>{filters.intention=v;reload()}))
 }
 function labelFor(id){const speciale={presented_reason:'Simulations avec motif',establishments_over_threshold_r2:'Établissements au seuil de résultats d’éligibilité',establishments_over_threshold_r3:'Établissements au seuil de documents préparés'};if(speciale[id])return speciale[id];if(cartesSimulations.has(id))return cartesSimulations.get(id);const r=measures.find(m=>m.id===id);return r?r.title+(['ID09','ID10','ID11'].includes(id)?' · Impression ou téléchargement demandé':''):id}
 function localControls(cap,q,change){
  const area=el('div',undefined,'review-controls');
  if(cap.kind==='series'&&cap.metric_ids.length){
-  const opts=cap.metric_ids.map(id=>({id,label:labelFor(id)}));const init=cap.block_id==='S_TIME'?['S01','S03','S02'].filter(k=>cap.metric_ids.includes(k)):[cap.metric_ids[0]];
-  q.metric_ids??=init;area.append(picker('Indicateur',opts,q.metric_ids,a=>{q.metric_ids=a;change()},'Aucun indicateur',init))
+  const ids=cap.block_id==='S_TIME'?['S01','S03','S08','P01'].filter(id=>cap.metric_ids.includes(id)):cap.metric_ids;
+  const opts=ids.map(id=>({id,label:labelFor(id)}));const init=cap.block_id==='S_TIME'?['S01','S03','S08'].filter(k=>cap.metric_ids.includes(k)):[cap.metric_ids[0]];
+  q.metric_ids??=init;area.append(picker('Indicateur',opts,q.metric_ids,a=>{q.metric_ids=a;change()},'Tous les indicateurs',init))
  }
  const grains={day:'Jour',week:'Semaine',month:'Mois',quarter:'Trimestre'},units={count:'Nombre',percent:'Pourcentage',seconds:'Secondes',per_establishment:'Par établissement',pt:'Points'};
  for(const [field,values,names,label] of [['measure',cap.measures,units,'Mesure'],['grain',cap.grains,grains,'Granularité']]){
@@ -59,7 +72,7 @@ function localControls(cap,q,change){
  for(const key of cap.local_filter_keys){
   if(cap.block_id==='V10' && key===(q.local_filters.transport_source==='R3'?'issue_ids':'document_ids'))continue;
   const save=v=>{if(v===undefined)delete q.local_filters[key];else q.local_filters[key]=v;change(key==='transport_source')};
-  if(lists[key]){const [d,l,empty]=lists[key];area.append(picker(l,catalog.references[d],q.local_filters[key]??[],save,empty))}
+  if(lists[key]){const [d,l,empty]=lists[key];area.append(picker(l,catalog.references[d],q.local_filters[key],save,empty))}
   else if(enums[key]){const entries=Object.entries(enums[key]);if(key==='top' && !Object.hasOwn(q.local_filters,key))q.local_filters.top=10;
    area.append(select(names[key],entries,String(q.local_filters[key]??entries[0][0]),v=>save(key==='group_by_service'?v==='true':key==='top'?(v==='all'?'all':Number(v)):v)))}
   else if(key==='start_stage_id')area.append(select('Étape atteinte',[['','Toutes les simulations'],...catalog.references.milestones.filter(m=>m.block_id===cap.block_id).map(m=>[m.id,m.label])],q.local_filters[key]??'',v=>save(v||undefined)));
@@ -72,7 +85,13 @@ async function reload(){
  if(!signed)return;const my=++revision;abort.abort();abort=new AbortController();const signal=abort.signal;
  $('title').textContent=pages[page];$('subtitle').textContent=descriptions[Object.keys(pages).indexOf(page)];$('blocks').replaceChildren();$('status').textContent='Chargement de la période…';
  try{const next=await api.call('/analytics/catalog',undefined,signal);if(my!==revision)return;const changed=!catalog||JSON.stringify(next.references)!==JSON.stringify(catalog.references);catalog=next;if(changed||$('dimensions').dataset.page!==page){renderFilters();$('dimensions').dataset.page=page}}catch{if(my===revision)$('status').textContent='Données indisponibles. Utilisez Actualiser pour réessayer.';return}
- const f={...filters};if(!['product_kpis','product_paths'].includes(page))delete f.intention;
+ const dimensions={establishment_ids:'Établissement',service_keys:'Service',version_ids:'Version'};
+ const vides=Object.entries(dimensions).filter(([key])=>filters[key]?.length===0).map(([,label])=>'« '+label+' »');
+ if(vides.length){
+  $('status').textContent='';const etat=el('section',undefined,'filter-empty-state');etat.setAttribute('role','status');
+  etat.append(el('h2','Aucune sélection'),el('p','Sélectionnez au moins une option dans '+(vides.length===1?'le filtre ':'les filtres ')+vides.join(' et ')+' pour afficher les résultats.'));$('blocks').append(etat);return;
+ }
+ const f={...filters,establishment_ids:filters.establishment_ids??[],service_keys:filters.service_keys??[],version_ids:filters.version_ids??[],service_ids:[]};if(!['product_kpis','product_paths'].includes(page))delete f.intention;
  const period={from:$('scope').elements.from.value,to:$('scope').elements.to.value,timezone:'Europe/Paris'};
  if(period.from>period.to){$('status').textContent='La date de fin doit suivre la date de début.';return}
  try{
@@ -100,10 +119,13 @@ async function reload(){
     if(my!==revision)return;
     const {snapshot_id,block_id,...selection}=q;optionsParBloc.set(def.id,structuredClone(selection));
     const filtresLocaux={...q.local_filters};if(filtresLocaux.top==='all')delete filtresLocaux.top;
+    if(cap.block_id==='V10')delete filtresLocaux[filtresLocaux.transport_source==='R3'?'issue_ids':'document_ids'];
     for(const bouton of card.querySelectorAll('.indicator-info'))bouton.remove();
     const gen=++generation;blockCtl?.abort();blockCtl=new AbortController();
     const current=()=>my===revision&&gen===generation;
     if(q.metric_ids?.length===0){host.removeAttribute('aria-busy');host.replaceChildren(el('p','Sélectionnez au moins un indicateur.'));return}
+    const vides=Object.entries(filtresLocaux).filter(([,v])=>Array.isArray(v)&&!v.length);
+    if(vides.length){const labels={issue_ids:'Issue',document_ids:'Document',reason_ids:'Motif ou situation',transport_mode_ids:'Mode de transport'};host.removeAttribute('aria-busy');host.replaceChildren(el('p','Sélectionnez au moins une option dans '+vides.map(([key])=>'« '+labels[key]+' »').join(' et ')+'.'));return}
     const loop=()=>run();const delay=setTimeout(()=>{if(current())host.textContent='Calcul en cours…'},500),slow=setTimeout(()=>{if(current())host.textContent='Le calcul prend plus de temps que prévu…'},10000);
     host.setAttribute('aria-busy','true');
     try{
@@ -164,8 +186,25 @@ async function reload(){
 }
 async function open(){
  const session=await api.call('/session');
- if(!session.account.id){try{await api.call('/auth/logout',{})}finally{$('auth-status').textContent='Ce compte ne dispose pas d’un accès actif.'}return}
- signed=true;document.querySelector('.sidebar').hidden=false;$('entry').hidden=true;$('dashboard').hidden=false;$('exit').hidden=false;$('manage').hidden=!session.account.proprietaire;await reload()
+ account=session.account;
+ if(!account?.id){disconnect('denied');return}
+ signed=true;document.querySelector('.sidebar').hidden=false;$('entry').hidden=true;$('dashboard').hidden=false;
+ $('exit').hidden=false;$('manage').hidden=!account.proprietaire;$('manage').parentElement.hidden=!account.proprietaire;
+ $('role').textContent=account.proprietaire?'Propriétaire':'Lecteur';await navigate();
+}
+async function navigate(){
+ if(!signed)return;
+ const access=location.hash==='#acces';
+ manager?.destroy();manager=undefined;page=pageDuLien();navState();$('profile-layer').hidePopover();
+ $('dashboard').scrollTop=0;window.scrollTo(0,0);
+ for(const node of [$('scope'),$('status'),document.querySelector('.journal-actions')])node.hidden=access;
+ $('profile-toggle').classList.toggle('is-current',access);
+ if(!access){await reload();return}
+ revision++;abort.abort();$('indicator-help').close();
+ for(const b of nav.children){b.classList.remove('active');b.removeAttribute('aria-current')}
+ $('title').textContent='Gestion des accès';
+ $('subtitle').textContent=account.proprietaire?'Gérez les comptes autorisés à consulter le dashboard.':'Cette page est réservée au propriétaire du dashboard.';
+ $('blocks').replaceChildren();manager=new AccessManager($('blocks'),api,account,()=>disconnect('changed'));$('main').focus({preventScroll:true});
 }
 const nav=document.querySelector('nav');
 function actualiserBarreFixe(){
@@ -177,19 +216,12 @@ document.addEventListener('scroll',actualiserBarreFixe,{capture:true,passive:tru
 window.addEventListener('resize',actualiserBarreFixe);
 function navState(){for(const b of nav.children){const active=b.dataset.key===page;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}}
 for(const b of nav.children)b.onclick=()=>{location.hash='page-'+Object.keys(pages).indexOf(b.dataset.key)};
-window.addEventListener('hashchange',()=>{page=pageDuLien();navState();$('dashboard').scrollTop=0;window.scrollTo(0,0);reload()});
+window.addEventListener('hashchange',navigate);
+$('manage').onclick=()=>{location.hash='acces'};
 $('scope').onsubmit=e=>{e.preventDefault();reload()};
 $('reset').onclick=()=>{reset();renderFilters();reload()};
 $('live-refresh').onclick=async()=>{const btn=$('live-refresh');btn.disabled=true;try{await reload()}finally{btn.disabled=false}};
-$('show-password').onclick=()=>{
- const password=$('password'),show=password.type==='password';password.type=show?'text':'password';
- $('show-password').setAttribute('aria-pressed',String(show));$('show-password').setAttribute('aria-label',show?'Masquer le mot de passe':'Afficher le mot de passe');
-};
-$('login').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,btn=$('login-submit');btn.disabled=true;
- try{await api.call('/auth/login',{email:form.elements.email.value,password:form.elements.password.value});form.elements.password.value='';await open()}
- catch(err){$('auth-status').textContent=err.status===403?'Ce compte ne dispose pas d’un accès actif.':err.status===429?'Trop de tentatives. Réessayez dans 15 minutes.':err.status===401?'Adresse e-mail ou mot de passe incorrect.':'Connexion impossible. Réessayez.'}
- finally{form.elements.password.value='';form.elements.password.type='password';$('show-password').setAttribute('aria-pressed','false');$('show-password').setAttribute('aria-label','Afficher le mot de passe');btn.disabled=false}};
-$('exit').onclick=async()=>{try{await api.call('/auth/logout',{});location.reload()}catch{$('status').textContent='Déconnexion non confirmée. Réessayez.'}};
+$('exit').onclick=async()=>{try{await api.call('/auth/logout',{});history.replaceState(null,'','#page-0');disconnect('signed-out')}catch{if(signed){$('profile-layer').hidePopover();$('status').hidden=false;$('status').textContent='Déconnexion non confirmée. Réessayez.'}}};
 function theme(value) {
  const dark=value==='dark';document.documentElement.dataset.theme=dark?'dark':'light';
  document.querySelectorAll('[data-theme-choice]').forEach(input=>{input.checked=input.value===value});
@@ -209,4 +241,4 @@ aide.addEventListener('click',event=>{
  const r=aide.getBoundingClientRect();
  if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)aide.close();
 });
-reset();resetPeriod=periodeDuDashboard($('period-picker'),$('scope'),reload);$('indicator-help').querySelector('button').onclick=()=>$('indicator-help').close();navState();accessTools(api);try{await open()}catch(e){if(![401,403].includes(e.status))$('auth-status').textContent='Le service de connexion est indisponible.'}
+reset();resetPeriod=periodeDuDashboard($('period-picker'),$('scope'),reload);$('indicator-help').querySelector('button').onclick=()=>$('indicator-help').close();navState();login.show('normal');try{await open()}catch(e){login.show(e.status===401?'normal':e.status===403?'denied':'network')}

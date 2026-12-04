@@ -30,7 +30,7 @@ export function reduceLifecycle(events,{now,inactivityMs=INACTIVITY_MS,includeTe
   if(e.type==='result_displayed'){s.firstR2??=t;if(s.currentR2?.revision!==e.revision){s.currentR3=null;s.documentRevision=null;}s.currentR2={revision:e.revision,canComplete:e.can_complete};}
   if(e.type==='result_invalidated'&&s.currentR2?.revision===e.revision){s.currentR2=null;s.currentR3=null;s.documentRevision=null;}
   if(e.type==='document_invalidated'&&s.currentR2?.revision===e.revision){s.documentRevision=e.document_revision;s.currentR3=null;}
-  if(e.type==='document_displayed'&&s.currentR2?.revision===e.revision&&s.currentR2.canComplete&&(!s.documentRevision||s.documentRevision===e.document_revision)){s.documentRevision=e.document_revision;s.firstR3??=t;s.currentR3={revision:e.revision,documentRevision:e.document_revision,document:e.document_id};}
+  if(e.type==='document_displayed'&&s.currentR2?.revision===e.revision&&s.currentR2.canComplete&&(!s.documentRevision||s.documentRevision===e.document_revision)){s.documentRevision=e.document_revision;s.firstR3??=t;s.currentR3={revision:e.revision,documentRevision:e.document_revision,document:e.document_id,support:e.support};}
   if(e.type==='document_generation_failed')s.generationErrors=(s.generationErrors||0)+1;
  }
  const rows=[];
@@ -57,9 +57,11 @@ export function simulationCards(result){
  const A=rows.filter(s=>s.intent==='eligibilite_seule'&&s.firstR2!==null).length;
  const B=rows.filter(s=>s.intent==='eligibilite_et_prescription'&&s.currentR2&&!s.currentR2.canComplete).length;
  const C=eligible.filter(currentDoc).length,hit=rows.filter(s=>s.firstR2!==null).length;
+ const documentsPrescription=new Set(['S3138g','S3139h','S3141']);
+ const affiches=rows.filter(s=>currentDoc(s)&&documentsPrescription.has(s.currentR3.support)).length;
  const card=(id,count,base)=>({id,count,denominator:base,percent:base?100*count/base:null});
  const afterInvalidation = rows.filter(s=>s.started!==undefined && s.status==='abandoned' && s.intent==='eligibilite_et_prescription' && s.firstR2!==null && s.currentR2===null);
- return {abandonDetails:{afterResultInvalidation:afterInvalidation.length},cards:[{id:'S01',count:n,uniquePeople:null,uniquePeopleReason:'Clé de dédoublonnage des personnes indisponible'},card('S02',A+B+C,n),card('S03',hit,n),card('S04',rows.filter(s=>s.closed&&s.firstR2===null).length,n),card('S05',eligible.filter(s=>s.closed&&!currentDoc(s)).length,eligible.length),card('S06',hit,n),card('S07',C,eligible.length)],successParts:{A,B,C},quality:{missingIntent:rows.filter(s=>!s.intent).length,missingStart:rows.filter(s=>s.started===undefined).length},preIntentExits:result.rows.filter(s=>s.status==='pre_intent_exit').length};
+ return {abandonDetails:{afterResultInvalidation:afterInvalidation.length},cards:[{id:'S01',count:n,uniquePeople:null,uniquePeopleReason:'Clé de dédoublonnage des personnes indisponible'},card('S02',A+B+C,n),card('S03',hit,n),card('S04',rows.filter(s=>s.closed&&s.firstR2===null).length,n),card('S05',eligible.filter(s=>s.closed&&!currentDoc(s)).length,eligible.length),card('S06',hit,n),card('S07',C,eligible.length),card('S08',affiches,n)],successParts:{A,B,C},quality:{missingIntent:rows.filter(s=>!s.intent).length,missingStart:rows.filter(s=>s.started===undefined).length},preIntentExits:result.rows.filter(s=>s.status==='pre_intent_exit').length};
 }
 export function milestoneFunnels(result,{steps=['P0','P1_first','P1_last','P2_first','P2_last','R2'],cohort=()=>true}={}){
  const allowed=new Set(['P0','P1_first','P1_last','P2_first','P2_last','R2','P3_first','P3_last','R3']);
