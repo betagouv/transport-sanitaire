@@ -190,10 +190,9 @@ function barreDistribution(items) {
  return bar.childElementCount?bar:el('p','Aucune simulation dans le périmètre.');
 }
 function comparaisonTransports(host,data,options) {
- const eligibilite=data?.eligibility_items ?? [];
+ const eligibilite=data.eligibility_items;
  const titre = (text,screen) => {const title=el('div',undefined,'help-title review-mode-subtitle');title.append(el('h3',text),options.boutonMode(text,screen,data));return title};
- host.append(titre('Éligibilité','R2'),barreDistribution(eligibilite),titre('Prescription','R3'),barreDistribution(data?.items ?? []));
- if(!data)return;
+ host.append(titre('Éligibilité','R2'),barreDistribution(eligibilite),titre('Prescription','R3'),barreDistribution(data.items));
  const prescription=new Map(data.items.map(item=>[item.label,item]));
  const valeur=item=>{const span=el('span',undefined,'review-distribution-value');span.append(el('strong',format(item?.count)));if(item?.share.status==='available')span.append(el('small',format(item.share)));return span};
  const rows=eligibilite.map((item,i)=>{const swatch=el('i',undefined,'review-distribution-swatch');swatch.style.background=colors[i%colors.length];return [swatch,item.label,valeur(item),valeur(prescription.get(item.label))]});
@@ -201,8 +200,8 @@ function comparaisonTransports(host,data,options) {
 }
 function summary(host,metrics=[]){for(const m of metrics)host.append(el('small',m.label+' · '+format(m.cell)+' '))}
 export function draw(host,data,options={}) {
- if(options.id==='V07'){comparaisonTransports(host,data,options);return}
  if(!data){host.append(el('p','Indisponible'));return}
+ if(options.id==='V07'&&data.eligibility_items){comparaisonTransports(host,data,options);return}
  if(data.kind==='kpi'){
   carteIndicateur(host,data.metrics,options.id);
  }else if(data.kind==='table'){

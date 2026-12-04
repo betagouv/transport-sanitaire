@@ -68,6 +68,7 @@ function localControls(cap,q,change){
  return area
 }
 async function reload(){
+ if($('indicator-help').open)$('indicator-help').close();
  if(!signed)return;const my=++revision;abort.abort();abort=new AbortController();const signal=abort.signal;
  $('title').textContent=pages[page];$('subtitle').textContent=descriptions[Object.keys(pages).indexOf(page)];$('blocks').replaceChildren();$('status').textContent='Chargement de la période…';
  try{const next=await api.call('/analytics/catalog',undefined,signal);if(my!==revision)return;const changed=!catalog||JSON.stringify(next.references)!==JSON.stringify(catalog.references);catalog=next;if(changed||$('dimensions').dataset.page!==page){renderFilters();$('dimensions').dataset.page=page}}catch{if(my===revision)$('status').textContent='Données indisponibles. Utilisez Actualiser pour réessayer.';return}
@@ -95,15 +96,11 @@ async function reload(){
    card.dataset.indicateur=def.id;card.append(header,body);body.append(host);containers.get(def.id).append(card);
    if(!cap){card.append(el('p','Indisponible · mesure absente du catalogue de cette API.'));continue}
    const q={...structuredClone(optionsParBloc.get(def.id)??{local_filters:{}}),snapshot_id:snapshot.snapshot_id,block_id:def.id};let generation=0,blockCtl;
-   let donneesAide=null, exempleIndisponible='Chargement de la période…';
-   const lireAide=(screen,data=donneesAide)=>aideDuBloc(def,data,{
-    ...q,screen,intention:f.intention,singleEstablishment:f.establishment_ids.length===1,exempleIndisponible
-   });
    async function run(cursor){
     if(my!==revision)return;
     const {snapshot_id,block_id,...selection}=q;optionsParBloc.set(def.id,structuredClone(selection));
     const filtresLocaux={...q.local_filters};if(filtresLocaux.top==='all')delete filtresLocaux.top;
-    donneesAide=null; exempleIndisponible='Chargement de la période…';
+    for(const bouton of card.querySelectorAll('.indicator-info'))bouton.remove();
     const gen=++generation;blockCtl?.abort();blockCtl=new AbortController();
     const current=()=>my===revision&&gen===generation;
     if(q.metric_ids?.length===0){host.removeAttribute('aria-busy');host.replaceChildren(el('p','Sélectionnez au moins un indicateur.'));return}
@@ -130,8 +127,11 @@ async function reload(){
        return response;
       };
      }
-     donneesAide=result.data ?? result.version_payloads?.find(v=>v.data)?.data ?? null;
-     exempleIndisponible=result.meta.comparison.mode==='incompatible'?result.meta.comparison.message:undefined;
+     const donneesAide=result.data ?? result.version_payloads?.find(v=>v.data)?.data ?? null;
+     const exempleIndisponible=result.meta.comparison.mode==='incompatible'?result.meta.comparison.message:undefined;
+     const lireAide=(screen,data=donneesAide)=>aideDuBloc(def,data,{
+      ...q,screen,intention:f.intention,singleEstablishment:opts.singleEstablishment,exempleIndisponible
+     });
      opts.boutonMode=(titre,screen,data)=>boutonAide(titre,()=>lireAide(screen,data));
      if(result.meta.comparison.mode==='by_version'){for(const v of result.version_payloads||[]){host.append(el('h3',v.version_id));draw(host,v.data,opts);for(const w of v.quality.warnings)host.append(el('small',w))}}
      else if(result.meta.comparison.mode==='incompatible'){host.append(el('p',result.meta.comparison.message||'Versions incompatibles pour cette mesure.'))}
@@ -147,7 +147,8 @@ async function reload(){
       detail.append(el('summary','Invalidations du résultat'),el('p','Simulations clôturées après invalidation du résultat, sans nouveau résultat · '+(result.meta.abandonDetails.afterResultInvalidation.value??'Indisponible')));
       host.append(detail);
      }
-    }catch(e){if(!current())return;donneesAide=null;exempleIndisponible='Échec du chargement.';host.replaceChildren(el('p','Échec du chargement.'));const b=el('button',e.status===409?'Actualiser la période':'Réessayer');b.onclick=e.status===409?reload:loop;host.append(b)}
+     if(def.kind!=='series' && def.id!=='V07')heading.append(boutonAide(title,()=>lireAide()));
+    }catch(e){if(!current())return;host.replaceChildren(el('p','Échec du chargement.'));const b=el('button',e.status===409?'Actualiser la période':'Réessayer');b.onclick=e.status===409?reload:loop;host.append(b)}
     finally{clearTimeout(delay);clearTimeout(slow);if(current())host.removeAttribute('aria-busy')}
    }
    function actualiserBloc(nouvelleSource){
@@ -155,7 +156,6 @@ async function reload(){
     run();
    }
    let controls=localControls(cap,q,actualiserBloc);if(controls.children.length)header.append(controls);
-   if(def.kind!=='series' && def.id!=='V07')heading.append(boutonAide(title,()=>lireAide()));
    work.push(()=>run())
   }
   // Limiter la concurrence pour garder l’API disponible avec 16 cartes par page.
