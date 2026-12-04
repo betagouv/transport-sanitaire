@@ -1,44 +1,72 @@
-/* Les états de connexion partagent les couleurs du thème du dashboard. */
-.login-card .intro{margin:0 0 28px;font-size:13px;line-height:1.6;color:var(--muted)}
-.login-card .field{margin-bottom:20px}
-.login-card .field label{display:block;font-size:12px;font-weight:550;margin-bottom:8px;color:#383b47}
-.login-card .input-wrap{position:relative}
-.login-card .show-password{position:absolute;right:4px;top:4px;width:37px;height:37px;display:grid;place-items:center;border:0;border-radius:5px;background:transparent;color:#6b7180}
-.login-card .show-password:hover{background:#f4f5f6;color:var(--ink)}
-.login-card .show-password svg{width:18px;height:18px;stroke-width:1.6}
-.login-card .field-error{color:var(--red);font-size:11px;line-height:1.5;margin:6px 0 0}
-.login-card .forgot-row{text-align:right;margin:-7px 0 24px;font-size:12px}
-.login-card .submit{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:43px;padding:11px 14px;background:var(--blue);border:1px solid var(--blue);border-radius:7px;color:#fff;font-size:13px;font-weight:550;line-height:1.4;text-decoration:none}
-.login-card .submit:hover{background:#1212b8;border-color:#1212b8;text-decoration:none}
-.login-card .submit:disabled{cursor:wait;opacity:.72}
-.login-card .submit.secondary{background:#fff;color:var(--blue);border-color:var(--line)}
-.login-card .submit.secondary:hover{background:#f3f7ff;border-color:#9ab3ff}
-.login-card .restricted{display:flex;justify-content:center;align-items:center;gap:6px;font-size:10px;color:#7a7f8d;margin:22px 0 0}
-.login-card .restricted svg{width:13px;height:13px;flex:none}
-.login-card .message{display:flex;gap:9px;align-items:flex-start;font-size:12px;line-height:1.6;padding:11px 12px;border-radius:6px;margin-bottom:22px}
-.login-card .message svg{width:16px;height:16px;flex:none;margin-top:2px}
-.login-card .message.error{border:1px solid #f0d7cb;background:#fff7f2;color:#9c3a0b}
-.login-card .message.info{border:1px solid #dfe5fb;background:#f5f7ff;color:#364e8a}
-.login-card .message.success{border:1px solid #cee5d8;background:#f3faf6;color:#246343}
-.login-card .status-icon{display:grid;place-items:center;width:42px;height:42px;margin-bottom:20px;border-radius:50%;background:#f2f4ff;color:#000091}
-.login-card .status-icon svg{width:22px;height:22px}
-.login-card .status-icon.refused{background:#fff4ef;color:#b34000}
-.login-card .status-icon.success{background:#edf8f1;color:#297254}
-.login-card .status-copy{margin:0 0 24px;font-size:13px;line-height:1.7;color:var(--muted)}
-.login-card .spinner{display:inline-block;flex:none;width:15px;height:15px;border:2px solid #ffffff65;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
-.login-card svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.login-card{--red:#b34000}
-.login-card .submit{background:var(--theme-primary,#000091);border-color:transparent}
+/* Styles communs aux états de connexion. Les sélecteurs restent limités à cet écran. */
+.connexion-page{display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:100dvh;overflow:auto;background:var(--bg);color:var(--ink);font:14px Inter,"Segoe UI",Arial,sans-serif;--red:#b34000}
+:root:not([data-theme=dark]) .connexion-page{--bg:#fafafb;--line:#e3e4e7;--ink:#20242f;--muted:#626774;--blue:#000091}
+.connexion-page .login-wrap{flex:1 0 auto;align-content:center;width:min(100%,488px);padding:28px 24px 30px}
+.connexion-page .login-wrap>img{display:block;width:166px;height:auto;margin:0 auto 32px}
+.connexion-page .login-wrap>.brand-dark,[data-theme=dark] .connexion-page .brand-light{display:none}
+[data-theme=dark] .connexion-page .login-wrap>.brand-dark{display:block}
+:where(.connexion-page) button,:where(.connexion-page) input{font:inherit}
+:where(.connexion-page) button,:where(.connexion-page) a,:where(.connexion-page) input{touch-action:manipulation}
+:where(.connexion-page) button,:where(.connexion-page) a{ -webkit-tap-highlight-color:transparent}
+:where(.connexion-page) button{cursor:pointer}
+:where(.connexion-page) a{color:var(--blue);text-decoration:none}
+:where(.connexion-page) a:hover{text-decoration:underline}
+:where(.connexion-page) button:focus-visible,:where(.connexion-page) a:focus-visible,:where(.connexion-page) summary:focus-visible{outline:2px solid var(--chart-blue);outline-offset:3px}
+:where(.connexion-page) svg{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+:where(.connexion-page) .login-card{padding:35px 34px 25px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 20px rgb(39 39 71 / 3%)}
+:where(.connexion-page) h1{margin:0 0 9px;font-size:25px;line-height:1.3;letter-spacing:-.55px;font-weight:650;color:#161616}
+:where(.connexion-page) .intro{margin:0 0 28px;font-size:13px;line-height:1.6;color:var(--muted)}
+:where(.connexion-page) .field{margin-bottom:20px}
+:where(.connexion-page) .field label{display:block;font-size:12px;font-weight:550;margin-bottom:8px;color:#383b47}
+:where(.connexion-page) .input-wrap{position:relative}
+:where(.connexion-page) input{display:block;width:100%;height:45px;border:1px solid #d8dbe2;border-radius:7px;padding:11px 13px;outline:none;background:#fff;font-size:13px;line-height:21px;color:var(--ink)}
+:where(.connexion-page) input::placeholder{color:#9296a1;opacity:1}
+:where(.connexion-page) input:hover{border-color:#aaaebb}
+.connexion-page input:focus-visible{outline:none;outline-offset:0}
+:where(.connexion-page) input:focus{border-color:#2652f2;box-shadow:0 0 0 3px #2652f214}
+:where(.connexion-page) input[aria-invalid=true]{border-color:var(--red)}
+:where(.connexion-page) input[aria-invalid=true]:focus{box-shadow:0 0 0 3px #b3400014}
+:where(.connexion-page) input[type=password],:where(.connexion-page) input.password-visible{padding-right:44px}
+:where(.connexion-page) input:disabled{background:#fafafb;color:#666;cursor:wait}
+:where(.connexion-page) .show-password{position:absolute;right:4px;top:4px;width:37px;height:37px;display:grid;place-items:center;border:0;border-radius:5px;background:transparent;color:#6b7180}
+:where(.connexion-page) .show-password:hover{background:#f4f5f6;color:var(--ink)}
+:where(.connexion-page) .show-password svg{width:18px;height:18px;stroke-width:1.6}
+:where(.connexion-page) .field-error{color:var(--red);font-size:11px;line-height:1.5;margin:6px 0 0}
+:where(.connexion-page) .forgot-row{text-align:right;margin:-7px 0 24px;font-size:12px}
+:where(.connexion-page) .submit{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:43px;padding:11px 14px;background:var(--blue);border:1px solid var(--blue);border-radius:7px;color:#fff;font-size:13px;font-weight:550;line-height:1.4;text-decoration:none}
+:where(.connexion-page) .submit:hover{background:#1212b8;border-color:#1212b8;text-decoration:none}
+:where(.connexion-page) .submit:disabled{cursor:wait;opacity:.72}
+:where(.connexion-page) .submit.secondary{background:#fff;color:var(--blue);border-color:var(--line)}
+:where(.connexion-page) .submit.secondary:hover{background:#f3f7ff;border-color:#9ab3ff}
+:where(.connexion-page) .restricted{display:flex;justify-content:center;align-items:center;gap:6px;font-size:10px;color:#7a7f8d;margin:22px 0 0}
+:where(.connexion-page) .restricted svg{width:13px;height:13px;flex:none}
+:where(.connexion-page) .partners{display:flex;align-items:center;justify-content:center;gap:23px;padding:18px 24px 28px}
+:where(.connexion-page) .partners .ministry{width:113px;height:auto}
+:where(.connexion-page) .partners .insurance{width:126px;height:auto}
+:where(.connexion-page) .partners>span{width:1px;height:36px;background:#e3e4e7}
+:where(.connexion-page) .message{display:flex;gap:9px;align-items:flex-start;font-size:12px;line-height:1.6;padding:11px 12px;border-radius:6px;margin-bottom:22px}
+:where(.connexion-page) .message svg{width:16px;height:16px;flex:none;margin-top:2px}
+:where(.connexion-page) .message.error{border:1px solid #f0d7cb;background:#fff7f2;color:#9c3a0b}
+:where(.connexion-page) .message.info{height:auto;min-width:0;border:1px solid #dfe5fb;background:#f5f7ff;color:#364e8a}
+:where(.connexion-page) .message.success{border:1px solid #cee5d8;background:#f3faf6;color:#246343}
+:where(.connexion-page) .status-icon{display:grid;place-items:center;width:42px;height:42px;margin-bottom:20px;border-radius:50%;background:#f2f4ff;color:#000091}
+:where(.connexion-page) .status-icon svg{width:22px;height:22px}
+:where(.connexion-page) .status-icon.refused{background:#fff4ef;color:#b34000}
+:where(.connexion-page) .status-icon.success{background:#edf8f1;color:#297254}
+:where(.connexion-page) .status-copy{margin:0 0 24px;font-size:13px;line-height:1.7;color:var(--muted)}
+:where(.connexion-page) .spinner{display:inline-block;flex:none;width:15px;height:15px;border:2px solid #ffffff65;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.login-card .spinner{animation:none}}
-
-.login-card input{display:block;width:100%;height:45px;border:1px solid #d8dbe2;border-radius:7px;padding:11px 13px;outline:none;background:#fff;font-size:13px;line-height:21px;color:var(--ink)}
-.login-card input::placeholder{color:#9296a1;opacity:1}
-.login-card input:hover{border-color:#aaaebb}
-.login-card input:focus{border-color:#2652f2;box-shadow:0 0 0 3px #2652f214}
-.login-card input[aria-invalid=true]{border-color:var(--red)}
-.login-card input[aria-invalid=true]:focus{box-shadow:0 0 0 3px #b3400014}
-.login-card input[type=password],.login-card input.password-visible{padding-right:44px}
-.login-card input:disabled{background:#fafafb;color:#666;cursor:wait}
-.login-card .forgot-row a{color:var(--theme-accent);text-decoration:none}
-.login-card .forgot-row a:hover{text-decoration:underline}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+@media(max-width:600px){
+ .connexion-page .login-wrap{width:min(100%,476px);padding:15px 18px 20px}
+ .connexion-page .login-wrap>img{width:148px;margin-bottom:25px}
+ .connexion-page .login-card{padding:27px 24px 23px}
+ .connexion-page h1{font-size:23px}
+ .connexion-page .partners{padding-bottom:22px}
+}
+@media(max-height:740px) and (min-width:601px){
+ .connexion-page .login-wrap{padding-top:6px;padding-bottom:8px}
+ .connexion-page .login-wrap>img{width:148px;margin-bottom:20px}
+ .connexion-page .login-card{padding-top:26px;padding-bottom:20px}
+ .connexion-page .partners{padding-top:10px;padding-bottom:18px}
+}

@@ -217,7 +217,7 @@ window.addEventListener('resize',actualiserBarreFixe);
 function navState(){for(const b of nav.children){const active=b.dataset.key===page;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}}
 for(const b of nav.children)b.onclick=()=>{location.hash='page-'+Object.keys(pages).indexOf(b.dataset.key)};
 window.addEventListener('hashchange',navigate);
-$('manage').onclick=()=>{location.hash='acces'};
+$('manage').onclick=()=>{$('profile-layer').hidePopover()};
 $('scope').onsubmit=e=>{e.preventDefault();reload()};
 $('reset').onclick=()=>{reset();renderFilters();reload()};
 $('live-refresh').onclick=async()=>{const btn=$('live-refresh');btn.disabled=true;try{await reload()}finally{btn.disabled=false}};
@@ -241,4 +241,4 @@ aide.addEventListener('click',event=>{
  const r=aide.getBoundingClientRect();
  if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)aide.close();
 });
-reset();resetPeriod=periodeDuDashboard($('period-picker'),$('scope'),reload);$('indicator-help').querySelector('button').onclick=()=>$('indicator-help').close();navState();login.show('normal');try{await open()}catch(e){login.show(e.status===401?'normal':e.status===403?'denied':'network')}
+reset();resetPeriod=periodeDuDashboard($('period-picker'),$('scope'),reload);$('indicator-help').querySelector('button').onclick=()=>$('indicator-help').close();navState();login.show('normal');try{await open()}catch(e){if(e.status!==401)login.show(e.status===403?'denied':'network')}
