@@ -103,6 +103,17 @@ function motifs(lignes, options) {
   if (options.cap.block_id === "ID07") {
     const ns = compter(lignes, "count"),
       parts = compter(lignes, "percent");
+    const ordre = new Map();
+    for (const { decision } of lignes) {
+      if (!decision) continue;
+      for (const code of motifsRenseignes(decision) ?? []) {
+        const id = JSON.stringify([decision.issue, code]);
+        if (!ordre.has(id)) ordre.set(id, ordre.size);
+      }
+    }
+    paires.sort(
+      (a, b) => (ordre.get(a.id) ?? Infinity) - (ordre.get(b.id) ?? Infinity),
+    );
     return tableau(
       "issue",
       "Issue",
@@ -114,6 +125,7 @@ function motifs(lignes, options) {
         count: ns.get(p.id),
         share: parts.get(p.id),
       })),
+      options.q.sort,
     );
   }
   return serieDesMotifs(lignes, options, paires, compter);
@@ -205,7 +217,13 @@ function transports(lignes, options) {
   const ventiler = (records) =>
     ventilation(records, { cap, r2, champ, cle, source, filtres });
   if (cap.block_id !== "V10")
-    return tableauModes(lignes, { r2, cle, filtres, ventiler });
+    return tableauModes(lignes, {
+      r2,
+      cle,
+      filtres,
+      ventiler,
+      sort: options.q.sort,
+    });
 
   const ms = modes.map((id) => ({ id, label: `${source} · ${id}` }));
   return serie(lignes, options, ms, (records, unit) => {
@@ -213,7 +231,7 @@ function transports(lignes, options) {
     return new Map(modes.map((m) => [m, lire(source, m, unit)]));
   });
 }
-function tableauModes(lignes, { r2, cle, filtres, ventiler }) {
+function tableauModes(lignes, { r2, cle, filtres, ventiler, sort }) {
   const groupes = (r2 ? issues : documents).filter((g) =>
     selection(r2 ? filtres.issue_ids : filtres.document_ids, g),
   );
@@ -231,6 +249,7 @@ function tableauModes(lignes, { r2, cle, filtres, ventiler }) {
         share: lire(g, k, "percent"),
       })),
     ),
+    sort,
   );
 }
 function ventilation(records, { cap, r2, champ, cle, source, filtres }) {

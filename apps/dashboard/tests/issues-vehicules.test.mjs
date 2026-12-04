@@ -200,6 +200,7 @@ test("les séries des fiches conservent les bases ID09–11 même si les motifs 
   assert.equal(r.data.summary[0].cell.value, 50);
   assert.equal(r.data.summary[0].cell.numerator, 2);
   assert.equal(r.data.summary[0].cell.denominator, 4);
+  verifierLegendeFiches(r);
   assert.match(
     r.data.series[0].label,
     /Éligibilité et Non-éligibilité · Impression ou téléchargement demandé/,
@@ -250,3 +251,14 @@ test("filtre la courbe sur les issues choisies et compte le mode renseigné des 
   const anciensModes = calcul("V08", anterieurs);
   assert.equal(cell(anciensModes, pmt, "Ambulance", "count").value, 1);
 });
+
+function verifierLegendeFiches(r) {
+  assert.deepEqual(
+    r.data.series[0].period_metrics.map((m) => [m.key, m.cell.value]),
+    [
+      ["count", 2],
+      ["rate", 50],
+      ["denominator", 4],
+    ],
+  );
+}

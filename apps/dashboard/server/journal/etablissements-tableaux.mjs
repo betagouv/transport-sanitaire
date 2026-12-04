@@ -1,6 +1,8 @@
 // Détaille les parcours effectivement observés. Le référentiel daté manquant est signalé par l’appelant.
+
 import { createHash } from "node:crypto";
 import { nombre, nommer, ratio } from "./etablissements-mesures.mjs";
+import { trierLignes } from "./tri-tableaux.mjs";
 
 const details = {
   A08: [
@@ -165,13 +167,7 @@ function resultats(rows) {
   ];
 }
 function paginer(q, rows, columns) {
-  const sorting = q.sort?.length
-    ? q.sort
-    : [
-        { key: "establishment", direction: "asc" },
-        { key: "service", direction: "asc" },
-      ];
-  const sorted = rows.sort((a, b) => comparer(a, b, sorting));
+  const sorted = trierLignes(rows, q.sort);
   const size = Math.max(1, Math.min(q.page_size ?? 100, 200));
   const match = createHash("sha256")
     .update(
@@ -196,22 +192,6 @@ function paginer(q, rows, columns) {
     summary: [],
   };
 }
-function comparer(a, b, sorting) {
-  const val = (r, k) =>
-    r.dimensions.find((v) => v.key === k)?.label ??
-    r.metrics.find((v) => v.key === k)?.cell.value;
-  for (const { key, direction } of sorting) {
-    const x = val(a, key),
-      y = val(b, key);
-    if (x === y) continue;
-    if (x == null) return 1;
-    if (y == null) return -1;
-    const cmp = typeof x === "string" ? x.localeCompare(y, "fr") : x - y;
-    if (cmp) return direction === "desc" ? -cmp : cmp;
-  }
-  return a.row_id.localeCompare(b.row_id);
-}
-
 function debutPage(cursor, match) {
   let start = 0;
   if (cursor) {

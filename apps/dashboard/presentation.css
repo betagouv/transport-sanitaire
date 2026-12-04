@@ -25,3 +25,6 @@
 .filter-empty-state{padding:32px 24px;text-align:center;background:var(--surface,#fff);border:1px solid var(--theme-border,#dedfe4);border-radius:8px}
 .filter-empty-state h2{color:var(--ink,#20242f);font-size:17px;margin:0 0 6px}
 .filter-empty-state p{color:var(--muted,#626774);font-size:13px;margin:0}
+
+.review-funnel[data-hover=loss] .funnel-col:not([data-active]) .funnel-full,
+.review-funnel[data-hover=full] .funnel-col:not([data-active]) .funnel-loss { opacity:.32 }

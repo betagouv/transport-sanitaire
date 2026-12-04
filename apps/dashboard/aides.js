@@ -1,7 +1,8 @@
 // Relie les fiches du dashboard aux agrégats du bloc affiché et à ses filtres.
 import {metricHelp, patientSheetHelp, tableHelp, modeDistributionHelp, retentionHelp,
   intentionsHelp, establishmentOutcomeHelp, fontSizeHelp, funnelHelp, helpMarkup} from './fiches-indicateurs.js';
-import {cartesSimulations, lignesDuTableau} from './presentation.js';
+import {cartesSimulations, lignesDuTableau, tableaux} from './presentation.js';
+import {intentions, modes, actions, ecrans} from './libelles.js';
 
 const titres = {
   V07:'Répartition globale des modes de transport par type de page de résultat',
@@ -16,27 +17,10 @@ const fichesPatient = {
   ID10:{key:'nonEligible', scope:'un résultat de non-éligibilité'},
   ID11:{key:'combined', scope:'un résultat favorable ou de non-éligibilité'}
 };
-const intentions = {eligibilite_seule:'Vérifier une éligibilité', eligibilite_et_prescription:'Vérifier et prescrire si la situation le permet', 'Non renseigné':'Non renseignée'};
-const modes = {'VP/TC':'Véhicule personnel ou transports en commun','Avion ou bateau seul':'Avion ou bateau','Trajet mixte':'Trajets mixtes'};
-const actions = {p0_viewed:'Accéder à la page P0',p1_started:'Faire une simulation',r2_viewed:'Obtenir un résultat d’éligibilité',r3_viewed:'Obtenir un résultat d’éligibilité et un document'};
-const ecrans = {R2:'Résultat éligibilité',R3:'Document complété'};
 const sansObservation = 'Aucune donnée observable sur cette sélection.';
 const nombre = cell => cell?.value ?? null;
 const metriques = metrics => Object.fromEntries((metrics ?? []).map(m => [m.key, nombre(m.cell)]));
 const repartition = (items, labels={}) => (items ?? []).map(item => [labels[item.label] ?? item.label,nombre(item.count),nombre(item.share)]);
-
-const tableaux = {
-  ID07:['motifs',{issue:'Issue',reason:'Motif ou situation',count:'Simulations',share:'Part'}],
-  V08:['mode-issues',{issue:'Issue',mode:'Mode de transport',count:'Simulations',share:'Part dans l’issue'}],
-  V09:['mode-docs',{support:'Document',mode:'Mode de transport',count:'Simulations',share:'Part dans le document'}],
-  A08:['usage',{p1:'Simulations initiées',r2:'Résultats R2',can:'R2 avec document complétable',doc:'Documents préparés',abandon:'Abandons avant R2'}],
-  A16:['eligibility-focus',{r2:'Simulations avec résultat d’éligibilité',favorable:'Simulation avec éligibilité confirmée',non:'Simulation avec non-éligibilité confirmée'}],
-  A09:['completion',{r2:'Résultats R2',can:'R2 avec document complétable',doc:'Documents préparés',rate:'Taux de complétion'}],
-  A11:['avis',{screen:'Page',exposes:'Affichages',cliques:'Affichages cliqués',rate:'Taux de clic'}],
-  K09:['avis',{screen:'Page',exposures:'Affichages',clicked:'Affichages cliqués',rate:'Taux de clic'}],
-  K11:['fonts',{document:'Document',field:'Champ',font_size_pt:'Taille minimale',count:'Rendus observés'}],
-  P09:['questions',{page:'Question affichée',exposures:'Expositions',stops:'Arrêts sans réponse',rate:'Taux d’arrêt'}]
-};
 
 function aideTableau(id, data, local) {
   const [key, mesures] = tableaux[id];
@@ -46,6 +30,7 @@ function aideTableau(id, data, local) {
     if(local.group_by_service !== false) colonnes.service = 'Service';
   }
   Object.assign(colonnes, mesures);
+  if(id==='P09'&&data?.columns)for(const c of data.columns)colonnes[c.key]=c.label;
   const rows = lignesDuTableau(id, data?.rows ?? []).map(row => {
     const values = metriques(row.metrics);
     for(const d of row.dimensions) values[d.key] = d.label;

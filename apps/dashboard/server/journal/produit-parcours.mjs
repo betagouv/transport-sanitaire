@@ -3,18 +3,18 @@ import { nombre, ratio } from "./etablissements-mesures.mjs";
 
 const parcours = {
   P07: [
-    ["P0", "P0 · Écran d’entrée affiché"],
+    ["P0", "P0 · Écran affiché"],
     ["P1_first", "P1 · Première question affichée"],
-    ["P1_last", "P1 · Dernière question applicable affichée"],
+    ["P1_last", "P1 · Dernière question affichée"],
     ["P2_first", "P2 · Première question affichée"],
-    ["P2_last", "P2 · Dernière question applicable affichée"],
+    ["P2_last", "P2 · Dernière question affichée"],
     ["R2", "R2 · Résultat affiché"],
   ],
   P08: [
     ["R2_completable", "R2 · Document complétable"],
     ["P3_first", "P3 · Première question affichée"],
-    ["P3_last", "P3 · Dernière question applicable affichée"],
-    ["R3", "R3 · Document correspondant affiché"],
+    ["P3_last", "P3 · Dernière question affichée"],
+    ["R3", "R3 · Document préparé affiché"],
   ],
 };
 export const jalonsProduit = Object.entries(parcours).flatMap(

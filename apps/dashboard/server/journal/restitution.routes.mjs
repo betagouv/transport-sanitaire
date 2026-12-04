@@ -180,6 +180,7 @@ function reponse(s, q, cap) {
     comparison: { mode: "consolidated" },
     quality,
   };
+  if (q.block_id === "P09" && s.totals) meta.abandonDetails = s.totals.abandon;
   if (
     q.block_id === "P09" &&
     new Set(s.c.versions.map((v) => profils.profiles[v]?.questionFunnel)).size >
@@ -192,21 +193,24 @@ function reponse(s, q, cap) {
   return { meta, data };
 }
 function reponseParVersion(s, q, cap, meta) {
-  const version_payloads = s.c.versions.map((version_id) => {
-    if (!s.parVersion.has(version_id)) {
-      const c = construire(s.source, s.period, {
-        ...s.filters,
-        version_ids: [version_id],
-      });
-      s.parVersion.set(version_id, {
+  const questionnaires = Map.groupBy(
+    s.c.versions,
+    (version) => profils.profiles[version]?.questionFunnel,
+  );
+  const version_payloads = [...questionnaires.values()].map((version_ids) => {
+    const cle = JSON.stringify(version_ids);
+    if (!s.parVersion.has(cle)) {
+      const c = construire(s.source, s.period, { ...s.filters, version_ids });
+      s.parVersion.set(cle, {
         ...s,
         c,
         totals: c.available ? indicateurs(c) : null,
       });
     }
     return {
-      version_id,
-      ...projection(s.parVersion.get(version_id), q, cap),
+      version_id: version_ids.join(" · "),
+      version_ids,
+      ...projection(s.parVersion.get(cle), q, cap),
     };
   });
   meta.comparison = { mode: "by_version" };

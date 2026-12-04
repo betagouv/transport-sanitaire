@@ -40,3 +40,34 @@ export function lignesDuTableau(id, rows) {
  const observes=new Set(rows.filter(row=>compte(row)?.value>0).map(groupe));
  return rows.filter(row=>observes.has(groupe(row)));
 }
+
+export const tableaux = {
+  ID07:['motifs',{issue:'Issue',reason:'Motif ou situation',count:'Simulations',share:'Part'}],
+  V08:['mode-issues',{issue:'Issue',mode:'Mode de transport',count:'Simulations',share:'Part dans l’issue'}],
+  V09:['mode-docs',{support:'Document',mode:'Mode de transport',count:'Simulations',share:'Part dans le document'}],
+  A08:['usage',{p1:'Simulations initiées',r2:'Résultats R2',can:'R2 avec document complétable',doc:'Documents préparés',abandon:'Abandons avant R2'}],
+  A16:['eligibility-focus',{r2:'Simulations avec résultat d’éligibilité',favorable:'Simulation avec éligibilité confirmée',non:'Simulation avec non-éligibilité confirmée'}],
+  A09:['completion',{r2:'Résultats R2',can:'R2 avec document complétable',doc:'Documents préparés',rate:'Taux de complétion'}],
+  A11:['avis',{screen:'Page',exposes:'Affichages',cliques:'Affichages cliqués',rate:'Taux de clic'}],
+  K09:['avis',{screen:'Page',exposures:'Affichages',clicked:'Affichages cliqués',rate:'Taux de clic'}],
+  K11:['fonts',{document:'Document',field:'Champ',font_size_pt:'Taille minimale',count:'Rendus observés'}],
+  P09:['questions',{page:'Question affichée',exposures:'Expositions',stops:'Arrêts sans réponse',rate:'Taux d’arrêt'}]
+};
+
+
+export function sousTitreBloc(id, data, filtres, invalidations) {
+ if (id === 'ID07') return 'Une simulation peut présenter plusieurs motifs.';
+ if (['A14','A15'].includes(id)) return 'Parmi les établissements ayant initié une simulation en P1.';
+ if (['A08','A09','A11','A16'].includes(id)) {
+  const service = filtres.group_by_service === false ? 'Données regroupées par établissement, sur les services sélectionnés.' : 'Détail par établissement et service.';
+  return service + (id === 'A16' ? ' Parts calculées sur les simulations avec résultat R2.' : '');
+ }
+ if (id === 'K10' && data) {
+  const n = Object.fromEntries(data.summary.map(m => [m.key, m.cell.value]));
+  return n.complete+' versions mesurées sur '+n.requested+' · '+(n.requested-n.complete)+' mesure(s) incomplète(s)';
+ }
+ if (['P07','P08'].includes(id)) return 'Simulations distinctes · Conversion depuis la première étape affichée';
+ if (id === 'P09') return 'Expositions observées, triées par volume. L’attribution d’un abandon à une question est indisponible.'+
+  (invalidations == null ? '' : ' '+invalidations+' abandon(s) après invalidation du R2.');
+ return '';
+}

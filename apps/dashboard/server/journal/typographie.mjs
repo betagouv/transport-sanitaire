@@ -1,6 +1,8 @@
 // K10 et K11 relient les mesures du PDF à une demande d'impression observée.
+
 import { jour } from "./cohorte.mjs";
 import { cellule } from "./indicateurs.mjs";
+import { trierLignes } from "./tri-tableaux.mjs";
 
 const classes = [
   ["gte_9", "9 pt ou plus"],
@@ -227,8 +229,7 @@ function tableau(docs, filtres, sort = []) {
       groupes.set(id, groupe);
     }
   }
-  const valeurs = [...groupes.values()].sort((a, b) => comparer(a, b, sort));
-  const rows = valeurs.map(ligne);
+  const rows = trierLignes([...groupes.values()].map(ligne), sort);
   return {
     kind: "table",
     columns: colonnes,
@@ -236,18 +237,6 @@ function tableau(docs, filtres, sort = []) {
     row_count: rows.length,
     next_cursor: null,
   };
-}
-
-function comparer(a, b, sort) {
-  for (const { key, direction } of sort) {
-    if (!colonnes.some((c) => c.key === key)) continue;
-    const v =
-      typeof a[key] === "number"
-        ? a[key] - b[key]
-        : a[key].localeCompare(b[key], "fr");
-    if (v) return direction === "desc" ? -v : v;
-  }
-  return a.id.localeCompare(b.id, "fr");
 }
 
 function ligne(r) {

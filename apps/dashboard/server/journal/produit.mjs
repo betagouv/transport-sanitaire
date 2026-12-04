@@ -1,7 +1,9 @@
 // Calcule les clics d’avis, les jalons affichés et les expositions par page à partir du journal de la cohorte.
+
 import { jour } from "./cohorte.mjs";
 import { avis, nombre, nommer, ratio } from "./etablissements-mesures.mjs";
 import { entonnoir, evenementsOuverts } from "./produit-parcours.mjs";
+import { trierLignes } from "./tri-tableaux.mjs";
 import { typographie } from "./typographie.mjs";
 
 export { jalonsProduit } from "./produit-parcours.mjs";
@@ -168,24 +170,15 @@ function tableau(spec, rows, q, summary = []) {
     sortable: true,
   }));
 
-  const key =
-      q.sort?.[0]?.key ?? (q.block_id === "P09" ? "exposures" : "screen"),
-    descending =
-      (q.sort?.[0]?.direction ?? (q.block_id === "P09" ? "desc" : "asc")) ===
-      "desc";
-  const value = (r) =>
-    r.dimensions.find((d) => d.key === key)?.label ??
-    r.metrics.find((m) => m.key === key)?.cell.value;
-  rows.sort((a, b) => {
-    const x = value(a),
-      y = value(b);
-    if (x == null || y == null)
-      return x == null && y == null
-        ? a.row_id.localeCompare(b.row_id, "fr")
-        : Number(x == null) - Number(y == null);
-    const cmp = typeof x === "string" ? x.localeCompare(y, "fr") : x - y;
-    return (descending ? -cmp : cmp) || a.row_id.localeCompare(b.row_id, "fr");
-  });
+  const sort = q.sort?.length
+    ? q.sort
+    : q.block_id === "P09"
+      ? [
+          { key: "exposures", direction: "desc" },
+          { key: "page", direction: "asc" },
+        ]
+      : [];
+  trierLignes(rows, sort);
   return {
     kind: "table",
     columns,

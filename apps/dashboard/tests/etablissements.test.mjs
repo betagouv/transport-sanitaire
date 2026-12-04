@@ -132,6 +132,10 @@ test("recalcule le seuil et les uniques par intervalle puis sur toute la périod
     [1, 0],
   );
   assert.deepEqual(data.series[1].points[0].establishment_ids, ["hopital-a"]);
+  assert.equal(
+    data.series[0].period_metrics.find((m) => m.key === "count").cell.value,
+    2,
+  );
   assert.deepEqual(
     data.summary.map((m) => m.cell.value),
     [2, 1],
