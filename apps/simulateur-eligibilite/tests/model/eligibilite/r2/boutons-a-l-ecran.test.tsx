@@ -139,7 +139,7 @@ describe("les boutons du modèle de l'éditeur", () => {
     // Le centre de référence, seul sur sa page, avance de lui-même.
     await user.click(await screen.findByLabelText("Non"));
     await user.click(await screen.findByLabelText(/^Non, aucun autre cas/));
-    await user.click(screen.getByRole("button", { name: "Terminer" }));
+    await user.click(screen.getByRole("button", { name: "Suivant" }));
 
     expect(
       await screen.findByRole("heading", {

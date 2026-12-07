@@ -5,7 +5,8 @@
 // le compteur passe en rouge. Rien ne tronque la saisie, pas même un collage.
 //
 // La mesure est celle du PDF. Tant qu'elle se charge, le champ n'a ni compteur
-// ni erreur. Le passage d'une phrase à l'autre s'annonce une fois, pas à chaque
+// ni erreur. Si elle ne se charge pas, la phrase le dit, le texte reste, et
+// « Réessayer » la retente : ce n'est pas un texte trop long. Le passage d'une phrase à l'autre s'annonce une fois, pas à chaque
 // frappe. Rien de la saisie ne part au journal.
 
 import { useId } from "react";
@@ -16,14 +17,26 @@ type Props = {
   readonly text: string;
   /** La mesure du texte. Absente tant qu'elle se charge. */
   readonly measured: StrictMeasure | undefined;
+  /** La mesure ne s'est pas chargée : de quoi la retenter. */
+  readonly onRetry: (() => void) | undefined;
   readonly onEdit: (text: string) => void;
 };
 
-export function StrictTextReview({ review, text, measured, onEdit }: Props) {
+const UNMEASURED =
+  "La longueur de ce texte n’a pas pu être vérifiée. Réessayez pour continuer.";
+
+export function StrictTextReview({
+  review,
+  text,
+  measured,
+  onRetry,
+  onEdit,
+}: Props) {
   const id = useId();
   const [said, counter] = [`${id}-phrase`, `${id}-compteur`];
   const overflowing = measured !== undefined && !measured.fits;
-  const sentence = sentenceOf(review, text, overflowing);
+  const sentence = onRetry ? UNMEASURED : sentenceOf(review, text, overflowing);
+  const wrong = overflowing || onRetry !== undefined;
   return (
     <div
       className={`fr-input-group${overflowing ? " fr-input-group--error" : ""}`}
@@ -37,44 +50,54 @@ export function StrictTextReview({ review, text, measured, onEdit }: Props) {
         rows={4}
         value={text}
         aria-invalid={overflowing}
-        aria-describedby={`${said} ${counter}`}
+        aria-describedby={measured ? `${said} ${counter}` : said}
         onChange={(event) => onEdit(event.target.value)}
       />
-      <Said
-        ids={{ said, counter }}
-        {...{ sentence, overflowing, text, measured }}
-      />
+      <Said ids={{ said, counter }} {...{ sentence, wrong, text, measured }} />
+      {onRetry && <Retry onRetry={onRetry} />}
     </div>
   );
 }
 
 // ---- implémentation ----
 
+// Retente la mesure qui ne s'est pas chargée, sans valider la page.
+function Retry({ onRetry }: { onRetry: () => void }) {
+  return (
+    <button
+      type="button"
+      className="fr-btn fr-btn--secondary fr-btn--sm fr-mt-1w"
+      onClick={onRetry}
+    >
+      Réessayer
+    </button>
+  );
+}
+
 // Sous le champ : la phrase, le compteur, et l'annonce de la phrase.
 function Said({
   ids,
   sentence,
-  overflowing,
+  wrong,
   text,
   measured,
 }: Pick<Props, "text" | "measured"> & {
   ids: { said: string; counter: string };
   sentence: string;
-  overflowing: boolean;
+  /** La phrase est une erreur : le texte déborde, ou ne se mesure pas. */
+  wrong: boolean;
 }) {
-  const tone = overflowing ? "fr-message--error" : "fr-message--info";
+  const tone = wrong ? "fr-message--error" : "fr-message--info";
   return (
     <>
-      <p
-        id={ids.said}
-        className={overflowing ? "fr-error-text" : "fr-info-text"}
-      >
+      <p id={ids.said} className={wrong ? "fr-error-text" : "fr-info-text"}>
         {sentence}
       </p>
-      <p id={ids.counter} className={`fr-message ${tone}`}>
-        {measured &&
-          `${Array.from(text).length} / ${measured.maximum} caractères`}
-      </p>
+      {measured && (
+        <p id={ids.counter} className={`fr-message ${tone}`}>
+          {`${Array.from(text).length} / ${measured.maximum} caractères`}
+        </p>
+      )}
       <p className="fr-sr-only" role="status">
         {sentence}
       </p>

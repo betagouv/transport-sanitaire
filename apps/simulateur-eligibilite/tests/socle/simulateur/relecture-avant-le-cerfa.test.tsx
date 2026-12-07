@@ -1,7 +1,7 @@
 // Un texte strict que le cerfa dit à relire s'affiche sous les questions de la
 // dernière page du complément, une fois celles-ci répondues : tout le texte,
-// modifiable, une phrase à la fois et son compteur. Trop long, « Terminer »
-// attend. Ce que le prescripteur saisit reste son texte, même vide, au retour
+// modifiable, une phrase à la fois et son compteur. Trop long, ou pas encore
+// mesuré, « Suivant » attend ; une mesure ratée se dit, et se retente. Ce que le prescripteur saisit reste son texte, même vide, au retour
 // du document. Une dernière page à choix unique n'avance pas d'elle-même.
 
 import { screen, waitFor } from "@testing-library/react";
@@ -25,6 +25,8 @@ const TROP_LONG = "Trop long pour le bon. Raccourcissez.";
 const TIENT = "Ce texte ira sur le bon.";
 const VIDE = "Vous pouvez laisser ce champ vide.";
 const IMPRIMER = "Imprimer le bon de commande";
+const NON_MESURE =
+  "La longueur de ce texte n’a pas pu être vérifiée. Réessayez pour continuer.";
 
 describe("le texte à relire, sous la dernière page du complément", () => {
   it("s'affiche prérempli, avec la phrase d'un texte qui tient et son compteur", async () => {
@@ -36,10 +38,10 @@ describe("le texte à relire, sous la dernière page du complément", () => {
     await waitFor(() =>
       expect(champ).toHaveAccessibleDescription(`${TIENT} 9 / 12 caractères`),
     );
-    expect(bouton("Terminer")).toBeEnabled();
+    expect(bouton("Suivant")).toBeEnabled();
   });
 
-  it("trop long, garde toute la saisie, le dit par une erreur, et retient « Terminer »", async () => {
+  it("trop long, garde toute la saisie, le dit par une erreur, et retient « Suivant »", async () => {
     const user = await jusquALaRelecture();
     const champ = await screen.findByRole("textbox", CHAMP);
 
@@ -50,7 +52,7 @@ describe("le texte à relire, sous la dernière page du complément", () => {
     expect(champ).toHaveAccessibleDescription(
       `${TROP_LONG} 21 / 12 caractères`,
     );
-    expect(bouton("Terminer")).toBeDisabled();
+    expect(bouton("Suivant")).toBeDisabled();
   });
 
   it("raccourci, laisse passer, et le document se dit prêt", async () => {
@@ -60,7 +62,7 @@ describe("le texte à relire, sous la dernière page du complément", () => {
 
     await user.clear(champ);
     await user.type(champ, "thé nature");
-    await user.click(bouton("Terminer"));
+    await user.click(bouton("Suivant"));
 
     await screen.findByRole("button", { name: IMPRIMER });
     await waitFor(() =>
@@ -73,7 +75,7 @@ describe("le texte à relire, sous la dernière page du complément", () => {
     const champ = await screen.findByRole("textbox", CHAMP);
     await user.clear(champ);
     await user.type(champ, "thé nature");
-    await user.click(bouton("Terminer"));
+    await user.click(bouton("Suivant"));
     await screen.findByRole("button", { name: IMPRIMER });
 
     await user.click(bouton("Précédent"));
@@ -88,15 +90,45 @@ describe("le texte à relire, sous la dernière page du complément", () => {
     await user.clear(champ);
 
     expect(champ).toHaveAccessibleDescription(`${VIDE} 0 / 12 caractères`);
-    await user.click(bouton("Terminer"));
+    await user.click(bouton("Suivant"));
     await screen.findByRole("button", { name: IMPRIMER });
     await user.click(bouton("Précédent"));
     expect(await screen.findByRole("textbox", CHAMP)).toHaveValue("");
   });
 });
 
+describe("la mesure du texte à relire", () => {
+  it("tant qu'elle se charge, retient « Suivant »", async () => {
+    await jusquALaRelecture(() => new Promise(() => {}));
+
+    expect(await screen.findByRole("textbox", CHAMP)).toHaveValue("thé, lait");
+    expect(bouton("Suivant")).toBeDisabled();
+  });
+
+  it("ratée, garde le texte et le dit, puis « Réessayer » la refait", async () => {
+    let joignable = false;
+    const user = await jusquALaRelecture(async () => {
+      if (!joignable) throw new Error("gabarit injoignable");
+      return (_entree, texte) => ({ fits: texte.length <= 12, maximum: 12 });
+    });
+    const champ = await screen.findByRole("textbox", CHAMP);
+    await waitFor(() => expect(champ).toHaveAccessibleDescription(NON_MESURE));
+    expect(champ).toHaveValue("thé, lait");
+    expect(champ).toBeValid();
+    expect(bouton("Suivant")).toBeDisabled();
+
+    joignable = true;
+    await user.click(bouton("Réessayer"));
+
+    await waitFor(() =>
+      expect(champ).toHaveAccessibleDescription(`${TIENT} 9 / 12 caractères`),
+    );
+    expect(bouton("Suivant")).toBeEnabled();
+  });
+});
+
 describe("une dernière page à choix unique", () => {
-  it("reste après le choix, montre le texte à relire, et attend « Terminer »", async () => {
+  it("reste après le choix, montre le texte à relire, et attend « Suivant »", async () => {
     const user = await ouvrirLeSimulateur({
       modele: aRelire(SERVICE),
       cerfa: casDUsageDuCerfaFactice(12),
@@ -107,7 +139,7 @@ describe("une dernière page à choix unique", () => {
     await user.click(radio("En salle"));
 
     expect(await screen.findByRole("textbox", CHAMP)).toHaveValue("thé, lait");
-    await user.click(bouton("Terminer"));
+    await user.click(bouton("Suivant"));
     await screen.findByRole("button", { name: IMPRIMER });
   });
 });
@@ -161,10 +193,13 @@ const SERVICE = afterLock({
 }) as never;
 
 // Le complément ouvert, sa question répondue : douze caractères tiennent.
-async function jusquALaRelecture() {
+// `mesurer` dit comment la mesure se charge.
+async function jusquALaRelecture(
+  mesurer?: Parameters<typeof casDUsageDuCerfaFactice>[1],
+) {
   const user = await ouvrirLeSimulateur({
     modele: aRelire(),
-    cerfa: casDUsageDuCerfaFactice(12),
+    cerfa: casDUsageDuCerfaFactice(12, mesurer),
   });
   await allerAuResultat(user);
   await user.click(bouton("Compléter la commande"));

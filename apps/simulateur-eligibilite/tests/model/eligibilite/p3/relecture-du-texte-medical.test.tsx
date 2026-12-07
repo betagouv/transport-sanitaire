@@ -1,7 +1,7 @@
 // Le texte médical se relit en fin de P3, sur la PMT et la DAP : le champ « Éléments
 // d’ordre médical » vient sous les dernières questions, prérempli du texte
 // composé, avec la phrase de l'éditeur et le compteur mesuré sur le gabarit.
-// Trop long, « Terminer » attend. Raccourci, il s'écrit tel quel sur le volet
+// Trop long, « Suivant » attend. Raccourci, il s'écrit tel quel sur le volet
 // médical du document.
 
 import { screen, waitFor } from "@testing-library/react";
@@ -24,7 +24,7 @@ const TIENT =
 const TROP_LONG =
   "Ce texte est trop long pour tenir sur le volet médical de la prescription. Raccourcissez-le pour continuer.";
 const COMPTEUR = /(\d+) \/ (\d+) caractères$/;
-const TERMINER = { name: "Terminer" };
+const TERMINER = { name: "Suivant" };
 
 let ecoute: ReturnType<typeof ecouterLesTelechargements>;
 
@@ -51,7 +51,7 @@ describe("le texte médical, en fin de P3 d'une PMT", () => {
     expect(screen.getByRole("button", TERMINER)).toBeEnabled();
   });
 
-  it("trop long, a la phrase de l'éditeur, et « Terminer » attend", async () => {
+  it("trop long, a la phrase de l'éditeur, et « Suivant » attend", async () => {
     const user = await jusquAuTexteMedical();
     const champ = screen.getByRole("textbox", CHAMP);
     await compteurDe(champ);
@@ -67,7 +67,7 @@ describe("le texte médical, en fin de P3 d'une PMT", () => {
     expect(screen.getByRole("button", TERMINER)).toBeDisabled();
   });
 
-  it("composé trop long pour le gabarit, retient « Terminer » d'emblée", async () => {
+  it("composé trop long pour le gabarit, retient « Suivant » d'emblée", async () => {
     await jusquAuTexteMedical("pmt-mineur-soins-continus");
     const champ = screen.getByRole("textbox", CHAMP);
 
