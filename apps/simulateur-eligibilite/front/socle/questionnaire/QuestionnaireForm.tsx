@@ -87,11 +87,10 @@ export function QuestionnaireForm({
       >
         <PartStepper {...stepper} />
         <form {...pageForm}>
-          <QuestionFields
+          <PageFields
             questionnaire={questionnaire}
             counterOf={options.counterOf}
           />
-          {questionnaire.closing?.below}
           <NavigationButtons
             questionnaire={questionnaire}
             endLabel={endLabel}
@@ -115,6 +114,26 @@ function usePageForm(questionnaire: QuestionnaireScreen) {
     questionnaire.next();
   };
   return { onFocus, onSubmit };
+}
+
+// Les champs de la page, puis ce qui la clôt. Tout se fige pendant que la
+// suite se prépare, sauf ce que la clôture en dit.
+function PageFields({
+  questionnaire,
+  counterOf,
+}: Pick<QuestionnaireOptions, "counterOf"> & {
+  questionnaire: QuestionnaireScreen;
+}) {
+  const { closing } = questionnaire;
+  return (
+    <>
+      <div inert={closing?.frozen}>
+        <QuestionFields questionnaire={questionnaire} counterOf={counterOf} />
+        {closing?.below}
+      </div>
+      {closing?.after}
+    </>
+  );
 }
 
 // L'écran d'une page vient d'apparaître : il revient en haut d'un coup, ce qui
@@ -183,13 +202,7 @@ function NavigationButtons({
       style={{ marginTop: "2rem" }}
     >
       {questionnaire.hasPrevious && (
-        <button
-          type="button"
-          className="fr-btn fr-btn--secondary"
-          onClick={questionnaire.back}
-        >
-          Précédent
-        </button>
+        <BackButton questionnaire={questionnaire} />
       )}
       {questionnaire.offersRestart && <RestartButton onClick={onRestart} />}
       {/* Une page à choix unique avance d'elle-même : lui donner un bouton de
@@ -206,6 +219,20 @@ function NavigationButtons({
         </button>
       )}
     </div>
+  );
+}
+
+// Reculer attend pendant que la suite se prépare.
+function BackButton({ questionnaire }: { questionnaire: QuestionnaireScreen }) {
+  return (
+    <button
+      type="button"
+      className="fr-btn fr-btn--secondary"
+      disabled={questionnaire.closing?.frozen}
+      onClick={questionnaire.back}
+    >
+      Précédent
+    </button>
   );
 }
 

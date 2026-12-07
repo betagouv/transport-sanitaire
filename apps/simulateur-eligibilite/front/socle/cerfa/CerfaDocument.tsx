@@ -2,7 +2,8 @@
 // l'imprimer et le télécharger, puis son aperçu.
 //
 // Le PDF se génère une fois, dès que le document s'affiche, dans le
-// navigateur : les deux actions et l'aperçu portent le même document. Le texte
+// navigateur, à moins que qui l'affiche ne le lui remette déjà généré
+// (`prepared`) : les deux actions et l'aperçu portent le même document. Le texte
 // du résultat ne vient qu'avec un PDF prêt, non vide. Avant, « Génération du
 // document en cours… » tient sa place ; après un échec, l'alerte, et le clic
 // réessaie sans reprendre l'ancien PDF (NAV-ETATS-R3-001).
@@ -33,10 +34,12 @@ import type { Cerfa, Typography } from "./cerfa.types";
 import {
   type PdfAction,
   type Pending,
+  type Prepared,
   type Settled,
   useAwaitedAction,
   useDownloadablePdf,
 } from "./downloadable-pdf.hook";
+import { GenerationStatus } from "./GenerationStatus";
 import { DownloadAPdfService } from "./pdf/download-a-pdf.service";
 import { PdfActionButton, type PdfSignals } from "./pdf/PdfActionButton";
 import { PdfFileName } from "./pdf/pdf-file-name.vo";
@@ -65,6 +68,8 @@ type Props<Dto extends CerfaDto> = {
   signals?: PdfSignals;
   /** Les textes stricts réécrits : sans eux, aucun éditeur ne s'ouvre. */
   edits?: StrictTextEdits;
+  /** Le PDF de ce DTO, déjà généré : le document ne le génère pas. */
+  prepared?: Prepared;
 };
 
 const NO_EDITS: StrictTextEdits = {
@@ -87,9 +92,11 @@ export function CerfaDocument<Dto extends CerfaDto>({
   onWithdrawn,
   signals = {},
   edits = NO_EDITS,
+  prepared,
 }: Props<Dto>) {
   const preview = Object.keys(edits.drafts).length > 0;
-  const { settled, retry, awaited } = useDownloadablePdf(cerfa, dto, preview);
+  const downloadable = useDownloadablePdf(cerfa, dto, preview, prepared);
+  const { settled, retry, awaited } = downloadable;
   const generated = settled?.status === "ready" ? settled : undefined;
   const editors = editorsOf(cerfa, dto, edits.drafts, generated?.overflowing);
   const editing = preview || editors.length > 0;
@@ -156,11 +163,8 @@ function useSignals(
   }, [settled]);
 }
 
-const GENERATING = "Génération du document en cours…";
-
 // L'état de la génération, à la place du texte du résultat : en cours, échouée,
-// ou prête, et le texte vient. La région d'état reste posée, vide hors de
-// l'attente, pour que les lecteurs d'écran entendent chaque nouvelle attente.
+// ou prête, et le texte vient.
 function Generation({
   settled,
   text,
@@ -168,13 +172,12 @@ function Generation({
   settled: Settled | Pending;
   text: ReactNode;
 }) {
-  const pending = settled === undefined;
   return (
     <>
-      <p className={pending ? undefined : "fr-sr-only"} role="status">
-        {pending ? GENERATING : ""}
-      </p>
-      {settled?.status === "failed" && <Failure />}
+      <GenerationStatus
+        pending={settled === undefined}
+        failed={settled?.status === "failed"}
+      />
       {settled?.status === "ready" && text}
     </>
   );
@@ -238,15 +241,4 @@ function usePrint(): (pdf: Blob) => void {
     release.current?.();
     release.current = PrintAPdfService.print(pdf);
   };
-}
-
-function Failure() {
-  return (
-    <div
-      className="fr-alert fr-alert--error fr-alert--sm fr-mb-2w"
-      role="alert"
-    >
-      <p>La génération du document a échoué. Réessayez.</p>
-    </div>
-  );
 }

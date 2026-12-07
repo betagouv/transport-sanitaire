@@ -24,6 +24,8 @@ export type {
 } from "./cerfa.types";
 export { CerfaUseCasesProvider } from "./cerfa-use-cases-in-the-tree.hook";
 export { type CerfaUseCases, cerfaUseCases } from "./container";
+export { useGeneration } from "./downloadable-pdf.hook";
+export { GenerationStatus } from "./GenerationStatus";
 export {
   type GeneratedCerfa,
   GenerateTheCerfa,

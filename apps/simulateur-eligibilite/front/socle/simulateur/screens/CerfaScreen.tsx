@@ -15,10 +15,11 @@
 // simulation garde son brouillon et son texte validé : le
 // texte validé remplace celui du modèle, et chaque validation remonte le
 // document, régénéré. Le focus va alors au titre de la page. Un texte relu en
-// fin de complément arrive ici validé (`Simulateur.tsx`).
+// fin de complément arrive ici validé, et le document, déjà généré
+// (`Simulateur.tsx`, `prepared`) : la page s'ouvre sur son PDF prêt. Elle ne
+// génère plus elle-même que le document d'un texte qu'elle a fait réécrire.
 
 import { type ReactNode, useRef, useState } from "react";
-import { type CerfaDto, CerfaDtoService } from "../../../../core/socle/cerfa";
 import type { Context } from "../../../../core/socle/questionnaire-engine";
 import type { Simulation } from "../../../../core/socle/simulation";
 import {
@@ -29,8 +30,8 @@ import {
   useResultScreen,
 } from "../../analytics";
 import {
-  type BoundCerfa,
   CerfaDocument,
+  type GeneratedCerfa,
   PdfFileName,
   type PdfSignals,
   type StrictTextEdits,
@@ -55,24 +56,24 @@ export function CerfaScreen({
   DebugTrace,
   onChange,
   onRestart,
-}: ScreenProps & { completedAt: Date }) {
+  prepared,
+}: ScreenProps & { completedAt: Date; prepared?: GeneratedCerfa }) {
   const { title, pendingTitle, reading: lecture } = model.core.cerfa;
   const { Resultat } = model.cerfa;
-  const trace = { title: "cerfa", ...simulation.trace() };
   const context = simulation.resultContext(completedAt);
   const reading = lecture.in(context);
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const [prepared, setPrepared] = useState(false);
+  const [ready, setReady] = useState(() => arrivesReady(prepared, simulation));
   useResultScreen("R3", simulation);
   const edits = editsOf(simulation, onChange, () => titleRef.current?.focus());
   return (
     <CerfaFrame
-      title={(prepared ? title : (pendingTitle ?? title)).in(context)}
+      title={(ready ? title : (pendingTitle ?? title)).in(context)}
       part={model.core.questionnaire.length + 1}
-      trace={trace}
+      trace={{ title: "cerfa", ...simulation.trace() }}
       DebugTrace={DebugTrace}
       titleRef={titleRef}
-      prepared={prepared}
+      prepared={ready}
     >
       <Cerfa
         model={model}
@@ -82,7 +83,8 @@ export function CerfaScreen({
         actions={{ onReopen: () => onChange(simulation.reopen()), onRestart }}
         feedback={feedbackOf(model, context)}
         edits={edits}
-        onPrepared={setPrepared}
+        prepared={prepared}
+        onPrepared={setReady}
       />
     </CerfaFrame>
   );
@@ -120,6 +122,18 @@ function CerfaActions({
 
 // ---- implémentation ----
 
+// Le document arrive-t-il prêt ? Son PDF est généré, sans texte à réécrire.
+function arrivesReady(
+  prepared: GeneratedCerfa | undefined,
+  simulation: Simulation,
+): boolean {
+  return (
+    prepared !== undefined &&
+    prepared.overflowing.length === 0 &&
+    Object.keys(simulation.edits.drafts).length === 0
+  );
+}
+
 // Les textes réécrits de la simulation : chaque frappe et chaque validation
 // donnent une nouvelle simulation.
 function editsOf(
@@ -156,6 +170,8 @@ type CerfaProps = {
   actions: CerfaActionsProps;
   feedback: FeedbackOffer | null;
   edits: Edits;
+  /** Le PDF du document, déjà généré. */
+  prepared: GeneratedCerfa | undefined;
   /** Le document est prêt, ou ne l'est plus. */
   onPrepared: (prepared: boolean) => void;
 };
@@ -163,26 +179,6 @@ type CerfaProps = {
 // Les textes réécrits, et ceux qui sont validés.
 type Edits = StrictTextEdits & { readonly accepted: Texts };
 type Texts = Readonly<Record<string, string>>;
-
-// Le DTO du cerfa, où chaque texte validé remplace le sien : dans les champs,
-// ou dans les dessins pour un texte que le cerfa dessine.
-function dtoWithAccepted(
-  { mapping, cerfa }: BoundCerfa,
-  context: Context,
-  accepted: Texts,
-): CerfaDto {
-  const dto = CerfaDtoService.from(mapping, context);
-  const drawn = cerfa.drawings;
-  const among = (inDrawings: boolean) =>
-    Object.fromEntries(
-      Object.entries(accepted).filter(([key]) => key in drawn === inDrawings),
-    );
-  return {
-    ...dto,
-    fields: { ...dto.fields, ...among(false) },
-    drawings: { ...dto.drawings, ...among(true) },
-  };
-}
 
 function Cerfa({
   model,
@@ -192,6 +188,7 @@ function Cerfa({
   actions,
   feedback,
   edits,
+  prepared,
   onPrepared,
 }: CerfaProps) {
   const { standIn, printLabel, downloadLabel } = model.cerfa;
@@ -204,7 +201,7 @@ function Cerfa({
         <CerfaActions {...actions} feedback={null} />
       </>
     );
-  const dto = dtoWithAccepted(bound, context, edits.accepted);
+  const dto = BoundCerfaService.dtoOf(bound, context, edits.accepted);
   const file = new PdfFileName(bound.cerfa.fileName, input.completedAt).value;
   return (
     <CerfaDocument
@@ -212,6 +209,7 @@ function Cerfa({
       cerfa={bound.cerfa}
       dto={dto}
       edits={edits}
+      prepared={prepared}
       date={input.completedAt}
       printLabel={printLabel}
       downloadLabel={downloadLabel}

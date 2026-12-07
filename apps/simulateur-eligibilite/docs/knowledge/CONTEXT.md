@@ -255,6 +255,8 @@ _Avoid_: « moteur » seul, réservé au moteur de décision.
 **Résultat**:
 L'un des deux écrans qui concluent : R2, le premier résultat, après P2, et R3, le
 second résultat, après le complément.
+R3 ne s'ouvre qu'avec son document prêt : la dernière page du complément le
+génère et attend ; un échec y laisse les saisies, et se retente.
 _Chez l'éditeur_: « page de résultat » ou « résultat de l'éligibilité » pour
 R2, « page finale » pour R3.
 _Avoid_: sortie, page.

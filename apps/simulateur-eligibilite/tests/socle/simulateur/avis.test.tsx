@@ -11,7 +11,6 @@ import type { Intent, Model } from "../../../front/socle/model.types";
 import { modeleDeTest } from "../modele-de-test";
 import { auGabarit, gabaritRetenu } from "./gabarit-retenu";
 import {
-  allerAuCerfa,
   allerAuResultat,
   BOISSON,
   bouton,
@@ -20,6 +19,7 @@ import {
   qui,
   radio,
   repondreJusquAuResultat,
+  validerLeComplement,
 } from "./questionnaire";
 
 const ADRESSE = "https://exemple.test/questionnaire/6";
@@ -139,8 +139,8 @@ describe("l'avis sous le second résultat", () => {
       const user = await ouvrirLeSimulateur({
         modele: venuPour(intent, auGabarit(gabarit.charge)),
       });
-      await allerAuCerfa(user);
-      expect(bouton("Préparation du PDF")).toBeDisabled();
+      await validerLeComplement(user);
+      await screen.findByText("Génération du document en cours…");
       expect(avis()).toEqual([]);
 
       gabarit.lache();
@@ -163,7 +163,7 @@ describe("l'avis sous le second résultat", () => {
     const user = await ouvrirLeSimulateur({
       modele: venuPour("check", enEchec),
     });
-    await allerAuCerfa(user);
+    await validerLeComplement(user);
 
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     expect(avis()).toEqual([]);

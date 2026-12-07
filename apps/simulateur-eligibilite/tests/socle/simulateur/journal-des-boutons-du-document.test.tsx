@@ -1,7 +1,7 @@
 // Ce que les boutons du document R3 envoient au journal des parcours : leur
 // exposition une fois le PDF prêt, chaque clic, au clavier comme à la souris,
 // puis l'impression et le téléchargement que l'app lance vraiment, sur le même
-// document. Un bouton qui attend son PDF n'est ni exposé ni cliqué.
+// document. Tant que le PDF se génère, le complément reste : rien n'est exposé.
 
 import { screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -14,7 +14,7 @@ import {
   venuPour,
 } from "./boutons-envoyes";
 import { auGabarit, gabaritRetenu } from "./gabarit-retenu";
-import { allerAuCerfa, bouton } from "./questionnaire";
+import { allerAuCerfa, bouton, validerLeComplement } from "./questionnaire";
 import { ecouterLesTelechargements } from "./telechargements";
 
 const IMPRIMER = "Imprimer le bon de commande";
@@ -92,33 +92,31 @@ describe("les boutons du document R3", () => {
     expect(lanceAuClavier).toEqual(lanceALaSouris);
   });
 
-  it("tant que le PDF se génère, rien n'est exposé, et un clic ne part pas", async () => {
+  it("tant que le PDF se génère, sur le complément, rien n'est exposé", async () => {
     const gabarit = gabaritRetenu();
     const { user, envoyes } = await ouvrirAvecUnJournal({
       modele: auGabarit(gabarit.charge),
     });
-    await allerAuCerfa(user);
+    await validerLeComplement(user);
     await screen.findByText("Génération du document en cours…");
 
-    await user.click(bouton(IMPRIMER));
-
-    expect(bouton(IMPRIMER)).toBeDisabled();
     expect(boutons(envoyes)).toEqual([]);
     gabarit.lache();
     await documentPret();
   });
 
-  it("l'impression qui relance une génération ratée part, sur le document généré, sans clic exposé", async () => {
+  it("après une génération ratée, le document de la nouvelle tentative expose ses boutons, et son impression part", async () => {
     const gabarit = gabaritRetenu({ echoueDAbord: true });
     const { user, envoyes } = await ouvrirAvecUnJournal({
       modele: auGabarit(gabarit.charge),
     });
-    await allerAuCerfa(user);
+    await validerLeComplement(user);
     await screen.findByRole("alert");
 
-    await user.click(bouton(IMPRIMER));
+    await user.click(bouton("Réessayer"));
     gabarit.lache();
     await documentPret();
+    await user.click(bouton(IMPRIMER));
     await waitFor(() =>
       expect(boutons(envoyes)).toContain("document_print_requested - d1 R3"),
     );
@@ -126,6 +124,7 @@ describe("les boutons du document R3", () => {
     expect(boutons(envoyes)).toEqual([
       "button_exposed document_print d1 R3",
       "button_exposed document_download d1 R3",
+      "button_clicked document_print d1 R3",
       "document_print_requested - d1 R3",
     ]);
   });
