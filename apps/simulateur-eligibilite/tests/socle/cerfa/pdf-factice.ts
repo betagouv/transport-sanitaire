@@ -10,7 +10,9 @@ import type { CerfaPdf } from "../../../front/socle/cerfa/cerfa-pdf.port";
 
 const TOUJOURS_ASSEZ = 1_000;
 
-const pdfFactice = (maximum: number): CerfaPdf => ({
+type Mesurer = CerfaPdf["measureStrictTexts"];
+
+const pdfFactice = (maximum: number, mesurer?: Mesurer): CerfaPdf => ({
   async fill() {
     return {
       pdf: new TextEncoder().encode("%PDF-factice"),
@@ -25,7 +27,8 @@ const pdfFactice = (maximum: number): CerfaPdf => ({
   async lineMeasurers() {
     return new Map();
   },
-  async measureStrictTexts() {
+  async measureStrictTexts(...pieces) {
+    if (mesurer) return mesurer(...pieces);
     return (_entry, text) => ({
       fits: Array.from(text).length <= maximum,
       maximum,
@@ -35,10 +38,12 @@ const pdfFactice = (maximum: number): CerfaPdf => ({
 
 /**
  * Les cas d'usage du cerfa sur un PDF factice : rien ne se charge. Un texte
- * strict y tient jusqu'à `maximum` caractères.
+ * strict y tient jusqu'à `maximum` caractères, à moins que `mesurer` ne dise
+ * comment la mesure se charge.
  */
 export function casDUsageDuCerfaFactice(
   maximum = TOUJOURS_ASSEZ,
+  mesurer?: Mesurer,
 ): CerfaUseCases {
-  return cerfaUseCases(pdfFactice(maximum));
+  return cerfaUseCases(pdfFactice(maximum, mesurer));
 }

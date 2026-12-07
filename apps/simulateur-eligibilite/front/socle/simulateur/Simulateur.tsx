@@ -177,17 +177,17 @@ function SecondQuestionnaire({
     bound?.cerfa ?? null,
     model.core.cerfa.measured ?? {},
   );
-  const closingOf = useReviewBeforeTheCerfa(bound, simulation);
+  const review = useReviewBeforeTheCerfa(bound, simulation);
   return (
     <QuestionnaireForm
       parts={[model.core.complement]}
       counterOf={counterOf}
-      closingOf={closingOf}
+      closingOf={review.closingOf}
       partsBefore={partsBefore}
       partCount={partsBefore + 1}
       simulation={simulation}
       counted={false}
-      endLabel="Terminer"
+      endLabel={review.wanted ? "Suivant" : "Terminer"}
       onRestart={onRestart}
       DebugTrace={DebugTrace}
       onChange={onChange}
@@ -197,25 +197,26 @@ function SecondQuestionnaire({
 
 // Les textes du cerfa à relire, sous la dernière page du complément : lus sur
 // les réponses de cette page, brouillon compris, car le texte en dépend. Un
-// texte qui déborde retient « Suivant ». Ce que le prescripteur a saisi devient
+// texte qui déborde, ou qui n'est pas mesuré, retient « Suivant », qui garde
+// alors ce nom sur la dernière page. Ce que le prescripteur a saisi devient
 // son texte validé, même vide ; un texte qu'il n'a pas touché reste composé.
 function useReviewBeforeTheCerfa(
   bound: BoundCerfa | null,
   simulation: Simulation,
-): ClosingOf {
-  const reviewOf = useStrictTextsReview(bound?.cerfa ?? null, simulation);
-  return (draft) => {
+): { wanted: boolean; closingOf: ClosingOf } {
+  const texts = useStrictTextsReview(bound?.cerfa ?? null, simulation);
+  const closingOf: ClosingOf = (draft) => {
     const validated = simulation.validate(draft);
     if (validated.stage.name !== "cerfa") return undefined;
     const context = validated.resultContext(validated.stage.completedAt);
     const dto = bound && CerfaDtoService.from(bound.mapping, context);
-    const review = dto && reviewOf(dto, simulation.edits.accepted);
+    const review = dto && texts.of(dto, simulation.edits.accepted);
     if (!review) return undefined;
     return {
       below: review.texts.map(({ entry, ...text }) => (
         <StrictTextReview key={entry} {...text} />
       )),
-      blocked: review.overflowing,
+      blocked: review.blocked,
       commit: (done) =>
         done.withEdits(
           Object.entries(review.typed).reduce(
@@ -225,4 +226,5 @@ function useReviewBeforeTheCerfa(
         ),
     };
   };
+  return { wanted: texts.wanted, closingOf };
 }
