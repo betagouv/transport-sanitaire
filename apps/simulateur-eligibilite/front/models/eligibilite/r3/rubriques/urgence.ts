@@ -4,7 +4,8 @@
 // `precision-de-l-urgence.rubrique.ts`).
 //
 // La précision est un texte strict (T06, R04) : sur une ligne, en 8 pt, ou le
-// prescripteur la raccourcit en R3. Le gabarit de la PMT n'a pas de champ pour
+// prescripteur la raccourcit en Q3.5, dont le compteur retient « Suivant ». Le
+// gabarit de la PMT n'a pas de champ pour
 // elle : elle s'y dessine.
 
 import type { StrictOptions } from "../../../../socle";

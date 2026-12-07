@@ -1,7 +1,8 @@
 // Le compteur d'un texte saisi : « 12 / 54 caractères » sous le champ,
 // et l'erreur qui l'accompagne quand le texte ne tient pas là où il s'écrit.
-// Il prévient : la page se valide quand même. Qui l'affiche dit comment il
-// compte (`QuestionnaireForm`, `counterOf`).
+// Une erreur retient « Suivant » : le texte se raccourcit sur sa page
+// (`questionnaire.hook.ts`). Qui l'affiche dit comment il compte
+// (`QuestionnaireForm`, `counterOf`).
 
 import type {
   Answer,
