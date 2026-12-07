@@ -89,13 +89,20 @@ export async function allerAuResultat(user: User) {
   await screen.findByRole("heading", { level: 1, name: "Votre commande" });
 }
 
-/** Va jusqu'au second résultat : une commande de deux tasses de thé au lait. */
-export async function allerAuCerfa(user: User) {
+/**
+ * Valide le complément : une commande de deux tasses de thé au lait. Le second
+ * résultat ne s'ouvre qu'avec son PDF prêt : d'ici là, le complément reste.
+ */
+export async function validerLeComplement(user: User) {
   await allerAuResultat(user);
   await user.click(bouton("Compléter la commande"));
   await user.type(screen.getByRole("spinbutton", QUANTITE), "2");
   await user.click(bouton("Terminer"));
-  // Le texte du résultat attend le PDF : l'arrivée se lit à son bouton.
+}
+
+/** Va jusqu'au second résultat, ouvert sur son PDF prêt. */
+export async function allerAuCerfa(user: User) {
+  await validerLeComplement(user);
   await screen.findByRole("button", { name: "Imprimer le bon de commande" });
 }
 

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Seed } from "../../../core/socle/simulation";
 import { Seeds } from "../../../front/socle/seeds/Seeds";
 import { modeleDeTest } from "../modele-de-test";
+import { auGabarit, gabaritRetenu } from "../simulateur/gabarit-retenu";
 import {
   ACCOMPAGNEMENTS,
   bouton,
@@ -130,6 +131,30 @@ describe("ouverture d'une seed", () => {
     await user.click(bouton("Précédent"));
     expect(screen.getByRole("spinbutton")).toHaveValue(2);
     expect(sansBouton("Précédent")).toBe(true);
+  });
+
+  it("une seed qui répond après le verrou prépare son document sur le complément, qui attend", async () => {
+    const gabarit = gabaritRetenu();
+    const user = await ouvrirLeSimulateur({
+      seeds: SEEDS,
+      modele: auGabarit(gabarit.charge),
+    });
+    await user.click(await screen.findByRole("button", ECRAN_SEEDS));
+
+    await user.click(
+      await screen.findByRole("button", {
+        name: `Ouvrir : ${DEUX_TASSES.label}`,
+      }),
+    );
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Génération du document en cours…",
+    );
+    expect(screen.getByRole("spinbutton")).toHaveValue(2);
+    gabarit.lache();
+    expect(
+      await screen.findByText("Commande : thé, lait, 2 tasses"),
+    ).toBeInTheDocument();
   });
 
   it("une seed arrêtée en chemin ouvre la première page sans réponse", async () => {

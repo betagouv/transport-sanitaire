@@ -5,13 +5,21 @@ import type { Model } from "../../../front/socle/model.types";
 import { casDUsageDuCerfa } from "../cerfa/generer-le-cerfa";
 import { drawnOn } from "../cerfa/pdf-aplati";
 import { auGabarit, gabaritRetenu } from "./gabarit-retenu";
-import { allerAuCerfa, bouton, ouvrirLeSimulateur } from "./questionnaire";
+import {
+  allerAuCerfa,
+  bouton,
+  ouvrirLeSimulateur,
+  QUANTITE,
+  sansBouton,
+  validerLeComplement,
+} from "./questionnaire";
 import { ecouterLesTelechargements } from "./telechargements";
 
 // Le cerfa s'imprime et se télécharge sous le second résultat, rempli dans le
-// navigateur dès que le résultat s'affiche : les deux actions portent le même
-// PDF. Il porte la date du jour où le complément a été validé. Un PDF arrivé
-// après qu'on a quitté le résultat ne sort pas.
+// navigateur pendant que le complément attend : le résultat s'ouvre sur son
+// PDF prêt, et les deux actions portent le même PDF. Il porte la date du jour
+// où le complément a été validé. Une génération ratée laisse le complément et
+// sa saisie, et se retente.
 
 type User = Awaited<ReturnType<typeof ouvrirLeSimulateur>>;
 
@@ -110,108 +118,89 @@ describe("le cerfa", () => {
     expect((await drawnOn(await pdf.contenu())).texts).toContain("2026-10-15");
   });
 
-  it("qui ne se génère pas le dit, à la place du texte du résultat", async () => {
-    const user = await ouvrirLeSimulateurAuVraiPdf({ modele: sansGabarit() });
+  it("s'ouvre sur son PDF prêt : le texte, les deux actions, sans attente", async () => {
+    const user = await ouvrirLeSimulateurAuVraiPdf();
     await allerAuCerfa(user);
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "La génération du document a échoué. Réessayez.",
-    );
-    expect(screen.queryByText("Commande : thé, lait, 2 tasses")).toBeNull();
-    expect(ecoute.telechargements).toEqual([]);
-  });
-
-  it("dit qu'il se génère, et ne montre le texte du résultat qu'une fois prêt", async () => {
-    const gabarit = gabaritRetenu();
-    const user = await ouvrirLeSimulateurAuVraiPdf({
-      modele: auGabarit(gabarit.charge),
-    });
-    await allerAuCerfa(user);
-
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "Génération du document en cours…",
-    );
-    expect(screen.queryByText("Commande : thé, lait, 2 tasses")).toBeNull();
-    gabarit.lache();
-    expect(
-      await screen.findByText("Commande : thé, lait, 2 tasses"),
-    ).toBeVisible();
+    expect(screen.getByText("Commande : thé, lait, 2 tasses")).toBeVisible();
+    expect(bouton(IMPRIMER)).toBeEnabled();
+    expect(bouton(TELECHARGER)).toBeEnabled();
     expect(screen.getByRole("status")).toHaveTextContent("");
   });
+});
 
-  it("prend le titre d'attente tant qu'il se génère, puis son titre", async () => {
+describe("le cerfa qui se prépare, sur le complément", () => {
+  it("dit qu'il se génère, fige la page, puis ouvre le résultat sous son titre", async () => {
     const gabarit = gabaritRetenu();
     const user = await ouvrirLeSimulateurAuVraiPdf({
       modele: auTitreDAttente(auGabarit(gabarit.charge)),
     });
-    await allerAuCerfa(user);
+    await validerLeComplement(user);
 
-    expect(titre()).toHaveTextContent(/^Commande en attente/);
-    gabarit.lache();
-    await waitFor(() =>
-      expect(titre()).toHaveTextContent(/^Commande complétée : thé, lait/),
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Génération du document en cours…",
     );
-  });
-
-  it("garde le titre d'attente quand il ne se génère pas", async () => {
-    const user = await ouvrirLeSimulateurAuVraiPdf({
-      modele: auTitreDAttente(sansGabarit()),
-    });
-    await allerAuCerfa(user);
-
-    await screen.findByRole("alert");
-    expect(titre()).toHaveTextContent(/^Commande en attente/);
-  });
-
-  it("dit « Préparation du PDF » sur « Télécharger » tant qu'il se génère", async () => {
-    const gabarit = gabaritRetenu();
-    const user = await ouvrirLeSimulateurAuVraiPdf({
-      modele: auGabarit(gabarit.charge),
-    });
-    await allerAuCerfa(user);
-
-    expect(bouton("Préparation du PDF")).toBeDisabled();
-    expect(bouton(IMPRIMER)).toBeDisabled();
+    expect(screen.getByRole("spinbutton", QUANTITE)).toHaveValue(2);
+    expect(bouton("Terminer")).toBeDisabled();
+    expect(sansBouton(IMPRIMER)).toBe(true);
     gabarit.lache();
-    expect(await genere(TELECHARGER)).toBeEnabled();
+
+    await screen.findByRole("button", { name: IMPRIMER });
+    expect(titre()).toHaveTextContent(/^Commande complétée : thé, lait/);
+    expect(screen.getByText("Commande : thé, lait, 2 tasses")).toBeVisible();
   });
 
-  it("qui a échoué se génère à la nouvelle tentative, puis montre le texte du résultat", async () => {
+  it("qui ne se génère pas le dit, garde la saisie, et propose « Réessayer »", async () => {
+    const user = await ouvrirLeSimulateurAuVraiPdf({ modele: sansGabarit() });
+    await validerLeComplement(user);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "La génération du document a échoué. Réessayez.",
+    );
+    expect(screen.getByRole("spinbutton", QUANTITE)).toHaveValue(2);
+    expect(bouton("Réessayer")).toBeEnabled();
+    expect(sansBouton(IMPRIMER)).toBe(true);
+    expect(ecoute.telechargements).toEqual([]);
+  });
+
+  it("qui a échoué se génère à « Réessayer », sans ressaisie, puis ouvre le résultat", async () => {
     const gabarit = gabaritRetenu({ echoueDAbord: true });
     const user = await ouvrirLeSimulateurAuVraiPdf({
       modele: auGabarit(gabarit.charge),
     });
-    await allerAuCerfa(user);
+    await validerLeComplement(user);
     await screen.findByRole("alert");
 
-    await user.click(await genere(TELECHARGER));
+    await user.click(bouton("Réessayer"));
     expect(screen.getByRole("status")).toHaveTextContent(
       "Génération du document en cours…",
     );
+    expect(screen.queryByRole("alert")).toBeNull();
     gabarit.lache();
 
-    await waitFor(() => expect(ecoute.telechargements).toHaveLength(1));
-    expect(
-      await screen.findByText("Commande : thé, lait, 2 tasses"),
-    ).toBeVisible();
-    expect(screen.queryByRole("alert")).toBeNull();
+    const pdf = await telecharger(user);
+    expect((await drawnOn(await pdf.contenu())).texts).toContain("2");
+    expect(screen.getByText("Commande : thé, lait, 2 tasses")).toBeVisible();
   });
 
-  it("ne sort pas si l'on quitte le résultat pendant une nouvelle tentative", async () => {
+  it("dont l'échec ne se dit plus dès que la saisie change, et « Terminer » le régénère", async () => {
     const gabarit = gabaritRetenu({ echoueDAbord: true });
     const user = await ouvrirLeSimulateurAuVraiPdf({
       modele: auGabarit(gabarit.charge),
     });
-    await allerAuCerfa(user);
-    await user.click(await genere(TELECHARGER));
-
-    await user.click(bouton("Précédent"));
+    await validerLeComplement(user);
+    await screen.findByRole("alert");
     gabarit.lache();
-    await user.click(bouton("Terminer"));
-    await genere(TELECHARGER);
 
-    expect(ecoute.telechargements).toEqual([]);
-    expect(document.querySelector("iframe")).toBeNull();
+    const saisie = screen.getByRole("spinbutton", QUANTITE);
+    await user.clear(saisie);
+    await user.type(saisie, "3");
+    expect(screen.queryByRole("alert")).toBeNull();
+    await user.click(bouton("Terminer"));
+
+    expect(
+      await screen.findByText("Commande : thé, lait, 3 tasses"),
+    ).toBeVisible();
   });
 });
 

@@ -2,6 +2,7 @@
 // métier choisit (`core.cerfa`), et l'endroit de chaque entrée que l'écran
 // fournit pour la même clé (`cerfa.places`).
 
+import { type CerfaDto, CerfaDtoService } from "../../../../core/socle/cerfa";
 import type { Context } from "../../../../core/socle/questionnaire-engine";
 import type { BoundCerfa } from "../../cerfa";
 import type { Model } from "../../model.types";
@@ -23,5 +24,27 @@ export class BoundCerfaService {
         `Le modèle choisit le document « ${key} » sans en donner les endroits et les valeurs.`,
       );
     return { cerfa, mapping };
+  }
+
+  /**
+   * Le DTO du cerfa, où chaque texte validé remplace le sien : dans les
+   * champs, ou dans les dessins pour un texte que le cerfa dessine.
+   */
+  static dtoOf(
+    { mapping, cerfa }: BoundCerfa,
+    context: Context,
+    accepted: Readonly<Record<string, string>>,
+  ): CerfaDto {
+    const dto = CerfaDtoService.from(mapping, context);
+    const drawn = cerfa.drawings;
+    const among = (inDrawings: boolean) =>
+      Object.fromEntries(
+        Object.entries(accepted).filter(([key]) => key in drawn === inDrawings),
+      );
+    return {
+      ...dto,
+      fields: { ...dto.fields, ...among(false) },
+      drawings: { ...dto.drawings, ...among(true) },
+    };
   }
 }

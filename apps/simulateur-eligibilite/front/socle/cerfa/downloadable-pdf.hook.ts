@@ -1,5 +1,8 @@
-// Le PDF d'un cerfa, généré dès le montage, et ce qu'en font ses deux actions,
-// l'imprimer et le télécharger. Une action sur un PDF prêt se fait aussitôt.
+// Le PDF d'un cerfa, généré dès le montage, à moins qu'il n'arrive déjà prêt,
+// et ce qu'en font ses deux actions, l'imprimer et le télécharger. Une action
+// sur un PDF prêt se fait aussitôt.
+// Qui prépare le document avant de l'afficher le génère de la même façon
+// (`useGeneration`), puis le lui remet.
 // Après un échec, le clic génère à nouveau le PDF : l'action attend la nouvelle
 // tentative, puis se fait sur son PDF, une fois le document prêt signalé
 // (`useAwaitedAction`). Le document quitté entre-temps ne fait plus rien.
@@ -28,18 +31,34 @@ type NoAction = null;
 /** L'action qu'une nouvelle tentative fait attendre. */
 export type AwaitedAction = RefObject<PdfAction | NoAction>;
 
+/** Un PDF déjà généré pour ce document : il ne se génère pas au montage. */
+export type Prepared = GeneratedCerfa | undefined;
+
+/** Génère un cerfa hors de son document : une issue, jamais un rejet. */
+export function useGeneration() {
+  const useCases = useCerfaUseCases();
+  return <Dto extends CerfaDto>(
+    cerfa: Cerfa<Dto>,
+    dto: Dto,
+    preview: boolean,
+  ): Promise<Settled> => generate(useCases, cerfa, dto, preview);
+}
+
 /**
- * Le PDF, généré dès le montage. `retry` le génère à nouveau, sans aperçu, et y
- * fait attendre une action.
+ * Le PDF, généré dès le montage, ou `prepared` s'il arrive prêt. `retry` le
+ * génère à nouveau, sans aperçu, et y fait attendre une action.
  */
 export function useDownloadablePdf<Dto extends CerfaDto>(
   cerfa: Cerfa<Dto>,
   dto: Dto,
   preview: boolean,
+  prepared?: Prepared,
 ) {
   const useCases = useCerfaUseCases();
-  const [downloadablePdf, setDownloadablePdf] = useState(() =>
-    generate(useCases, cerfa, dto, preview),
+  const [downloadablePdf, setDownloadablePdf] = useState<Attempt>(() =>
+    prepared
+      ? { status: "ready", ...prepared }
+      : generate(useCases, cerfa, dto, preview),
   );
   const settled = useSettled(downloadablePdf);
   const awaited: AwaitedAction = useRef<PdfAction | NoAction>(null);
@@ -96,18 +115,23 @@ function generate<Dto extends CerfaDto>(
   );
 }
 
-// L'issue de `downloadablePdf`, une fois arrivée.
-function useSettled(downloadablePdf: Promise<Settled>): Settled | Pending {
-  const [settled, setSettled] = useState<Settled>();
+// Une génération en cours, ou un PDF arrivé prêt.
+type Attempt = Promise<Settled> | Settled;
+
+// L'issue de `attempt`, une fois arrivée : celle d'une autre tentative ne
+// compte pas.
+function useSettled(attempt: Attempt): Settled | Pending {
+  const [arrived, setArrived] = useState<{ of: Attempt; settled: Settled }>();
   useEffect(() => {
+    if (!(attempt instanceof Promise)) return;
     let current = true;
-    setSettled(undefined);
-    downloadablePdf.then((result) => {
-      if (current) setSettled(result);
+    attempt.then((settled) => {
+      if (current) setArrived({ of: attempt, settled });
     });
     return () => {
       current = false;
     };
-  }, [downloadablePdf]);
-  return settled;
+  }, [attempt]);
+  if (!(attempt instanceof Promise)) return attempt;
+  return arrived?.of === attempt ? arrived.settled : undefined;
 }

@@ -18,6 +18,7 @@ import {
   bouton,
   ouvrirLeSimulateur,
   QUANTITE,
+  validerLeComplement,
 } from "./questionnaire";
 import { ecouterLesTelechargements } from "./telechargements";
 
@@ -158,7 +159,7 @@ describe("le journal du document R3", () => {
       ),
     });
 
-    await allerAuCerfa(user);
+    await validerLeComplement(user);
     await screen.findByRole("alert");
 
     expect(documents(envoyes)).toEqual(["document_generation_failed - r1"]);
@@ -172,13 +173,14 @@ describe("le journal du document R3", () => {
     const { user, envoyes } = await ouvrirAvecUnJournal({
       modele: auGabarit(gabarit.charge),
     });
-    await allerAuCerfa(user);
+    await validerLeComplement(user);
     await screen.findByRole("alert");
     const ecoute = ecouterLesTelechargements();
 
-    await user.click(bouton("Télécharger le bon de commande"));
+    await user.click(bouton("Réessayer"));
     gabarit.lache();
     await documentPret();
+    await user.click(bouton("Télécharger le bon de commande"));
     await waitFor(() => expect(ecoute.telechargements).toHaveLength(1));
     ecoute.arreter();
 

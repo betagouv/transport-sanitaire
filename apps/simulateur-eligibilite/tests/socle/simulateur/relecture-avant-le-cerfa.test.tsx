@@ -97,6 +97,25 @@ describe("le texte à relire, sous la dernière page du complément", () => {
   });
 });
 
+describe("le document qui se prépare, sous le texte relu", () => {
+  it("fige le texte et retient « Suivant », puis ouvre le document", async () => {
+    const gabarit = retenuApresLaMesure();
+    const user = await jusquALaRelecture(undefined, gabarit.charge);
+    const champ = await screen.findByRole("textbox", CHAMP);
+    await waitFor(() => expect(bouton("Suivant")).toBeEnabled());
+
+    await user.click(bouton("Suivant"));
+
+    expect(
+      await screen.findByText("Génération du document en cours…"),
+    ).toBeVisible();
+    expect(champ.closest("[inert]")).not.toBeNull();
+    expect(bouton("Suivant")).toBeDisabled();
+    gabarit.lache();
+    await screen.findByRole("button", { name: IMPRIMER });
+  });
+});
+
 describe("la mesure du texte à relire", () => {
   it("tant qu'elle se charge, retient « Suivant »", async () => {
     await jusquALaRelecture(() => new Promise(() => {}));
@@ -148,10 +167,34 @@ describe("une dernière page à choix unique", () => {
 
 const { strictText } = CerfaFactory;
 
+// Un gabarit que la mesure charge aussitôt, et que la génération attend
+// jusqu'à `lache()`.
+function retenuApresLaMesure() {
+  let lache: () => void = () => {};
+  const retenu = new Promise<void>((resolve) => {
+    lache = resolve;
+  });
+  let chargements = 0;
+  const charge = async (reel: Gabarit) => {
+    chargements += 1;
+    if (chargements > 1) await retenu;
+    return reel();
+  };
+  return { charge, lache: () => lache() };
+}
+
+type Gabarit = NonNullable<
+  (typeof modeleDeTest.cerfa.places)["bon-de-commande"]
+>["template"];
+
 // Le complément du modèle de test, ou un autre, dont le bon fait relire la
-// commande.
-function aRelire(complement = modeleDeTest.core.complement): Model {
-  const bon = modeleDeTest.cerfa.places["bon-de-commande"];
+// commande. `charge` dit comment son gabarit se charge.
+function aRelire(
+  complement = modeleDeTest.core.complement,
+  charge: (reel: Gabarit) => ReturnType<Gabarit> = (reel) => reel(),
+): Model {
+  const lu = modeleDeTest.cerfa.places["bon-de-commande"];
+  const bon = lu && { ...lu, template: () => charge(lu.template) };
   const commande = strictText("commande", "Commande", {
     review: {
       label: "Votre commande",
@@ -196,9 +239,10 @@ const SERVICE = afterLock({
 // `mesurer` dit comment la mesure se charge.
 async function jusquALaRelecture(
   mesurer?: Parameters<typeof casDUsageDuCerfaFactice>[1],
+  charge?: Parameters<typeof aRelire>[1],
 ) {
   const user = await ouvrirLeSimulateur({
-    modele: aRelire(),
+    modele: aRelire(undefined, charge),
     cerfa: casDUsageDuCerfaFactice(12, mesurer),
   });
   await allerAuResultat(user);

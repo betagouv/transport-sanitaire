@@ -7,11 +7,16 @@
 // principale verrouille : la préconisation est figée, et le second
 // questionnaire ne repose aucune question d'avant.
 //
+// Le résultat du cerfa ne s'ouvre qu'avec son PDF prêt : la dernière page du
+// complément le prépare, et attend (`document-preparation.hook.ts`). Tant qu'il
+// se génère, ou après un échec, la simulation reste au complément. Des
+// réponses de seed qui mènent au cerfa s'ouvrent de même sur cette page, qui
+// prépare leur document.
+//
 // L'adresse de la page suit la position de la simulation, et le bouton Retour
 // du navigateur y revient (`follow-the-address.hook.ts`).
 
-import { type ComponentType, type ReactNode, useState } from "react";
-import { CerfaDtoService } from "../../../core/socle/cerfa";
+import { type ComponentType, type ReactNode, useEffect, useState } from "react";
 import type { Answers } from "../../../core/socle/questionnaire-engine";
 import { Simulation } from "../../../core/socle/simulation";
 import {
@@ -20,22 +25,14 @@ import {
   useNewSimulation,
   useRecordTheJourney,
 } from "../analytics";
-import {
-  type BoundCerfa,
-  StrictTextReview,
-  useStrictTextsReview,
-  useTextCounters,
-} from "../cerfa";
+import type { GeneratedCerfa } from "../cerfa";
 import type { Model } from "../model.types";
-import {
-  type ClosingOf,
-  type DebugTraceProps,
-  QuestionnaireForm,
-} from "../questionnaire";
+import { type DebugTraceProps, QuestionnaireForm } from "../questionnaire";
 import { AldPathwayService } from "./ald-pathway.service";
+import { useDocumentPreparation } from "./document-preparation.hook";
 import { useFollowTheAddress } from "./follow-the-address.hook";
-import { BoundCerfaService } from "./screens/bound-cerfa.service";
 import { CerfaScreen } from "./screens/CerfaScreen";
+import { ComplementScreen } from "./screens/ComplementScreen";
 import { ResultatScreen } from "./screens/ResultatScreen";
 
 type Props = {
@@ -69,7 +66,10 @@ export function Simulateur({
   developerToolsPanel,
   DebugTrace,
 }: Props) {
-  const [simulation, setSimulation] = useSimulation(model, seedAnswers);
+  const { simulation, setSimulation, arriving } = useSimulation(
+    model,
+    seedAnswers,
+  );
   const journey = useRecordTheJourney(model, simulation, seedAnswers !== null);
   const screen: ScreenProps = {
     model,
@@ -80,22 +80,41 @@ export function Simulateur({
   };
   return (
     <JourneyProvider value={journey}>
-      <Stage screen={screen} developerToolsPanel={developerToolsPanel} />
+      <Stage
+        screen={screen}
+        arriving={arriving}
+        developerToolsPanel={developerToolsPanel}
+      />
     </JourneyProvider>
   );
 }
 
 // ---- implémentation ----
 
-// L'écran de l'étape où en est la simulation.
+// Une simulation au cerfa que la seed ouvre : son document reste à préparer.
+type Arriving = Simulation | undefined;
+
+// Le PDF remis au résultat du cerfa, pour la simulation qu'il a ouverte.
+type Handed = { readonly to: Simulation; readonly pdf: GeneratedCerfa };
+
+// L'écran de l'étape où en est la simulation. Le PDF que le complément a
+// préparé passe au résultat du cerfa, pour cette simulation seulement.
 function Stage({
   screen,
+  arriving,
   developerToolsPanel,
 }: {
   screen: ScreenProps;
+  arriving: Arriving;
   developerToolsPanel: ReactNode;
 }) {
-  const { simulation } = screen;
+  const { simulation, model, onChange } = screen;
+  const [handed, setHanded] = useState<Handed>();
+  const preparation = useDocumentPreparation(model, (target, pdf) => {
+    setHanded(pdf && { to: target, pdf });
+    onChange(target);
+  });
+  useArrival(arriving, preparation.prepare);
   switch (simulation.stage.name) {
     case "questionnaire":
       return (
@@ -107,24 +126,40 @@ function Stage({
     case "resultat":
       return <ResultatScreen {...screen} />;
     case "complement":
-      return <SecondQuestionnaire {...screen} />;
+      return <ComplementScreen {...screen} preparation={preparation} />;
     default:
       return (
-        <CerfaScreen {...screen} completedAt={simulation.stage.completedAt} />
+        <CerfaScreen
+          {...screen}
+          completedAt={simulation.stage.completedAt}
+          prepared={handed?.to === simulation ? handed.pdf : undefined}
+        />
       );
   }
 }
 
 // La simulation du parcours, au départ ou sur la seed, que l'adresse de la
-// page suit.
+// page suit. Une seed qui mène au cerfa s'ouvre sur la dernière page du
+// complément : son document reste à préparer (`arriving`).
 function useSimulation(model: Model, seedAnswers: Answers | null) {
-  const [simulation, setSimulation] = useState(() =>
-    seedAnswers
-      ? Simulation.resume(model.core, seedAnswers)
-      : Simulation.start(model.core),
-  );
+  const [{ opened, arriving }] = useState(() => {
+    if (!seedAnswers) return { opened: Simulation.start(model.core) };
+    const resumed = Simulation.resume(model.core, seedAnswers);
+    return resumed.stage.name === "cerfa"
+      ? { opened: resumed.reopen(), arriving: resumed }
+      : { opened: resumed };
+  });
+  const [simulation, setSimulation] = useState(opened);
   useFollowTheAddress(simulation, setSimulation);
-  return [simulation, setSimulation] as const;
+  return { simulation, setSimulation, arriving };
+}
+
+// Le document de la seed se prépare dès l'ouverture, une fois.
+function useArrival(arriving: Arriving, prepare: (target: Simulation) => void) {
+  // biome-ignore lint/correctness/useExhaustiveDependencies: une préparation à l'ouverture
+  useEffect(() => {
+    if (arriving) prepare(arriving);
+  }, []);
 }
 
 // Le stepper annonce une partie de plus que celles-ci : tant que rien n'est
@@ -157,74 +192,4 @@ function FirstQuestionnaire({
       }}
     />
   );
-}
-
-// Le second questionnaire n'est pas compté par la mesure d'audience : seul le
-// journal le suit. Sa dernière page se clôt sur les textes du cerfa à relire.
-function SecondQuestionnaire({
-  model,
-  simulation,
-  onChange,
-  DebugTrace,
-  onRestart,
-}: ScreenProps) {
-  const partsBefore = model.core.questionnaire.length;
-  const bound = BoundCerfaService.of(
-    model,
-    simulation.resultContext(new Date()),
-  );
-  const counterOf = useTextCounters(
-    bound?.cerfa ?? null,
-    model.core.cerfa.measured ?? {},
-  );
-  const review = useReviewBeforeTheCerfa(bound, simulation);
-  return (
-    <QuestionnaireForm
-      parts={[model.core.complement]}
-      counterOf={counterOf}
-      closingOf={review.closingOf}
-      partsBefore={partsBefore}
-      partCount={partsBefore + 1}
-      simulation={simulation}
-      counted={false}
-      endLabel={review.wanted ? "Suivant" : "Terminer"}
-      onRestart={onRestart}
-      DebugTrace={DebugTrace}
-      onChange={onChange}
-    />
-  );
-}
-
-// Les textes du cerfa à relire, sous la dernière page du complément : lus sur
-// les réponses de cette page, brouillon compris, car le texte en dépend. Un
-// texte qui déborde, ou qui n'est pas mesuré, retient « Suivant », qui garde
-// alors ce nom sur la dernière page. Ce que le prescripteur a saisi devient
-// son texte validé, même vide ; un texte qu'il n'a pas touché reste composé.
-function useReviewBeforeTheCerfa(
-  bound: BoundCerfa | null,
-  simulation: Simulation,
-): { wanted: boolean; closingOf: ClosingOf } {
-  const texts = useStrictTextsReview(bound?.cerfa ?? null, simulation);
-  const closingOf: ClosingOf = (draft) => {
-    const validated = simulation.validate(draft);
-    if (validated.stage.name !== "cerfa") return undefined;
-    const context = validated.resultContext(validated.stage.completedAt);
-    const dto = bound && CerfaDtoService.from(bound.mapping, context);
-    const review = dto && texts.of(dto, simulation.edits.accepted);
-    if (!review) return undefined;
-    return {
-      below: review.texts.map(({ entry, ...text }) => (
-        <StrictTextReview key={entry} {...text} />
-      )),
-      blocked: review.blocked,
-      commit: (done) =>
-        done.withEdits(
-          Object.entries(review.typed).reduce(
-            (edits, [entry, text]) => edits.draft(entry, text).accept(entry),
-            done.edits,
-          ),
-        ),
-    };
-  };
-  return { wanted: texts.wanted, closingOf };
 }
