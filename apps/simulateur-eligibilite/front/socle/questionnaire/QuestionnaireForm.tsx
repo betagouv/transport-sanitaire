@@ -17,7 +17,6 @@ import type {
   Validated,
 } from "../../../core/socle/questionnaire-engine";
 
-import type { CounterOf } from "./count-a-text.service";
 import { QuestionFields } from "./QuestionFields";
 import type {
   QuestionnaireOptions,
@@ -44,8 +43,6 @@ type Props = QuestionnaireOptions & {
   // La trace de debug, un developer tool. Le questionnaire sait où l'afficher
   // et quoi lui donner, pas à qui elle s'ouvre. Absente, rien n'est rendu.
   DebugTrace?: ComponentType<DebugTraceProps>;
-  // Le compteur d'une question, pour sa saisie. Sans lui, aucun.
-  counterOf?: CounterOf;
 };
 
 /** Ce qu'un écran du simulateur donne à lire à la trace de debug. */
@@ -74,7 +71,6 @@ export function QuestionnaireForm({
   endLabel,
   onRestart,
   DebugTrace,
-  counterOf,
   ...options
 }: Props) {
   const questionnaire = useQuestionnaire(options);
@@ -91,7 +87,10 @@ export function QuestionnaireForm({
       >
         <PartStepper {...stepper} />
         <form {...pageForm}>
-          <QuestionFields questionnaire={questionnaire} counterOf={counterOf} />
+          <QuestionFields
+            questionnaire={questionnaire}
+            counterOf={options.counterOf}
+          />
           {questionnaire.closing?.below}
           <NavigationButtons
             questionnaire={questionnaire}

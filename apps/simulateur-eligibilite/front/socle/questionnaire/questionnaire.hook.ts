@@ -21,6 +21,7 @@ import {
 import { type AutoAdvance, useAutoAdvance } from "./advance-alone.hook";
 import { AdvanceAloneService } from "./advance-alone.service";
 import type { Closing, ClosingOf, NoClosing } from "./closing.types";
+import { CountATextService, type CounterOf } from "./count-a-text.service";
 import { type Move, useOpenedPage } from "./opened-page.hook";
 import { usePlacement } from "./placement.hook";
 import type { Placement } from "./placement.vo";
@@ -40,6 +41,8 @@ export type QuestionnaireOptions = {
   counted: boolean;
   // Ce qui clôt le questionnaire sous sa dernière page. Sans lui, rien.
   closingOf?: ClosingOf;
+  // Le compteur d'une question, pour sa saisie. Sans lui, aucun.
+  counterOf?: CounterOf;
 };
 
 type View = {
@@ -55,7 +58,7 @@ type View = {
   validated: Validated;
   hasPrevious: boolean;
   // Une question affichée attend encore sa réponse, ou une réponse bien
-  // formée : « Suivant » est grisé.
+  // formée, ou qui tienne là où son compteur la mesure : « Suivant » est grisé.
   hasPendingQuestions: boolean;
   // Une réponse saisie en contredit une autre : « Suivant » le dit au clic, et
   // la page reste (SQ-28).
@@ -99,12 +102,13 @@ export function useQuestionnaire({
   onChange,
   counted,
   closingOf,
+  counterOf,
 }: QuestionnaireOptions): QuestionnaireScreen {
   const { draft, setDraft, focus, move, checked, check } = useOpenedPage(
     simulation,
     onChange,
   );
-  const view = read(simulation, draft, focus);
+  const view = read(simulation, draft, focus, new CountATextService(counterOf));
   const tracking = useQuestionnaireTracking({
     simulation,
     questions: view.questions.map(({ id }) => id),
@@ -169,11 +173,14 @@ function read(
   simulation: Simulation,
   draft: Answers,
   focus: string | undefined,
+  counting: CountATextService,
 ): View {
   const { page } = simulation;
   const questions = simulation.questionsOn(page, draft);
   const hasPendingQuestions = questions.some(
-    (question) => !question.isFilledBy(draft[question.id]),
+    (question) =>
+      !question.isFilledBy(draft[question.id]) ||
+      counting.of(question.id, draft[question.id]).errors.length > 0,
   );
   const hasInconsistencies = questions.some(
     (question) => !question.isAnsweredBy(draft[question.id]),

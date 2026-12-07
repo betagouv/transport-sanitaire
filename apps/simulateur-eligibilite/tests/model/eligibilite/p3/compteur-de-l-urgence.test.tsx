@@ -1,8 +1,8 @@
 // Le compteur de Q3.5 (T06, R04) : la précision de l'urgence se mesure dès sa
 // saisie, sur le cerfa où elle s'écrira, en 8 pt sur une ligne. Le compteur dit
-// « saisis / maximum caractères ». Trop longue, elle a le message de l'éditeur,
-// sans bloquer la page : R3 la fera raccourcir. Blanche, elle se dit avec la
-// phrase de l'éditeur.
+// « saisis / maximum caractères ». Trop longue, elle a le message de l'éditeur
+// et retient « Suivant » : elle se raccourcit ici, avant le document. Blanche,
+// elle se dit avec la phrase de l'éditeur.
 
 import { screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -37,7 +37,7 @@ describe("la précision de l'urgence, en P3", () => {
     expect(screen.queryByText(DEBORDE)).toBeNull();
   });
 
-  it("trop longue, a le message de l'éditeur, et la page se valide quand même", async () => {
+  it("trop longue, a le message de l'éditeur, et retient « Suivant »", async () => {
     const user = await jusquAQ35();
     const champ = screen.getByRole("textbox", Q3_5);
 
@@ -46,6 +46,19 @@ describe("la précision de l'urgence, en P3", () => {
     expect(await screen.findByText(DEBORDE)).toBeInTheDocument();
     const [saisis, maximum] = await compteur();
     expect(saisis).toBeGreaterThan(maximum);
+    expect(screen.getByRole("button", { name: "Suivant" })).toBeDisabled();
+  });
+
+  it("raccourcie, garde sa saisie et laisse passer", async () => {
+    const user = await jusquAQ35();
+    const champ = screen.getByRole("textbox", Q3_5);
+    await user.type(champ, "Douleur thoracique aiguë ".repeat(4));
+    await screen.findByText(DEBORDE);
+
+    await user.clear(champ);
+    await user.type(champ, "Douleur thoracique");
+
+    await waitFor(() => expect(screen.queryByText(DEBORDE)).toBeNull());
     expect(screen.getByRole("button", { name: "Suivant" })).toBeEnabled();
   });
 
