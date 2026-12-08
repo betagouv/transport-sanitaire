@@ -1,8 +1,6 @@
-// Les règles croisées du contrat v10.2.2 : les 26 conditions (`allOf`) du
+// Les règles croisées du contrat v10.2.3 : les 26 conditions (`allOf`) du
 // schéma de l'éditeur (`analytics/schema-evenement.json`), dans son ordre et
-// sous son numéro. La collecte refuse un événement qui en enfreint une. Les
-// règles 4 et 6 visent aussi `question_hidden` et `page_validated`, que l'app
-// n'envoie pas : elles ne lisent ici que les types qu'elle connaît.
+// sous son numéro. La collecte refuse un événement qui en enfreint une.
 
 import type { AnalyticsEvent } from "./analytics-event.types.ts";
 import { isDocumentSupport } from "./typographic-fields.constants.ts";
@@ -48,7 +46,12 @@ export const CONTRACT_RULES: readonly ContractRule[] = [
   ),
   ContractRule.of(
     "4",
-    ofType("question_exposed", "question_interacted", "question_validated"),
+    ofType(
+      "question_exposed",
+      "question_interacted",
+      "question_validated",
+      "question_hidden",
+    ),
     has("question_id", "page_id", "exposure_id"),
   ),
   ContractRule.of(
@@ -56,6 +59,7 @@ export const CONTRACT_RULES: readonly ContractRule[] = [
     ofType("feedback_exposed", "feedback_clicked"),
     has("exposure_id", "screen", "revision"),
   ),
+  ContractRule.of("6", ofType("page_validated"), has("page_id")),
   ContractRule.of(
     "7",
     ofType("result_displayed"),

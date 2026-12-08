@@ -1,4 +1,4 @@
-// L'enveloppe de chaque événement d'un parcours, celle du contrat v10.2.2 : le
+// L'enveloppe de chaque événement d'un parcours, celle du contrat v10.2.3 : le
 // contrat, le modèle, le build, le numéro et l'origine. Et la fermeture, qui
 // suit le dernier numéro et clôt le parcours.
 
@@ -26,7 +26,7 @@ describe("l'enveloppe d'un parcours", () => {
 
     for (const evenement of envoyes) {
       expect(evenement).toMatchObject({
-        version: "10.2.2",
+        version: "10.2.3",
         model_version: "10.2.1",
         app_version: "0.8.0",
         activity_origin: "user",

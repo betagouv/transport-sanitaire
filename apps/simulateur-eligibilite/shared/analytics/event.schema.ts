@@ -1,5 +1,5 @@
 // La validation d'un événement du journal : une liste fermée de champs, leurs
-// types, et les règles croisées du contrat v10.2.2. Un champ hors de la liste
+// types, et les règles croisées du contrat v10.2.3. Un champ hors de la liste
 // refuse l'événement entier : c'est ce qui empêche une réponse ou un texte libre
 // d'entrer dans le journal. Un onglet ouvert sur un contrat d'avant est refusé
 // de même : il n'y a qu'une forme reçue, celle du contrat courant.
@@ -81,6 +81,12 @@ const EVENT_SCHEMA: z.ZodType<AnalyticsEvent> = z
     event_id: identifier,
     simulation_id: identifier,
     sequence: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
+    inactivity_ms: z
+      .number()
+      .int()
+      .min(1)
+      .max(Number.MAX_SAFE_INTEGER)
+      .optional(),
     occurred_at: z.iso.datetime({ offset: true }),
     version: z.literal(CONTRACT_VERSION),
     model_version: release,
@@ -120,6 +126,7 @@ const EVENT_SCHEMA: z.ZodType<AnalyticsEvent> = z
     artifact_id: identifier.optional(),
     boundary: z.enum(BOUNDARIES).optional(),
     closure_reason: z.enum(CLOSURE_REASONS).optional(),
+    lifecycle_version: z.literal(CONTRACT_VERSION).optional(),
     service_id: identifier.optional(),
   })
   .superRefine((event, context) => {

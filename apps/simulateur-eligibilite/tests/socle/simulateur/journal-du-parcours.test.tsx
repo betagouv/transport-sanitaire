@@ -169,7 +169,7 @@ describe("le journal des parcours sur P0", () => {
     expect(envoyes.length).toBeGreaterThan(2);
     for (const evenement of envoyes) {
       expect(evenement).toMatchObject({
-        version: "10.2.2",
+        version: "10.2.3",
         model_version: modeleDeTest.version,
         app_version: "0.8.0",
         activity_origin: "user",

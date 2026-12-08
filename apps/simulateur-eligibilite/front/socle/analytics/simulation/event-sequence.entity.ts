@@ -1,5 +1,5 @@
 // Les événements d'une simulation, tels que le journal les reçoit : numérotés
-// dans l'ordre, sans trou, datés, et sous l'enveloppe du contrat v10.2.2. Un
+// dans l'ordre, sans trou, datés, et sous l'enveloppe du contrat v10.2.3. Un
 // trou dans les numéros dit qu'un événement s'est perdu. Chaque événement dit
 // le contrat, sa provenance et son origine : le prescripteur, ou l'app seule.
 //

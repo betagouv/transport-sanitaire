@@ -1,10 +1,9 @@
 // @vitest-environment node
 //
-// Les règles croisées du contrat v10.2.2 : les 26 conditions (`allOf`) du
+// Les règles croisées du contrat v10.2.3 : les 26 conditions (`allOf`) du
 // schéma de l'éditeur, numérotées comme lui. Chacune se lit sur un événement
-// qui la respecte, et sur le même qui l'enfreint. Les règles 4 et 6 visent
-// `question_hidden` et `page_validated`, que l'app n'envoie pas : elles se
-// lisent sur les questions qu'elle envoie. Un envoi refusé laisse sa raison
+// qui la respecte, et sur le même qui l'enfreint. Les règles 4 et 6 lisent
+// aussi `question_hidden` et `page_validated`. Un envoi refusé laisse sa raison
 // dans les traces du serveur, sans rien de son contenu.
 
 import { describe, expect, it } from "vitest";
@@ -118,6 +117,22 @@ const CAS: [string, Event, Event][] = [
     un(sans(QUESTION, "exposure_id")),
   ],
   [
+    "4, une question masquée dit sa page et son exposition",
+    un({
+      type: "question_hidden",
+      screen: "P1",
+      question_id: "Q1.1",
+      page_id: "P1/intention",
+      exposure_id: "s-1:q1",
+    }),
+    un({
+      type: "question_hidden",
+      screen: "P1",
+      question_id: "Q1.1",
+      page_id: "P1/intention",
+    }),
+  ],
+  [
     "5, l'avis exposé dit son exposition, son écran et sa révision",
     un({
       type: "feedback_exposed",
@@ -132,6 +147,11 @@ const CAS: [string, Event, Event][] = [
       exposure_id: "s-1:b2",
       screen: "R2",
     }),
+  ],
+  [
+    "6, une page validée dit sa page",
+    un({ type: "page_validated", screen: "P1", page_id: "P1/intention" }),
+    un({ type: "page_validated", screen: "P1" }),
   ],
   ["7, un R2 dit sa complétion", un(R2), un(sans(R2, "can_complete"))],
   [

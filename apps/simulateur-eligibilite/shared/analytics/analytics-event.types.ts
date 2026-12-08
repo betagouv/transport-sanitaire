@@ -29,6 +29,8 @@ export type AnalyticsEvent = {
   simulation_id: string;
   /** Le rang de l'événement dans sa simulation, strictement croissant. */
   sequence: number;
+  /** Le délai d'inactivité qui ferme une simulation, en millisecondes. */
+  inactivity_ms?: number;
   occurred_at: string;
   /** La version du contrat, `CONTRACT_VERSION`. */
   version: typeof CONTRACT_VERSION;
@@ -67,6 +69,8 @@ export type AnalyticsEvent = {
   artifact_id?: string;
   boundary?: Boundary;
   closure_reason?: ClosureReason;
+  /** La version du cycle de l'éditeur qui a fermé la simulation, `CONTRACT_VERSION`. */
+  lifecycle_version?: typeof CONTRACT_VERSION;
   service_id?: string;
 };
 

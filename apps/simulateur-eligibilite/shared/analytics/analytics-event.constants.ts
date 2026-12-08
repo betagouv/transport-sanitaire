@@ -13,16 +13,18 @@
  * et celui du service, et pose le rattachement sur chaque événement, puis
  * prend les boutons exposés et cliqués du contrat v10.2.2. La
  * 4 est le contrat v10.2.2 entier : son enveloppe, ses champs fermés et ses
- * règles croisées, sans nos compléments.
+ * règles croisées, sans nos compléments. La 5 est le contrat v10.2.3 entier :
+ * il ajoute `question_hidden`, `page_validated`, `navigation_clicked` et
+ * `simulation_resumed`, puis `lifecycle_version` et `inactivity_ms`.
  */
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 /**
  * La version du contrat de parcours et de mesure que l'app respecte, celle du
  * schéma de l'éditeur (`analytics/schema-evenement.json`). Le modèle a la
  * sienne, `model_version`, et le build la sienne, `app_version`.
  */
-export const CONTRACT_VERSION = "10.2.2";
+export const CONTRACT_VERSION = "10.2.3";
 
 export const EVENT_TYPES = [
   "simulation_started",
@@ -33,6 +35,9 @@ export const EVENT_TYPES = [
   "question_exposed",
   "question_interacted",
   "question_validated",
+  "question_hidden",
+  "page_validated",
+  "navigation_clicked",
   "result_displayed",
   "result_invalidated",
   "document_invalidated",
@@ -43,9 +48,10 @@ export const EVENT_TYPES = [
   "document_generation_failed",
   "feedback_exposed",
   "feedback_clicked",
+  "simulation_closed",
+  "simulation_resumed",
   "button_exposed",
   "button_clicked",
-  "simulation_closed",
   // Nos compléments.
   "document_typography_measured",
 ] as const;
