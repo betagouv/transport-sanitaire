@@ -80,10 +80,19 @@ Il lit le ticket, le `CONTEXT.md` et le dossier `domain/` de l'app touchée.
 
 | Livrable | Où |
 |---|---|
-| Les critères d'acceptation, une case par critère, s'ils manquent ou ne se testent pas | la section « Critères d'acceptation » du ticket |
-| Les questions à l'équipe produit | « Questions et blocages », sous « Questions de clarification » |
-| Les blocages : le contexte, pourquoi c'est bloquant, une suggestion | « Questions et blocages », sous « Blocages » |
+| Les critères d'acceptation, une case par critère, s'ils manquent ou ne se testent pas | « PM », sous « Critères d'acceptation » |
+| Les questions à l'équipe produit | « PM », sous « Questions et blocages », puis « Questions de clarification » |
+| Les blocages : le contexte, pourquoi c'est bloquant, une suggestion | « PM », sous « Questions et blocages », puis « Blocages » |
 | Sa conclusion : le besoin est clair, ou il ne l'est pas | sa réponse au chef d'orchestre |
+
+Tout ce que le PM écrit tient dans **une seule section repliable**, un titre
+`h2` dont le texte est `PM · <date du jour>` (une mention de date Notion). Les
+« Critères d'acceptation » et « Questions et blocages » y sont des titres `###`,
+et les groupes de critères ou les « Questions de clarification » et
+« Blocages » des titres `####`, jamais du gras. Le titre dit qui a écrit ; les
+sous-titres ne répètent pas « PM ». Le journal reste hors de la section, à la
+fin du ticket. À un tour suivant, le PM complète sa section au lieu d'en ouvrir
+une seconde.
 
 ### 2. L'architecte
 
