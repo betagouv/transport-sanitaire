@@ -58,7 +58,8 @@ Le lint n'a pas d'avertissement : une règle est une erreur, ou éteinte avec sa
 ## Ce qui traîne se nettoie
 
 - Un worktree est supprimé à la fusion de sa PR, avec sa branche locale.
-- `tmp/` ne garde que le livrable de l'éditeur en cours et le précédent.
+- `tmp/` ne garde que le livrable de l'éditeur en cours et le précédent, et
+  les mesures des chantiers (`tmp/mesures/`).
 - Pas de dossier `spec/` à la racine : le cadrage d'un chantier vit dans son
   ticket Notion.
 
@@ -68,7 +69,9 @@ Le lint n'a pas d'avertissement : une règle est une erreur, ou éteinte avec sa
 |---|---|
 | Une décision courante | le corps du message du commit et le ticket Notion du chantier : voir [`ecrire-une-decision.md`](ecrire-une-decision.md) |
 | Une décision d'architecture coûteuse à défaire et surprenante | un ADR : voir [`ecrire-une-decision.md`](ecrire-une-decision.md) |
-| Le cadrage, le découpage et l'état d'un chantier | son ticket Notion, tenu à la main, avec une liste à cocher d'une ligne par PR. La PR cite le ticket dans son corps. Jamais un fichier du dépôt |
+| Le cadrage, le découpage et l'état d'un chantier | son ticket Notion, avec une liste à cocher d'une ligne par PR. Il se tient à la main, ou par les rôles de [`mener-un-chantier.md`](mener-un-chantier.md). La PR cite le ticket dans son corps. Jamais un fichier du dépôt |
+| Les questions, l'analyse technique et le journal d'un chantier | son ticket Notion, chacun dans sa section : voir [`mener-un-chantier.md`](mener-un-chantier.md) |
+| Les mesures d'un chantier | `tmp/mesures/`, non versionné : voir [`mener-un-chantier.md`](mener-un-chantier.md#les-mesures) |
 | Ce qu'une app est, ses commandes, sa structure, sa configuration | son `README.md`. La section « Commandes » est la source des commandes : une table « commande, ce qu'elle fait » |
 | Ce qu'une app sait faire | son `README.md` |
 | Le vocabulaire | `CONTEXT.md`, celui de l'app ou celui de la racine |
@@ -104,3 +107,7 @@ skill, ou avec un autre agent, la lit au même endroit. Le skill y renvoie, et
 n'ajoute que ce qui tient à l'outil qui le charge. Il désigne un rôle (le
 relecteur, le porteur), jamais une personne. Son nom et sa description sont repris dans l'`AGENTS.md` de la
 racine, depuis son en-tête.
+
+Les six rôles de [`mener-un-chantier.md`](mener-un-chantier.md) ont chacun un
+agent dans `.opencode/agents/`. La même règle vaut : l'agent nomme son rôle et
+son modèle, renvoie à la page, et n'ajoute que ce qui tient à son outil.

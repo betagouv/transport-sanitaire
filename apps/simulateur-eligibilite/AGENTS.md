@@ -97,6 +97,7 @@ Dossier : `docs/knowledge/adr`
 - `../../docs/knowledge/contributing/ecrire-une-decision.md` : Écrire une décision
 - `../../docs/knowledge/contributing/ecrire-une-regle.md` : Écrire une règle de contribution
 - `../../docs/knowledge/contributing/livraisons.md` : Livrer une version
+- `../../docs/knowledge/contributing/mener-un-chantier.md` : Mener un chantier
 - `../../docs/knowledge/contributing/regles-de-code.md` : Les règles de code
 - `../../docs/knowledge/contributing/regles-git.md` : Les règles de commit
 - `../../docs/knowledge/contributing/revue-d-une-pr.md` : Faire la revue d'une PR

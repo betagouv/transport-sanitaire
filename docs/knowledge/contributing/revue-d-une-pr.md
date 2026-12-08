@@ -18,7 +18,7 @@ pages : [`livrable-de-l-editeur.md`](../../../apps/simulateur-eligibilite/docs/k
 | La revue complète | `tmp/<version>/revue-<n>.md` (non suivi), sur le gabarit plus bas |
 | L'app à la tête de la PR | un worktree `revue-<n>`, hors du checkout principal, et l'app ouverte dans un navigateur |
 | Un résumé de quelques lignes | dans la conversation, avec le lien vers le fichier |
-| Le verdict en commentaire de PR | seulement si le relecteur le demande |
+| Le verdict en commentaire de PR | seulement si le relecteur le demande, et toujours quand la revue est [une étape d'un chantier](#quand-la-revue-est-une-étape-dun-chantier) |
 
 `<version>` est celle du modèle à la tête de la PR (`rules/VERSION`). Le
 rangement de `tmp/` est dans
@@ -96,6 +96,27 @@ Trois listes, chaque point avec son `fichier:ligne` ou son étape du cahier :
 - **Remarques** : rien d'obligatoire.
 
 Le poster (`gh pr comment`) seulement sur demande du relecteur.
+
+## Quand la revue est une étape d'un chantier
+
+Dans [`mener-un-chantier.md`](mener-un-chantier.md), la revue se partage entre
+deux rôles. Celui qui décide de fusionner est le porteur.
+
+| Partie de cette page | Chemin long | Chemin court |
+|---|---|---|
+| 1. Rassembler | le TL, puis le testeur | le testeur |
+| 2. Lancer l'app | le testeur | le testeur |
+| 3. Revue fonctionnelle : écarts au ticket | le TL | le testeur |
+| 3. Revue fonctionnelle : points clés, maquettes, couverture, cahier de tests | le testeur | le testeur |
+| 4. Revue technique | le TL | le testeur |
+| 5. Verdict | chacun le sien | un seul |
+
+- Le verdict se poste toujours en commentaire de PR, sans attendre de demande.
+- Un verdict sans aucun point se réduit à `LGTM`.
+- Le testeur ajoute à son commentaire l'état de chaque critère d'acceptation du
+  ticket : satisfait, non satisfait, ou non vérifiable.
+- Le TL n'écrit pas de fichier de revue : son commentaire suffit. Le testeur
+  écrit le fichier, sur le gabarit ci-dessous.
 
 ## Gabarit de `tmp/<version>/revue-<n>.md`
 
