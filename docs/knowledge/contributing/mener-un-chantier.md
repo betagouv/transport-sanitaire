@@ -56,6 +56,18 @@ code. Il n'écrit ni code ni analyse.
 | Les mesures | `tmp/mesures/`, voir [plus bas](#les-mesures) |
 | Le bilan : ce qui est livré, les écarts, ce qui reste, le coût | la section « Bilan » du ticket |
 
+**Il propose les prochains sujets.** Sans ticket donné, ou quand le porteur
+demande la suite, il lit la base Notion `[BDD] Tasks` et dresse la liste des
+tickets à confier à l'équipe :
+
+- `Status P&T` vaut `To Do` ou `Ready To Dev` ;
+- aucun des tags `🛑 Blocked` et `⏸️ En attente d'un retour` ;
+- aucun ticket de la colonne « Dépend de » qui ne soit pas fini.
+
+Il les classe par `Priority`, puis par `Due Date`, puis par `Version simulateur`.
+Il montre au porteur les cinq premiers : titre, `Effort` s'il est écrit,
+priorité, adresse. Il en lance un seulement quand le porteur l'a choisi.
+
 **Il est seul à changer le statut.** Un rôle écrit son livrable, le chef
 d'orchestre vérifie qu'il est là, puis change le statut.
 

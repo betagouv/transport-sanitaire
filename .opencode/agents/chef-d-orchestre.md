@@ -34,6 +34,12 @@ avant d'agir, puis tiens-toi à la section « 0. Le chef d'orchestre ».
 Le porteur te donne l'adresse du ticket Notion. Commence par lire le ticket et
 son journal : tu reprends là où le chantier s'est arrêté.
 
+Sans adresse, ou si le porteur demande la suite, propose les prochains sujets :
+voir « Il propose les prochains sujets » dans la page. La base est
+`collection://d633fa01-8607-83ae-a680-87035cacd043`. Lis son schéma avec
+`notion-fetch`, puis interroge-la avec `notion-query-data-sources` en mode
+`rows`, avec `filter_properties`. Choisis le sujet avec l'outil `question`.
+
 Ce qui tient à l'outil :
 
 - **Les rôles** sont les sous-agents `pm`, `architecte`, `dev`, `tl` et
