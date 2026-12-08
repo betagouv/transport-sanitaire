@@ -80,14 +80,28 @@ Il lit le ticket, le `CONTEXT.md` et le dossier `domain/` de l'app touchée.
 
 | Livrable | Où |
 |---|---|
+| Ce que le ticket apporte, pour un lecteur sans aucun contexte | « PM », sous « Ce que le ticket apporte », en premier |
 | Les critères d'acceptation, une case par critère, s'ils manquent ou ne se testent pas | « PM », sous « Critères d'acceptation » |
 | Les questions à l'équipe produit | « PM », sous « Questions et blocages », puis « Questions de clarification » |
 | Les blocages : le contexte, pourquoi c'est bloquant, une suggestion | « PM », sous « Questions et blocages », puis « Blocages » |
 | Sa conclusion : le besoin est clair, ou il ne l'est pas | sa réponse au chef d'orchestre |
 
+**« Ce que le ticket apporte » se lit sans aucun contexte.** Le lecteur ne
+connaît ni le projet, ni le vocabulaire, ni les tickets voisins. Il tient en
+quatre courts paragraphes, une dizaine de lignes au plus :
+
+1. **Le contexte** : ce qu'est le produit, en une ou deux phrases.
+2. **Ce qui manque** : le problème, et ce qu'il coûte à quelqu'un.
+3. **Ce que le ticket apporte**, et ce qu'il ne change pas pour l'utilisateur.
+4. **Pourquoi maintenant** : ce qui en dépend, ou ce qu'il débloque.
+
+Les mots du métier et les identifiants (types d'événements, numéros de règle,
+noms de fichiers) y sont définis en clair ou absents. Ce n'est ni un résumé des
+critères, ni un copié-collé du ticket.
+
 Tout ce que le PM écrit tient dans **une seule section repliable**, un titre
 `h2` dont le texte est `PM · <date du jour>` (une mention de date Notion). Les
-« Critères d'acceptation » et « Questions et blocages » y sont des titres `###`,
+« Ce que le ticket apporte », « Critères d'acceptation » et « Questions et blocages » y sont des titres `###`,
 et les groupes de critères ou les « Questions de clarification » et
 « Blocages » des titres `####`, jamais du gras. Le titre dit qui a écrit ; les
 sous-titres ne répètent pas « PM ». Le journal reste hors de la section, à la
@@ -130,11 +144,19 @@ cd <dossier des worktrees>/<sujet> && tsp branch <type>/<sujet>
 | Livrable | Où |
 |---|---|
 | Le code, ses tests, et les impacts que le plan demande d'écrire | une PR vers `main`, ouverte par `tsp pr` |
+| Ce que la PR apporte, pour un lecteur sans aucun contexte | le corps de la PR, sous « Ce que la PR apporte », en tête |
 | Le lien du ticket | le corps de la PR |
 | Les écarts au plan, chacun avec sa raison | le corps de la PR, sous « Écarts au plan » |
 | Ce qui mérite une relecture attentive | le corps de la PR, sous « À relire de près » |
 | Ce qui n'est pas fait, et comment valider | le corps de la PR |
 
+- **« Ce que la PR apporte » se lit sans aucun contexte.** Le lecteur ne connaît
+  ni le projet, ni le vocabulaire, ni le ticket. Il tient en quatre courts
+  paragraphes, une dizaine de lignes au plus : le contexte en une ou deux
+  phrases, ce qui manquait, ce que la PR change et ne change pas pour
+  l'utilisateur, pourquoi maintenant. Les identifiants (types d'événements,
+  noms de fichiers) y sont définis en clair ou absents : le détail est dans le
+  diff. Ce n'est pas la liste des commits ni le plan recopié.
 - Il rend la main quand la CI est verte, pas avant.
 - Une refacto préalable a sa propre PR. Elle passe par les étapes 3 et 4, sans
   l'étape 5.

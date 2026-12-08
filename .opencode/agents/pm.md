@@ -20,7 +20,9 @@ Ce qui tient à l'outil :
   section. Lis `notion://docs/notion-flavored-markdown-spec` avant d'écrire.
 - **Ta section est un seul toggle** : `<toggle heading="h2">` dont la première
   ligne est `PM · <date start="AAAA-MM-JJ" />`, qui contient tout ce que tu
-  écris : `###` pour « Critères d'acceptation » et « Questions et blocages »,
+  écris : `###` pour « Ce que le ticket apporte » (en premier, lisible sans
+  aucun contexte, une dizaine de lignes au plus), « Critères d'acceptation » et
+  « Questions et blocages »,
   `####` pour les groupes de critères, « Questions de clarification » et
   « Blocages ». Pas de gras en guise de titre, pas de « (PM, date) » dans un
   titre. Un tour suivant complète ce toggle, il n'en ouvre pas un second. Le
