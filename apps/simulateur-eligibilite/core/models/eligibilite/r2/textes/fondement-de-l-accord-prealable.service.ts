@@ -76,7 +76,7 @@ export class FondementDeLAccordPrealable {
   static de(issue: IssuePositive, trace: LuParLeFondement): FondementDeLAccord {
     const contexte = ContexteDuResultat.motifExact(
       issue.contexts,
-      ContexteDuResultat.codes(trace.cibles),
+      ContexteDuResultat.codes(trace),
     );
     const justification = ContexteDuResultat.motifExact(
       issue.dapPhrases,
@@ -134,7 +134,7 @@ function motifDeLAccord(
   issue: IssuePositive,
   trace: LuParLeFondement,
 ): string | AucunTexte {
-  const codes = ContexteDuResultat.codes(trace.cibles);
+  const codes = ContexteDuResultat.codes(trace);
   const base = ContexteDuResultat.motifExact(
     issue.administrativeBases,
     codes,

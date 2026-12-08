@@ -175,17 +175,48 @@ describe("le lexique de l'accord préalable", () => {
     );
   });
 
-  it("ambulance avec avion ou bateau : pour les portions terrestres", () => {
-    const texte = demande({
-      cible_mode_ambulance: true,
-      cible_dap_motif_avion_bateau: true,
-    });
+  // R03 : une réponse absente n'est pas un « Non ».
+  it.each([
+    ["sans réponse sur la partie terrestre", {}],
+    ["avec une partie terrestre", { partieTerrestre: true }],
+  ])(
+    "ambulance avec avion ou bateau, %s : pour les portions terrestres",
+    (_, ajouts) => {
+      const texte = demande(
+        {
+          cible_mode_ambulance: true,
+          cible_dap_motif_avion_bateau: true,
+        },
+        ajouts,
+      );
+      expect(texte?.raison).toMatch(
+        /^Un transport en ambulance est médicalement nécessaire pour les portions terrestres concernées\. /,
+      );
+      expect(motif(texte)).toContain(
+        "un transport en ambulance médicalement nécessaire pour les portions terrestres concernées,",
+      );
+    },
+  );
+
+  // R03 : la ligne régulière est tout le trajet, l'ambulance n'a rien à
+  // justifier. Le soin reste.
+  it("ambulance avec avion ou bateau, sans partie terrestre : ni la raison ni le motif ne disent l'ambulance", () => {
+    const texte = demande(
+      {
+        ...DIALYSE,
+        cible_mode_ambulance: true,
+        cible_dap_motif_avion_bateau: true,
+      },
+      { partieTerrestre: false },
+    );
     expect(texte?.raison).toMatch(
-      /^Un transport en ambulance est médicalement nécessaire pour les portions terrestres concernées\. /,
+      /^Votre déplacement est lié à des soins pris en compte comme une hospitalisation\. La prise en charge de votre transport nécessite l’accord préalable /,
     );
+    expect(texte?.raison).not.toMatch(/ambulance/);
     expect(motif(texte)).toContain(
-      "un transport en ambulance médicalement nécessaire pour les portions terrestres concernées,",
+      "au titre d’un transport lié à des soins pris en compte comme une hospitalisation",
     );
+    expect(motif(texte)).not.toMatch(/ambulance/);
   });
 
   it("ambulance sans avion ni bateau : le motif ne dit pas de portée", () => {
