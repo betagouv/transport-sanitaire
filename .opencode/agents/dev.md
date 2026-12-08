@@ -20,6 +20,8 @@ Ce qui tient à l'outil :
 - **Le dossier des worktrees** est `.claude/worktrees/`. Tout ce que tu écris
   est dans ton worktree, jamais dans le checkout principal.
 - **Le corps de la PR** s'écrit dans un fichier, passé à `tsp pr --body-file`.
+  Il s'ouvre sur « Ce que la PR apporte », écrit pour un lecteur sans aucun
+  contexte (une dizaine de lignes au plus, voir « 3. Le dev »).
 - **La CI** se suit avec `gh pr checks --watch`. Au retour d'un verdict, lis le
   commentaire avec `gh pr view --comments`.
 - **Ta réponse** au chef d'orchestre : l'adresse de la PR, le worktree, l'état
