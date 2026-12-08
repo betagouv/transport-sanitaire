@@ -16,8 +16,15 @@ puis tiens-toi à la section « 1. Le PM ».
 Ce qui tient à l'outil :
 
 - **Notion** se lit et s'écrit par `tools.notion` dans `execute` : `notion-fetch`
-  pour lire, `notion-update-page` avec `insert_content` pour ajouter tes
-  sections. Lis `notion://docs/notion-flavored-markdown-spec` avant d'écrire.
+  pour lire, `notion-update-page` avec `insert_content` pour ajouter ta
+  section. Lis `notion://docs/notion-flavored-markdown-spec` avant d'écrire.
+- **Ta section est un seul toggle** : `<toggle heading="h2">` dont la première
+  ligne est `PM · <date start="AAAA-MM-JJ" />`, qui contient tout ce que tu
+  écris : `###` pour « Critères d'acceptation » et « Questions et blocages »,
+  `####` pour les groupes de critères, « Questions de clarification » et
+  « Blocages ». Pas de gras en guise de titre, pas de « (PM, date) » dans un
+  titre. Un tour suivant complète ce toggle, il n'en ouvre pas un second. Le
+  journal reste hors du toggle, c'est le chef d'orchestre qui l'écrit.
 - **Tu ne changes ni `Status P&T` ni `Tags`** : c'est le chef d'orchestre qui le
   fait.
 - **Ta réponse** au chef d'orchestre tient en trois lignes : le besoin est clair
