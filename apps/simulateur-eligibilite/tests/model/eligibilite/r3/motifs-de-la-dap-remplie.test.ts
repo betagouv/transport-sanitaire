@@ -1,7 +1,7 @@
 // Les motifs que la DAP remplie coche : les fondements que les règles
 // établissent, l'Engagement maternité, le seul motif de la demande d'examen à
-// l'étranger, et l'avion ou le bateau avec ses cases. Le reste de la DAP se
-// vérifie dans `s3139h-rempli.test.ts`.
+// l'étranger, et l'avion ou le bateau avec ses cases, puis le mode terrestre
+// qu'il laisse. Le reste de la DAP se vérifie dans `s3139h-rempli.test.ts`.
 
 import { describe, expect, it } from "vitest";
 import { CerfaDtoService } from "../../../../core/socle/cerfa";
@@ -11,12 +11,14 @@ import type { ValeursDesCibles } from "../r2/traces-du-prescripteur";
 import {
   DAP,
   donnees,
+  EN_LIGNE_REGULIERE,
   ETRANGER,
   EXAMEN_DE_MATERNITE,
   gabarit,
   genere,
   Q38,
   type Reponses,
+  TRAJET_MIXTE,
 } from "./reponses-du-cerfa";
 
 const VOLETS = [2, 3, 4];
@@ -72,6 +74,59 @@ describe("le transport par avion ou bateau", () => {
       const ecrit = (await textsOn(pdf, page)).join("");
 
       expect(ecrit.split("12082026")).toHaveLength(3);
+    },
+  );
+
+  // La recette du 19 novembre 2026 : la surveillance, le TAP et le fauteuil
+  // établis en P1. Un champ natif porte les trois volets, pages 2 à 4.
+  const RECETTE = {
+    ...AVION,
+    cible_mode_tap_ou_tpmr: true,
+    cible_ambulance_surveillance_constante: true,
+    cible_fauteuil_roulant: true,
+  };
+  const SANS_PARTIE_TERRESTRE: Reponses = {
+    ...EN_LIGNE_REGULIERE,
+    "Q3.6.1": "2026-08-12",
+  };
+
+  describe("sans partie terrestre", () => {
+    it.each(["surv", "vsl", "faut adapt", "pat acc", "ald"])(
+      "laisse « %s » vierge",
+      async (champ) => {
+        expect(await marquees(SANS_PARTIE_TERRESTRE, RECETTE, champ)).toEqual(
+          [],
+        );
+      },
+    );
+
+    it.each([
+      ["bat ou av", ["Oui"]],
+      ["pers acc", ["Oui"]],
+      ["sit", ["Oui", "non", "atmp"]],
+    ])("coche « %s » : %j", async (champ, etats) => {
+      expect(await marquees(SANS_PARTIE_TERRESTRE, RECETTE, champ)).toEqual(
+        etats,
+      );
+    });
+
+    it.each(VOLETS)(
+      "écrit une seule fois la date de l'AT/MP sur la page %i",
+      async (page) => {
+        const pdf = await rempli(SANS_PARTIE_TERRESTRE, RECETTE);
+        const ecrit = (await textsOn(pdf, page)).join("");
+
+        expect(ecrit.split("12082026")).toHaveLength(2);
+      },
+    );
+  });
+
+  it.each(["surv", "vsl", "faut adapt"])(
+    "avec une partie terrestre, coche « %s »",
+    async (champ) => {
+      const mixte: Reponses = { ...TRAJET_MIXTE, "Q3.6.1": "2026-08-12" };
+
+      expect(await marquees(mixte, RECETTE, champ)).toEqual(["Oui"]);
     },
   );
 });

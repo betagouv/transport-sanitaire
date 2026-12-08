@@ -49,6 +49,7 @@ describe("les questions que les résultats lisent telles quelles", () => {
       "Q2.2.1",
       "Q2.2.1.a",
       "Q2.2.1.cadre",
+      "Q2.3.2.terrestre",
       "Q2.5",
       "Q2.6",
       "Q2.8.1",

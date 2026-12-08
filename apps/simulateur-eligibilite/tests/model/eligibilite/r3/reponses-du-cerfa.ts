@@ -83,6 +83,19 @@ export const ETRANGER: Reponses = {
   ...P3_DE_LA_DIALYSE,
 };
 
+// Une DAP pour une dialyse en avion ou bateau de ligne régulière, sans partie
+// terrestre (Q2.3.2.terrestre « Non »).
+export const EN_LIGNE_REGULIERE: Reponses = {
+  ...reponsesDe("issue-dap-avion-ou-bateau"),
+  ...P3_DE_LA_DIALYSE,
+};
+
+// La même, avec une partie terrestre (« Oui ») : le trajet est mixte.
+export const TRAJET_MIXTE: Reponses = {
+  ...reponsesDe("issue-dap-trajet-mixte"),
+  ...P3_DE_LA_DIALYSE,
+};
+
 // Plusieurs permissions, en aller-retour : de l'établissement au domicile.
 export const PERMISSIONS: Reponses = {
   ...PLUSIEURS_PERMISSIONS,
