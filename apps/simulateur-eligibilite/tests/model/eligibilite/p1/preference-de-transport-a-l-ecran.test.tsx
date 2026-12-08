@@ -28,12 +28,13 @@ describe("les choix de transport de Q1.4", () => {
       });
       await page(Q14);
 
-      const sousTitre = sousTitreDe(titre);
+      const label = labelDe(
+        screen.getByRole("radio", { name: new RegExp(`^${titre}`) }),
+      );
+      expect(titreDe(label)).toBe(titre);
+      const sousTitre = sousTitreDe(label);
       expect(sousTitre).toHaveClass("fr-hint-text");
       expect(lignesDe(sousTitre)).toEqual(phrases);
-      expect(
-        screen.getByRole("radio", { name: new RegExp(`^${titre}`) }),
-      ).toBeInTheDocument();
     },
   );
 });
@@ -51,12 +52,28 @@ const TRANSPORTS_EN_COMMUN = [
   "Remboursement en moins d'une semaine",
 ];
 
-const sousTitreDe = (titre: string) => {
-  const label = screen.getByText(titre, { exact: false, selector: "label" });
+// Le label du radio : le titre, puis la description qui lui est rattachée.
+function labelDe(radio: HTMLElement) {
+  const label = radio instanceof HTMLInputElement && radio.labels?.[0];
+  if (!label) throw new Error("radio sans label");
+  return label;
+}
+
+// Le texte propre du label, sans sa description : le titre exact.
+function titreDe(label: HTMLLabelElement) {
+  return Array.from(label.childNodes)
+    .filter((node) => node.nodeType === Node.TEXT_NODE)
+    .map((node) => node.textContent)
+    .join("");
+}
+
+function sousTitreDe(label: HTMLLabelElement) {
   const sousTitre = label.querySelector(".fr-hint-text");
   if (!(sousTitre instanceof HTMLElement))
-    throw new Error(`${titre} : pas de sous-titre`);
+    throw new Error(`${label.textContent} : pas de sous-titre`);
   return sousTitre;
-};
+}
 
-const lignesDe = (element: HTMLElement) => element.innerHTML.split("<br>");
+function lignesDe(element: HTMLElement) {
+  return element.innerHTML.split("<br>");
+}
