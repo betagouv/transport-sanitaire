@@ -13,9 +13,10 @@
  * et celui du service, et pose le rattachement sur chaque événement, puis
  * prend les boutons exposés et cliqués du contrat v10.2.2. La
  * 4 est le contrat v10.2.2 entier : son enveloppe, ses champs fermés et ses
- * règles croisées, sans nos compléments. La 5 est le contrat v10.2.3 entier :
- * il ajoute `question_hidden`, `page_validated`, `navigation_clicked` et
- * `simulation_resumed`, puis `lifecycle_version` et `inactivity_ms`.
+ * règles croisées, sans nos compléments. La 5 ouvre à notre collecte les types
+ * et les champs que le schéma 10.2.2 de l'éditeur avait déjà, et que nous
+ * n'acceptions pas : `question_hidden`, `page_validated`, `navigation_clicked`,
+ * `simulation_resumed`, `lifecycle_version` et `inactivity_ms`.
  */
 export const SCHEMA_VERSION = 5;
 
