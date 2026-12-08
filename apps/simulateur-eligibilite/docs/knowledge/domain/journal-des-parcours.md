@@ -12,7 +12,7 @@
 Un événement par fait affiché, validé ou demandé, du premier écran à la fin de la
 simulation. Le tableau de bord de l'éditeur en recalcule ses indicateurs.
 
-**Le contrat est celui de l'éditeur**, v10.2.2 (`analytics/` de son livrable),
+**Le contrat est celui de l'éditeur**, v10.2.3 (`analytics/` de son livrable),
 sans complément. Le code le recopie dans `shared/analytics/` : les types pour le
 navigateur, la validation (`zod`) pour le serveur.
 
@@ -48,7 +48,7 @@ Le parcours numérote et date chaque événement.
 | `simulation_id` | l'identifiant de la simulation |
 | `sequence` | le rang dans la simulation, à partir de 1, sans trou |
 | `occurred_at` | la date côté navigateur |
-| `version` | la version du contrat, `10.2.2` |
+| `version` | la version du contrat, `10.2.3` |
 | `model_version` | la version des règles du modèle, lue dans `rules/VERSION` |
 | `app_version` | la version de l'app, lue dans `package.json` au build |
 | `activity_origin` | `user` pour un geste ou un affichage que le prescripteur voit, `background` pour ce que l'app fait seule |
