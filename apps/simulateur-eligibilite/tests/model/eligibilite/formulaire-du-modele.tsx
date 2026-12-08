@@ -70,6 +70,13 @@ export const choisirDans = (user: User, question: RegExp, reponse: RegExp) =>
 // Un patient seul, sans cas particulier, en véhicule personnel : jusqu'à Q2.1.
 export async function jusquAQ21(onComplete?: () => void) {
   const user = afficherLeQuestionnaire(onComplete);
+  await seulEnVehiculePersonnel(user);
+  return user;
+}
+
+// Q0.1, puis un patient seul, sans cas particulier, en véhicule personnel,
+// sur le questionnaire déjà affiché : jusqu'à Q2.1.
+export async function seulEnVehiculePersonnel(user: User) {
   await choisir(user, /^Vérifier une éligibilité(?! et prescrire)/);
   await page(Q11);
   await choisir(user, /^Peut se déplacer seul/);
@@ -79,7 +86,6 @@ export async function jusquAQ21(onComplete?: () => void) {
   await page(/^Le patient pouvant réaliser le trajet/);
   await choisir(user, /^Véhicule personnel/);
   await page(Q21);
-  return user;
 }
 
 // Q0.1, puis Q1.1 avec un professionnel, Q1.2 avec ces critères.

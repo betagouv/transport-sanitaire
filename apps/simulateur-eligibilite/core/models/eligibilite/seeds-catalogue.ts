@@ -8,7 +8,9 @@
 // pénitentiaire, qui n'a pas d'issue, et une par cadre du séjour en cours,
 // établissement ou HAD (TS1014-B01). Une dernière s'arrête sur un conflit de
 // lieux certain, avant R2. Deux autres répondent à la finalité de soins
-// d'un autre motif à plus de 150 km, Oui puis Non (TS1018-01). Elles suivent les dix traces de l'oracle
+// d'un autre motif à plus de 150 km, Oui puis Non (TS1018-01). Une rejoue la
+// recette du 19 novembre 2026 : la permission d'un adulte dont l'établissement
+// ne confirme pas la facturation. Elles suivent les dix traces de l'oracle
 // de la v10.1.0 : le patient est accompagné d'un professionnel (Q1.1) et ses
 // critères sont ceux de la trace, 1 et 5 pour les quatre premières et
 // l'étranger, 1 pour les autres. Les cibles attendues sont
@@ -305,6 +307,28 @@ export const SEEDS: readonly Seed<Questions, Cibles>[] = [
       cible_support_id: "AUCUN",
       cible_financeur: "PATIENT",
       cible_mode_id: "TAP",
+    },
+  },
+  {
+    id: "permission-non-confirmee",
+    label: "Résultat : permission d'un adulte, facturation non confirmée",
+    description:
+      "Ouvre le résultat d'un adulte seul, en véhicule personnel, qui se rend à une consultation pendant une permission demandée par écrit par lui (Q2.7 option 4), sans que l'établissement confirme la facturation (Q2.7.a = Non). Le cadre financier reste inconnu : la caisse le précise, sans PMT ni financeur (recette du 19 novembre 2026).",
+    answers: {
+      "Q0.1": "1_VERIFIER",
+      "Q1.1": "1_SEUL",
+      "Q1.4": "1_VEHICULE_PERSONNEL",
+      ...EN_PERMISSION,
+      "Q2.1": "1_CONSULTATION",
+      ...TRAJET_COURT,
+      "Q2.7": "4_ADULTE_A_SA_CHARGE",
+      "Q2.7.a": "2_NON",
+    },
+    expected: {
+      cible_issue_id: "ISSUE_CAISSE",
+      cible_support_id: "AUCUN",
+      cible_financeur: "NON_CONCLU",
+      cible_mode_id: "VEHICULE_PERSONNEL",
     },
   },
   {
