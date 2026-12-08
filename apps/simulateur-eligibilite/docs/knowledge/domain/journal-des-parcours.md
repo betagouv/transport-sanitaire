@@ -106,9 +106,9 @@ les écrit à côté de l'événement, hors du contrat.
   pose plus : elle part en `question_hidden`, sous son exposition. Si elle revient
   dans le même affichage, elle est réexposée sous le même id.
 - La **page validée** part une fois par validation, P0 compris, après ses
-  questions et avant la fin de sa phase. Elle prouve au tableau de bord qu'un
-  arrêt n'est pas la dernière page exposée : il attribue l'arrêt à cette page.
-  Une validation refusée n'envoie rien.
+  questions et avant la fin de sa phase. Le réducteur écarte la page validée :
+  après une clôture qualifiée, il retient la dernière page visible encore à
+  valider, s'il en reste une. Une validation refusée n'envoie rien.
 - Les **limites de phase** se lisent d'après les réponses validées. Une limite
   part une fois par page : si une réponse ouvre une page de plus, la dernière
   page change et dit sa limite à son tour.
