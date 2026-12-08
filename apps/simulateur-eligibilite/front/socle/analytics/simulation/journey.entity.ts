@@ -1,8 +1,9 @@
 // Le parcours d'un prescripteur, tel que le journal le reçoit : une
 // simulation, et ses événements (`EventSequence`), jusqu'à sa fermeture.
 //
-// Le parcours suit les affichages de page, les questions validées, les phases
-// où il entre et qu'il quitte, une fois chacune, et leurs limites affichées.
+// Le parcours suit les affichages de page, les questions exposées, masquées
+// puis réexposées, la page validée, les phases où il entre et qu'il quitte,
+// une fois chacune, et leurs limites affichées.
 // Il numérote les révisions du premier résultat, et fait tomber la révision
 // courante quand une page de P1 ou de P2 change les réponses validées. Il
 // numérote les versions du document R3, qui viennent de la révision courante.
@@ -111,10 +112,10 @@ export class Journey {
     ]);
   }
 
-  /** Les questions affichées, après une saisie : seules les nouvelles partent. */
+  /** L'affichage change de questions : celles qui partent, celles qui reviennent. */
   showQuestions(questions: readonly string[]): AnalyticsEvent[] {
     if (!this.#view) return [];
-    return this.#recordAll(this.#expose(this.#view, questions));
+    return this.#recordAll(this.#refresh(this.#view, questions));
   }
 
   /** Une saisie, quand elle change de question. */
@@ -127,8 +128,8 @@ export class Journey {
   }
 
   /**
-   * La page validée : chacune de ses questions, et la fin de sa phase si la
-   * page suivante la quitte.
+   * La page validée : chacune de ses questions, la page elle-même, puis la fin
+   * de sa phase si la page suivante la quitte.
    */
   validate(validation: PageValidation): AnalyticsEvent[] {
     const view = this.#view;
@@ -139,6 +140,7 @@ export class Journey {
     }));
     return this.#recordAll([
       ...validated,
+      { type: "page_validated", ...view.place, page_id: view.pageId },
       ...this.#revise(view, validation.changed),
       ...this.#complete(view, validation.nextPart),
     ]);
@@ -248,6 +250,21 @@ export class Journey {
       type: "question_exposed",
       ...view.about(question),
     }));
+  }
+
+  // Une question qui disparaît est masquée, une qui revient est réexposée.
+  #refresh(view: PageView, questions: readonly string[]): EventDetails[] {
+    const { hidden, exposed } = view.showOnly(questions);
+    return [
+      ...hidden.map((question) => ({
+        type: "question_hidden" as const,
+        ...view.about(question),
+      })),
+      ...exposed.map((question) => ({
+        type: "question_exposed" as const,
+        ...view.about(question),
+      })),
+    ];
   }
 
   #complete(view: PageView, nextPart: string | StageEnded): EventDetails[] {

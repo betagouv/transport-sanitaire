@@ -1,6 +1,6 @@
 // Ce que le questionnaire envoie au journal des parcours : chaque page ouverte
-// et ses questions, chaque saisie, chaque validation, l'entrée, les limites
-// affichées et la fin de chaque phase.
+// et ses questions, chaque saisie, chaque validation — la page elle-même après
+// ses questions —, l'entrée, les limites affichées et la fin de chaque phase.
 //
 // Le modèle de test pose P1 (la boisson, puis les accompagnements, sauf pour
 // « Rien ») et P3 (la quantité).
@@ -52,10 +52,12 @@ const JUSQU_AU_RESULTAT = [
   "question_exposed boisson",
   "question_interacted boisson",
   "question_validated boisson",
+  "page_validated P1",
   "phase_boundary_displayed P1 last",
   "question_exposed accompagnements",
   "question_interacted accompagnements",
   "question_validated accompagnements",
+  "page_validated P1",
   "phase_completed P1",
   "result_displayed R2",
 ];
@@ -193,6 +195,7 @@ describe("le journal des questions", () => {
       "question_exposed quantite",
       "question_interacted quantite",
       "question_validated quantite",
+      "page_validated P3",
       "phase_completed P3",
     ]);
   });

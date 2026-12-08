@@ -1,6 +1,7 @@
 // Un affichage de page : une page du modèle, que le simulateur ouvre une fois.
 // Ses questions y sont exposées à leur apparition, sous un id qu'il donne : un
-// rendu de plus ne change rien.
+// rendu de plus ne change rien. Une question qui disparaît de l'affichage est
+// masquée ; si elle revient, elle est réexposée sous le même id.
 // Un écran de résultat ouvre aussi un affichage, sans question, où ses boutons
 // sont exposés.
 
@@ -36,10 +37,16 @@ export type NotAPhase = null;
 /** Aucune saisie encore sur l'affichage. */
 type NoQuestion = null;
 
+/** Ce qu'un nouvel affichage des questions change : celles qui partent, celles qui reviennent. */
+type QuestionChanges = {
+  readonly hidden: readonly string[];
+  readonly exposed: readonly string[];
+};
+
 export class PageView {
   readonly id: string;
   readonly #page: OpenedPage;
-  readonly #exposed = new Set<string>();
+  readonly #visible = new Set<string>();
   #interacted: string | NoQuestion = null;
 
   constructor(id: string, page: OpenedPage) {
@@ -70,13 +77,27 @@ export class PageView {
     ];
   }
 
-  /** Les questions qui apparaissent : celles qui n'y étaient pas encore. */
+  /** Les questions de l'affichage, à son ouverture. */
   expose(questions: readonly string[]): readonly string[] {
-    const appearing = questions.filter(
-      (question) => !this.#exposed.has(question),
+    for (const question of questions) this.#visible.add(question);
+    return questions;
+  }
+
+  /**
+   * L'affichage ne montre plus que ces questions : celles qui disparaissent,
+   * et celles qui reviennent sous le même id.
+   */
+  showOnly(questions: readonly string[]): QuestionChanges {
+    const shown = new Set(questions);
+    const hidden = [...this.#visible].filter(
+      (question) => !shown.has(question),
     );
-    for (const question of appearing) this.#exposed.add(question);
-    return appearing;
+    const exposed = questions.filter(
+      (question) => !this.#visible.has(question),
+    );
+    this.#visible.clear();
+    for (const question of questions) this.#visible.add(question);
+    return { hidden, exposed };
   }
 
   /** La saisie passe à cette question : vrai si elle en change. */
