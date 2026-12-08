@@ -123,7 +123,7 @@ describe("le journal des pages validées", () => {
     expect(expositions[1]?.exposure_id).not.toBe(expositions[0]?.exposure_id);
   });
 
-  it("une validation refusée n'envoie pas de page validée", async () => {
+  it("une validation refusée n'envoie rien", async () => {
     const { analytics, envoyes } = journalDeTest();
     const user = await ouvrirLeSimulateur({
       analytics,
@@ -131,12 +131,14 @@ describe("le journal des pages validées", () => {
     });
     await user.click(await screen.findByLabelText("Un thé"));
     await user.click(await screen.findByLabelText("Oui"));
+    const avant = envoyes.length;
     await user.click(
       screen.getByRole("button", { name: /^(Suivant|Voir le résultat)$/ }),
     );
 
-    expect(duType(envoyes, "page_validated")).toEqual([
-      expect.objectContaining({ page_id: "boisson" }),
-    ]);
+    expect(
+      await screen.findByText("Le thé se boit sans sucre."),
+    ).toBeInTheDocument();
+    expect(envoyes).toHaveLength(avant);
   });
 });
