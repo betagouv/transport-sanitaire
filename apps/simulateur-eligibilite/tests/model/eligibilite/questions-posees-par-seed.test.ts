@@ -148,6 +148,17 @@ const ATTENDU: Record<string, readonly [string[], string[]]> = {
     [...P1, "Q2.1", ...PERMISSION, ...DISTANCE, "Q2.7", "Q2.7.a"],
     [],
   ],
+  // Un patient seul, en véhicule personnel : Q1.4 plutôt que Q1.2. La caisse
+  // précise le cadre financier de sa permission : rien ne se pose après.
+  "permission-non-confirmee": [
+    ["Q0.1", "Q1.1", "Q1.3", "Q1.4", "Q2.1"].concat([
+      ...PERMISSION,
+      ...DISTANCE,
+      "Q2.7",
+      "Q2.7.a",
+    ]),
+    [],
+  ],
   "issue-convocation": [
     [...P1, "Q2.1", "Q2.2.1", "Q2.2.1.b", ...DISTANCE, "Q2.10"],
     [],
