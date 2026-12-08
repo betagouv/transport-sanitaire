@@ -1,10 +1,11 @@
 // @vitest-environment node
 //
-// Les types et les champs que le contrat v10.2.3 ajoute à celui de la 10.2.2 :
-// `question_hidden`, `page_validated`, `navigation_clicked`, `simulation_resumed`,
-// `lifecycle_version` et `inactivity_ms`. Chacun est reçu sous sa forme valide,
-// et refusé quand un champ requis manque ou sort de sa liste. Les règles
-// croisées sont dans `regles-du-contrat.test.ts`.
+// Les types et les champs que notre collecte accepte à partir de la version 5
+// de ses colonnes : `question_hidden`, `page_validated`, `navigation_clicked`,
+// `simulation_resumed`, `lifecycle_version` et `inactivity_ms`. Ils figurent
+// déjà dans le schéma 10.2.2 de l'éditeur ; c'est notre collecte qui les ouvre.
+// Chacun est reçu sous sa forme valide, et refusé quand un champ requis manque
+// ou sort de sa liste. Les règles croisées sont dans `regles-du-contrat.test.ts`.
 
 import { describe, expect, it } from "vitest";
 import { parseAnAnalyticsEvent } from "../../../shared/analytics/event.schema.ts";

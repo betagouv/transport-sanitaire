@@ -122,6 +122,26 @@ test("garde sur l’événement les noms que le journal donne à son rattachemen
   assert.equal(horsContrat.establishment_name, "CHU");
 });
 
+test("garde les entrées de la version 4 et celles de la version 5, avec leur rang", async () => {
+  const entries = [
+    depuis("version-4", 4, "10.2.2"),
+    depuis("version-5", 5, "10.2.3", "10.2.3"),
+  ];
+  const collecte = new Collecte({
+    async *pages() {
+      yield { entries, next: null };
+    },
+  });
+  await collecte.actualiser();
+  const [v4, v5] = collecte.lire().events;
+  assert.equal(v4.contrat_incompatible, undefined);
+  assert.equal(v4.version, "10.2.2");
+  assert.equal(v4.sequence, 1);
+  assert.equal(v5.contrat_incompatible, undefined);
+  assert.equal(v5.version, "10.2.3");
+  assert.equal(v5.sequence, 1);
+});
+
 test("calcule les indicateurs quand le journal nomme l’établissement et le service", async () => {
   const depart = depuis("site", 4, "10.2.2");
   depart.event.service_id = "service";

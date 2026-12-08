@@ -60,11 +60,15 @@ export class Collecte {
 
 // ---- implémentation ----
 
+// Les versions de nos colonnes que le lecteur sait valider : la 4 du contrat
+// 10.2.2 et la 5 du contrat 10.2.3.
+const SCHEMAS_LUS = [4, 5];
+
 function lireEntree(entree) {
   const { event, received_at, schema_version } = entree;
   const date = { ...event, received_at };
   if (event.type === "alive") return date;
-  if (schema_version === 4) {
+  if (SCHEMAS_LUS.includes(schema_version)) {
     try {
       // Le contrat valide event.version. model_version sert au filtre produit.
       // Les noms s’ajoutent après : le contrat ne les porte pas.
@@ -76,7 +80,7 @@ function lireEntree(entree) {
   return {
     contrat_incompatible: true,
     // Un rang reconnu reste utilisable pour vérifier la continuité du journal.
-    ...(schema_version === 4 &&
+    ...(SCHEMAS_LUS.includes(schema_version) &&
       ["10.2.2", "10.2.3"].includes(event.version) &&
       Number.isFinite(Date.parse(event.occurred_at)) && {
         sequence: event.sequence,
