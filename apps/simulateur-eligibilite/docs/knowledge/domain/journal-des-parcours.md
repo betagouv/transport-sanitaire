@@ -92,6 +92,8 @@ les écrit à côté de l'événement, hors du contrat.
 | `question_exposed` | une question apparaît dans un affichage de page | `question_id`, `page_id`, `exposure_id` |
 | `question_interacted` | la saisie change de question | idem |
 | `question_validated` | la page est validée, pour chaque question affichée | idem |
+| `question_hidden` | une question disparaît de l'affichage de sa page | idem |
+| `page_validated` | la page est validée, une fois, après ses questions et avant la fin de sa phase | `screen`, `page_id` |
 | `phase_completed` | la première validation qui quitte la phase | `screen` |
 
 - Un **affichage de page** naît quand le simulateur ouvre une page (un bouton, un
@@ -100,6 +102,13 @@ les écrit à côté de l'événement, hors du contrat.
   sous-question qu'un brouillon révèle est exposée dans le même affichage.
 - `page_id` est l'id de la page du modèle, sans traduction (`P2/trajet`). Q2.2.1
   en a deux : `P2/contextes-situations` et `P2/contextes-soins`.
+- Une question **masquée** quitte l'affichage de sa page, quand une réponse ne la
+  pose plus : elle part en `question_hidden`, sous son exposition. Si elle revient
+  dans le même affichage, elle est réexposée sous le même id.
+- La **page validée** part une fois par validation, P0 compris, après ses
+  questions et avant la fin de sa phase. Elle prouve au tableau de bord qu'un
+  arrêt n'est pas la dernière page exposée : il attribue l'arrêt à cette page.
+  Une validation refusée n'envoie rien.
 - Les **limites de phase** se lisent d'après les réponses validées. Une limite
   part une fois par page : si une réponse ouvre une page de plus, la dernière
   page change et dit sa limite à son tour.
