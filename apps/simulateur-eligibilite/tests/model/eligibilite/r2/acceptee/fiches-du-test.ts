@@ -18,6 +18,7 @@ export const s3141 = catalogue.issues.ISSUE_S3141;
 export type Ajouts = {
   readonly criteres?: readonly number[];
   readonly permissionRepeated?: boolean;
+  readonly partieTerrestre?: boolean;
   readonly precisions?: Trace["precisions"];
   readonly faits?: Partial<Faits>;
 };
@@ -27,6 +28,9 @@ const tracer = (cibles: ValeursDesCibles, ajouts: Ajouts = {}): Trace => ({
   criteres: ajouts.criteres ?? [],
   ...(ajouts.permissionRepeated !== undefined && {
     permissionRepeated: ajouts.permissionRepeated,
+  }),
+  ...(ajouts.partieTerrestre !== undefined && {
+    partieTerrestre: ajouts.partieTerrestre,
   }),
 });
 

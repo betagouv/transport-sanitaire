@@ -4,9 +4,11 @@
 // React.
 //
 // Un code de contexte n'est posé que si la cible qui le justifie est prouvée,
-// jamais par défaut. Le contexte retenu est celui dont les `codes` sont
-// exactement les codes établis. Les mots viennent du catalogue. Chaque texte
-// déclare ce qu'il lit des cibles (`ce-que-lit-un-bloc.types.ts`).
+// jamais par défaut. L'ambulance (B) est un mode terrestre : quand
+// Q2.3.2.terrestre réduit le trajet à la ligne régulière, elle n'a rien à
+// justifier et ne se pose pas (R03). Le contexte retenu est celui dont les
+// `codes` sont exactement les codes établis. Les mots viennent du catalogue.
+// Chaque texte déclare ce qu'il lit des cibles (`ce-que-lit-un-bloc.types.ts`).
 
 import type { Cibles } from "../../cibles/noms.constants.ts";
 import { given } from "../../questions/reponses.ts";
@@ -42,13 +44,11 @@ export class ContexteDuResultat {
     LexiqueDuTexte.LU,
   );
 
-  /** Les codes de contexte que ces cibles établissent, dans l'ordre H, T, A, M, B. */
+  /** Les codes de contexte que cette trace établit, dans l'ordre H, T, A, M, B. */
   static codes(
-    cibles: TraceDe<typeof ContexteDuResultat.LU_PAR_LES_CODES>["cibles"],
+    trace: TraceDe<typeof ContexteDuResultat.LU_PAR_LES_CODES>,
   ): readonly string[] {
-    return CODES.filter(([, cible]) => cibles[cible].isOui()).map(
-      ([code]) => code,
-    );
+    return CODES.filter((code) => etabli(code, trace)).map(([code]) => code);
   }
 
   /** Le contexte que la phrase affiche ; absent si aucun ne convient. */
@@ -56,7 +56,7 @@ export class ContexteDuResultat {
     issue: IssuePositive,
     trace: TraceDe<typeof ContexteDuResultat.LU_PAR_LES_CODES>,
   ): TexteCode | AucunTexte {
-    return motifDesCodes(issue.contexts, trace.cibles);
+    return motifDesCodes(issue.contexts, trace);
   }
 
   /** La phrase du contexte, lexique rempli ; absente si aucun contexte ne convient. */
@@ -77,7 +77,7 @@ export class ContexteDuResultat {
     issue: IssuePositive,
     trace: TraceDe<typeof ContexteDuResultat.LU>,
   ): string | AucunTexte {
-    const texte = motifDesCodes(issue.administrativeBases, trace.cibles)?.text;
+    const texte = motifDesCodes(issue.administrativeBases, trace)?.text;
     const { administrativeLexicon } = issue;
     const lexique = administrativeLexicon && {
       ...issue,
@@ -97,13 +97,25 @@ export class ContexteDuResultat {
 
 // ---- implémentation ----
 
+type LuParLesCodes = TraceDe<typeof ContexteDuResultat.LU_PAR_LES_CODES>;
+
+// La cible du code est prouvée. Pour l'ambulance, la partie terrestre n'est
+// pas écartée : une réponse absente n'est pas un « Non ».
+function etabli(
+  [code, cible]: (typeof CODES)[number],
+  trace: LuParLesCodes,
+): boolean {
+  const sansPartieTerrestre = code === "B" && trace.partieTerrestre === false;
+  return trace.cibles[cible].isOui() && !sansPartieTerrestre;
+}
+
 // Le texte dont les codes sont exactement ceux de la trace. Sans aucun code
 // établi, aucune phrase ne s'applique.
 function motifDesCodes(
   textes: readonly TexteCode[],
-  cibles: TraceDe<typeof ContexteDuResultat.LU_PAR_LES_CODES>["cibles"],
+  trace: LuParLesCodes,
 ): TexteCode | AucunTexte {
-  const etablis = ContexteDuResultat.codes(cibles);
+  const etablis = ContexteDuResultat.codes(trace);
   if (etablis.length === 0) return undefined;
   return ContexteDuResultat.motifExact(textes, etablis);
 }

@@ -28,18 +28,29 @@ const phrase = (cibles: ValeursDesCibles, precisions: Precisions = {}) =>
 
 describe("les codes de contexte", () => {
   it("ne se posent que sur une cible prouvée", () => {
-    expect(
-      ContexteDuResultat.codes(trace({ ...H, ...A, ...B }).cibles),
-    ).toEqual(["H", "A", "B"]);
+    expect(ContexteDuResultat.codes(trace({ ...H, ...A, ...B }))).toEqual([
+      "H",
+      "A",
+      "B",
+    ]);
+  });
+
+  // R03 : la ligne régulière est tout le trajet. Le soin reste.
+  it("ne posent pas l'ambulance quand Q2.3.2.terrestre écarte la partie terrestre", () => {
+    const sansPartieTerrestre = {
+      ...trace({ ...H, ...B }),
+      partieTerrestre: false,
+    };
+    expect(ContexteDuResultat.codes(sansPartieTerrestre)).toEqual(["H"]);
   });
 
   it("n'en posent aucun quand les cibles sont fausses ou inconnues", () => {
-    const cibles = trace({
+    const inconnues = trace({
       cible_hospitalisation_ou_seances_assimilees: false,
       cible_situation_at_mp: null,
       cible_mode_ambulance: undefined,
-    }).cibles;
-    expect(ContexteDuResultat.codes(cibles)).toEqual([]);
+    });
+    expect(ContexteDuResultat.codes(inconnues)).toEqual([]);
   });
 });
 
