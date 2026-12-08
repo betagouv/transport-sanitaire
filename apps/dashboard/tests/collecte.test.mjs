@@ -122,7 +122,7 @@ test("garde sur l’événement les noms que le journal donne à son rattachemen
   assert.equal(horsContrat.establishment_name, "CHU");
 });
 
-test("garde les entrées de la version 4 et celles de la version 5, avec leur rang", async () => {
+test("garde les entrées de l’ancien et du nouveau schéma, avec leur rang", async () => {
   const entries = [
     depuis("version-4", 4, "10.2.2"),
     depuis("version-5", 5, "10.2.3", "10.2.3"),

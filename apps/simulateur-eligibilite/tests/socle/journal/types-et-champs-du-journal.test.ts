@@ -21,7 +21,7 @@ const un = (champs: Event): Event => ({
   ...champs,
 });
 
-describe("les types ajoutés au contrat 10.2.3", () => {
+describe("les types acceptés par la collecte", () => {
   it.each([
     [
       "question_hidden",
@@ -41,7 +41,7 @@ describe("les types ajoutés au contrat 10.2.3", () => {
   });
 });
 
-describe("les champs ajoutés au contrat 10.2.3", () => {
+describe("les champs acceptés par la collecte", () => {
   it("reçoit la version du cycle sur une clôture", () => {
     const evenement = un({
       type: "simulation_closed",
