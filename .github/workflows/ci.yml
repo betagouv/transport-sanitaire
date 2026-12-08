@@ -44,8 +44,18 @@ jobs:
   # construit, embarqué en iframe dans une page d'une autre origine. Ils ont
   # leur job, hors du `verifier` : ils demandent des navigateurs installés, que
   # le poste d'un contributeur n'a pas forcément (voir le README de l'app).
+  #
+  # Le job tourne dans l'image officielle de Playwright : les navigateurs et
+  # leurs dépendances système y sont déjà, au lieu d'être téléchargés à chaque
+  # run (de 35 s à plus de 6 min selon les miroirs). Son tag doit suivre la
+  # version de `@playwright/test` du lock : l'étape « version de Playwright »
+  # échoue sinon, en le disant.
   navigateur:
     runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      # Chromium a besoin de la mémoire partagée de l'hôte.
+      options: --ipc=host
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -54,7 +64,16 @@ jobs:
           node-version-file: package.json
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter simulateur-eligibilite exec playwright install --with-deps chromium webkit
+      - name: version de Playwright
+        run: |
+          installee=$(pnpm --filter simulateur-eligibilite exec playwright --version | sed 's/Version //')
+          image="${PLAYWRIGHT_IMAGE_VERSION}"
+          if [ "$installee" != "$image" ]; then
+            echo "::error::@playwright/test est en $installee, l'image du job en $image : aligner le tag de l'image dans ci.yml."
+            exit 1
+          fi
+        env:
+          PLAYWRIGHT_IMAGE_VERSION: 1.65.1
       - run: pnpm --filter simulateur-eligibilite test:navigateur
       - uses: actions/upload-artifact@v7
         if: failure()

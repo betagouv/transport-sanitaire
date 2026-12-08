@@ -57,7 +57,7 @@ site statique.
 | `pnpm dev:front` | Le front de dev, sur le port 5173, qui proxifie `/api` vers `:3000` |
 | `pnpm dev:server` | Le backend de dev, sur le port 3000, en `--watch`, qui charge `.env` s'il est présent |
 | `pnpm test` | Vitest. Les smoke Grist sont ignorés sans `GRIST_API_KEY` et `GRIST_DOC_URL` ; celui qui écrit dans Grist demande en plus `GRIST_ECRITURE_TEST=1`. |
-| `pnpm test:navigateur` | Les parcours en navigateur réel (Playwright, Chromium et WebKit) : le front construit, embarqué en iframe dans une page d'une autre origine. Demande `pnpm exec playwright install chromium webkit` la première fois. La CI les passe dans son job `navigateur`. |
+| `pnpm test:navigateur` | Les parcours en navigateur réel (Playwright, Chromium et WebKit) : le front construit, embarqué en iframe dans une page d'une autre origine. Demande `pnpm exec playwright install chromium webkit` la première fois. La CI les passe dans son job `navigateur`, dans l'image officielle de Playwright. |
 | `pnpm lint` | Biome : format, tri des imports et lint. `lint:fix` applique les corrections sûres, `format` formate. Le socle de la configuration est commun aux apps, dans `biome.base.jsonc` à la racine. |
 | `pnpm knip` | Les exports, fichiers et dépendances que plus personne n'atteint |
 | `pnpm typecheck` | `tsc -b` sur les six projets de `tooling/` : front, métier, node, serveur, tests et navigateur |
