@@ -45,5 +45,14 @@ _Avoid_: ticket.
 
 **Ticket**:
 Une ligne de la base Notion `[BDD] Tasks`, lue par l'équipe produit. Un chantier
-en a un, tenu à la main.
+en a un, tenu à la main ou par les rôles qui mènent le chantier.
 _Avoid_: tâche, carte.
+
+**Porteur**:
+Celui qui arbitre un chantier, valide son plan et fusionne ses PR.
+_Avoid_: le nom d'une personne.
+
+**Équipe produit**:
+Ceux qui écrivent le besoin d'un ticket et répondent aux questions qu'il
+soulève.
+_Avoid_: le produit, qui désigne le simulateur ; le nom d'une personne.

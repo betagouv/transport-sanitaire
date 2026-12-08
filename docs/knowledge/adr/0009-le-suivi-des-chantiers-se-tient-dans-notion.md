@@ -2,6 +2,12 @@
 
 > Statut : **décidé** · 2026-11-24 · Remplace le suivi par issues GitHub, par sous-issues et par tableau de projet
 
+> **Mise à jour 2026-12-08, les rôles d'un chantier écrivent dans le ticket.** Le
+> ticket n'est plus tenu seulement à la main : chaque rôle de
+> [`mener-un-chantier.md`](../contributing/mener-un-chantier.md) y ajoute son
+> livrable, et le chef d'orchestre change son statut. `tsp` ne lit ni n'écrit
+> toujours rien dans Notion.
+
 **Contexte.** Un chantier était une issue GitHub, ses tâches des sous-issues, son
 état déduit par `tsp` et projeté dans un GitHub Project, puis recopié dans un
 ticket Notion. Trois outils portaient le même suivi, et seul Notion est lu par
