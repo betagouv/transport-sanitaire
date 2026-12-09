@@ -20,5 +20,6 @@ export class QuestionnaireScreenModule extends Module {
 export type { ClosingOf } from "./closing.types";
 export { PositionInTheAddressService } from "./position-in-the-address.service";
 export { type DebugTraceProps, QuestionnaireForm } from "./QuestionnaireForm";
+export { RememberedPlacements } from "./remembered-placements.entity";
 export { NextStep, Stepper } from "./Stepper";
 export { WordAProblemService } from "./word-a-problem.service";

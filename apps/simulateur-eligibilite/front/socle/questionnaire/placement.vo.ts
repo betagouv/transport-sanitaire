@@ -11,9 +11,10 @@
 //
 // Cet ordre est un état de l'écran, pas une réponse : il ne va ni dans la
 // simulation, ni dans la mesure d'audience. Une page validée le garde pour le
-// retour, le temps de la session. Sans lui, à la première entrée ou après un
-// rechargement, il suit la lecture de la page : on ne reconstruit pas un faux
-// historique.
+// retour, le temps de la simulation, même au retour d'un résultat
+// (`remembered-placements.entity.ts`). Sans lui, à la première entrée ou après
+// un rechargement, il suit la lecture de la page : on ne reconstruit pas un
+// faux historique.
 
 import type {
   Answers,

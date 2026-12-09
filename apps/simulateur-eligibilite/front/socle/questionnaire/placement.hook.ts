@@ -1,12 +1,15 @@
 // Le placement de la page ouverte, gardé pour le retour sur une page validée
-// (`placement.vo.ts`).
+// (`placement.vo.ts`). Ce qui est gardé vit hors du questionnaire
+// (`remembered-placements.entity.ts`) : un résultat le démonte, et
+// « Précédent » le remonte.
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import type {
   Answers,
   AskedQuestion,
 } from "../../../core/socle/questionnaire-engine";
-import { Placement } from "./placement.vo";
+import type { Placement } from "./placement.vo";
+import type { RememberedPlacements } from "./remembered-placements.entity";
 
 /** La page ouverte, et ce qu'elle affiche. */
 type OpenedPage = {
@@ -22,20 +25,17 @@ type OpenedPage = {
 export function usePlacement(
   { page: { id: page }, questions }: OpenedPage,
   draft: Answers,
+  remembered: RememberedPlacements,
 ) {
-  const remembered = useRef(new Map<string, Placement>());
   const [last, setLast] = useState<{ page: string; placement: Placement }>();
-  const previous =
-    last?.page === page
-      ? last.placement
-      : (remembered.current.get(page) ?? Placement.none());
+  const previous = last?.page === page ? last.placement : remembered.of(page);
   const placement = previous.after(questions, draft);
   if (last?.page !== page || !placement.equals(last.placement))
     setLast({ page, placement });
   return {
     placement,
     remember: () => {
-      remembered.current.set(page, placement);
+      remembered.keep(page, placement);
     },
   };
 }

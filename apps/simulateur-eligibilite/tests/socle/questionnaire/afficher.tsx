@@ -16,6 +16,7 @@ import {
   Preconisation,
   Simulation,
 } from "../../../core/socle/simulation";
+import { RememberedPlacements } from "../../../front/socle/questionnaire";
 import { QuestionnaireForm } from "../../../front/socle/questionnaire/QuestionnaireForm";
 
 type ApresVerrou = { lockedAnswers?: Answers; cibles?: AnyCibles };
@@ -93,6 +94,7 @@ function Formulaire({
   onRestart: () => void;
 }) {
   const [simulation, setSimulation] = useState(depart);
+  const [placements] = useState(() => new RememberedPlacements());
   const parts =
     "locked" in simulation.stage ? [core.complement] : core.questionnaire;
   return (
@@ -101,6 +103,7 @@ function Formulaire({
       partCount={1}
       endLabel="Terminer"
       counted={false}
+      placements={placements}
       onRestart={onRestart}
       simulation={simulation}
       onChange={(next) => {
