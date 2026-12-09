@@ -52,6 +52,11 @@ Ce qui tient à l'outil :
   pour lire, `notion-update-page` pour écrire. Lis le ticket avant d'écrire, pour
   reprendre les noms exacts des propriétés et de leurs options. Lis
   `notion://docs/notion-flavored-markdown-spec` avant d'ajouter du contenu.
+- **`Tags` et `Owner`** s'écrivent en entier : garde ce qui y est déjà. Le PM
+  peut avoir changé `Status P&T`, `Tags` et `Owner` : relis le ticket après
+  l'étape 1.
+- **Le référent produit** s'appelle Loïc dans Notion : retrouve son identifiant
+  avec `notion-get-users`.
 - **Une question au porteur** se pose avec l'outil `question`, une à la fois,
   avec ses options et ta recommandation en premier.
 - **Les mesures** s'écrivent par un script. Note l'heure avant de lancer une
