@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { page, QuestionFactory } from "../../../core/socle";
 import type { SimulationModel } from "../../../core/socle/model.types";
 import { Simulation } from "../../../core/socle/simulation";
+import { RememberedPlacements } from "../../../front/socle/questionnaire";
 import { QuestionnaireForm } from "../../../front/socle/questionnaire/QuestionnaireForm";
 import { detailsDuStepper } from "../simulateur/questionnaire";
 
@@ -83,12 +84,14 @@ function afficherDeuxParties() {
 
 function Formulaire() {
   const [simulation, setSimulation] = useState(() => Simulation.start(CORE));
+  const [placements] = useState(() => new RememberedPlacements());
   return (
     <QuestionnaireForm
       parts={PARTS}
       partCount={3}
       endLabel="Terminer"
       counted={false}
+      placements={placements}
       simulation={simulation}
       onChange={setSimulation}
       onRestart={() => {}}

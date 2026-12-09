@@ -25,6 +25,7 @@ import { CountATextService, type CounterOf } from "./count-a-text.service";
 import { type Move, useOpenedPage } from "./opened-page.hook";
 import { usePlacement } from "./placement.hook";
 import type { Placement } from "./placement.vo";
+import type { RememberedPlacements } from "./remembered-placements.entity";
 import {
   RevisitAnAnswerService,
   type RevisitLink,
@@ -43,6 +44,9 @@ export type QuestionnaireOptions = {
   closingOf?: ClosingOf;
   // Le compteur d'une question, pour sa saisie. Sans lui, aucun.
   counterOf?: CounterOf;
+  // Les placements des pages validées, gardés au-delà du questionnaire : un
+  // retour depuis un résultat les retrouve.
+  placements: RememberedPlacements;
 };
 
 type View = {
@@ -103,6 +107,7 @@ export function useQuestionnaire({
   counted,
   closingOf,
   counterOf,
+  placements,
 }: QuestionnaireOptions): QuestionnaireScreen {
   const { draft, setDraft, focus, move, checked, check } = useOpenedPage(
     simulation,
@@ -116,7 +121,7 @@ export function useQuestionnaire({
     // Un questionnaire qui a déjà des réponses reprend : son début n'est pas réémis.
     resumed: Object.keys(simulation.answers).length > 0,
   });
-  const placed = usePlacement(view, draft);
+  const placed = usePlacement(view, draft, placements);
   const closes = view.isLast && !view.hasInconsistencies;
   const closing = closes ? closingOf?.(draft) : undefined;
   const page = { simulation, view, tracking, setDraft, move, check, closing };

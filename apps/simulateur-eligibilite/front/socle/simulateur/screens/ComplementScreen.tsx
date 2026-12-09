@@ -23,6 +23,7 @@ export function ComplementScreen({
   onChange,
   DebugTrace,
   onRestart,
+  placements,
   preparation,
 }: ScreenProps & { preparation: DocumentPreparation }) {
   const partsBefore = model.core.questionnaire.length;
@@ -44,6 +45,7 @@ export function ComplementScreen({
       partCount={partsBefore + 1}
       simulation={simulation}
       counted={false}
+      placements={placements}
       endLabel={closing.wanted ? "Suivant" : "Terminer"}
       onRestart={onRestart}
       DebugTrace={DebugTrace}

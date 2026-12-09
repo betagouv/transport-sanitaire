@@ -13,7 +13,10 @@ import {
   type AnalyticsUseCases,
   JourneyProvider,
 } from "../../../front/socle/analytics";
-import { QuestionnaireForm } from "../../../front/socle/questionnaire";
+import {
+  QuestionnaireForm,
+  RememberedPlacements,
+} from "../../../front/socle/questionnaire";
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -129,12 +132,14 @@ function Formulaire({
   onComplete: () => void;
 }) {
   const [simulation, setSimulation] = useState(depart);
+  const [placements] = useState(() => new RememberedPlacements());
   return (
     <QuestionnaireForm
       parts={core.questionnaire}
       partCount={3}
       endLabel="Voir le résultat"
       counted={false}
+      placements={placements}
       simulation={simulation}
       onChange={(next) => {
         if (next.stage.name === "resultat") onComplete();

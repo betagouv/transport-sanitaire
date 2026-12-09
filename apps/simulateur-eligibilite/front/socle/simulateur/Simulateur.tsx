@@ -27,7 +27,11 @@ import {
 } from "../analytics";
 import type { GeneratedCerfa } from "../cerfa";
 import type { Model } from "../model.types";
-import { type DebugTraceProps, QuestionnaireForm } from "../questionnaire";
+import {
+  type DebugTraceProps,
+  QuestionnaireForm,
+  RememberedPlacements,
+} from "../questionnaire";
 import { AldPathwayService } from "./ald-pathway.service";
 import { useDocumentPreparation } from "./document-preparation.hook";
 import { useFollowTheAddress } from "./follow-the-address.hook";
@@ -57,6 +61,9 @@ export type ScreenProps = {
   onChange: (simulation: Simulation) => void;
   DebugTrace?: ComponentType<DebugTraceProps>;
   onRestart: () => void;
+  // Les placements des pages validées, pour toute la simulation : un retour
+  // depuis un résultat rouvre les panneaux à la même place.
+  placements: RememberedPlacements;
 };
 
 export function Simulateur({
@@ -71,12 +78,14 @@ export function Simulateur({
     seedAnswers,
   );
   const journey = useRecordTheJourney(model, simulation, seedAnswers !== null);
+  const [placements] = useState(() => new RememberedPlacements());
   const screen: ScreenProps = {
     model,
     simulation,
     onChange: setSimulation,
     DebugTrace,
     onRestart: useNewSimulation(journey, onNewSimulation),
+    placements,
   };
   return (
     <JourneyProvider value={journey}>
@@ -170,6 +179,7 @@ function FirstQuestionnaire({
   onChange,
   DebugTrace,
   onRestart,
+  placements,
 }: ScreenProps) {
   const parts = model.core.questionnaire;
   const aldResultReached = useAldResultReached();
@@ -179,6 +189,7 @@ function FirstQuestionnaire({
       partCount={parts.length + 1}
       simulation={simulation}
       counted
+      placements={placements}
       endLabel="Voir le résultat"
       onRestart={onRestart}
       DebugTrace={DebugTrace}
