@@ -164,6 +164,34 @@ describe("l'urgence retirée puis réactivée, sur la page du trajet", () => {
   });
 });
 
+describe("l'urgence au clavier, après un retrait puis une réactivation", () => {
+  it("suit la série sous la distance, puis la question terrestre sous la ligne", async () => {
+    const user = afficherLaPage("P2/trajet", CONSULTATION);
+    await page(DISTANCE);
+    await user.click(ligne());
+    await user.click(plusDe150());
+    await choisirDans(user, SERIE, /^Non\.$/);
+
+    await user.click(ligne());
+    expect(declencheurDeLUrgence()).toBe(plusDe150());
+    expect(suit(groupe(SERIE), groupe(URGENCE))).toBeTruthy();
+    within(groupe(SERIE))
+      .getByRole("radio", { name: /^Non\.$/ })
+      .focus();
+    await user.tab();
+    expect(groupe(URGENCE).contains(document.activeElement)).toBe(true);
+
+    await choisir(user, /^50 km ou moins/);
+    await user.click(ligne());
+    await choisirDans(user, TERRESTRE, /^Non$/);
+    expect(declencheurDeLUrgence()).toBe(ligne());
+    expect(suit(groupe(TERRESTRE), groupe(URGENCE))).toBeTruthy();
+    within(groupe(TERRESTRE)).getByRole("radio", { name: /^Non$/ }).focus();
+    await user.tab();
+    expect(groupe(URGENCE).contains(document.activeElement)).toBe(true);
+  });
+});
+
 describe("l'urgence que porte la série", () => {
   it("va sous la tranche après la série « Oui », et part avec « Non »", async () => {
     const user = afficherLaPage("P2/trajet", CONSULTATION);
