@@ -50,15 +50,16 @@ function scriptDuCms(): string {
     new URL("../front/socle/analytics/envoi/cms.js", import.meta.url),
     "utf-8",
   );
-  if (!script.includes(ORIGINE_DE_PRODUCTION_A_REMPLACER)) {
+  const avecLOrigineDuTest = script.replace(
+    ORIGINE_DE_PRODUCTION_A_REMPLACER,
+    ORIGINE_SIMULATEUR_SUR_UN_SITE_DISTINCT_DE_LA_PAGE_HOTE,
+  );
+  if (avecLOrigineDuTest === script) {
     throw new Error(
       "Le script du CMS ne déclare plus son origine à remplacer.",
     );
   }
-  return script.replace(
-    ORIGINE_DE_PRODUCTION_A_REMPLACER,
-    ORIGINE_SIMULATEUR_SUR_UN_SITE_DISTINCT_DE_LA_PAGE_HOTE,
-  );
+  return avecLOrigineDuTest;
 }
 
 const CHEMIN_DU_SCRIPT_SERVI_A_PART_CAR_SON_ENTETE_CITE_LA_FERMETURE =
