@@ -124,8 +124,11 @@ describe("l'urgence que porte la série", () => {
       groupe(FINALITE),
       groupe(URGENCE),
     ];
-    expect(panneauDe(finalite)).toBe(panneauDe(serie));
-    expect(panneauDe(urgence)).toBe(panneauDe(serie));
+    const panneau = panneauDe(serie);
+    expect(panneau).not.toBeNull();
+    expect(declencheurDe(serie)).toBe(plusDe150());
+    expect(panneauDe(finalite)).toBe(panneau);
+    expect(panneauDe(urgence)).toBe(panneau);
     expect(suit(serie, finalite)).toBeTruthy();
     expect(suit(finalite, urgence)).toBeTruthy();
   });
