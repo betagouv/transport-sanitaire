@@ -1,6 +1,3 @@
-// Les outils du projet, hors du dépôt : les lister, en ouvrir un dans le
-// navigateur.
-
 import fs from "node:fs";
 import path from "node:path";
 import type { Invocation } from "../core/invocation.ts";
@@ -8,7 +5,6 @@ import { columns, emit, print, printError } from "../core/output.ts";
 import { captureProgram } from "../core/run-program.ts";
 import { TOOLS_FILE } from "./local-files.ts";
 
-/** `tsp open`, `tsp open <outil> […]` */
 export function openCommand(invocation: Invocation): number {
   const { root, args, options } = invocation;
   const tools = readTools(root);
@@ -28,8 +24,6 @@ export function openCommand(invocation: Invocation): number {
   return 0;
 }
 
-// ---- implémentation ----
-
 type Tool = { name: string; description: string; url: string };
 
 function readTools(root: string): Tool[] {
@@ -38,7 +32,6 @@ function readTools(root: string): Tool[] {
   return JSON.parse(fs.readFileSync(file, "utf8")) as Tool[];
 }
 
-/** Par son nom, ou par un début de nom sans ambiguïté. */
 function findTool(tools: Tool[], name: string): Tool | undefined {
   const exact = tools.find((tool) => tool.name === name);
   if (exact) return exact;
@@ -52,7 +45,6 @@ function unknownTool(tools: Tool[], name: string): string {
   return `Outil inconnu ou ambigu : « ${name} ». Outils : ${names}.`;
 }
 
-/** L'adresse est toujours affichée : si rien ne s'ouvre, elle se copie. */
 function openInBrowser(tool: Tool, root: string): number {
   print(`${tool.name} : ${tool.url}`);
   const opener = process.platform === "darwin" ? "open" : "xdg-open";

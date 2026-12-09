@@ -1,11 +1,3 @@
-// La permission d'un adulte à sa charge dont l'établissement ne confirme pas la
-// facturation (Q2.7 = 4, Q2.7.a = Non), comme à l'écran : le vrai simulateur,
-// du rattachement au résultat. La recette de production du 19 novembre 2026 y
-// obtenait une PMT, l'hospitalisation l'ouvrant à une permission ordinaire.
-// Le résultat attendu est celui de la caisse, sans fiche patient ni rien à
-// compléter. Le moteur se teste dans `p2/permission.test.ts`, et la seed
-// `permission-non-confirmee` dans `metier-sous-node.test.ts`.
-
 import { screen } from "@testing-library/react";
 import type userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -24,8 +16,6 @@ import {
 } from "../formulaire-du-modele";
 import { MODELE_AUX_GABARITS_DU_DISQUE } from "../modele-aux-gabarits-du-disque";
 
-// Le catalogue des textes et celui des seeds sont chargés une fois : la
-// première fiche n'attend pas leurs 900 ko.
 await R2.catalogue();
 await model.core.seeds();
 
@@ -36,7 +26,6 @@ const NOUVELLE = "Faire une nouvelle simulation";
 const COMPLETER = "Compléter la prescription";
 const TELECHARGER = "Télécharger";
 
-// Les titres du catalogue de l'éditeur.
 const CAISSE = "Un point précis reste à vérifier auprès de l’Assurance Maladie";
 const A_SA_CHARGE =
   "Le transport lié à cette permission est à la charge du patient";
@@ -47,8 +36,6 @@ const Q27 = /^Âge du patient pendant la période prescrite/;
 const Q27A = /^L’établissement confirme-t-il que ce transport/;
 const Q221A = /^Ce trajet correspond-il à une permission/;
 
-// Le parcours du ticket remplit une quinzaine de champs : sous la charge de la
-// suite entière, il dépasse les 5 s par défaut.
 const PARCOURS_LONG = 15_000;
 
 beforeEach(() => RattachementSessionService.ranger(null));
@@ -80,9 +67,6 @@ describe("la permission d'un adulte dont la facturation n'est pas confirmée, à
       await voirLeResultat(user);
 
       await titre(CAISSE);
-      // Le scénario « permission-inconnue » du catalogue. Ses consignes ne
-      // s'affichent pas : l'éditeur les retire de la caisse
-      // (`renderNextSteps: false`).
       expect(
         screen.getByText(
           "La prise en charge de la permission reste à qualifier",
@@ -155,12 +139,9 @@ describe("la permission d'un adulte dont la facturation n'est pas confirmée, à
   });
 });
 
-// ---- implémentation ----
-
 async function ouvrirLaSeed(id: string) {
   const seed = SEEDS.find((candidate) => candidate.id === id);
   if (!seed) throw new Error(`Seed inconnue : ${id}`);
-  // L'écran des seeds rejoue chacune de celles qu'il liste : il n'a que celle-ci.
   const user = await ouvrirLeSimulateur({
     modele: MODELE_AUX_GABARITS_DU_DISQUE,
     seeds: [seed],
@@ -169,7 +150,6 @@ async function ouvrirLaSeed(id: string) {
   await user.click(
     await screen.findByRole("button", { name: `Ouvrir : ${seed.label}` }),
   );
-  // Le `h1` vient avec le résultat, une fois ses textes chargés.
   await screen.findByRole("heading", { level: 1 });
   return user;
 }
@@ -182,8 +162,6 @@ function titre(nom: string) {
   return screen.findByRole("heading", { level: 1, name: nom });
 }
 
-// Les boutons que le résultat peut poser, dans l'ordre où il les pose : ceux
-// qui mènent à une PMT ou à la fiche patient compris.
 function boutonsDuResultat() {
   return [PRECEDENT, NOUVELLE, COMPLETER, TELECHARGER].filter(
     (nom) => screen.queryByRole("button", { name: nom }) !== null,

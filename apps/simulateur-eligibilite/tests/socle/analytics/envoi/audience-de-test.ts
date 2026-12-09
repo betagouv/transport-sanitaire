@@ -1,6 +1,3 @@
-// Une mesure d'audience qui garde ce qu'elle reçoit, pour lire ce que l'écran
-// y compte. Ses use cases sont les vrais ; le journal ne garde rien.
-
 import {
   type AnalyticsUseCases,
   analyticsUseCases,
@@ -20,7 +17,6 @@ export function audienceDeTest(): {
   };
 }
 
-/** Les noms mesurés, avec leur valeur s'ils en ont une. */
 export const nomsEtValeurs = (mesures: AudienceEvent[]) =>
   mesures.map(({ name, value }) =>
     value === undefined ? name : [name, value],

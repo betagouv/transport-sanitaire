@@ -1,10 +1,3 @@
-/* Surcharges ponctuelles du DSFR. À n'utiliser que lorsqu'aucune prop de
-   composant ni classe utilitaire DSFR ne permet l'ajustement. */
-
-/* Boutons radio « riches » sans picto. Le DSFR réserve 5.5rem de hauteur au
-   label pour le pictogramme. Sans picto, le label épouse son contenu.
-   `.fr-label` rend ce sélecteur plus spécifique que celui du DSFR : il gagne
-   quel que soit l'ordre de chargement des feuilles de style. */
 .fr-fieldset
   .fr-fieldset__content
   .fr-radio-rich
@@ -13,11 +6,6 @@
   min-height: auto;
 }
 
-/* Ligne de détail du stepper à la dernière étape. Le DSFR la masque, faute
-   d'étape suivante à annoncer. Le premier résultat y dit « Évaluation
-   terminée. », le second « Préparation terminée. », comme les gabarits de
-   l'éditeur. `p` rend ce sélecteur plus
-   spécifique que celui du DSFR. */
 .fr-stepper
   .fr-stepper__steps[data-fr-steps][data-fr-current-step]
   + p.fr-stepper__details {

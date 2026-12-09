@@ -1,8 +1,3 @@
-// L'événement sans soin (FAIT-EVENEMENT-SANS-SOIN-20261113, correctif
-// v10.1.8) : une qualification positive du même trajet l'établit, et il ne vaut
-// « non » que si la permission, la convocation et l'Engagement maternité sont
-// tous écartés. Un soin ordinaire de Q2.1 n'écarte rien.
-
 import { describe, expect, it } from "vitest";
 import { MATERNITE_ETABLIE } from "./reponses-de-la-branche";
 import { appareillage, CONVOQUE } from "./reponses-de-la-convocation";
@@ -48,8 +43,6 @@ describe("l'événement sans soin", () => {
     expect(evenement(PATIENT_SEUL)).toBeUndefined();
   });
 });
-
-// ---- implémentation ----
 
 const evenement = (reponses: Reponses) =>
   faits(reponses).fait_evenement_sans_soin.value;

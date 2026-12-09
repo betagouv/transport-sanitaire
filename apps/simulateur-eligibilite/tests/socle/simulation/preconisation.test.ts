@@ -4,19 +4,12 @@ import type { SimulationModel } from "../../../core/socle/model.types";
 import { EstablishAPreconisation } from "../../../core/socle/simulation";
 import { modeleDeTest } from "../modele-de-test";
 
-// La préconisation va des réponses aux faits, puis aux cibles. Pour ses faits,
-// le modèle reçoit aussi les questions validées : il y lit ce qui se proposait,
-// pour ne pas dire « non » d'une case qu'on n'a jamais montrée.
-
-// Ce que le modèle lit d'une question validée : ce qui s'y proposait, et sa
-// réponse.
 const lue = (validated: ValidatedAnswers, id: string) => {
   const question = validated.question(id);
   if (!question.isValidated()) return "non validée";
   return { offered: question.offeredPossibleAnswers(), answer: question.value };
 };
 
-// Un modèle dont les faits sont ce qu'il lit, pour le lire ici.
 const model: SimulationModel = {
   ...modeleDeTest.core,
   preconisation: {

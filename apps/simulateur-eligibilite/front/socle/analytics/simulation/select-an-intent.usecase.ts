@@ -1,6 +1,3 @@
-// Signaler au journal ce que le prescripteur est venu faire, une seule fois
-// par simulation : son premier choix validé.
-
 import type { Intent } from "../../../../core/socle/model.types";
 import type { AnalyticsIntent } from "../../../../shared/analytics/analytics-event.constants";
 import type { Journal } from "../envoi/journal.port";
@@ -18,8 +15,6 @@ export class SelectAnIntent {
     if (event) void this.#journal.record(event);
   }
 }
-
-// ---- implémentation ----
 
 const INTENT_IN_THE_JOURNAL: Record<Intent, AnalyticsIntent> = {
   check: "eligibilite_seule",

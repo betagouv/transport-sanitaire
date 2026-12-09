@@ -1,11 +1,8 @@
-// Les branches du dépôt : en tirer une de `main`.
-
 import type { Invocation } from "../core/invocation.ts";
 import { printError } from "../core/output.ts";
 import { runProgram } from "../core/run-program.ts";
 import { COMMIT_TYPES } from "./conventional-commits.ts";
 
-/** `tsp branch <type>/<sujet>` */
 export function branchCommand(invocation: Invocation): number {
   const { root, args } = invocation;
   const [name] = args;
@@ -19,8 +16,6 @@ export function branchCommand(invocation: Invocation): number {
   const from = ["switch", "--create", name!, "--no-track", "origin/main"];
   return runProgram("git", from, root);
 }
-
-// ---- implémentation ----
 
 const BRANCH_NAME = /^[a-z]+\/[a-z0-9][a-z0-9.-]*$/;
 

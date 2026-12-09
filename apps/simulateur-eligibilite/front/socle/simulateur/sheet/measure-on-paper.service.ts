@@ -1,11 +1,3 @@
-// La mesure de la feuille sur sa mise en page d'impression, et non sur son
-// aspect d'écran. Une copie de la feuille passe en papier (`data-paper`) hors
-// de l'écran, à la largeur utile d'une A4 : ses hauteurs donnent la
-// pagination (`sheet-pagination.service.ts`). La feuille affichée ne bouge pas. Le
-// bouton « Imprimer » attend d'abord les polices et les dessins ; `beforeprint`
-// ne peut rien attendre et mesure tout de suite. Le PDF pose la même copie,
-// à la mise en page retenue, et la photographie.
-
 import type {
   MeasuredIllustration,
   NoDrawing,
@@ -15,19 +7,15 @@ import type {
 } from "./print-layout.types";
 import { SheetPaginationService } from "./sheet-pagination.service";
 
-/** La copie en papier, et où son bloc de suivi commence, en millimètres. */
 export type PaperCopy = {
   copy: HTMLElement;
   height: number;
   followUpTop: number | NoFollowUp;
 };
 
-/** La feuille affichée, et ses mesures sur papier. */
 export class MeasureOnPaperService {
-  // Les CSS fixent le millimètre à 96 / 25,4 pixels, quel que soit l'écran.
   static readonly #PIXELS_PER_MM = 96 / 25.4;
 
-  // Un dessin qui ne se décode pas n'arrête pas l'impression.
   static readonly #STABLE_AFTER_MS = 2000;
 
   static readonly #ZONE = ".socle-illustrated-cards__media";
@@ -38,13 +26,11 @@ export class MeasureOnPaperService {
     this.#sheet = sheet;
   }
 
-  /** Les polices chargées et les dessins décodés, puis la mesure. */
   async whenStable(): Promise<PrintLayout> {
     await this.#stable();
     return this.now();
   }
 
-  /** La mesure, tout de suite : la copie se pose, se mesure et se retire. */
   now(): PrintLayout {
     const host = this.#paperHost(null);
     try {
@@ -58,10 +44,6 @@ export class MeasureOnPaperService {
     }
   }
 
-  /**
-   * La copie en papier à la mise en page `layout`, posée hors de l'écran le
-   * temps de `use`, puis retirée.
-   */
   async onCopy<T>(
     layout: PrintLayout,
     use: (paper: PaperCopy) => Promise<T>,
@@ -80,12 +62,6 @@ export class MeasureOnPaperService {
     return pixels / MeasureOnPaperService.#PIXELS_PER_MM;
   }
 
-  // La copie, à la mise en page `layout` et non à celle d'une impression en
-  // cours : sur une page, son pied passe au bas de l'A4. La mesure passe `null`
-  // et lit la feuille sans rien forcer. La copie est dans un hôte hors de
-  // l'écran, à 190 mm de large, hors de la visionneuse : ce que l'écran étroit change à la feuille ne s'y applique pas.
-  // L'hôte reste visible, pour que la photo du PDF voie la copie : il est hors
-  // de l'écran, caché aux lecteurs d'écran et inerte.
   #paperHost(layout: PrintLayout | NotPrinting): HTMLElement {
     const copy = this.#sheet.cloneNode(true) as HTMLElement;
     copy.removeAttribute("style");
@@ -109,7 +85,6 @@ export class MeasureOnPaperService {
     return host;
   }
 
-  // La hauteur de la copie, et la place de son bloc de suivi.
   static #heightsOf(copy: HTMLElement) {
     const followUp = copy.querySelector(".socle-sheet-follow-up");
     const { top, height } = copy.getBoundingClientRect();
@@ -129,8 +104,6 @@ export class MeasureOnPaperService {
     };
   }
 
-  // Les zones se mesurent sur la copie ; les dessins se lisent sur la feuille
-  // affichée, chargés, alors que ceux de la copie se chargent à nouveau.
   #illustrationsOf(copy: HTMLElement): MeasuredIllustration[] {
     const zone = MeasureOnPaperService.#ZONE;
     const drawings = [...this.#sheet.querySelectorAll(zone)].map((area) =>

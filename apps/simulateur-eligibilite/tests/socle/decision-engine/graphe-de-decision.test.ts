@@ -10,10 +10,6 @@ import {
 } from "../../../core/socle/decision-engine/publicodes-decision-engine.adapter";
 import { PublicodesGraphCompiler } from "../../../core/socle/decision-engine/publicodes-graph-compiler.adapter";
 
-// Le graphe de décision, sur des règles écrites ici : chaque mécanisme que le
-// compilateur traduit vaut ce que publicodes calcule, pour chaque façon dont
-// les faits valent oui, non ou rien.
-
 const FAITS = ["fait_pluie", "fait_vent", "fait_froid"] as const;
 
 const REGLES: Rules = {

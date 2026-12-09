@@ -1,6 +1,3 @@
-// La page de la prestation (Q2.1) : ce qui s'y pose, d'après le catalogue de
-// l'éditeur. Q2.1 se saute quand P1 prouve déjà un motif de transport.
-
 import { describe, expect, it } from "vitest";
 import { model } from "../../../../core/models/eligibilite";
 import type { Questions } from "../../../../core/models/eligibilite/questions/reponses.types";
@@ -85,8 +82,6 @@ describe("Q2.1, le motif du déplacement", () => {
     expect(ids(reponses)).not.toContain("Q2.1");
   });
 
-  // Les séances, le CAMSP, la convocation, la permission et la maternité ne se
-  // découvrent qu'à un autre endroit (QST-COLLECTE-UNIQUE).
   it.each([
     ["sans séance en Q1.3", SEUL],
     [
@@ -120,7 +115,6 @@ describe("les sous-questions de Q2.1", () => {
     ]);
   });
 
-  // Il ne nie aucune situation cumulable (QST-Q21-AUTRE-MOTIF).
   it("ne précise pas l'autre motif", () => {
     expect(ids({ ...SEUL, "Q2.1": "14_AUTRE" })).toEqual(["Q2.1"]);
   });
@@ -135,7 +129,6 @@ describe("les sous-questions de Q2.1", () => {
     expect(ids(assis(["3_CHIMIOTHERAPIE"]))).toEqual([]);
   });
 
-  // Toute dialyse déclarée compte, sans attendre Q1.3.a (TS1014-L04).
   it.each([["1_OUI"], ["2_AUTRE_DIALYSE"]] as const)(
     "pose f avec une dialyse, Q1.3.a valant %s",
     (dialyse) => {

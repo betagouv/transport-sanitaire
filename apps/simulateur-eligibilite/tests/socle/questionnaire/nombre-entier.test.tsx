@@ -3,8 +3,6 @@ import { describe, expect, it } from "vitest";
 import { page, QuestionFactory } from "../../../core/socle";
 import { afficher } from "./afficher";
 
-// Un nombre peut n'accepter qu'un entier. Les pages sont écrites ici.
-
 type Questions = { transports: number; poids: number };
 
 const question = new QuestionFactory<Questions>();
@@ -17,8 +15,6 @@ const TRANSPORTS = page(
 const POIDS = page("poids", question.number("poids", "Quel poids ?"));
 
 const champ = () => screen.getByRole("spinbutton");
-// Le bouton de la dernière page s'appelle « Suivant » tant qu'elle n'est pas
-// valide.
 const terminer = () =>
   screen.getByRole("button", { name: /^(Suivant|Terminer)$/ });
 

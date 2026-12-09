@@ -3,22 +3,16 @@ import { describe, expect, it } from "vitest";
 import { afterLock, Cible, page, QuestionFactory } from "../../../core/socle";
 import { afficher } from "./afficher";
 
-// Un rappel peut prendre la forme de valeurs avec leur intitulé : ce qui est
-// déjà décidé, montré près du champ encore demandé. On le lit, on ne le
-// modifie pas. Les pages sont écrites ici.
-
 type Questions = {
   adresse: string;
   nature: string;
   nom: string;
 };
 
-// Les cibles figées au verrou. Avant lui : aucune.
 type Cibles = { readonly nature: Cible<string> } | undefined;
 
 const question = new QuestionFactory<Questions, undefined, Cibles>();
 
-// La page du lieu d'arrivée, posée après le verrou : elle lit les cibles figées.
 const ARRIVEE = afterLock({
   id: "complement",
   title: "",

@@ -9,10 +9,6 @@ import {
 import { Questionnaire } from "../../../core/socle/questionnaire-engine";
 import { afficher } from "./afficher";
 
-// Une adresse incohérente avec une autre réponse affiche son message sous le
-// groupe de champs, au clic sur « Suivant ». Une erreur de champ passe devant. Les pages sont écrites
-// ici.
-
 type Questions = { depart: AddressData; arrivee: AddressData };
 
 const question = new QuestionFactory<Questions>();

@@ -1,4 +1,3 @@
-// Projette les cohortes P0 et P1 et les résultats courants en cellules agrégées.
 import { favorable, measures } from "../reference/calculs.mjs";
 import { jour } from "./cohorte.mjs";
 

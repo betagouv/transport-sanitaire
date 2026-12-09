@@ -1,8 +1,3 @@
-// Le constructeur d'un fait : ses règles s'appliquent dans l'ordre, la
-// première qui l'établit l'emporte, et `sinon` dit la provenance d'un fait
-// qu'aucune n'établit. Une règle cite ce que lit sa condition, puis sa raison ;
-// `uneRegle()` en écrit une qu'un fait place avec `applique`.
-
 import { describe, expect, it } from "vitest";
 import {
   Fait,
@@ -39,7 +34,6 @@ const validees = (
     ),
   );
 
-// Le fait, lu seul sur ces réponses validées.
 const lu = (
   fait: FaitDeclare<"chaude", unknown>,
   reponses: Partial<Questions> = {},

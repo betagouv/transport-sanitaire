@@ -1,8 +1,3 @@
-// La fiche patient positive, telle qu'elle s'affiche. Les seeds `issue-pmt` et
-// `issue-s3141` donnent les textes des aperçus de l'éditeur (recopiés de leurs
-// PDF). `eligibilite` donne le titre du prescripteur et sa phrase ; la fiche
-// est la feuille, posée ici dans la liseuse du socle.
-
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { R2 } from "../../../../../core/models/eligibilite/r2/r2.service";
@@ -12,11 +7,8 @@ import { pageDeR2 } from "../../../../../front/models/eligibilite/r2/r2";
 import { SheetViewer } from "../../../../../front/socle/simulateur";
 import { lectureDe, type Reponses } from "../../p2/reponses-de-la-permission";
 
-// Le catalogue est chargé une fois : le premier test n'attend pas 750 ko.
 await R2.catalogue();
 
-// Affiche la feuille du résultat de la seed dans la liseuse, et donne le titre
-// de la page.
 const afficher = async (id: string) => {
   const seed = SEEDS.find((candidate) => candidate.id === id);
   if (!seed) throw new Error(`Seed inconnue : ${id}`);
@@ -156,9 +148,6 @@ describe("la fiche de la seed issue-s3141 (permission d'un mineur)", () => {
     ).toBeInTheDocument();
   });
 
-  // Le PDF de l'éditeur montre aussi « Transport non partagé » : sa fixture le
-  // pose d'office. La seed ne coche pas Q1.3 « partage incompatible » : le
-  // badge manque, faute de son fait.
   it("donne l'introduction du formulaire S3141 et les badges prouvés", async () => {
     await afficher("issue-s3141");
     expect(

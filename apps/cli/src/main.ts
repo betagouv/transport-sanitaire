@@ -1,15 +1,9 @@
-// Point d'entrée de tsp : lit la ligne de commande, lance la commande, rend son
-// code de sortie.
-
 import { findCommand, helpText, replacementOf } from "./commands.ts";
 import { readInvocation } from "./core/invocation.ts";
 import { print, printError } from "./core/output.ts";
 
 process.exitCode = await main(process.argv.slice(2));
 
-// ---- implémentation ----
-
-/** Une erreur prévue se dit en une ligne : pas de pile d'appels pour l'utilisateur. */
 async function main(argv: string[]): Promise<number> {
   try {
     const { name, invocation } = readInvocation(argv);
@@ -29,14 +23,12 @@ async function main(argv: string[]): Promise<number> {
   }
 }
 
-/** L'analyseur de Node parle anglais : une option refusée se redit en français. */
 function explain(error: NodeJS.ErrnoException): string {
   if (!error.code?.startsWith("ERR_PARSE_ARGS")) return error.message;
   const option = /'([^']+)'/.exec(error.message)?.[1] ?? error.message;
   return `Option refusée : ${option}. Lance tsp help.`;
 }
 
-/** Une commande retirée dit ce qui la remplace. */
 function unknown(name: string): string {
   const instead = replacementOf(name);
   return instead === undefined

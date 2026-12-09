@@ -1,6 +1,3 @@
-// Répondre à une question de la page, dans le brouillon : la saisie est
-// signalée quand elle change de question.
-
 import type { Journal } from "../envoi/journal.port";
 import type { Journey } from "../simulation/journey.entity";
 

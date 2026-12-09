@@ -8,11 +8,6 @@ import {
 } from "../../../core/socle";
 import { Questionnaire } from "../../../core/socle/questionnaire-engine/questionnaire.vo";
 
-// Après le verrou, une question peut dépendre de la préconisation : sa condition
-// lit les cibles figées, en plus des réponses. Ses pages sont marquées
-// `afterLock`. Le questionnaire factice n'a pas de telle question, les pages
-// sont donc écrites ici.
-
 type Questions = {
   adresse: string;
   precision: string;
@@ -20,7 +15,6 @@ type Questions = {
   endroit: string;
 };
 
-// Les cibles figées au verrou. Avant lui : aucune.
 type Figees = { readonly urgence: Cible<boolean> };
 type Cibles = Figees | undefined;
 
@@ -55,9 +49,6 @@ describe("condition d'une question sur les cibles", () => {
     expect(affichees(false)).toEqual(["adresse"]);
   });
 });
-
-// Un modèle demande au socle si une de ses parties est complète : c'est un fait
-// que ses règles attendent.
 
 const DOULEUR = page(
   "douleur",

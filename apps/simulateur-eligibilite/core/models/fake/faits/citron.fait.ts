@@ -1,6 +1,3 @@
-// citron : du citron est demandé. « Peut-être du citron » le laisse inconnu :
-// à décider au service. Pour le reste, comme le lait.
-
 import { unFait } from "../../../socle/index.ts";
 import { AVEC, BOISSON, PAS_ENCORE_VALIDES, RIEN_COMMANDE } from "./communs.ts";
 

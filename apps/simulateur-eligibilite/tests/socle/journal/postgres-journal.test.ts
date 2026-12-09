@@ -1,9 +1,4 @@
 // @vitest-environment node
-//
-// L'adaptateur PostgreSQL du journal, contre une vraie base Postgres en mémoire
-// (PGlite) : un événement écrit se relit tel quel, une collision et une
-// quarantaine vont dans leur table, l'établissement et le service ont chacun
-// leur colonne, et leurs noms au référentiel aussi.
 
 import { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -67,7 +62,6 @@ describe("journal dans PostgreSQL", () => {
 
   it("écrit l'établissement, le service et le commit en colonnes", async () => {
     await journal.append(recu({}));
-    // Un établissement saisi n'a pas d'id.
     await journal.append(
       recu({
         event_id: "s-2:1",

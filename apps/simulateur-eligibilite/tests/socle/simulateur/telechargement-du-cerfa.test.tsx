@@ -15,15 +15,8 @@ import {
 } from "./questionnaire";
 import { ecouterLesTelechargements } from "./telechargements";
 
-// Le cerfa s'imprime et se télécharge sous le second résultat, rempli dans le
-// navigateur pendant que le complément attend : le résultat s'ouvre sur son
-// PDF prêt, et les deux actions portent le même PDF. Il porte la date du jour
-// où le complément a été validé. Une génération ratée laisse le complément et
-// sa saisie, et se retente.
-
 type User = Awaited<ReturnType<typeof ouvrirLeSimulateur>>;
 
-// Ce fichier porte sur le PDF que l'écran produit : il prend le vrai.
 const ouvrirLeSimulateurAuVraiPdf = (
   options: Parameters<typeof ouvrirLeSimulateur>[0] = {},
 ) => ouvrirLeSimulateur({ cerfa: casDUsageDuCerfa(), ...options });
@@ -204,8 +197,6 @@ describe("le cerfa qui se prépare, sur le complément", () => {
   });
 });
 
-// ---- implémentation ----
-
 async function telecharger(user: User) {
   await user.click(await genere(TELECHARGER));
   await waitFor(() => expect(ecoute.telechargements).toHaveLength(1));
@@ -214,15 +205,12 @@ async function telecharger(user: User) {
   return pdf;
 }
 
-// Le bouton `name`, actif une fois le PDF généré.
 async function genere(name: string) {
   const action = await screen.findByRole("button", { name });
   await waitFor(() => expect(action).toBeEnabled());
   return action;
 }
 
-// Le PDF que le cadre d'impression charge. Le navigateur de test ne l'imprime
-// pas : on relit le blob derrière son URL, par Node, qui l'a créée.
 async function imprimer(user: User) {
   await user.click(await genere(IMPRIMER));
   const cadre = document.querySelector("iframe");
@@ -233,7 +221,6 @@ async function imprimer(user: User) {
 
 const titre = () => screen.getByRole("heading", { level: 1 });
 
-// `modele`, qui titre autrement le document pas encore prêt.
 function auTitreDAttente(modele: Model): Model {
   const { cerfa } = modele.core;
   const pendingTitle = cerfa.title.compute(() => "Commande en attente");
@@ -243,7 +230,6 @@ function auTitreDAttente(modele: Model): Model {
   } as Model;
 }
 
-// Le modèle de test, dont le gabarit ne se charge pas.
 function sansGabarit(): Model {
   return auGabarit(() => Promise.reject(new Error("Gabarit introuvable.")));
 }

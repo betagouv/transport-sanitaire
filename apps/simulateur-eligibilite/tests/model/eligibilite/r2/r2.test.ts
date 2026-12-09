@@ -1,8 +1,3 @@
-// Le résultat de R2 en donnée : un cas par membre de `ResultatR2`, ce que
-// chacun porte, et la preuve qu'il se sérialise en JSON sans rien perdre : ni
-// élément React, ni fonction, ni classe. L'écran qui le montre est éprouvé à
-// part (`acceptee/`, `refusee/`, `orientee/`).
-
 import { beforeAll, describe, expect, it } from "vitest";
 import { R2 } from "../../../../core/models/eligibilite/r2/r2.service";
 import type { ResultatR2 } from "../../../../core/models/eligibilite/r2/r2.types";
@@ -92,15 +87,12 @@ describe("le résultat de R2 se sérialise en JSON sans perte", () => {
   });
 });
 
-// ---- implémentation ----
-
 function reponsesDe(id: string): Reponses {
   const seed = SEEDS.find((candidate) => candidate.id === id);
   if (!seed) throw new Error(`Seed inconnue : ${id}`);
   return seed.answers as Reponses;
 }
 
-// Le résultat de la seed `id`, éventuellement avec des cibles forcées.
 function resultatDe(id: string, forcees = {}): ResultatR2 {
   return R2.of(lectureDe(reponsesDe(id), forcees)).resultat(catalogue);
 }

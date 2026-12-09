@@ -1,6 +1,3 @@
-// Point d'entrée du serveur : il sert le front et l'API. La configuration est
-// lue par `configuration.adapter.ts`.
-
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { creerApp } from "./app.ts";
@@ -18,11 +15,6 @@ app.listen(configuration.port, () => {
   chaqueHeure(() => container.reportAlive.execute(new Date()));
 });
 
-// ---- implémentation ----
-
-// Une variable manquante en production est une erreur d'exploitation. On sort
-// sur le message, sans trace de pile, avec un code non nul : la plateforme voit
-// l'échec du déploiement.
 function configurationOuArret(): Configuration {
   try {
     return lireConfiguration();
@@ -32,9 +24,6 @@ function configurationOuArret(): Configuration {
   }
 }
 
-// Le signe de vie de la collecte : tout de suite, puis à chaque heure
-// pleine. Un échec se dit dans les journaux du serveur sans l'arrêter : l'heure
-// restera sans signe de vie, et ressortira indisponible.
 function chaqueHeure(action: () => Promise<void>): void {
   const lancer = () =>
     action().catch((err: unknown) => {

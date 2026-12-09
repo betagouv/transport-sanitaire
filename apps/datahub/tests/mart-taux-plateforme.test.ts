@@ -1,7 +1,3 @@
-// Tests du mart « taux par plateforme » (sans mock, sans I/O) : on appelle `calculer()` sur
-// des trajets synthétiques et on vérifie les deux taux, la distribution par établissement
-// et le sort des trajets sans finess.
-
 import { describe, expect, it } from "vitest";
 import { MartTauxPlateforme } from "../src/04-marts/mart-taux-plateforme.ts";
 import { TOUS_TRANSPORTS } from "../src/04-marts/vehicules.ts";
@@ -34,7 +30,6 @@ const reference = (finess_juridique: string, nb_trajets: number) =>
 
 type Row = Record<string, string | number>;
 
-/** Les seules lignes « Tous transports », une par plateforme et par année. */
 const tous = (rows: Row[]) =>
   rows.filter((r) => r.vehicule === TOUS_TRANSPORTS);
 
@@ -48,13 +43,13 @@ describe("MartTauxPlateforme.calculer", () => {
       reference("J3", 600),
       trajet({ finess_juridique: "J1", nb_trajets: 10 }),
       trajet({ finess_juridique: "J2", nb_trajets: 90 }),
-      trajet({ finess_juridique: "", nb_trajets: 5 }), // sans finess : hors numérateur
+      trajet({ finess_juridique: "", nb_trajets: 5 }),
       trajet({
         plateforme: "Plateforme B",
         finess_juridique: "J3",
         nb_trajets: 60,
       }),
-      trajet({ annee: "2023", nb_trajets: 999 }), // autre année
+      trajet({ annee: "2023", nb_trajets: 999 }),
       trajet({ enveloppe: "Article 80", nb_trajets: 999 }),
     ]);
     expect(tous(rows)).toEqual([

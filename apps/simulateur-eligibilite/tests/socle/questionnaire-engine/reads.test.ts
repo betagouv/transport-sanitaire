@@ -1,7 +1,3 @@
-// Ce qu'une valeur lit : un objet valeur. Deux lectures se composent en une
-// nouvelle, chaque chose une fois ; ce qu'une branche lit reste à part jusqu'à
-// ce qu'on l'aplatisse.
-
 import { describe, expect, it } from "vitest";
 import { Reads } from "../../../core/socle/questionnaire-engine";
 

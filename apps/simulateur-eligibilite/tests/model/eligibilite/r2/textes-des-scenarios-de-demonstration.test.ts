@@ -1,31 +1,3 @@
-// Les textes des scénarios de démonstration de l'éditeur, comparés aux nôtres.
-// Ils viennent de son paquet v10.1.8
-// (`integration_resultats/scenarios-demonstration.json`) : pour chaque scénario,
-// le texte que lit le patient ou le prescripteur.
-//
-// Un scénario prend ses faits dans `scenarios-de-demonstration.json`, par son
-// identifiant. Ses réponses et ses précisions sont dans cette fixture. On en
-// tire la trace, puis notre texte. L'assertion compare ce texte à celui de
-// l'éditeur, champ par champ.
-//
-// La fixture range le texte de l'éditeur sous ses noms à lui. Elle le découpe
-// comme le nôtre : les consignes en lignes, sans `<br>` ni puce, et sans la
-// marque ` [badges]`. Un titre vide d'un « Pourquoi » y vaut `null`. Ses blancs
-// en trop sont réduits avant la comparaison, comme dans nos textes.
-//
-// Quatre des 128 scénarios sont écartés : les trajets mixtes (avion ou bateau,
-// puis une partie terrestre). L'éditeur y donne les consignes du mode
-// terrestre. Q2.3.2.terrestre pose maintenant cette partie ; la comparaison de
-// ces quatre scénarios reste à faire.
-//
-// Ne sont pas comparés :
-// - les faits que la page du prescripteur liste chez l'éditeur. Il les dit
-//   phrases de démonstrateur : nous ne les montrons pas ;
-// - les boutons et l'introduction de la fiche (`completeLabel`, `canComplete`,
-//   `patientSheetIntro`) ;
-// - les codes, la raison, la variante et le diagnostic. La raison est une cible,
-//   que teste déjà `scenarios-de-demonstration.test.ts`.
-
 import { describe, expect, it } from "vitest";
 import { decisionEngine } from "../../../../core/models/eligibilite/cibles/evaluation";
 import type {
@@ -77,9 +49,6 @@ describe("les textes des scénarios de démonstration de l'éditeur", () => {
   });
 });
 
-// ---- implémentation ----
-
-// Le texte de l'éditeur, sans ses blancs en trop.
 function attenduDe(scenario: Scenario): unknown {
   return sansBlancs(scenario.textes);
 }
@@ -93,7 +62,6 @@ function sansBlancs(valeur: unknown): unknown {
   );
 }
 
-// Notre texte du scénario, sous les noms de l'éditeur.
 function texteDe(scenario: Scenario): unknown {
   const trace = traceDe(scenario);
   if (scenario.template === "patient-positive") {
@@ -118,7 +86,6 @@ function traceDe(scenario: Scenario): Trace {
   };
 }
 
-// Les faits du scénario. Un `null` devient un fait absent.
 function changementsDe(id: string): Changements {
   const faits = FAITS.get(id);
   if (!faits) throw new Error(`Scénario sans faits : ${id}`);
@@ -162,7 +129,6 @@ const pucesDe = (texte: FichePositive) =>
     .flatMap(({ blocs }) => blocs)
     .flatMap((bloc) => (bloc.type === "liste" ? bloc.puces : []));
 
-// Un paragraphe donne une ligne par retour à la ligne ; une liste, une par puce.
 function lignesDe(blocs: Blocs): string[] {
   return blocs
     .flatMap((bloc) =>

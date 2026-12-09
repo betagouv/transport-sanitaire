@@ -1,11 +1,3 @@
-// La validation d'un événement du journal : une liste fermée de champs, leurs
-// types, et les règles croisées du contrat v10.2.3. Un champ hors de la liste
-// refuse l'événement entier : c'est ce qui empêche une réponse ou un texte libre
-// d'entrer dans le journal. Un onglet ouvert sur un contrat d'avant est refusé
-// de même : il n'y a qu'une forme reçue, celle du contrat courant.
-//
-// Seul le serveur l'importe : le navigateur ne prend que les types, sans zod.
-
 import { z } from "zod";
 import {
   ACTIVITY_ORIGINS,
@@ -25,7 +17,6 @@ import type { AnalyticsEvent } from "./analytics-event.types.ts";
 import { CONTRACT_RULES } from "./contract-rule.vo.ts";
 import { TYPOGRAPHIC_FIELDS } from "./typographic-fields.constants.ts";
 
-/** Ce qui est reçu sort du contrat : un champ en trop, ou mal formé. */
 type OutOfContract = undefined;
 
 export function parseAnAnalyticsEvent(
@@ -35,11 +26,6 @@ export function parseAnAnalyticsEvent(
   return parsed.success ? parsed.data : undefined;
 }
 
-/**
- * Pourquoi un envoi est refusé, à écrire dans les traces du serveur : un onglet
- * d'un autre contrat, ou les champs et les règles en cause. Rien de ce qu'il
- * porte n'en sort, sauf une version bien formée.
- */
 export function explainARefusal(received: unknown): string {
   const version = (received as { version?: unknown } | null)?.version;
   if (version !== CONTRACT_VERSION)
@@ -49,19 +35,14 @@ export function explainARefusal(received: unknown): string {
   return `hors contrat (${parsed.error.issues.map(causeOf).join(", ")})`;
 }
 
-// ---- implémentation ----
-
 const identifier = z.string().trim().min(1);
 
-// Une version livrée : `10.2.1` pour le modèle, `0.7.0` pour l'app.
 const release = z.string().regex(/^\d+\.\d+\.\d+$/);
 
 function releaseOrUnknown(version: unknown): string {
   return release.safeParse(version).success ? String(version) : "inconnu";
 }
 
-// Une cause sans valeur : la règle enfreinte, le champ mal formé, ou le nom
-// d'un champ inconnu, s'il a la forme d'un nom de champ.
 function causeOf(issue: z.core.$ZodIssue): string {
   if (issue.code === "custom") return issue.message;
   if (issue.code === "unrecognized_keys")
@@ -73,7 +54,6 @@ function nameOrUnknown(key: string): string {
   return /^[a-z_]{1,40}$/.test(key) ? key : "champ inconnu";
 }
 
-// Un champ de la liste fermée : jamais un texte saisi, ni une clé de notre DTO.
 const fieldId = z.enum(Object.values(TYPOGRAPHIC_FIELDS).flat());
 
 const EVENT_SCHEMA: z.ZodType<AnalyticsEvent> = z
@@ -137,8 +117,6 @@ const EVENT_SCHEMA: z.ZodType<AnalyticsEvent> = z
   .refine(measuresEachFieldOnce, { message: "mesure en double" })
   .refine(showsItsDocument, { message: "bouton sur un autre document" });
 
-// Une mesure n'attend ni ne mesure un champ deux fois, et ne mesure que ce
-// qu'elle attend (ANA22-03).
 function measuresEachFieldOnce({
   expected_field_ids: expected = [],
   field_measurements = [],
@@ -151,7 +129,6 @@ function measuresEachFieldOnce({
   );
 }
 
-// Un bouton du document a ce document pour objet (ANA22-02).
 function showsItsDocument(event: AnalyticsEvent): boolean {
   const { button_id, artifact_id, document_id } = event;
   if (button_id !== "document_print" && button_id !== "document_download")

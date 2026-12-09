@@ -1,5 +1,3 @@
-// Q1.4 : la préférence du patient qui voyage sans professionnel (Q1.1).
-
 import { given, question } from "../../question.ts";
 import { Q1_1 } from "./q1-1.question.ts";
 
@@ -17,16 +15,11 @@ export const Q1_4 = question
     "1_VEHICULE_PERSONNEL": "Véhicule personnel",
     "2_TRANSPORTS_EN_COMMUN": "Transports en commun terrestres",
   })
-  // Le catalogue demande que le libellé précise « en toute autonomie »
-  // ou « avec l’aide d’un proche », sans donner la phrase.
   .labelFrom(({ answers }) =>
     answers.question(Q1_1).is("2_AVEC_UN_PROCHE")
       ? "Le patient pouvant réaliser le trajet avec l’aide d’un proche, sans intervention d’un professionnel, merci de préciser sa préférence en matière de transport."
       : "Le patient pouvant réaliser le trajet en toute autonomie, sans intervention d’un professionnel, merci de préciser sa préférence en matière de transport.",
   )
-  // Sous chaque choix, son sous-titre, une phrase par ligne (module 02,
-  // textes validés pour la v10.2.4, recopiés au caractère près). Il n'informe
-  // que.
   .possibleAnswer("1_VEHICULE_PERSONNEL", (possibleAnswer) =>
     possibleAnswer.description(
       [

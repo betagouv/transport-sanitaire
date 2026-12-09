@@ -1,6 +1,3 @@
-// L'issue du résultat : la conclusion des règles et sa famille. C'est un objet
-// valeur : égal à toute issue de même identifiant, et lu par ses méthodes.
-
 import { describe, expect, it } from "vitest";
 import {
   ACCEPTED_ISSUES,

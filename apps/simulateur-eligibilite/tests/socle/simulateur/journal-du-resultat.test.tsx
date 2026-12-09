@@ -1,10 +1,3 @@
-// Ce que le premier résultat envoie au journal des parcours : chaque révision
-// affichée, une fois chargée, et sa chute quand une modification de P1 la rend
-// caduque.
-//
-// Le modèle de test donne une PMT en taxi, ou un refus quand rien n'est
-// commandé. Un modèle qui ne déclare pas ses codes n'envoie pas de R2.
-
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { AnalyticsEvent } from "../../../shared/analytics/analytics-event.types";
@@ -30,13 +23,11 @@ async function ouvrirAvecUnJournal(options: { strictMode?: boolean } = {}) {
   return { user, envoyes };
 }
 
-// Les révisions envoyées, en bref : le type et la révision.
 const revisions = (envoyes: AnalyticsEvent[]) =>
   envoyes
     .filter(({ type }) => type.startsWith("result_"))
     .map(({ type, revision }) => `${type} ${revision}`);
 
-// Du résultat, revient sur la page des accompagnements.
 async function revenirAuxAccompagnements(
   user: Awaited<ReturnType<typeof ouvrirLeSimulateur>>,
 ) {

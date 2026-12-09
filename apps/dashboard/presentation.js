@@ -1,4 +1,3 @@
-// Les clés portent les mesures du contrat API, l’ordre porte celui des cartes.
 export const cartesSimulations=new Map([
  ['S01','Simulations initiées'],
  ['S03','Simulations Éligibilité abouties'],
@@ -19,7 +18,6 @@ export function blocsDePage(page, mesures) {
  return mesures.filter(m => m.page === page).sort((a,b) => rang(a)-rang(b));
 }
 
-// Chaque ligne reproduit le regroupement des blocs dans les six onglets validés.
 export const lignesDePage = {
  simulations:[['S01','S03','S08'],['S_TIME']],
  issues_documents:[['ID09','ID10','ID11'],['ID01','ID02','ID03','ID04'],['ID05','ID06'],['ID07'],['ID08']],
@@ -29,9 +27,6 @@ export const lignesDePage = {
  product_paths:[['P01','P02','P03'],['P04','P05','P06'],['P07'],['P08'],['P09'],['P10']]
 };
 
-
-// Le contrat conserve le catalogue complet. Les tableaux du dashboard présentent
-// les motifs relevés et, pour les modes, l’ensemble des catégories d’un groupe observé.
 export function lignesDuTableau(id, rows) {
  const compte=row=>row.metrics.find(m=>m.key==='count')?.cell;
  if(id==='ID07')return rows.filter(row=>compte(row)?.value>0);
@@ -53,7 +48,6 @@ export const tableaux = {
   K11:['fonts',{document:'Document',field:'Champ',font_size_pt:'Taille minimale',count:'Rendus observés'}],
   P09:['questions',{page:'Question affichée',exposures:'Expositions',stops:'Arrêts sans réponse',rate:'Taux d’arrêt'}]
 };
-
 
 export function sousTitreBloc(id, data, filtres, invalidations) {
  if (id === 'ID07') return 'Une simulation peut présenter plusieurs motifs.';

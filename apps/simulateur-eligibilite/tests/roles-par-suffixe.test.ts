@@ -1,7 +1,3 @@
-// Le rôle d'un fichier se lit à son suffixe (QUAL-018), rendu exécutable. Comme
-// dans `architecture.test.ts`, chaque règle donne son pourquoi dans son message
-// d'échec.
-
 import { existsSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import ts from "typescript";
@@ -13,15 +9,10 @@ import {
 import { exportsQuiNeSontPasDesConditions } from "./inspection-des-conditions";
 import { astDe, racine, sources } from "./inspection-des-sources";
 
-// La règle vaut pour tout le simulateur.
 const GARDES = ["core", "front", "server", "shared"];
 
-// Un composant React (`.tsx`) n'a pas de suffixe de rôle : QUAL-018 ne vaut pas
-// pour lui.
 const estUnComposant = (fichier: string) => fichier.endsWith(".tsx");
 
-// Un fichier qui assemble les classes d'une racine ne porte pas un rôle : il les
-// branche, comme un `index.ts` les réexporte.
 const ASSEMBLEURS = ["index.ts", "container.ts"];
 const ASSEMBLEURS_DU_SERVEUR = ["server/app.ts", "server/server.ts"];
 
@@ -191,9 +182,6 @@ describe("un fichier dit son rôle par son suffixe", () => {
   });
 });
 
-// ---- implémentation ----
-
-// Des types, et une seule constante annotée `Rubrique<…>`. Le privé est libre.
 function neDeclareQuUneRubrique(source: ts.SourceFile): boolean {
   const exportees = source.statements.filter(exporteQuelqueChose);
   const types = exportees.filter(

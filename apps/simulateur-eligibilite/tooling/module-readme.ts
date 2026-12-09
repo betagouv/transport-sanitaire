@@ -1,24 +1,15 @@
-// Écrit le texte du `README.md` d'un module d'après son portrait (ADR-0043) :
-// son titre, sa description, un schéma où il contient ses composants et
-// pointe vers ce dont il dépend, et la table de ses composants.
-
 import { relative } from "node:path";
 import type { Declare } from "./module-ecarts.ts";
 
-/** Un module et tout ce que son schéma montre, références résolues. */
 export type Portrait = {
   module: Declare;
   sousModules: { declare: Declare; role: string }[];
   paquets: { paquet: string; role: string }[];
-  /** Une notion propre du module, qui dépend d'un de ses sous-modules. */
   notions: { notion: string; vers: Declare; to: string }[];
-  /** Un module voisin dont le module dépend. */
   voisins: { vers: Declare; to: string }[];
-  /** Un sous-module qui dépend d'un autre. */
   entreEux: { de: Declare; vers: Declare; to: string }[];
 };
 
-/** Le `README.md` d'un module, tel qu'il doit être sur le disque. */
 export function readmeDe(portrait: Portrait): string {
   return [
     `<!-- Généré depuis \`index.ts\` par \`${COMMANDE}\` : ne pas modifier à la main. -->`,
@@ -31,15 +22,8 @@ export function readmeDe(portrait: Portrait): string {
     .concat("\n");
 }
 
-// ---- implémentation ----
-
 const COMMANDE = "pnpm --filter simulateur-eligibilite generer-modules-docs";
 
-/**
- * Le module est la grande boîte : ses sous-modules et ses notions propres sont
- * dedans, les modules voisins et les paquets dont il dépend sont dehors. Un
- * module sans rien dedans est une boîte simple.
- */
 function schema(portrait: Portrait): string[] {
   const { module } = portrait;
   const dedans = lignesDedans(portrait);
@@ -122,7 +106,6 @@ function tableDesComposants(portrait: Portrait): string[] {
   return ["## Composants", table(["Composant", "Ce qu'il fait ici"], lignes)];
 }
 
-/** Une table aux colonnes alignées, comme Biome la formate. */
 function table(entetes: [string, string], lignes: [string, string][]): string {
   const largeurs = entetes.map((_, colonne) =>
     Math.max(

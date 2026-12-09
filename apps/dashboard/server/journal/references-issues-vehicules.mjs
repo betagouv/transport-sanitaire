@@ -1,4 +1,3 @@
-// Nomenclatures des issues et motifs confirmés par le modèle, complétées par le journal.
 import schema from "../reference/schema-evenement.mjs";
 export const issues = schema.properties.issue.enum;
 export const documents = schema.properties.support.enum.filter(
@@ -14,8 +13,6 @@ export const modes = [
   "TPMR",
   "Composition indéterminée",
 ];
-// Couples établis par les attentes du modèle (5580-dossiers, scénarios livrés)
-// et les branches qualifiées de cible_reason_code en v10.2.2 et v10.2.3.
 const motifsParIssue = {
   ISSUE_PMT: ["CNAM_HTNM_HORS_MATERNITE", "MOTIF_QUALIFIE"],
   ISSUE_DAP_SANS_URGENCE: ["CNAM_HTNM_HORS_MATERNITE", "MOTIF_QUALIFIE"],

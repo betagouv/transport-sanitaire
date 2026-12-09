@@ -1,15 +1,10 @@
-// Les accompagnements : des libellés et des réponses possibles qui dépendent de
-// la boisson.
-
 import { given, question } from "../../question.ts";
 import { BOISSON } from "./boisson.question.ts";
 
 const boisson = given.question(BOISSON).answer();
 
-// Une boisson est choisie : la commande se poursuit.
 const commandeEnCours = boisson.isPresent().and(boisson.is("rien").not());
 
-// Le citron ne se sert qu'avec le thé.
 const avecDuThe = boisson.is("the");
 
 export const ACCOMPAGNEMENTS = question

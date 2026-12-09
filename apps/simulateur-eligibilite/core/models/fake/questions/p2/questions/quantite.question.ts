@@ -1,10 +1,7 @@
-// La quantité : un rappel en valeurs, un nombre entier borné avec son unité.
-
 import type { AnswerOf } from "../../../../../socle/index.ts";
 import { SERVICE } from "../../p1/questions/service.question.ts";
 import { question } from "../../question.ts";
 
-// Les façons de servir, telles qu'on les relit une fois la commande figée.
 const SERVICES: Record<AnswerOf<typeof SERVICE>[number], string> = {
   chaude: "très chaude",
   glacee: "glacée",

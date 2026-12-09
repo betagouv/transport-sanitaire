@@ -1,6 +1,3 @@
-// L'écran de rattachement, dans l'iframe : le référentiel arrive par l'API du
-// simulateur, et le questionnaire s'ouvre dès le service choisi.
-
 import { expect } from "@playwright/test";
 import { defautsGraves, seRattacher, test } from "./simulateur-embarque.ts";
 

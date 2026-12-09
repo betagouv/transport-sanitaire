@@ -1,7 +1,3 @@
-// Démarre une app Express sur un référentiel et un journal injectés, sans
-// mock : les tests l'interrogent par de vraies requêtes HTTP, sur un port
-// éphémère.
-
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { WriteLimits } from "../../../server/api-guard.middleware.ts";
@@ -38,7 +34,6 @@ export async function demarrer(
     { writeLimits },
   );
   const srv = await new Promise<Server>((resolve) => {
-    // Express 5 passe une éventuelle erreur au callback. `resolve` n'en veut pas.
     const s = app.listen(0, () => resolve(s));
   });
   const { port } = srv.address() as AddressInfo;
@@ -74,7 +69,6 @@ export async function getFrom(
   return { status: res.status, body: await res.json() };
 }
 
-// Une réponse 204 n'a pas de corps : `res.json()` y lèverait.
 async function corpsJson(res: Response) {
   const texte = await res.text();
   return texte ? JSON.parse(texte) : undefined;

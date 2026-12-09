@@ -1,4 +1,3 @@
-// Les filtres partagés et les contrôles des graphiques utilisent le même menu que la référence.
 import {el} from './rendu.js';
 
 export const chevron = '<svg class="filter-chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>';

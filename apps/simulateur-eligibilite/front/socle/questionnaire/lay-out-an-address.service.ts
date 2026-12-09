@@ -1,7 +1,3 @@
-// Les champs d'une adresse tels qu'ils se présentent : leur libellé, leur
-// format, et leur place sur la ligne. Le moteur (`core/`) dit lesquels se
-// demandent ; l'écran dit comment.
-
 import type {
   AddressFieldName,
   AskedAddress,
@@ -10,18 +6,14 @@ import type {
 
 import { LabelAQuestionService } from "./label-a-question.service";
 
-/** Un champ d'une adresse, tel qu'il se présente. */
 export type DisplayedField = AskedField & {
   readonly label: string;
   readonly hint?: string;
-  /** Un champ court, pour une saisie de quelques caractères. */
   readonly short?: boolean;
-  /** Le champ se range sur la ligne de celui qui le précède. */
   readonly sameLine?: boolean;
 };
 
 export class LayOutAnAddressService {
-  /** Les champs d'une adresse qui se demandent, dans l'ordre de la saisie. */
   static displayedFields(question: AskedAddress): DisplayedField[] {
     return question.fields().map((field) => ({
       ...field,
@@ -30,7 +22,6 @@ export class LayOutAnAddressService {
         LayOutAnAddressService.#LABELS[field.name],
         field.optional,
       ),
-      // Le format se rappelle quand il est imposé : en France.
       ...(field.name === "postalCode" &&
         !field.optional && { hint: "Format attendu : 5 chiffres" }),
     }));
@@ -45,7 +36,6 @@ export class LayOutAnAddressService {
     country: "Pays",
   };
 
-  // Le code postal est court, et la commune le suit sur sa ligne.
   static readonly #PRESENTATION: Partial<
     Record<AddressFieldName, { short?: boolean; sameLine?: boolean }>
   > = {

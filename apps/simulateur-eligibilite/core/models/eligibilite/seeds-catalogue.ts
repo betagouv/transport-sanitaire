@@ -1,26 +1,3 @@
-// Le catalogue des seeds : les situations de référence du simulateur.
-//
-// Les tests le rejouent et l'écran des seeds l'affiche. Dix seeds, une par
-// issue de R2, faites de réponses complètes jusqu'à la fin de P2, deux pour la
-// demande d'accord préalable en avion ou en bateau de ligne régulière, une pour
-// l'Engagement maternité, qui mène à Q3.8, une pour le mineur en soins
-// prolongés, qui coche l'ALD non exonérante, une pour l'orientation d'un retour
-// pénitentiaire, qui n'a pas d'issue, et une par cadre du séjour en cours,
-// établissement ou HAD (TS1014-B01). Une dernière s'arrête sur un conflit de
-// lieux certain, avant R2. Deux autres répondent à la finalité de soins
-// d'un autre motif à plus de 150 km, Oui puis Non (TS1018-01). Une rejoue la
-// recette du 19 novembre 2026 : la permission d'un adulte dont l'établissement
-// ne confirme pas la facturation. Elles suivent les dix traces de l'oracle
-// de la v10.1.0 : le patient est accompagné d'un professionnel (Q1.1) et ses
-// critères sont ceux de la trace, 1 et 5 pour les quatre premières et
-// l'étranger, 1 pour les autres. Les cibles attendues sont
-// celles des règles.
-//
-// Une seule trace ne se rejoue pas telle quelle : l'oracle donne à la caisse
-// une ALD dont la base juridique est inconnue, et nos questions ne la posent
-// pas (`oracle-par-reponses.test.ts`). La seed de la caisse prend un transfert
-// que le Centre 15 a demandé, autre raison d'envoyer le patient à la caisse.
-
 import type { Seed } from "../../socle/index.ts";
 import type { Cibles } from "./cibles/noms.constants.ts";
 import type { Questions } from "./questions/reponses.types.ts";
@@ -30,18 +7,14 @@ const TRAJET_COURT = {
   "Q2.3.2": false,
 } as const;
 
-// Le patient de l'oracle : un professionnel l'aide, il est TAP (critères 1 et 5).
 const TAP_1_5 = {
   "Q0.1": "1_VERIFIER",
   "Q1.1": "3_AVEC_UN_PROFESSIONNEL",
   "Q1.2": ["1_PAS_AUTONOME", "5_RISQUE_DE_MALAISE"],
 } as const;
 
-// Le même, avec le seul critère 1.
 const TAP_1 = { ...TAP_1_5, "Q1.2": ["1_PAS_AUTONOME"] } as const;
 
-// Une séance d'hémodialyse en centre : la séance motive le transport, et P1
-// prouve le motif, donc Q2.1 ne se pose pas.
 const DIALYSE = {
   ...TAP_1_5,
   "Q1.3": ["5_DIALYSE", "6_PARTAGE_INCOMPATIBLE"],
@@ -51,24 +24,18 @@ const DIALYSE = {
   ...TRAJET_COURT,
 } as const;
 
-// Plus de 150 km, sans série : la demande d'accord préalable, avec ou sans urgence.
 const DIALYSE_LONGUE = {
   ...DIALYSE,
   "Q2.3.1": "3_PLUS_DE_CENT_CINQUANTE_KM",
   "Q2.3.3": "2_NON",
 } as const;
 
-// La même dialyse, sur un trajet court dont une partie se fait en avion ou en
-// bateau de ligne régulière : l'accord préalable. Sans partie terrestre
-// (Q2.3.2.terrestre), le trajet n'est que la ligne régulière.
 const DIALYSE_EN_LIGNE_REGULIERE = {
   ...DIALYSE,
   "Q2.3.2": true,
   "Q2.3.2.terrestre": "2_NON",
 } as const;
 
-// Une permission ne se dit qu'en Q2.2.1.a, pendant un séjour en
-// établissement : Q2.1 n'y a que l'autre motif.
 const EN_PERMISSION = {
   "Q1.3": ["7_AUCUNE"],
   "Q2.1": "14_AUTRE",
@@ -78,7 +45,6 @@ const EN_PERMISSION = {
   "Q2.2.1.a": "1_OUI",
 } as const;
 
-// Un mineur de moins de 16 ans, en permission autorisée, la première.
 const PERMISSION_DU_MINEUR = {
   ...TAP_1_5,
   ...EN_PERMISSION,
@@ -92,7 +58,6 @@ const PERMISSION_DU_MINEUR = {
   "Q2.8.5": "2_NON",
 } as const;
 
-// Un transfert entre établissements, depuis les urgences : aucun séjour.
 const TRANSFERT = {
   ...TAP_1,
   "Q1.3": ["7_AUCUNE"],
@@ -103,7 +68,6 @@ const TRANSFERT = {
   "Q2.5": "1_TRANSFERT",
 } as const;
 
-// Un déplacement dont la nature est le motif, sans soin : Q1.3 n'a rien à dire.
 const SANS_SOIN = {
   ...TAP_1,
   "Q1.3": ["7_AUCUNE"],
@@ -112,8 +76,6 @@ const SANS_SOIN = {
   ...TRAJET_COURT,
 } as const;
 
-// Un autre motif à plus de 150 km, sans série : rien ne prouve un soin, la
-// finalité se demande (TS1018-01).
 const LOIN_POUR_UN_AUTRE_MOTIF = {
   ...SANS_SOIN,
   "Q2.1": "14_AUTRE",
@@ -444,8 +406,6 @@ export const SEEDS: readonly Seed<Questions, Cibles>[] = [
       "Q2.2.1": ["10_RETOUR_PENITENTIAIRE"],
       "Q2.2.1.indication": "2_NON",
     },
-    // Sans objet depuis la v10.2.3 : la convocation, jamais évoquée, suspend la
-    // décision (`cible_convocation_a_preciser`).
     expected: { cible_issue_id: null },
   },
   {

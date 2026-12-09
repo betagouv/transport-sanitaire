@@ -1,12 +1,7 @@
-// Les règles croisées du contrat v10.2.3 : les 26 conditions (`allOf`) du
-// schéma de l'éditeur (`analytics/schema-evenement.json`), dans son ordre et
-// sous son numéro. La collecte refuse un événement qui en enfreint une.
-
 import type { AnalyticsEvent } from "./analytics-event.types.ts";
 import { isDocumentSupport } from "./typographic-fields.constants.ts";
 
 export class ContractRule {
-  /** Le numéro de la condition dans le schéma, à partir de 1 : `3`, `19 à 21`. */
   readonly number: string;
   readonly #applies: Test;
   readonly #holds: Test;
@@ -17,21 +12,17 @@ export class ContractRule {
     this.#holds = holds;
   }
 
-  /** La règle `number` : si l'événement est ainsi, alors il doit être ainsi. */
   static of(number: string, applies: Test, holds: Test): ContractRule {
     return new ContractRule(number, applies, holds);
   }
 
-  /** L'événement est de ceux qu'elle vise, et ne la respecte pas. */
   brokenBy(event: AnalyticsEvent): boolean {
     return this.#applies(event) && !this.#holds(event);
   }
 }
 
-/** Ce qu'une règle demande d'un événement. */
 type Test = (event: AnalyticsEvent) => boolean;
 
-/** Les règles du schéma, dans son ordre. */
 export const CONTRACT_RULES: readonly ContractRule[] = [
   ContractRule.of("1", ofType("intent_selected"), has("intent")),
   ContractRule.of(
@@ -145,8 +136,6 @@ export const CONTRACT_RULES: readonly ContractRule[] = [
   ),
 ];
 
-// ---- implémentation ----
-
 function ofType(...types: AnalyticsEvent["type"][]): Test {
   return (event) => types.includes(event.type);
 }
@@ -178,7 +167,6 @@ function supportOfADocument({ support }: AnalyticsEvent): boolean {
   return isDocumentSupport(support);
 }
 
-// Les champs attendus et mesurés sont tous du support de la mesure.
 function namesOnlyItsSupportFields(event: AnalyticsEvent): boolean {
   const { support, expected_field_ids = [], field_measurements = [] } = event;
   const measured = field_measurements.map(({ field_id }) => field_id);

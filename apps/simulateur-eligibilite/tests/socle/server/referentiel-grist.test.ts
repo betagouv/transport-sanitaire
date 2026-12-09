@@ -1,7 +1,4 @@
 // @vitest-environment node
-//
-// La source Grist du référentiel, contre un Grist en mémoire : ce qu'une saisie
-// libre y écrit, les ids qu'elle donne au parcours, et ce qu'elle n'y écrit pas.
 
 import { afterEach, describe, expect, it } from "vitest";
 import { GristApiClient } from "../../../server/grist/grist-api.client.ts";
@@ -105,7 +102,6 @@ describe("établissement saisi", () => {
 
     const enregistre = await ref.enrichirDepuisSaisie?.(saisie);
 
-    // Le parcours porte l'établissement et le service créés, jamais « Autre ».
     expect(enregistre).toEqual({ etabId: "11", serviceId: "9" });
     expect(grist.tables.Etablissements?.at(-1)?.fields).toEqual({
       Id2: 11,
@@ -118,7 +114,6 @@ describe("établissement saisi", () => {
         { Id2: 9, Nom: "Urgences", Etablissement: 2, Origine: "formulaire" },
       ],
     );
-    // À la visite suivante, l'établissement est dans la liste, avec ses services.
     expect(await ref.listerEtablissements()).toContainEqual({
       id: "11",
       libelle: "CH de Voiron",
@@ -157,7 +152,6 @@ describe("établissement saisi, puis retrouvé par un collègue", () => {
       Services_Unites: [AUTRE],
     });
 
-    // Le premier saisit l'établissement et son service.
     await ref.enrichirDepuisSaisie?.({
       etabId: "",
       etabEstAutre: true,
@@ -165,13 +159,11 @@ describe("établissement saisi, puis retrouvé par un collègue", () => {
       serviceLibre: "Urologie",
     });
 
-    // Le second le retrouve dans la liste, avec son service et « Autre ».
     const etabs = await ref.listerEtablissements();
     const etabId = etabs.find((e) => e.libelle === "CHU Loic")?.id ?? "";
     const services = await ref.listerServices(etabId);
     expect(services.map((s) => s.libelle)).toEqual(["Autre", "Urologie"]);
 
-    // Il choisit « Autre » et saisit le sien.
     await ref.enrichirDepuisSaisie?.({
       etabId,
       serviceId: services.find((s) => s.libelle === "Autre")?.id ?? "",
@@ -179,7 +171,6 @@ describe("établissement saisi, puis retrouvé par un collègue", () => {
       serviceLibre: "Oncologie",
     });
 
-    // Le premier, revenu, voit les deux services.
     const ensuite = await ref.listerServices(etabId);
     expect(ensuite.map((s) => s.libelle)).toEqual([
       "Autre",

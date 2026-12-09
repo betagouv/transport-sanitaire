@@ -1,15 +1,3 @@
-// Le trajet : ses deux lieux et l'aller-retour.
-//
-// Chaque lieu se reporte dans la rubrique du cerfa de sa catégorie
-// (`CONTRAT_LIEUX_CERFA.json`, `projectPlace`). Le domicile est une case. La
-// structure de soins et l'autre lieu sont des zones : le lieu s'y écrit en un
-// seul texte, et la zone de l'autre catégorie reste vide. Une structure dit
-// l'USLD, son nom puis son service ; un autre lieu, sa nature puis son nom.
-// L'adresse suit.
-//
-// L'aller-retour ne se coche que si le retour est le même trajet, adresses
-// inversées. Plusieurs permissions du S3141 en sont chacune un.
-
 import type { Reading } from "../../../../socle/index.ts";
 import {
   type Categorie,
@@ -46,18 +34,12 @@ export const TRAJET: Rubrique<Trajet> = {
   ),
 };
 
-// ---- implémentation ----
-
-/** La zone reste vide : le lieu ne s'y reporte pas, ou on n'en sait rien. */
 type ZoneVide = undefined;
 
-/** Ce que P3 sait d'un lieu : sa catégorie, sa nature, ses champs. */
 type Lieu = ReturnType<typeof lieu> extends Reading<infer Lu> ? Lu : never;
 
 const USLD = "Unité de Soins de Longue Durée (USLD)";
 
-// La nature tient compte des côtés de l'USLD et de l'EHPAD, répondus sur la
-// page d'arrivée.
 function lieu(extremite: Extremite) {
   const questions = LieuxDuCerfa.QUESTIONS[extremite];
   return given.all({
@@ -71,15 +53,12 @@ function lieu(extremite: Extremite) {
   });
 }
 
-// Le lieu écrit dans la zone `cible`, s'il s'y reporte.
 function zone(extremite: Extremite, cible: Categorie) {
   return lieu(extremite).compute((lu): string | ZoneVide =>
     lu.categorie === cible ? lieuEnUnTexte(lu) : undefined,
   );
 }
 
-// Le lieu en un seul texte, adresse comprise, pays compris à l'étranger. Les
-// parties vides ou répétées ne s'écrivent pas.
 function lieuEnUnTexte(lu: Lieu): string | ZoneVide {
   const designation =
     lu.categorie === "2_STRUCTURE_DE_SOINS" ? structure(lu) : autreLieu(lu);
@@ -93,7 +72,6 @@ function lieuEnUnTexte(lu: Lieu): string | ZoneVide {
   return parties.length > 0 ? parties.join(", ") : undefined;
 }
 
-// Une structure : l'USLD que Q2.6 y place, son nom, son service.
 function structure({ nature, nom, service }: Lieu) {
   const usld = nature === "4_USLD";
   const leService =
@@ -103,8 +81,6 @@ function structure({ nature, nom, service }: Lieu) {
   return [usld ? USLD : undefined, nom.value, leService];
 }
 
-// Un autre lieu : sa nature, le HTNM d'abord, puis la précision saisie, puis
-// celle que P2 prouve ; et son nom.
 function autreLieu({ htnm, nature, nom, precision }: Lieu) {
   const enLettres = htnm
     ? HTNM

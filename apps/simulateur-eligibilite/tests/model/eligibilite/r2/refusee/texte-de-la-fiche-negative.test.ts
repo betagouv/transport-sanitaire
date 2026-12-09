@@ -1,7 +1,3 @@
-// Le texte de la fiche patient négative. Les phrases attendues sont celles de
-// l'aperçu de l'éditeur : un texte qui change sans que son oracle change échoue
-// ici.
-
 import { describe, expect, it } from "vitest";
 import { R2 } from "../../../../../core/models/eligibilite/r2/r2.service";
 import { TexteRefusee } from "../../../../../core/models/eligibilite/r2/refusee/texte.service";

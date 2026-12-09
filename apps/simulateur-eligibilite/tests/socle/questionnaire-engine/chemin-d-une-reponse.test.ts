@@ -1,8 +1,3 @@
-// Le chemin d'une réponse jusqu'à une garde : réponses → validées → faits →
-// cibles. Une garde lit les cibles que le modèle calcule sur les faits des
-// questions validées avant elle. Seules les pages posées après le verrou
-// lisent les cibles figées.
-
 import { describe, expect, it } from "vitest";
 import {
   afterLock,

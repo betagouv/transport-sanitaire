@@ -1,12 +1,3 @@
-// Q3.8 : la maternité, dernière de P3. Ce que la DAP d'un Engagement
-// maternité reporte dans ses éléments médicaux, et que le trajet ne dit pas
-// (`CONTRAT_Q38_MATERNITE_DOCUMENT.json`).
-//
-// Aucune situation de P2 ne fait de la maternité le départ ou l'arrivée : son
-// nom et son adresse se demandent toujours. Un hébergement du dispositif qui
-// est déjà l'un des deux lieux garde ceux de Q3.2 ou Q3.3, où son nom devient
-// obligatoire (`champs-du-lieu.factory.ts`, TS1016-05).
-
 import { question } from "../../question.ts";
 import {
   unEngagementMaternite,
@@ -15,11 +6,8 @@ import {
 import { Q3_2 } from "./q3-2.question.ts";
 import { Q3_3 } from "./q3-3.question.ts";
 
-// Le départ ou l'arrivée est un HTNM, prouvé ou choisi sur la DAP.
 const unLieuHeberge = Q3_2.htnm.or(Q3_3.htnm);
 
-// Q2.14 dit le déplacement lié à l'hébergement du dispositif, que ni le
-// départ ni l'arrivée ne sont.
 const unHebergementDistinct = unHebergementDuDispositif.and(
   unLieuHeberge.not(),
 );
@@ -37,7 +25,6 @@ export const Q3_8_NIVEAU = question
     "Q3.8.niveau",
     "Quel niveau de maternité est requis pour cette patiente ?",
   )
-  // Le niveau de `CONTRAT_Q38_MATERNITE_DOCUMENT.json`.
   .possibleAnswers({
     "1_TYPE_I":
       "Type I — soins obstétricaux et accueil du nouveau-né sans unité de néonatologie.",

@@ -1,13 +1,3 @@
-// L'oracle de l'éditeur, rejoué par les réponses : les cas de `oracle.test.ts`
-// que le questionnaire sait produire, sans fait forcé. Chaque parcours part
-// d'un brancard à 20 km, ou d'un patient seul, et ne change que ce que le cas
-// change.
-//
-// Les cas ne se rejouent pas tous. L'oracle pose des faits que nos questions ne
-// posent pas : une ALD exonérante inconnue, la correspondance univoque, le
-// régime, l'exclusion du soin, la reconnaissance du mineur. Ceux-là restent
-// rejoués en faits dans `oracle.test.ts`.
-
 import { describe, expect, it } from "vitest";
 import {
   BRANCARD_20_KM,

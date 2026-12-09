@@ -15,11 +15,6 @@ import {
   radio,
 } from "./questionnaire";
 
-// L'indicateur de parcours ALD, sur le modèle factice : un thé tient lieu de
-// parcours ALD. À chaque arrivée sur le premier résultat, un verdict part vers
-// la mesure d'audience, avec le nombre de questions posées et rien des
-// réponses.
-
 const INDICATEUR: AldIndicator = {
   parts: ["P1"],
   limit: 2,

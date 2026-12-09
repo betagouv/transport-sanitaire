@@ -1,7 +1,3 @@
-// Écrit le `README.md` de chaque module d'après la classe `Module` de son
-// `index.ts` (ADR-0043). Les index se chargent par Vite : ceux de l'écran
-// réexportent des composants React, que Node seul ne sait pas lire.
-
 import { writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,7 +11,6 @@ const vite = await createServer({
   logLevel: "error",
   server: { middlewareMode: true, ws: false },
   optimizeDeps: { noDiscovery: true },
-  // Le DSFR s'importe par dossier (`./fr`), ce que Node refuse : Vite le lit.
   ssr: { noExternal: ["@codegouvfr/react-dsfr"] },
 });
 

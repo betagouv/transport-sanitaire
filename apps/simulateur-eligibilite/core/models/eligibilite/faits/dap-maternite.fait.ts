@@ -1,17 +1,3 @@
-// fait_dap_maternite : dispositif Engagement maternité qualifié avec DAP.
-//
-// Les deux groupes de Q2.14 (`CONTRAT_Q214_GROUPES.json`) : une condition
-// cochée dans chacun établit le dispositif, « Aucune » dans l'un l'écarte.
-// L'examen coché en Q2.2.1 tient lieu de motif : Q2.14.motif ne se repose pas
-// (QST-MAT-SEPARATION). Un groupe sans réponse le laisse à la
-// maternité signalée en Q2.2.1. L'examen et l'hébergement proposés et non
-// cochés l'écartent tous deux ; un seul ne nie pas l'autre. Un HTNM coché avec
-// la maternité l'écarte si Q2.14.trajet évalue le déplacement du HTNM
-// (`DEPLACEMENT_EVALUE_EXPLICITE`, TS1018-04).
-//
-// Il suit `CORRECTIF_FAITS_SANS_REPONSE.md`, qui prime sur
-// `CONTRAT_REPONSES_FAITS.json`.
-
 import { unFait } from "../../../socle/index.ts";
 import { given } from "./communs.ts";
 import { PAS_ENCORE_ETABLI } from "./noms.constants.ts";

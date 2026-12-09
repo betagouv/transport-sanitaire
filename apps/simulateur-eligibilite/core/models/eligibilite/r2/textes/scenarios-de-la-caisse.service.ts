@@ -1,12 +1,3 @@
-// Les points que les règles laissent ouverts pour la caisse, et le scénario
-// de l'éditeur qui dit chacun.
-//
-// La trace ne porte qu'une raison, `cible_reason_code`, celle du premier point.
-// Les autres se relisent dans les cibles et les faits, aux conditions mêmes
-// des règles : `cible_reason_code` les teste dans cet ordre, et
-// `cible_point_cnam` regroupe les points propres à la caisse. Ces conditions
-// déclarent ce qu'elles lisent (`ce-que-lit-un-bloc.types.ts`).
-
 import { given } from "../../questions/reponses.ts";
 import type {
   IssuePrescripteur,
@@ -16,7 +7,6 @@ import { CeQueLitUnBlocFactory } from "./ce-que-lit-un-bloc.factory.ts";
 import type { TraceDe } from "./ce-que-lit-un-bloc.types.ts";
 
 export class ScenariosDeLaCaisse {
-  /** Ce que lisent les points ouverts pour la caisse. */
   static readonly LU = CeQueLitUnBlocFactory.lecture({
     cibles: given.cibles(
       "cible_convocation_inconnue_decisive",
@@ -40,11 +30,6 @@ export class ScenariosDeLaCaisse {
     ),
   });
 
-  /**
-   * Les scénarios des points ouverts, dans l'ordre des règles. Si aucun point
-   * ne se relit, le seul scénario qui porte la raison des règles ; sinon aucun,
-   * et la fiche n'a que son titre.
-   */
   static de(
     { scenarios }: IssuePrescripteur,
     trace: LuParLaCaisse,
@@ -57,8 +42,6 @@ export class ScenariosDeLaCaisse {
   }
 }
 
-// ---- implémentation ----
-
 type LuParLaCaisse = TraceDe<typeof ScenariosDeLaCaisse.LU>;
 
 type RaisonIssueCaisse = readonly [
@@ -66,10 +49,6 @@ type RaisonIssueCaisse = readonly [
   estOuverte: (trace: LuParLaCaisse) => boolean,
 ];
 
-// Dans l'ordre de `cible_reason_code`. Les deux scénarios de
-// AUTRE_DROIT_NON_VERIFIABLE se séparent comme `cible_couverture_inconnue_decisive`.
-// Ceux de l'ALD et du mineur sont inactifs depuis la v10.1.6 (TS1016-07) : le
-// questionnaire ne les ouvre plus, Q1.3.a n'ayant plus de réponse inconnue.
 const RAISONS: readonly RaisonIssueCaisse[] = [
   [
     "appareillage",
@@ -85,8 +64,6 @@ const RAISONS: readonly RaisonIssueCaisse[] = [
   ["maternite-urgence", materniteEnUrgence],
 ];
 
-// Les trois branches de la règle : aucun des deux faits n'est établi, et l'un
-// au moins reste inconnu.
 function permissionInconnue({ cibles, faits }: LuParLaCaisse): boolean {
   const mineur = faits.fait_permission_mineur_admissible;
   const charge = faits.fait_permission_charge_patient;
@@ -127,8 +104,6 @@ function materniteEnUrgence({ faits }: LuParLaCaisse): boolean {
   );
 }
 
-// Un point que les conditions n'ont pas relu : le scénario de la raison des
-// règles, s'il est le seul à la porter.
 function parSaRaison(
   actifs: readonly ScenarioPrescripteur[],
   { cibles }: LuParLaCaisse,
@@ -138,11 +113,8 @@ function parSaRaison(
   return portent.length === 1 ? portent : [];
 }
 
-// Un cumul de codes : le scénario ne porte pas une raison seule.
 type PlusieursRaisons = undefined;
 
-// La raison d'un scénario : son seul code, ou sa raison s'il n'a pas de codes,
-// comme celui de l'étranger (v10.2.1).
 function saRaison({
   codes,
   reason,

@@ -1,11 +1,4 @@
-// Les jours que le questionnaire de démonstration borne et que ses situations
-// de référence remplissent, comptés depuis aujourd'hui.
-
 export class Jour {
-  /**
-   * Le jour qu'il sera dans `days` jours, à l'heure locale, écrit comme la
-   * réponse d'une date : `2026-10-12`.
-   */
   static dansNJours(days: number): string {
     const day = new Date();
     day.setDate(day.getDate() + days);

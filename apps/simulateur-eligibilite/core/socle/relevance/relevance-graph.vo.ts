@@ -1,6 +1,3 @@
-// Le graphe de décision tel que la pertinence le lit : ses règles
-// restreintes aux faits figés, chacune fermée hors des branches qui la lisent.
-
 import {
   DecisionDiagram,
   type DecisionGraphData,
@@ -10,22 +7,18 @@ import {
 
 import type { Reads } from "../questionnaire-engine/index.ts";
 
-/** Les faits figés, par leur rang dans le graphe. */
 export type Fixed = ReadonlyMap<number, FaitValue>;
 
-/** Une branche : sa cible, et les valeurs qui l'ouvrent. */
 export type Gate = {
   readonly cible: string;
   readonly values: readonly unknown[];
 };
 
-/** Ce que lisent les résultats sous ces branches, toutes ouvertes. */
 export type Section = {
   readonly reads: Reads;
   readonly gates: readonly Gate[];
 };
 
-/** Le graphe de décision, et ses règles restreintes aux faits figés. */
 export class RelevanceGraph {
   readonly faits: readonly string[];
   readonly #data: DecisionGraphData;
@@ -42,11 +35,6 @@ export class RelevanceGraph {
     return new RestrictedGraph(this, this.#diagram, fixed);
   }
 
-  /**
-   * Ce que lit cette section, chaque règle fermée hors de ses branches. Fermer
-   * puis restreindre vaut restreindre puis fermer : une section se ferme une
-   * fois pour toutes.
-   */
   gated(section: Section): Roots {
     const known = this.#gated.get(section);
     if (known) return known;
@@ -55,7 +43,6 @@ export class RelevanceGraph {
     return roots;
   }
 
-  /** La règle qui calcule cette cible. */
   rule(cible: string): number {
     const id = this.#data.rules[cible];
     if (id === undefined) {
@@ -86,8 +73,6 @@ export class RelevanceGraph {
   }
 }
 
-// Une lecture fermée : les règles et les faits qu'elle lit, chacun sous ses
-// branches. Un fait hors du graphe se lit tel quel (`faits`).
 type Roots = {
   readonly ids: readonly number[];
   readonly faits: readonly string[];
@@ -104,17 +89,12 @@ export class RestrictedGraph {
     this.#restrict = diagram.restrictorTo(fixed);
   }
 
-  /** Cette branche peut-elle encore s'ouvrir ? */
   readonly opens = ({ cible, values }: Gate): boolean => {
     const rule = this.#restrict(this.#graph.rule(cible));
     const reached = this.#diagram.valuesOf(rule);
     return values.some((value) => reached.has(value as RuleValue));
   };
 
-  /**
-   * Les faits dont cette section dépend encore : ceux qu'elle lit hors du
-   * graphe, et ceux que ses règles restreintes testent.
-   */
   dependsOn(section: Section): ReadonlySet<string> {
     const { ids, faits } = this.#graph.gated(section);
     const restricted = ids.map(this.#restrict);
@@ -126,9 +106,6 @@ export class RestrictedGraph {
   }
 }
 
-// ---- implémentation ----
-
-// La valeur de la règle quand chaque branche s'ouvre, une même constante sinon.
 function openedBy(gates: readonly Gate[], values: readonly RuleValue[]) {
   const open = gates.every(({ values: opening }, rank) =>
     opening.includes(values[rank]),

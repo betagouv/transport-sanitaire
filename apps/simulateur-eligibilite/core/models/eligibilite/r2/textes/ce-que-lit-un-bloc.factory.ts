@@ -1,7 +1,3 @@
-// La lecture d'un bloc de R2 : ce qu'il lit des cibles et des faits, et ce que
-// lisent les textes qu'il appelle. Le type de ce qu'il reçoit s'en tire
-// (`TraceDe`, dans `ce-que-lit-un-bloc.types.ts`).
-
 import { Reading } from "../../../../socle/index.ts";
 import type { Cibles } from "../../cibles/noms.constants.ts";
 import type { Faits } from "../../faits/noms.constants.ts";
@@ -9,10 +5,6 @@ import { given } from "../../questions/reponses.ts";
 import type { CibleNom, FaitNom, Lu } from "./ce-que-lit-un-bloc.types.ts";
 
 export class CeQueLitUnBlocFactory {
-  /**
-   * Ce que lit un texte : ses cibles, ses faits, et ce que lisent les textes
-   * qu'il appelle.
-   */
   static lecture<
     C extends CibleNom = never,
     F extends FaitNom = never,
@@ -36,8 +28,6 @@ export class CeQueLitUnBlocFactory {
     >;
   }
 }
-
-// ---- implémentation ----
 
 type CiblesDe<Lit> =
   Lit extends Reading<{ cibles: infer Lues }> ? keyof Lues & CibleNom : never;

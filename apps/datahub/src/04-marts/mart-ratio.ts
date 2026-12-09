@@ -1,10 +1,3 @@
-// Mart « part » générique : `part = Σ plateformes / référentiel` (hors Article 80), à un
-// grain donné (finess géographique, finess juridique, ou GHT). Le grain et les colonnes
-// d'identité sont fournis par l'appelant ; le calcul, lui, ne connaît que les rôles.
-//
-// `part` vide (NULL) quand le référentiel n'a pas de valeur en face ; `alerte_qualite =
-// "part>1"` quand le numérateur dépasse le dénominateur (signal de qualité, non corrigé).
-
 import { join } from "node:path";
 import type { CelluleRatio, TrajetReconcilieRow } from "../contrats.ts";
 import { Csv } from "../csv.ts";
@@ -13,11 +6,11 @@ import type { VehiculeCanonique } from "../types.ts";
 import { joindrePlateformes } from "./plateformes.ts";
 
 export interface MartRatioConfig {
-  fichier: string; // nom du CSV produit dans build/marts/
-  log: string; // libellé affiché
-  grain: (t: TrajetReconcilieRow) => string; // valeur de clé, "" pour ignorer la ligne
-  identite: (cle: string) => Row; // colonnes d'identité (clé + libellés), forme fixe
-  seulementCouvertes?: boolean; // ne garder que les entités qui ont des trajets plateforme
+  fichier: string;
+  log: string;
+  grain: (t: TrajetReconcilieRow) => string;
+  identite: (cle: string) => Row;
+  seulementCouvertes?: boolean;
 }
 
 interface Accu {
@@ -39,7 +32,6 @@ export class MartRatio {
     this.#report(rows);
   }
 
-  /** Le calcul pur (sans écriture), pour le test comme pour `execute`. */
   calculer(trajets: TrajetReconcilieRow[]): Row[] {
     return this.#construire(this.#agreger(trajets));
   }
@@ -89,7 +81,7 @@ export class MartRatio {
         ([cle]) =>
           !this.#config.seulementCouvertes || couvertes.has(grainDe(cle)),
       )
-      .sort(([a], [b]) => a.localeCompare(b)) // grain, puis année, puis véhicule
+      .sort(([a], [b]) => a.localeCompare(b))
       .map(([cle, accu]) => this.#toRow(cle, accu));
   }
 
@@ -134,11 +126,8 @@ export class MartRatio {
   }
 }
 
-// ---- implémentation ----
-
 type Row = Record<string, string | number>;
 
-/** La clé d'une cellule est `grain|année|véhicule`. */
 function grainDe(cle: string): string {
   return cle.split("|")[0] ?? "";
 }

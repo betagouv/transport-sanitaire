@@ -1,6 +1,3 @@
-// Tests de l'adaptateur référentiel GHT (sans mock) : lit un dossier de bundles FHIR JSON
-// écrits en temp et vérifie la dimension finess juridique → GHT produite.
-
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -18,7 +15,6 @@ afterEach(() => {
   while (dirs.length) rmSync(dirs.pop()!, { recursive: true, force: true });
 });
 
-// Fabrique un bundle FHIR minimal : une Organization GHT + une par entité juridique.
 function bundle(
   ghtCode: string,
   ghtLibelle: string,
@@ -57,7 +53,7 @@ describe("AdapterGhtFhirDatagouv", () => {
       ),
     );
     const { trajets, ght } = run(dir);
-    expect(trajets).toEqual([]); // un référentiel GHT n'émet aucun trajet
+    expect(trajets).toEqual([]);
     expect(ght).toEqual([
       {
         finess_juridique: "630781003",

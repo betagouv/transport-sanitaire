@@ -1,14 +1,3 @@
-// fait_exception_article80_radiotherapie : transfert provisoire pour
-// radiothérapie en libéral ou centre de santé.
-//
-// La réponse possible 8 de Q2.6 le dit, une fois Q2.6 validée : cochée, elle
-// l'établit ; proposée et écartée, elle vaut « non ». Sans Q2.6, il reste
-// absent. Elle ne se propose que pour un transfert provisoire ou un autre
-// déplacement : sinon, il vaut « non », avec sa raison.
-//
-// Il suit `CORRECTIF_FAITS_SANS_REPONSE.md`, qui prime sur
-// `CONTRAT_REPONSES_FAITS.json`.
-
 import { unFait } from "../../../socle/index.ts";
 import { given } from "./communs.ts";
 import { PAS_ENCORE_ETABLI } from "./noms.constants.ts";

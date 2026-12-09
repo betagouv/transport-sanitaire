@@ -1,5 +1,3 @@
-// Q2.3.1 : la distance du trajet évalué.
-
 import { question } from "../../question.ts";
 
 export const Q2_3_1 = question

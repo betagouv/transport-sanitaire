@@ -1,11 +1,3 @@
-// Les situations de P2 qui donnent un rôle aux lieux du trajet : la table de
-// QST-LIEUX-001 (`REFERENTIEL/02`), lue dans l'orientation qu'on lui donne.
-// P3 la tire du sens du document, P2 essaie les deux.
-//
-// Un rôle fixe la nature d'un lieu, ou la borne à quelques natures. Un séjour
-// en établissement fixe l'établissement ; une USLD que Q2.6 cite peut l'être.
-// Le lieu de vie d'une permission n'est pas présumé domicile : il se choisit.
-
 import type { AnswerOf } from "../../../../../socle/index.ts";
 import type { Inconnu } from "../../question.types.ts";
 import type { Q2_6 } from "../questions/q2-6.question.ts";
@@ -20,7 +12,6 @@ import type {
 } from "./situations-des-lieux.types.ts";
 
 export class SituationsDesLieux {
-  /** Les rôles que chaque situation de P2 donne aux lieux, dans cette orientation. */
   static rolesDesSituations(
     entrees: Entrees,
     orientation: Orientation | Inconnu,
@@ -28,7 +19,6 @@ export class SituationsDesLieux {
     return SITUATIONS.map((situation) => situation(entrees, orientation));
   }
 
-  /** Q2.6 cite cette exception de l'article 80. */
   static q26(
     entrees: Entrees,
     possibleAnswer: AnswerOf<typeof Q2_6>[number],
@@ -36,8 +26,6 @@ export class SituationsDesLieux {
     return entrees.contexte.checked(possibleAnswer);
   }
 }
-
-// ---- implémentation ----
 
 const ETABLISSEMENT = "2_ETABLISSEMENT_DE_SANTE";
 const DOMICILE_HAD: Etablie = {
@@ -70,9 +58,6 @@ const SITUATIONS: readonly Situation[] = [
   dialyse,
 ];
 
-// Q2.1.g : une entrée arrive à l'établissement, une sortie en part. Une
-// admission en HAD arrive au domicile, et ne part de l'établissement que si
-// le patient y séjourne (TS1014-E06).
 function hospitalisation(entrees: Entrees): Lieux {
   const sousType = entrees.sousType;
   if (sousType.is("1_ENTREE"))
@@ -90,7 +75,6 @@ function hospitalisation(entrees: Entrees): Lieux {
     : { arrivee: DOMICILE_HAD };
 }
 
-// Q2.6 réponse possible 10 : un départ hospitalier vers le domicile.
 function admissionEnHad(): Lieux {
   return {
     depart: {
@@ -101,8 +85,6 @@ function admissionEnHad(): Lieux {
   };
 }
 
-// Q2.6 réponse possible 8 : un transfert provisoire, qui part de
-// l'établissement d'origine et y revient.
 function radiotherapie(
   entrees: Entrees,
   orientation: Orientation | Inconnu,
@@ -115,7 +97,6 @@ function radiotherapie(
   return orientation === "retour" ? { arrivee: origine } : { depart: origine };
 }
 
-// La réponse possible 10 de Q2.2.1 fixe l'arrivée pénitentiaire.
 function versLaPrison(): Lieux {
   return {
     arrivee: {
@@ -125,9 +106,6 @@ function versLaPrison(): Lieux {
   };
 }
 
-// L'établissement et le lieu de vie, orientés par le sens du document. Le lieu
-// de vie se choisit ; la prison s'y ajoute pour un retour pénitentiaire, qui
-// part toujours de l'établissement vers elle (TS1014-E05).
 function permission(
   entrees: Entrees,
   orientation: Orientation | Inconnu,
@@ -149,9 +127,6 @@ function permission(
     : { depart: etablissement, arrivee: lieuDeVie };
 }
 
-// Q2.5 = 2 pendant un séjour en établissement : l'aller en part, le retour y
-// revient. Une admission en HAD de Q2.6 n'y revient pas : elle quitte
-// l'établissement pour le domicile.
 function deplacementPendantLeSejour(
   entrees: Entrees,
   orientation: Orientation | Inconnu,
@@ -167,8 +142,6 @@ function deplacementPendantLeSejour(
   return orientation === "retour" ? { arrivee: sejour } : { depart: sejour };
 }
 
-// Un séjour en HAD : l'aller part du domicile, le retour y revient. Aucun
-// établissement ne s'en déduit.
 function soinsPendantLaHad(
   entrees: Entrees,
   orientation: Orientation | Inconnu,
@@ -186,9 +159,6 @@ function soinsPendantLaHad(
     : { depart: domicile };
 }
 
-// L'HTNM de Q2.2.1 est l'arrivée de l'aller, le départ du retour. Celui de
-// l'Engagement maternité n'est pas forcément un lieu du trajet : Q3.8 le
-// recueille sinon.
 function hebergement(
   entrees: Entrees,
   orientation: Orientation | Inconnu,
@@ -202,7 +172,6 @@ function hebergement(
   return orientation === "retour" ? { depart: htnm } : { arrivee: htnm };
 }
 
-// Q2.13 nomme le départ d'une entrée. Son autre lieu n'est pas un cabinet.
 function departDeQ213(entrees: Entrees): Lieux {
   const depart = entrees.departDeLEntree.value;
   if (depart === undefined) return {};
@@ -210,7 +179,6 @@ function departDeQ213(entrees: Entrees): Lieux {
   return { depart: { nature, rappel: NATURES_DU_LIEU[nature] } };
 }
 
-// Q1.3 le dit d'un centre : l'aller y arrive, le retour en part.
 function dialyse(entrees: Entrees, orientation: Orientation | Inconnu): Lieux {
   if (!entrees.soins.checked("5_DIALYSE")) return {};
   const centre: Etablie = {
@@ -220,16 +188,12 @@ function dialyse(entrees: Entrees, orientation: Orientation | Inconnu): Lieux {
   return orientation === "retour" ? { depart: centre } : { arrivee: centre };
 }
 
-// L'établissement d'un séjour. Une USLD que Q2.6 cite peut l'être : la nature
-// se choisit alors entre les deux (TS1014-E08).
 function hopital(entrees: Entrees, rappel: string): Role {
   return SituationsDesLieux.q26(entrees, "6_USLD")
     ? { natures: [ETABLISSEMENT, "4_USLD"] }
     : { nature: ETABLISSEMENT, rappel };
 }
 
-// « Déjà hospitalisé » coché, dans un établissement de santé
-// (`p2/conditions/sejour.condition.ts`).
 function sejourEnEtablissement(entrees: Entrees): boolean {
   return (
     entrees.situations.checked("1_HOSPITALISATION") &&
@@ -237,7 +201,6 @@ function sejourEnEtablissement(entrees: Entrees): boolean {
   );
 }
 
-// La réponse possible 10 de Q2.2.1 est cochée (`p2/conditions/retour-penitentiaire.condition.ts`).
 function retourPenitentiaire({ situations }: Entrees): boolean {
   return situations.checked("10_RETOUR_PENITENTIAIRE");
 }

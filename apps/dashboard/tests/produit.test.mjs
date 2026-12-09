@@ -1,4 +1,3 @@
-// Exerce les expositions nominatives fictives, les limites réellement affichées, et la couverture de page.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { jalonsProduit, produit } from "../server/journal/produit.mjs";

@@ -1,4 +1,3 @@
-// Exerce les parcours du propriétaire et d'un lecteur sur PostgreSQL embarqué.
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { test } from "node:test";

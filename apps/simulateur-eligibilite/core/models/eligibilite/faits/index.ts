@@ -80,9 +80,6 @@ export class EligibiliteFaitsModule extends Module {
   ];
 }
 
-/** Les faits du modèle, chacun déclaré une fois. */
-// Annoté : les questions lisent ce catalogue, et ses faits lisent leurs
-// réponses. Inféré, son type tournerait en rond.
 export const CATALOGUE_DES_FAITS: FaitCatalogue<Faits> = new FaitCatalogue(
   FAITS,
   [

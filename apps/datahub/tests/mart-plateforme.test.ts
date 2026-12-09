@@ -1,7 +1,3 @@
-// Tests du mart par plateforme (sans mock, sans I/O) : on appelle `calculer()` sur des
-// trajets synthétiques et on vérifie qu'une cellule partagée rend à chaque plateforme son
-// volume, que le dénominateur est répété, et que la forme annuelle somme les véhicules.
-
 import { describe, expect, it } from "vitest";
 import { MartPlateforme } from "../src/04-marts/mart-plateforme.ts";
 import { TOUS_TRANSPORTS } from "../src/04-marts/vehicules.ts";

@@ -1,30 +1,5 @@
-// Les versions et les listes fermées d'un événement du journal des parcours, tel
-// que le navigateur l'envoie : le socle d'ANA-1015 (REFERENTIEL/03 du paquet de
-// l'éditeur), et nos compléments. Sa forme est dans `analytics-event.types.ts`,
-// sa validation, avec zod, dans `event.schema.ts` (ADR-0042).
-
-/**
- * La version de nos compléments, écrite par le serveur à chaque événement. La 2
- * ajoute l'affichage de page, les jalons de phase et l'invalidation d'une
- * validation, puis le financeur, les motifs et les portions du premier
- * résultat, puis les boutons exposés, la fiche patient et ses clics, puis la
- * taille des champs du document R3, puis le chargement de la page, puis la
- * version de l'app et le commit déployé. La 3 ajoute le nom de l'établissement
- * et celui du service, et pose le rattachement sur chaque événement, puis
- * prend les boutons exposés et cliqués du contrat v10.2.2. La 4 reprend
- * l'enveloppe et les règles croisées du contrat v10.2.2 pour les 22 types
- * alors acceptés. La 5 ouvre à notre collecte les types
- * et les champs que le schéma 10.2.2 de l'éditeur avait déjà, et que nous
- * n'acceptions pas : `question_hidden`, `page_validated`, `navigation_clicked`,
- * `simulation_resumed`, `lifecycle_version` et `inactivity_ms`.
- */
 export const SCHEMA_VERSION = 5;
 
-/**
- * La version du contrat de parcours et de mesure que l'app respecte, celle du
- * schéma de l'éditeur (`analytics/schema-evenement.json`). Le modèle a la
- * sienne, `model_version`, et le build la sienne, `app_version`.
- */
 export const CONTRACT_VERSION = "10.2.3";
 
 export const EVENT_TYPES = [
@@ -53,7 +28,6 @@ export const EVENT_TYPES = [
   "simulation_resumed",
   "button_exposed",
   "button_clicked",
-  // Nos compléments.
   "document_typography_measured",
 ] as const;
 
@@ -63,17 +37,14 @@ export const SCREENS = ["P0", "P1", "P2", "R2", "P3", "R3"] as const;
 
 export type Screen = (typeof SCREENS)[number];
 
-/** Les phases du parcours : elles ont une entrée, une fin et deux limites. */
 export const PHASES = ["P1", "P2", "P3"] as const;
 
 export type Phase = (typeof PHASES)[number];
 
-/** Les limites d'une phase : sa première page, sa dernière. */
 export const BOUNDARIES = ["first", "last"] as const;
 
 export type Boundary = (typeof BOUNDARIES)[number];
 
-/** Les issues du premier résultat, celles de `cible_issue_id`. */
 export const ISSUES = [
   "ISSUE_PMT",
   "ISSUE_DAP_SANS_URGENCE",
@@ -89,12 +60,10 @@ export const ISSUES = [
 
 export type Issue = (typeof ISSUES)[number];
 
-/** Les supports du premier résultat : trois documents, ou aucun. */
 export const SUPPORTS = ["S3138g", "S3139h", "S3141", "AUCUN"] as const;
 
 export type Support = (typeof SUPPORTS)[number];
 
-/** Les cinq modes terrestres : `mode` ne dit jamais la ligne régulière. */
 export const MODES = [
   "TAP",
   "TPMR",
@@ -105,11 +74,6 @@ export const MODES = [
 
 export type Mode = (typeof MODES)[number];
 
-/**
- * La composition du transport d'un résultat ou de son document (ANA22-04) :
- * terrestre seul, ligne régulière seule, les deux, inconnue faute de preuve, ou
- * sans objet. Les deux premières et la dernière disent si `mode` part.
- */
 export const TRANSPORT_COMPOSITIONS = [
   "terrestrial_only",
   "regular_line_only",
@@ -120,10 +84,6 @@ export const TRANSPORT_COMPOSITIONS = [
 
 export type TransportComposition = (typeof TRANSPORT_COMPOSITIONS)[number];
 
-/**
- * Les boutons de la fiche patient (R2) et du document (R3), exposés et cliqués
- * (ANA22-02). L'avis a ses propres types.
- */
 export const BUTTON_IDS = [
   "patient_sheet_print",
   "patient_sheet_download",
@@ -133,12 +93,10 @@ export const BUTTON_IDS = [
 
 export type ButtonId = (typeof BUTTON_IDS)[number];
 
-/** D'où vient une activité : du prescripteur, de l'app seule, ou d'un rejeu. */
 export const ACTIVITY_ORIGINS = ["user", "background", "replay"] as const;
 
 export type ActivityOrigin = (typeof ACTIVITY_ORIGINS)[number];
 
-/** Pourquoi une simulation se ferme : l'inactivité, une nouvelle simulation, ou sa fin. */
 export const CLOSURE_REASONS = [
   "inactivity",
   "new_simulation",
@@ -152,5 +110,4 @@ export const INTENTS = [
   "eligibilite_et_prescription",
 ] as const;
 
-/** Ce que le prescripteur est venu faire : son premier choix validé en P0. */
 export type AnalyticsIntent = (typeof INTENTS)[number];

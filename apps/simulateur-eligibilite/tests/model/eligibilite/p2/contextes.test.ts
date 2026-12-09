@@ -1,12 +1,3 @@
-// Les situations particulières du trajet, en deux blocs (Q2.2.1, puis
-// Q2.2.1.b), et leurs précisions : `CONTRAT_Q221_PROGRESSIF.json`,
-// `CONTRAT_CONTEXTES_DECISIFS.md` et `CONTRAT_NEGATIONS_PROUVEES.json` du
-// paquet de l'éditeur.
-//
-// Une situation proposée et écartée vaut « non ». Une situation qui ne se
-// propose pas garde son fait absent, et la réponse négative d'un bloc ne
-// répond pas à l'autre.
-
 import { describe, expect, it } from "vitest";
 import type { Questions } from "../../../../core/models/eligibilite/questions/reponses.types";
 import {
@@ -20,8 +11,6 @@ import {
   valeurs,
 } from "./reponses-des-contextes";
 
-// Les faits que disent les deux blocs : la maternité et l'HTNM pour le
-// premier, les autres pour le second.
 const DES_SITUATIONS = [
   "fait_atmp_lie",
   "fait_dap_maternite",
@@ -33,8 +22,6 @@ const DES_SITUATIONS = [
 ] as const;
 
 describe("les deux blocs", () => {
-  // L'examen et l'hébergement de la maternité sont deux cases
-  // (QST-MAT-SEPARATION).
   it("proposent six et cinq situations, dans l'ordre du contrat", () => {
     expect(proposees("Q2.2.1", BRANCARD)).toEqual([
       "1_HOSPITALISATION",
@@ -62,8 +49,6 @@ describe("les deux blocs", () => {
     );
   });
 
-  // La maternité et l'HTNM se cochent ensemble depuis la v10.1.8 : le
-  // déplacement évalué se demande en Q2.14.trajet.
   it("refusent ensemble le CAMSP et le SAMSAH", () => {
     expect(
       posee("Q2.2.1.b", AUCUNE)?.incompatiblePossibleAnswers?.map(
@@ -143,7 +128,6 @@ describe("une situation cochée", () => {
     [["0_AUCUNE"], ["6_CAMSP"], "fait_motif_camsp"],
     [["0_AUCUNE"], ["7_SAMSAH"], "fait_motif_samsah"],
     [["0_AUCUNE"], ["9_PENSION_MILITAIRE"], "fait_motif_pension"],
-    // Son libellé le dit hors Engagement maternité (point 11, v10.1.3).
     [["5_HTNM"], ["0_AUCUN"], "fait_htnm_hors_maternite"],
   ] as const)("%j, %j donnent %s", (premier, second, fait) => {
     expect(faits(cochees(premier, second))[fait].value).toBe(true);

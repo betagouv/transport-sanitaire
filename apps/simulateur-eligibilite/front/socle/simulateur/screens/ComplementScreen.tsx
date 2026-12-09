@@ -1,8 +1,3 @@
-// Le second questionnaire, celui du complément. La mesure d'audience ne le
-// compte pas : seul le journal le suit. Sa dernière page se clôt sur les
-// textes du cerfa à relire, puis sur le document qui se prépare : la valider
-// ne mène au cerfa qu'une fois son PDF prêt (`document-preparation.hook.ts`).
-
 import { CerfaDtoService } from "../../../../core/socle/cerfa";
 import type { Simulation } from "../../../../core/socle/simulation";
 import {
@@ -56,10 +51,6 @@ export function ComplementScreen({
   );
 }
 
-// ---- implémentation ----
-
-// Ce qui clôt le complément : les textes à relire, puis le document qui se
-// prépare. `wanted` : le cerfa a des textes à relire.
 function useClosing(
   bound: BoundCerfa | null,
   simulation: Simulation,
@@ -72,11 +63,6 @@ function useClosing(
   };
 }
 
-// `closingOf`, avec ce que la préparation dit du document : il se génère, et
-// la page se fige ; ou sa génération a raté. Une préparation ne vaut que pour
-// les saisies qui l'ont lancée : dès qu'elles changent, son échec ne se dit
-// plus, et « Suivant » en lance une autre. Sans préparation, la clôture reste
-// la même, ou reste absente.
 function waitingForTheDocument(
   closingOf: ClosingOf,
   { preparing, retry }: DocumentPreparation,
@@ -101,19 +87,12 @@ function waitingForTheDocument(
   };
 }
 
-// Deux simulations donnent le même document : mêmes réponses, mêmes textes
-// validés. Le jour du cerfa ne compte pas.
 function sameDocument(one: Simulation, other: Simulation): boolean {
   const content = (simulation: Simulation) =>
     JSON.stringify([simulation.answers, simulation.edits.accepted]);
   return content(one) === content(other);
 }
 
-// Les textes du cerfa à relire, sous la dernière page du complément : lus sur
-// les réponses de cette page, brouillon compris, car le texte en dépend. Un
-// texte qui déborde, ou qui n'est pas mesuré, retient « Suivant », qui garde
-// alors ce nom sur la dernière page. Ce que le prescripteur a saisi devient
-// son texte validé, même vide ; un texte qu'il n'a pas touché reste composé.
 function useReviewBeforeTheCerfa(
   bound: BoundCerfa | null,
   simulation: Simulation,

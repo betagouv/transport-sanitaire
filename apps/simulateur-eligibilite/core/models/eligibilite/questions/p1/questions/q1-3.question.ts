@@ -1,17 +1,8 @@
-// Q1.3 : les cas particuliers du patient, puis sur la même page Q1.3.b quand
-// l'ALD est cochée, juste sous sa case (QST-ALD-LIEN-001), la date de
-// l'accident causé par un tiers sous la sienne (QST-Q13-TIERS-20261104), et
-// Q1.3.a sous la liste quand une dialyse l'est. Décocher la case retire sa
-// question, et sa réponse avec elle. La case ALD ne dit que le statut : le lien
-// du soin avec l'ALD se demande à part. L'accident causé par un tiers ne sert
-// qu'aux cerfa : aucun fait ne le lit.
-
 import type { AnswerOf } from "../../../../../socle/index.ts";
 import { given, question } from "../../question.ts";
 import { Evenements } from "./evenements.service.ts";
 import { Q1_2 } from "./q1-2.question.ts";
 
-// Les critères de Q1.2 qui imposent l'ambulance.
 const CRITERES_D_AMBULANCE = [
   "7_ALLONGE",
   "8_BRANCARDAGE",
@@ -27,17 +18,11 @@ const unCritereDAmbulance = given
     CRITERES_D_AMBULANCE.some((critere) => criteres.checked(critere)),
   );
 
-// Le partage ne concerne que le transport assis professionnel et le TPMR. Les
-// règles ne donnent le mode qu'une fois P1 complète : Q1.3 est la dernière
-// question qui le fait, on la tient donc pour complète le temps de la poser.
 const unModePartageable = given
   .cible("cible_mode_tap_ou_tpmr")
   .assuming("fait_p1_complete")
   .isOui();
 
-// L'ordre d'écran de Q1.3, que son contrat fixe : le mineur suit l'ALD, et le
-// partage vient juste avant « Aucune », qui ferme la liste (TS-1020-03). Les
-// slugs gardent le numéro du catalogue.
 const ORDRE_DES_CAS = [
   "1_FORTE_CORPULENCE",
   "2_ALD",
@@ -54,7 +39,6 @@ export const Q1_3 = question
     "Q1.3",
     "Avant d’établir le mode de transport adéquat, sélectionnez les éventuels cas particuliers concernant le patient.",
   )
-  // Dans l'ordre que le catalogue lui donne, et non celui des numéros.
   .possibleAnswers({
     "1_FORTE_CORPULENCE": "Présente une forte corpulence (plus de 150 kg).",
     "2_ALD":
@@ -72,8 +56,6 @@ export const Q1_3 = question
   })
   .order(...ORDRE_DES_CAS)
   .exclusive("7_AUCUNE")
-  // La corpulence ne compte qu'avec un motif d'ambulance. Retiré en Q1.2, il
-  // emporte la réponse.
   .possibleAnswer("1_FORTE_CORPULENCE", (possibleAnswer) =>
     possibleAnswer.offeredWhen(unCritereDAmbulance),
   )

@@ -1,9 +1,3 @@
-// Le conteneur du serveur : il instancie les classes une fois, au démarrage,
-// et les relie entre elles. C'est le seul endroit qui choisit un adaptateur.
-//
-// Rien ne s'y crée au chargement du module : `server.ts` l'appelle avec la
-// configuration, les tests avec leurs propres adaptateurs.
-
 import type { Referentiel } from "../shared/referentiel.port.ts";
 import { snapshotReferentiel } from "../shared/snapshot-referentiel.adapter.ts";
 import type { Configuration } from "./configuration.types.ts";
@@ -23,32 +17,21 @@ import { ReportAlive } from "./journal/report-alive.usecase.ts";
 import { PostgresClient } from "./postgres/postgres.client.ts";
 import { creerReferentielGrist } from "./rattachement/referentiel-grist.adapter.ts";
 
-/** Ce que le serveur attend de l'extérieur : ses adaptateurs, et où il tourne. */
 export type Adapters = {
   referentiel: Referentiel;
   journal: Journal & JournalPages;
-  /** Le jeton qui ouvre la lecture du journal ; sans lui, pas de lecture. */
   journalReadToken: string | undefined;
-  /** L'environnement écrit avec chaque événement : production, staging… */
   environment: string;
-  /** L'app servie, sur le signe de vie du journal. */
   build: Build;
 };
 
 export type Container = {
   referentiel: Referentiel;
   journalController: JournalController;
-  /** La lecture du journal, montée seulement si un jeton est configuré. */
   journalReadingController: JournalReadingController | undefined;
-  /** Le signe de vie de la collecte, que `server.ts` écrit chaque heure. */
   reportAlive: ReportAlive;
 };
 
-/**
- * Les adaptateurs que la configuration désigne : le référentiel Grist quand la
- * clé et le doc sont posés, sinon le snapshot ; le journal PostgreSQL quand la
- * base est posée, sinon un journal qui ne garde rien.
- */
 export function adaptersFor({
   grist,
   journal,

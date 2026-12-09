@@ -12,19 +12,12 @@ import {
   withWidgetFontSize,
 } from "../test-form";
 
-// Le socle de remplissage d'un PDF : ce qu'un formulaire accepte, ce qu'il
-// refuse, ce qui survit à une relecture. Aucun gabarit réel n'est en jeu.
-
 const LONG = "Un motif médical beaucoup trop long pour ce cadre. ".repeat(8);
-// Tient sur la ligne de `nom` à 7 points : entre la taille réduite et le plancher.
 const MOYEN = "Clinique des Alpes, 12 avenue Victor Hugo, 38000 Grenoble";
-// N'y tient qu'au plancher.
 const AU_PLANCHER =
   "Centre hospitalier des Alpes, 12 avenue Victor Hugo, 38000 Grenoble";
-// N'y tient pas au plancher ; à la taille réduite, déborde du cadre d'une ligne.
 const SUR_DEUX_LIGNES =
   "Centre hospitalier universitaire des Alpes, 12 avenue Victor Hugo, 38000 Grenoble";
-// À la taille réduite, déborde du cadre de deux lignes ; au plancher, d'une.
 const SUR_TROIS_LIGNES =
   "EHPAD, Résidence Les Jardins du Lac, 125 avenue du Général de Gaulle, bâtiment B, 2e étage, 38120 Saint-Égrève";
 
@@ -206,8 +199,6 @@ describe("un texte trop long pour son cadre", () => {
     ]);
 
     expect(read).toEqual({});
-    // Le widget de `nir`, élargi par `pdf-lib` de sa bordure : x = 19,5, de
-    // y = 329,5 à 346,5. Le texte s'écrit à deux points du bord.
     expect(overflows).toEqual([
       {
         text: "26501751160051",

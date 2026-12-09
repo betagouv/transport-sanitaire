@@ -1,9 +1,3 @@
-// La feuille à remettre se télécharge en PDF, sans la boîte d'impression du
-// navigateur. Le PDF se prépare au clic, sur la feuille affichée : pendant ce
-// temps, « Télécharger » attend et dit « Préparation du PDF ». Un échec se
-// signale sans retirer la feuille. Le navigateur de test ne met pas en page :
-// la feuille y mesure zéro, et son PDF y échoue toujours.
-
 import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
@@ -45,9 +39,6 @@ describe("le téléchargement de la feuille", () => {
   });
 });
 
-// ---- implémentation ----
-
-// Le premier résultat, avec une feuille.
 async function avecUneFeuille() {
   const user = await ouvrirLeSimulateur({
     modele: qui(async () => ({

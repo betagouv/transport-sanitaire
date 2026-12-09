@@ -1,6 +1,3 @@
-// Les entrées des lieux, dans le sens du document : les réponses de P2 et
-// Q3.1.2, chacune sous son nom (`roles-dans-le-sens.service.ts`).
-
 import type { AnswerOf, GivenAnswer } from "../../../../../socle/index.ts";
 import type { Q1_3 } from "../../p1/questions/q1-3.question.ts";
 import type { Q2_1_G } from "../../p2/questions/q2-1.question.ts";
@@ -21,7 +18,6 @@ export type {
   Nature,
 } from "../../p2/lieux/roles-des-lieux.types.ts";
 
-/** Les questions dont les lieux se tirent, chacune sous son nom. */
 export type Lues = {
   readonly soins: typeof Q1_3;
   readonly sousType: typeof Q2_1_G;
@@ -35,7 +31,6 @@ export type Lues = {
   readonly sens: typeof Q3_1_2;
 };
 
-/** Ces réponses, lues sous leur nom. */
 export type Entrees = {
   readonly [Nom in keyof Lues]: GivenAnswer<AnswerOf<Lues[Nom]>>;
 };

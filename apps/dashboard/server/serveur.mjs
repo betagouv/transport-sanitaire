@@ -1,4 +1,3 @@
-// Sert le dashboard officiel et protège ses API par la session du compte.
 import { setInterval } from "node:timers";
 import { fileURLToPath } from "node:url";
 import express from "express";
@@ -21,14 +20,12 @@ async function demarrer() {
   );
   const app = express();
   app.disable("x-powered-by");
-  // Scalingo ajoute l’adresse du client à droite dans X-Forwarded-For.
   app.set("trust proxy", 1);
   monterRoutes(app, comptes);
   app.use(erreur);
   nettoyerRegulierement(comptes);
   app.listen(Number(process.env.PORT || 4173), "0.0.0.0");
 }
-// ---- implémentation ----
 function monterRoutes(app, comptes) {
   app.use(["/api/v1/auth", "/api/v1/admin"], express.json({ limit: "8kb" }));
   const origin = new URL(
@@ -36,7 +33,6 @@ function monterRoutes(app, comptes) {
       "https://data.transportsanitaire.beta.gouv.fr",
   ).origin;
   app.use("/api/v1", accesRoutes(comptes, origin));
-  // Les grandes sélections de services transitent après la vérification de session.
   app.use("/api/v1/analytics/snapshots", express.json({ limit: "1mb" }));
   app.use("/api/v1/analytics", express.json({ limit: "8kb" }));
   monterJournal(app);
@@ -47,8 +43,6 @@ function monterRoutes(app, comptes) {
   app.use(express.static(fileURLToPath(new URL("../dist/", import.meta.url))));
 }
 function connexionPostgres(url) {
-  // Respecte les modes libpq de l’URI Scalingo, comme le client du simulateur.
-  // Le dashboard doit aussi démarrer avec les seules dépendances de son workspace.
   const connexion = new URL(url);
   if (
     connexion.searchParams.has("sslmode") &&

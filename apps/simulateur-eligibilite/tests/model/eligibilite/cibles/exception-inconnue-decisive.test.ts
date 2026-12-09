@@ -1,10 +1,3 @@
-// La garde de l'article 80 (correctif v10.1.8 du 13 novembre,
-// REC-CORRECTIF-20261113) : tant qu'une exception reste inconnue et qu'aucune
-// n'est établie, la décision ne se calcule pas. Une exception établie, ou une
-// issue prioritaire, rend les autres inutiles. La base suit l'oracle de
-// l'éditeur (`correctif_20261113_b.py`) : un transfert de l'article 80, en
-// permission, au fondement autonome établi.
-
 import { describe, expect, it } from "vitest";
 import type { Faits } from "../../../../core/models/eligibilite/faits/noms.constants";
 import { type Changements, preconiser } from "./faits-de-l-oracle";
@@ -57,8 +50,6 @@ describe("une exception de l'article 80 encore inconnue", () => {
     ).toBe(false);
   });
 });
-
-// ---- implémentation ----
 
 function garde(changements: Changements) {
   const valeurs = preconiser(changements);

@@ -1,6 +1,3 @@
-// Ouvrir une page du questionnaire : un affichage de plus, l'entrée dans sa
-// phase la première fois, et ses questions exposées.
-
 import type { Journal } from "../envoi/journal.port";
 import type { Journey } from "../simulation/journey.entity";
 import type { OpenedPage } from "./page-view.entity";

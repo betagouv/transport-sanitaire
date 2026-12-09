@@ -1,8 +1,3 @@
-// Les champs d'un lieu du trajet, après sa catégorie
-// (QST-LIEUX-TROIS-CATEGORIES-20261105, DOC-LIEUX-TROIS-CATEGORIES-20261105) :
-// la nature d'un autre lieu quand rien ne la prouve, son nom, le service d'une
-// structure de soins. `lieu.factory.ts` les assemble.
-
 import type { Condition, Reading } from "../../../../../socle/index.ts";
 import { Q2_2_1 } from "../../p2/questions/q2-2-1.question.ts";
 import { Q2_14_MOTIF } from "../../p2/questions/q2-14.question.ts";
@@ -24,11 +19,6 @@ import { CHAMPS_DU_LIEU } from "./champs-du-lieu.constants.ts";
 import type { Categories, Etat, Rappel } from "./champs-du-lieu.types.ts";
 
 export class ChampsDuLieuFactory {
-  /**
-   * La catégorie, parmi celles que P2 et l'autre lieu laissent. Une seule
-   * possible se fixe sans se demander ; aucune, et l'adresse dit la
-   * contradiction.
-   */
   static categorie<E extends Extremite>(
     extremite: E,
     label: string,
@@ -53,10 +43,6 @@ export class ChampsDuLieuFactory {
     );
   }
 
-  /**
-   * La nature d'un autre lieu qu'aucune réponse ne prouve, sur une DAP : le
-   * HTNM, ou une autre à préciser.
-   */
   static nature<E extends Extremite>(extremite: E, etat: Etat, rappel: Rappel) {
     return question
       .singleChoice(CHAMPS_DU_LIEU[extremite].nature, "Nature du lieu")
@@ -65,7 +51,6 @@ export class ChampsDuLieuFactory {
       .reminderFrom(rappel);
   }
 
-  /** La nature en toutes lettres, quand rien ne la prouve ni ne la choisit. */
   static precision<E extends Extremite>(
     extremite: E,
     etat: Etat,
@@ -98,13 +83,6 @@ export class ChampsDuLieuFactory {
       );
   }
 
-  /**
-   * Le nom d'une structure de soins ou d'un autre lieu. Il est obligatoire pour
-   * une structure, et pour le HTNM d'une DAP. Il appartient à sa catégorie : en
-   * changer l'efface, et y revenir ne le rend pas (02 § Q3.2/Q3.3, SQ-26).
-   * Celui d'un autre lieu attend sa nature (02 § Affichage progressif du nom
-   * du lieu).
-   */
   static nom<E extends Extremite>(
     extremite: E,
     etat: Etat & {
@@ -132,12 +110,6 @@ export class ChampsDuLieuFactory {
       .reminderFrom(rappel);
   }
 
-  /**
-   * La nature d'un autre lieu, dans son panneau : son choix sur une DAP, sa
-   * saisie, et ce que le nom en lit. Elle est acquise quand P2 la prouve,
-   * qu'elle est choisie ou qu'elle est saisie : « Autre nature à préciser »
-   * suffit, précision encore vide.
-   */
   static natureDUnAutreLieu<E extends Extremite>(
     extremite: E,
     etat: Etat,
@@ -169,7 +141,6 @@ export class ChampsDuLieuFactory {
     };
   }
 
-  /** Le service d'une structure de soins, facultatif. */
   static service<E extends Extremite>(extremite: E, etat: Etat) {
     return question
       .text(CHAMPS_DU_LIEU[extremite].service, "Service concerné")
@@ -177,7 +148,6 @@ export class ChampsDuLieuFactory {
       .mattersWhile(avecUnDocument.and(estUneStructure(etat)));
   }
 
-  /** L'adresse. Celle du départ dit les lieux que P2 contredit. */
   static adresse<E extends Extremite>(
     extremite: E,
     label: string,
@@ -202,10 +172,6 @@ export class ChampsDuLieuFactory {
   }
 }
 
-// ---- implémentation ----
-
-// Un autre lieu dont la nature n'est pas prouvée : elle se choisit ou se
-// saisit.
 function aPreciser({ categorie, nature }: Etat): Condition {
   return categorie.computeWith(
     nature,
@@ -223,12 +189,10 @@ function estUnAutreLieu({ categorie }: Etat): Condition {
   return categorie.compute((lue) => lue === "3_AUTRE_LIEU");
 }
 
-// Deux situations de P2 se contredisent sur un lieu (TS1014-AUDIT-02).
 const ROLES_CONTRADICTOIRES = RolesDansLeSens.ENTREES_DES_LIEUX.compute(
   RolesDansLeSens.desRolesContradictoires,
 );
 
-// L'USLD ou l'EHPAD de Q2.6 n'a sa place à aucun des deux lieux.
 const CONTRAIRES_A_Q26 = RolesDansLeSens.ENTREES_DES_LIEUX.compute(
   LieuxDuTrajet.lieuxContrairesAQ26,
 );

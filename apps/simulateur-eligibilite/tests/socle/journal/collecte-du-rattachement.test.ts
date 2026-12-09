@@ -1,12 +1,4 @@
 // @vitest-environment node
-//
-// La collecte vérifie l'établissement et le service de chaque événement contre
-// le référentiel (ANA22-01) : un id inconnu, ou un service hors de son
-// établissement, va en quarantaine, et ne compte pas comme un événement valide.
-// Un événement gardé l'est avec le nom que le référentiel donne à son
-// établissement et à son service.
-// Sur le vrai serveur Express, le journal en mémoire et le référentiel
-// snapshot, sans mock.
 
 import { afterEach, describe, expect, it } from "vitest";
 import { MemoryJournal } from "../../../server/journal/memory-journal.adapter.ts";
@@ -126,7 +118,6 @@ describe("la collecte lit le référentiel en cache", () => {
     const journal = await collecteSur(referentiel);
     await collecter(simulationStarted);
 
-    // Un prescripteur saisit un établissement : le référentiel le crée.
     etablissements.push({ id: "e_cree", libelle: "CH de Voiron" });
     const { status } = await collecter({
       ...simulationStarted,
@@ -156,8 +147,6 @@ describe("la collecte lit le référentiel en cache", () => {
   });
 });
 
-// ---- implémentation ----
-
 async function collecteSur(referentiel: Referentiel = snapshotReferentiel) {
   const journal = new MemoryJournal();
   app = await demarrer(referentiel, { journal });
@@ -167,8 +156,6 @@ async function collecteSur(referentiel: Referentiel = snapshotReferentiel) {
 const collecter = (evenement: unknown) =>
   postTo(app.base, "/api/journal/v1/events", evenement);
 
-// Le snapshot, dont on lit chaque lecture, et dont on peut compléter la liste
-// des établissements.
 async function referentielQuiCompte() {
   const lectures: string[] = [];
   const etablissements = [

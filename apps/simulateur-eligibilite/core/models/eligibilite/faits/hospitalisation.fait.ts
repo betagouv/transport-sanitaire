@@ -1,14 +1,3 @@
-// fait_hospitalisation : hospitalisation ou séance assimilée établie.
-//
-// Un séjour en établissement l'établit, et un autre déplacement pendant le
-// séjour (Q2.5) hors HAD. Une HAD ne l'établit pas : la séance de P1 en
-// décide, comme sans séjour (TS1014-B01). Sans séance ni séjour, et « déjà
-// hospitalisé » écarté en Q2.2.1, il vaut « non ». Une entrée ou une sortie d'établissement
-// (Q2.1.g) l'établit aussi. Sinon, la séance de P1 décide : l'admission en HAD
-// à domicile ne l'établit pas seule.
-//
-// Il suit `CONTRAT_REPONSES_FAITS.json`.
-
 import { unFait } from "../../../socle/index.ts";
 import {
   given,

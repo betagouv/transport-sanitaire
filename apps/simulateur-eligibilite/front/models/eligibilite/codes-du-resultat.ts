@@ -1,10 +1,3 @@
-// Les codes que R2 donne au journal des parcours (`journal-des-parcours.md`) :
-// l'issue, le mode, le code de raison et le support, tels que les règles les
-// calculent, et la composition du transport (ANA22-04). Sans issue ou sans
-// support, le R2 ne part pas. Le code de raison part en liste : vide quand les
-// règles n'en donnent aucun, absente quand il leur manque un fait. Le mode ne
-// part que quand la composition en demande un.
-
 import {
   type Composition,
   CompositionDuTransport,
@@ -37,10 +30,6 @@ export const CODES_DU_RESULTAT = given
     };
   });
 
-// ---- implémentation ----
-
-// Ce que le contrat du journal appelle chaque composition du cœur : un cas
-// ajouté au cœur sans son code ne compile pas.
 const COMPOSITION_AU_JOURNAL = {
   "sans objet": "not_applicable",
   inconnue: "unknown",
@@ -49,8 +38,6 @@ const COMPOSITION_AU_JOURNAL = {
   mixte: "mixed",
 } as const satisfies Record<Composition, TransportComposition>;
 
-// Les modes des règles sont ceux du journal, mot pour mot : le paramètre ne
-// reçoit un mode que tant que les deux listes coïncident, dans les deux sens.
 type Identiques<Regles, Journal> = [Regles] extends [Journal]
   ? [Journal] extends [Regles]
     ? Regles

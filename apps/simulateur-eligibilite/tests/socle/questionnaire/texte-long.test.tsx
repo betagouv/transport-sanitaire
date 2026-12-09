@@ -3,8 +3,6 @@ import { describe, expect, it } from "vitest";
 import { page, QuestionFactory } from "../../../core/socle";
 import { afficher } from "./afficher";
 
-// Un texte peut se saisir sur plusieurs lignes. Les pages sont écrites ici.
-
 type Questions = { precisions: string };
 
 const question = new QuestionFactory<Questions>();

@@ -1,13 +1,8 @@
-// Ce que le parcours d'une simulation garde des révisions de son premier
-// résultat : l'ouverture de r1, sa chute quand les réponses changent, et la
-// révision que porte l'entrée dans le complément.
-
 import { describe, expect, it } from "vitest";
 import type { OpenedPage } from "../../../../front/socle/analytics/questionnaire/page-view.entity";
 import { Journey } from "../../../../front/socle/analytics/simulation/journey.entity";
 import { PROVENANCE } from "../envoi/journal-de-test";
 
-// Une page de P2 qui n'est ni la première ni la dernière de la phase.
 const pageDeP2 = (id: string, questions: string[]): OpenedPage => ({
   id,
   part: "P2",
@@ -18,7 +13,6 @@ const pageDeP2 = (id: string, questions: string[]): OpenedPage => ({
 
 const types = (envoyes: { type: string }[]) => envoyes.map(({ type }) => type);
 
-// Le dernier R2 d'un parcours : ce qu'il affiche, et ses codes.
 const unR2 = {
   canComplete: true,
   codes: {
@@ -30,7 +24,6 @@ const unR2 = {
   },
 } as const;
 
-// La dernière page de P2 validée, ses réponses changées ou non.
 function valider(journey: Journey, changed: boolean) {
   journey.openAPage(pageDeP2("P2/prestation", ["Q2.1"]));
   return journey.validate({

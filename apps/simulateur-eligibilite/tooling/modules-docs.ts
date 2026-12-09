@@ -1,8 +1,3 @@
-// Fait l'inventaire des modules de l'app d'après la classe `Module` que chaque
-// `index.ts` déclare (ADR-0043) : le README de chacun, et où sa déclaration
-// s'écarte du code. N'écrit rien : `generer-modules-docs.ts` écrit, un test
-// compare.
-
 import type { Module } from "../shared/module.vo.ts";
 import {
   type Classe,
@@ -13,25 +8,19 @@ import {
 import { type Portrait, readmeDe } from "./module-readme.ts";
 import { Sources } from "./module-sources.ts";
 
-/** Charge un fichier de l'app, donné depuis sa racine, et donne ses exports. */
 export type Charger = (fichier: string) => Promise<Record<string, unknown>>;
 
 export type ModuleDocumente = {
-  /** Le dossier du module, depuis la racine de l'app. */
   dossier: string;
-  /** Son `README.md`, tel qu'il doit être sur le disque. */
   readme: string;
-  /** Ce que sa déclaration dit et que le code contredit. */
   ecarts: string[];
 };
 
 export type Inventaire = {
   modules: ModuleDocumente[];
-  /** Les dossiers dont l'`index.ts` ne déclare aucun module. */
   sansModule: string[];
 };
 
-/** Les modules de l'app, lus dans leurs `index.ts`. */
 export class ModulesDocs {
   private readonly sources: Sources;
   private readonly charger: Charger;
@@ -41,7 +30,6 @@ export class ModulesDocs {
     this.charger = charger;
   }
 
-  /** Chaque module déclaré, avec son README et ses écarts. */
   async inventaire(): Promise<Inventaire> {
     const dossiers = RACINES.flatMap((racine) =>
       this.sources.dossiersAvecIndex(racine),
@@ -61,13 +49,6 @@ export class ModulesDocs {
     };
   }
 
-  // ---- implémentation ----
-
-  /**
-   * Les modules déclarés, par leur classe : c'est par elle qu'un module en
-   * nomme un autre. La classe de base se charge par la même porte que les
-   * index, sans quoi `instanceof` comparerait deux copies du même fichier.
-   */
   private async declares(dossiers: string[]): Promise<Map<Classe, Declare>> {
     const { Module: base } = (await this.charger(BASE)) as { Module: Classe };
     const declares = new Map<Classe, Declare>();
@@ -83,14 +64,9 @@ export class ModulesDocs {
   }
 }
 
-// Les racines où vivent des modules. `server/` n'a pas d'`index.ts`.
 const RACINES = ["core", "front"];
 const BASE = "shared/module.vo.ts";
 
-/**
- * Ce que le schéma d'un module montre. Une référence à une classe qui n'est
- * pas un module déclaré est laissée de côté : `ecartsDe` la signale.
- */
 function portraitDe(
   declare: Declare,
   declares: Map<Classe, Declare>,

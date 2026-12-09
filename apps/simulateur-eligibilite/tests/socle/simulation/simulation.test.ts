@@ -1,7 +1,3 @@
-// L'agrégat du parcours, sans écran : où une simulation s'ouvre, ce que valider
-// une page en fait, ce que « Précédent » et le verrou gardent, et où des
-// réponses reprennent.
-
 import { describe, expect, it } from "vitest";
 import { Simulation } from "../../../core/socle/simulation";
 import { modeleDeTest } from "../modele-de-test";

@@ -1,12 +1,6 @@
-// Q2.7 : la tranche d'âge et le cadre de la permission, dès que la permission
-// est un fait, par Q2.1 ou par Q2.2.1.a. Q2.7.a confirme la
-// facturation d'un transport exceptionnel, sous le choix qui l'ouvre.
-
 import { Q1_3 } from "../../p1/questions/q1-3.question.ts";
 import { given, question } from "../../question.ts";
 
-// Les réponses possibles adultes de Q2.7 se proposent, sauf si Q1.3 dit un
-// patient de moins de 18 ans : un fait acquis retire les choix qu'il contredit.
 const desAdultesAProposer = given
   .question(Q1_3)
   .answer()
@@ -31,7 +25,6 @@ export const Q2_7 = question
     possibleAnswer.offeredWhen(desAdultesAProposer),
   );
 
-// Q2.7 dit un adulte qui demande par écrit un transport exceptionnel.
 const aLaChargeDuPatient = given
   .question(Q2_7)
   .answer()
@@ -42,7 +35,6 @@ export const Q2_7_A = question
     "Q2.7.a",
     "L’établissement confirme-t-il que ce transport correspond à une prestation exceptionnelle facturable au patient ?",
   )
-  // La confirmation de la réponse possible 4 de Q2.7, nommée par nous.
   .possibleAnswers({
     "1_OUI": "Oui, les conditions de facturation ont été vérifiées.",
     "2_NON": "Non.",

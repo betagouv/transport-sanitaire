@@ -14,11 +14,6 @@ import { testForm } from "./test-form";
 
 const { strictText } = CerfaFactory;
 
-// Un texte strict qui ne tient pas sur le cerfa se réécrit au-dessus de son
-// aperçu : le compteur, le message, « Valider » qui attend un texte qui tient,
-// et les exports suspendus jusqu'au document régénéré. L'écran garde les textes
-// comme la simulation (`TextEdits`).
-
 type Fiche = {
   fields: { motif?: string };
   drawings: Record<never, never>;
@@ -122,16 +117,12 @@ describe("un texte strict qui déborde", () => {
   });
 });
 
-// ---- implémentation ----
-
-// Le bouton « Télécharger », actif une fois le PDF généré.
 async function genere() {
   const bouton = await screen.findByRole("button", TELECHARGER);
   await waitFor(() => expect(bouton).toBeEnabled());
   return bouton;
 }
 
-// « saisis / maximum », sous le champ.
 function compteur(): [number, number] {
   const texte = screen.getByText(/^\d+ \/ \d+ caractères$/).textContent ?? "";
   const [saisis, maximum] = texte.match(/\d+/g) ?? [];
@@ -142,8 +133,6 @@ function afficher(fields: Fiche["fields"]) {
   render(<Ecran fields={fields} />);
 }
 
-// L'écran, qui garde les textes réécrits comme la simulation, et remonte le
-// document à chaque texte validé.
 function Ecran({ fields }: { fields: Fiche["fields"] }) {
   const [edits, setEdits] = useState(TextEdits.none());
   const [cas] = useState(casDUsageDuCerfa);

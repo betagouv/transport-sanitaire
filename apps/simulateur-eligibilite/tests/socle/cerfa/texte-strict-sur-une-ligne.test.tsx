@@ -14,11 +14,6 @@ import { testForm } from "./test-form";
 
 const { at, strictDrawing } = CerfaFactory;
 
-// Un texte strict dessiné tient sur une ligne de sa place (T06, R04) : un
-// retour à la ligne, ou un texte trop large, ne tient pas. Il se réécrit comme
-// un texte de champ, avec les mots de sa règle, et un texte requis ne se valide
-// pas vide.
-
 type Fiche = {
   fields: Record<never, never>;
   drawings: { note?: string };
@@ -101,15 +96,12 @@ describe("un texte strict dessiné", () => {
   });
 });
 
-// ---- implémentation ----
-
 async function genere() {
   const bouton = await screen.findByRole("button", TELECHARGER);
   await waitFor(() => expect(bouton).toBeEnabled());
   return bouton;
 }
 
-// L'écran, qui remet chaque texte validé à sa place dessinée.
 function Ecran({ note }: { note: string }) {
   const [edits, setEdits] = useState(TextEdits.none());
   const [cas] = useState(casDUsageDuCerfa);

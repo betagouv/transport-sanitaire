@@ -12,10 +12,6 @@ import {
   sansBouton,
 } from "./questionnaire";
 
-// La navigation du questionnaire, testée sur le questionnaire factice, par la
-// vraie application.
-
-// La page de la boisson est toujours là, ce délai passé : elle n'a pas avancé.
 const resteSurLaBoisson = async (delai: number) => {
   await new Promise((resolve) => setTimeout(resolve, delai));
   expect(screen.getByRole("group", BOISSON)).toBeInTheDocument();

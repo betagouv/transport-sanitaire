@@ -1,14 +1,6 @@
-// Les modules d'adaptateur (ARCH-004), déclarés : ce que `clean-architecture.test.ts`
-// et `modules-d-adaptateur.test.ts` en savent. Aucune assertion ici.
-
 import { dirname } from "node:path";
 import { sources } from "./inspection-des-sources";
 
-// Les modules d'adaptateur (ARCH-004) : un dossier dont le point d'entrée est un
-// `.adapter.ts`, et dont les autres fichiers sont ses pièces. Un dossier n'en est
-// un que s'il est déclaré ici : `server/grist`, `server/journal` et
-// `server/postgres` portent aussi un adaptateur, à côté de fichiers du domaine
-// que d'autres importent. Le module dit le paquet qu'il masque, et son port.
 export type ModuleDAdaptateur = {
   readonly dossier: string;
   readonly adaptateur: string;
@@ -27,8 +19,6 @@ export const MODULES_D_ADAPTATEUR: readonly ModuleDAdaptateur[] = [
   },
 ];
 
-// Le port d'un module et ce qui le décrit, à côté de lui : ses types et ses
-// constantes, que le module lit aussi.
 export const contratDe = (module: ModuleDAdaptateur) =>
   sources(dirname(module.dossier)).filter(
     (f) =>

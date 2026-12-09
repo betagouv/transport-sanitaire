@@ -1,15 +1,3 @@
-// fait_transfert_article80 : transfert pendant hospitalisation relevant
-// potentiellement de l'article 80.
-//
-// Une entrée simple (Q2.13) ou la sortie vers la prison l'écartent. La
-// permission d'un adulte autorisée (Q2.7 = 3) l'établit, une autre
-// permission l'écarte. Sinon, Q2.5 l'établit, comme une admission (Q2.1.g) ou
-// un séjour en HAD (TS1014-B01), ou un autre déplacement une fois Q2.6
-// validée. L'admission que Q2.13.admission_had établit n'attend pas Q2.6. Le séjour proposé et écarté le met à « non ».
-//
-// Il suit `CORRECTIF_FAITS_SANS_REPONSE.md`, qui prime sur
-// `CONTRAT_REPONSES_FAITS.json`.
-
 import { unFait } from "../../../socle/index.ts";
 import {
   given,

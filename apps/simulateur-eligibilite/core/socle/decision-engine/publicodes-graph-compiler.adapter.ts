@@ -1,15 +1,3 @@
-// Des règles publicodes au graphe de décision : l'adaptateur qui fait
-// compiler le graphe par publicodes. `pnpm regles` l'écrit à côté des règles,
-// les tests le compilent sur des règles écrites à la main ; le parcours, lui,
-// ne lit que le graphe écrit, sans publicodes.
-//
-// Une règle sans formule est un fait : il vaut oui, non ou rien. Une règle qui
-// a une formule devient un graphe sur ces faits, qu'elle partage avec les
-// autres. Le compilateur traduit les mécanismes que les règles de l'éditeur
-// emploient, avec le sens que publicodes leur donne. Il s'arrête net sur un
-// autre : le graphe dirait sinon autre chose que les règles. Un oracle le
-// compare à publicodes, dans les tests de chaque modèle.
-
 import Engine, { type ASTNode, type ParsedRules } from "publicodes";
 import { DecisionDiagram } from "./decision-graph/decision-diagram.service.ts";
 import {
@@ -20,11 +8,6 @@ import {
 } from "./decision-graph/decision-graph.vo.ts";
 import type { Rules } from "./publicodes-decision-engine.adapter.ts";
 
-/**
- * Le compilateur de ces règles. Chaque règle se compile une fois. Une
- * référence à `$SITUATION`, la valeur qu'on donnerait à une règle, ne vaut
- * rien : seuls les faits en reçoivent.
- */
 export class PublicodesGraphCompiler {
   readonly #graph = new DecisionDiagram();
   readonly #compiled = new Map<string, number>();
@@ -38,15 +21,12 @@ export class PublicodesGraphCompiler {
     );
   }
 
-  /** Le graphe de ces règles. */
   compile(): DecisionGraphData {
     const roots = Object.keys(this.#rules)
       .filter((name) => !this.#faits.includes(name))
       .map((name) => [name, this.#rule(name)] as const);
     return reachableFrom(roots, this.#faits, this.#graph.nodes);
   }
-
-  // ---- implémentation ----
 
   #rule(name: string): number {
     const fait = this.#faits.indexOf(name);
@@ -93,8 +73,6 @@ export class PublicodesGraphCompiler {
     return this.#graph.apply(node.operationKind, combine, ids);
   }
 
-  // Le premier bras dont la condition vaut « oui » l'emporte. Sans bras qui
-  // conclut, la règle ne s'applique pas.
   #variations(node: ASTNode<"variations">, rule: string): number {
     return node.explanation.reduceRight(
       (sinon, { condition, consequence }) =>
@@ -108,7 +86,6 @@ export class PublicodesGraphCompiler {
   }
 }
 
-// Publicodes écrit une règle sans formule en « sa valeur donnée, sinon rien ».
 function isFait(rules: ParsedRules<string>, name: string): boolean {
   const rule = rules[name];
   if (!rule) return false;
@@ -126,9 +103,6 @@ function isFait(rules: ParsedRules<string>, name: string): boolean {
   return sansFormule;
 }
 
-// Le sens de publicodes, relevé règle par règle et gardé par l'oracle : un
-// fait absent laisse « et » et « ou » indéfinis tant que rien ne conclut, et
-// `null` (non applicable) vaut « non » dans « et ».
 function and(...values: RuleValue[]): RuleValue {
   if (values.some((v) => v === false || v === null)) return false;
   return values.some((v) => v === undefined) ? undefined : true;
@@ -163,8 +137,6 @@ function unsupported(mechanism: string, rule: string): Error {
   );
 }
 
-// Les combinaisons laissent des nœuds qu'aucune règle n'atteint : le graphe
-// écrit ne garde que les autres, renumérotés dans le même ordre.
 function reachableFrom(
   roots: readonly (readonly [string, number])[],
   faits: readonly string[],

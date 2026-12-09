@@ -1,5 +1,3 @@
-// Détaille les parcours effectivement observés. Le référentiel daté manquant est signalé par l’appelant.
-
 import { createHash } from "node:crypto";
 import { nombre, nommer, ratio } from "./etablissements-mesures.mjs";
 import { trierLignes } from "./tri-tableaux.mjs";

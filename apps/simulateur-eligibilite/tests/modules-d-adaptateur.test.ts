@@ -1,7 +1,3 @@
-// Un module d'adaptateur (ARCH-004), rendu exécutable : son point d'entrée est
-// un `.adapter.ts`, ses pièces ne regardent que lui, son paquet et son port, et
-// on n'y entre que par l'adaptateur.
-
 import { describe, expect, it } from "vitest";
 import { importsDe, paquetsDe, sources } from "./inspection-des-sources";
 import {
@@ -13,7 +9,6 @@ import {
 
 const RACINES = ["core", "front", "server", "shared"];
 const estUnAdaptateur = (fichier: string) => /\.adapter(\.ts)?$/.test(fichier);
-// Une feuille de style, un gabarit : pas du code.
 const unAutreFichier = (cible: string) => /\.(?!tsx?$)\w+$/.test(cible);
 
 describe("un module d'adaptateur", () => {
@@ -83,8 +78,6 @@ describe("un module d'adaptateur", () => {
   });
 
   it("seul son module importe son paquet", () => {
-    // Un paquet peut être masqué par plusieurs modules (`pdf-lib`, par celui du
-    // cerfa et par celui de la fiche) : chacun a le droit de l'importer.
     const paquets = new Set(MODULES_D_ADAPTATEUR.flatMap((m) => m.paquets));
     const fautifs = [...paquets].flatMap((paquet) =>
       sources(...RACINES)

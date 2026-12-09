@@ -1,7 +1,3 @@
-// Le mode de transport et ses critères, tels que les règles les établissent
-// depuis P1. Une cible indéfinie ou sans objet laisse sa case vide : le
-// transport partagé ne se coche que sur une preuve (COR-06).
-
 import type { Cible } from "../../../../socle/index.ts";
 import type { Cibles } from "../../cibles/noms.constants.ts";
 import { given } from "../../questions/reponses.ts";
@@ -39,13 +35,10 @@ export const MODE: Rubrique<Mode> = {
   accompagnant: coche("cible_personne_accompagnante"),
 };
 
-// ---- implémentation ----
-
 type CibleBooleenne = {
   [Nom in keyof Cibles]: Cibles[Nom] extends Cible<boolean> ? Nom : never;
 }[keyof Cibles];
 
-// La case est cochée si la cible vaut vrai, et seulement alors.
 function coche(cible: CibleBooleenne) {
   return given.cible(cible).isOui();
 }

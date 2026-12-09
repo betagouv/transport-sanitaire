@@ -1,4 +1,3 @@
-// Exerce les fiches du staging sur les blocs affichés et les données de la sélection.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";

@@ -1,4 +1,3 @@
-// Identifie la première action observée sur l’historique puis compte les retours sur intervalles complets.
 import { construire, jour } from "./cohorte.mjs";
 import { nombre, nommer, ratio } from "./etablissements-mesures.mjs";
 import { bornes, numeroIntervalle } from "./etablissements-series.mjs";

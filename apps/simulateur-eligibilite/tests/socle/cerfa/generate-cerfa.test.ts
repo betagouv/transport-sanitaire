@@ -8,10 +8,6 @@ import { statesOf, testForm } from "./test-form";
 
 const { at, box, date, drawnBox, strictText, text, onOneLine } = CerfaFactory;
 
-// Le cerfa se remplit d'après son DTO, sans rien savoir du simulateur : ici,
-// une simple fiche. Le DTO parle en mots clairs, la définition du cerfa garde
-// les noms du gabarit.
-
 type Fiche = {
   fields: {
     nom?: string;
@@ -212,7 +208,6 @@ describe("générer un cerfa", () => {
   });
 
   it("date le nom du fichier au jour de Paris", () => {
-    // 23 h 30 à Greenwich, le 14 : il est déjà le 15 à Paris.
     expect(
       new PdfFileName("fiche", new Date("2026-10-14T23:30:00Z")).value,
     ).toBe("fiche-2026-10-15.pdf");

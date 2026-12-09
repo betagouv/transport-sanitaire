@@ -1,11 +1,3 @@
-// Le mineur en soins continus de plus de six mois, rejoué contre les règles.
-//
-// Depuis la réponse de l'éditeur du 15 octobre, le dispositif du mineur ne
-// demande plus d'ALD : il a sa propre réponse en Q1.3. Une ALD à 100 % établie
-// garde sa case, et les deux cases ne se cochent jamais ensemble. Les cas
-// viennent de `tests/test_publicode_v1002.mjs` et `tests/audit_final_a.mjs` du
-// paquet.
-
 import { describe, expect, it } from "vitest";
 import {
   ALD,
@@ -17,7 +9,6 @@ import {
 
 const MINEUR: Changements = { fait_mineur_soins_prolonges_reconnus: true };
 
-// Les deux cases du cerfa : l'ALD à 100 %, ou l'exception du mineur.
 const casesDe = (faits: Changements) => {
   const rendu = preconiser(faits);
   return {

@@ -1,4 +1,3 @@
-// Vérifie le contrat entre le journal du simulateur et son lecteur serveur.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { JournalClient } from "../server/journal/journal-client.mjs";

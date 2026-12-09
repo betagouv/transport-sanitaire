@@ -1,6 +1,3 @@
-// Les précisions de la fiche positive : le séjour ou les séances,
-// l'AT-MP. Elles ne se lisent que sous les issues acceptées.
-
 import type { Reading } from "../../../../socle/index.ts";
 import {
   type Entrees,
@@ -8,7 +5,6 @@ import {
 } from "../textes/precisions.factory.ts";
 import type { NonProuve, Precisions } from "../textes/precisions.types.ts";
 
-/** Les précisions de la fiche positive : le séjour ou les séances, l'AT-MP. */
 export const PRECISIONS_DE_LA_FICHE_POSITIVE: Reading<Precisions> =
   PrecisionsFactory.lues(
     "soins",
@@ -21,11 +17,6 @@ export const PRECISIONS_DE_LA_FICHE_POSITIVE: Reading<Precisions> =
     ...PrecisionsFactory.cle("atmp", atmp(entrees)),
   }));
 
-// ---- implémentation ----
-
-// La famille de séances retenues, dans l'ordre du lexique : CH, RA, HE. Une
-// hémodialyse demande Q1.3.a. Plusieurs séances demandent que Q2.1.f les dise
-// vers le même lieu de soins.
 function seancesRetenues({
   soins,
   dialyse,
@@ -39,7 +30,6 @@ function seancesRetenues({
   return seances.length >= 2 && !memeDeplacement.is("1_OUI") ? [] : seances;
 }
 
-// L'identifiant du lexique : le séjour ou les séances, puis leurs familles.
 function hospitalisation(
   entrees: Pick<
     Entrees,
@@ -51,8 +41,6 @@ function hospitalisation(
   return [entrees.sejourReel ? "H-SEJOUR" : "H-SEANCE", ...seances].join("-");
 }
 
-// « Accident du travail ou maladie professionnelle » : Q2.2.1.b ne les
-// sépare pas, seul l'identifiant commun est prouvé.
 function atmp({ autreCadre }: Pick<Entrees, "autreCadre">): "ATMP" | NonProuve {
   return autreCadre.checked("1_ATMP") ? "ATMP" : undefined;
 }

@@ -1,7 +1,3 @@
-// La raison de la fiche patient négative. Chaque raison du catalogue se choisit
-// sur la trace qui prouve sa condition, mot pour mot ; un fait absent n'est
-// jamais « non ».
-
 import { describe, expect, it } from "vitest";
 import type { Faits } from "../../../../../core/models/eligibilite/faits/noms.constants";
 import { R2 } from "../../../../../core/models/eligibilite/r2/r2.service";
@@ -25,7 +21,6 @@ const raisonDe = (precisions: Precisions, faits: Partial<Faits> = {}) =>
 
 const ALD = { aldRecognized: true, aldRelated: true } as const;
 
-// Chaque raison active, et la trace qui prouve sa condition.
 const PREUVES: readonly [string, Precisions, Partial<Faits>][] = [
   [
     "AUCUN_ALD_SANS_LIEN",
@@ -196,8 +191,6 @@ describe("les raisons qui ne sont pas de cette trace", () => {
   });
 });
 
-// Avec nos réponses, `cible_reason_code` reste indéfini sur cette issue : la
-// raison se lit sur `cible_motif_transport` (voir `raison-non-eligible.ts`).
 describe("de bout en bout, par les réponses", () => {
   const seed = SEEDS.find(({ id }) => id === "issue-non-eligible");
   if (!seed) throw new Error("Seed inconnue : issue-non-eligible");

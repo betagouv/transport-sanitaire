@@ -1,8 +1,3 @@
-// Le texte médical de la PMT et de la DAP : ses segments, leur ordre et leur
-// forme, depuis les réponses d'un parcours et les cibles que les règles
-// calculent. `CONTRAT_ELEMENTS_MEDICAUX.json` en v10.1.7 ; les libellés de l'Engagement
-// maternité et du HTNM, en v10.2.3 (15 § 1).
-
 import { describe, expect, it } from "vitest";
 import type { Faits } from "../../../../core/models/eligibilite/faits/noms.constants";
 import {
@@ -33,7 +28,6 @@ const SEANCE = "Ce déplacement concerne une séance de dialyse en centre";
 const MINEUR =
   "Mineur nécessitant des soins prolongés en raison d’un handicap, d’une incapacité ou d’un accident";
 
-// L'hébergement du dispositif, ni départ ni arrivée, que Q3.8 recueille.
 const HEBERGEMENT_DISTINCT: Reponses = {
   ...HEBERGEMENT_DE_MATERNITE,
   ...Q38,
@@ -76,8 +70,6 @@ describe("le soin", () => {
   });
 });
 
-// Les critères de Q1.2, le mode, l'accompagnement et l'équipement ont leurs
-// cases : le texte n'en dit rien (DOC-COMMENTAIRES-MEDICAUX-20261104).
 describe("l'autonomie et le mode", () => {
   it("n'écrivent ni les critères de Q1.2, ni le proche de Q1.1", () => {
     const reponses: Reponses = {
@@ -122,7 +114,6 @@ describe("les compléments", () => {
     );
   });
 
-  // L'AT/MP a sa case, l'étranger sa consigne (05 § 6).
   it("d'une demande d'examen à l'étranger en AT/MP, gardent le soin et la justification", () => {
     const cibles: ValeursDesCibles = {
       cible_situation_at_mp: true,
@@ -151,7 +142,6 @@ describe("les compléments", () => {
     expect(texte(dap()).elements_medicaux).not.toMatch(/éloigné|\[/);
   });
 
-  // L'examen se coche en Q2.2.1 : l'autre motif de Q2.1 n'écrit aucun soin.
   it("disent l'examen de l'Engagement maternité coché en Q2.2.1", () => {
     expect(texte(MATERNITE_ETABLIE).elements_medicaux).toBe(
       "Engagement maternité : examen prénatal obligatoire du 8e ou 9e mois.",
@@ -193,7 +183,6 @@ describe("les compléments", () => {
     );
   });
 
-  // L'hébergement de Q3.8 ne dépend que de la nature des lieux du trajet.
   it("gardent l'hébergement de Q3.8 quand l'adresse de l'arrivée change", () => {
     const reponses: Reponses = {
       ...HEBERGEMENT_DISTINCT,
@@ -230,7 +219,6 @@ describe("les compléments", () => {
     );
   });
 
-  // L'hébergement est le départ ou l'arrivée : le texte dit le sens du trajet.
   it.each([
     [lieuHtnm("Q3.3"), {}, "engagement maternité : trajet vers un HTNM"],
     [lieuHtnm("Q3.2"), {}, "engagement maternité : trajet depuis un HTNM"],
@@ -247,10 +235,6 @@ describe("les compléments", () => {
   });
 });
 
-// N4-05 de la recette de l'éditeur : chaque seed qui ouvre la PMT ou la DAP, P3
-// répondue comme la PMT, donne un texte sans crochet ni nom de règle. Le texte
-// peut rester vide : la permission de `sejour-en-etablissement` ne désigne
-// aucun soin, et son brancardage a sa case.
 describe("le texte médical de chaque seed qui ouvre la PMT ou la DAP", () => {
   const seeds = SEEDS.filter(({ expected }) =>
     ["S3138g", "S3139h"].includes(String(expected.cible_support_id)),
@@ -265,8 +249,6 @@ describe("le texte médical de chaque seed qui ouvre la PMT ou la DAP", () => {
   });
 });
 
-// ---- implémentation ----
-
 const UNE_PMT: ValeursDesCibles = { cible_support_id: "S3138g" };
 
 function texte(
@@ -280,13 +262,10 @@ function texte(
   };
 }
 
-// Une DAP pour une dialyse à plus de 150 km, P3 répondue comme la PMT :
-// Q3.4.distance se pose.
 function dap(): Reponses {
   return avecLaP3DeLaPmt("issue-dap-sans-urgence");
 }
 
-// Les réponses de la seed `id`, P3 répondue comme la PMT.
 function avecLaP3DeLaPmt(id: string): Reponses {
   const seed = SEEDS.find((candidate) => candidate.id === id);
   const complement = Object.entries(PMT).filter(([question]) =>

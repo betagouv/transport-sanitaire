@@ -1,12 +1,3 @@
-// Les règles qu'importe le code (`rules/regles.json`) sont celles que l'éditeur
-// a livrées (`rules/regles.publicodes`). Le JSON est écrit par
-// `tooling/regles-publicodes.ts` : un YAML recopié sans relancer le script
-// laisserait le simulateur décider avec l'ancienne version.
-//
-// Le script écrit aussi leur graphe (`rules/regles.graphe.json`). Il doit
-// valoir ce que publicodes calcule : on les compare sur des situations tirées
-// au sort, toujours les mêmes.
-
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -58,17 +49,12 @@ describe("le graphe de chaque modèle", () => {
         }
       }
     },
-    // Publicodes recalcule toutes les règles de chaque situation.
     30_000,
   );
 });
 
-// ---- implémentation ----
-
 const SITUATIONS = 300;
 
-// Des situations tirées au sort, toujours les mêmes : chaque fait vaut oui ou
-// non, ou reste absent, plus ou moins souvent d'une situation à l'autre.
 function situationsTirees(faits: readonly string[]) {
   const hasard = suiteFixe(196);
   return Array.from({ length: SITUATIONS }, (_, index) => {
@@ -81,7 +67,6 @@ function situationsTirees(faits: readonly string[]) {
   });
 }
 
-// Un générateur pseudo-aléatoire à graine (mulberry32).
 function suiteFixe(graine: number): () => number {
   let etat = graine;
   return () => {

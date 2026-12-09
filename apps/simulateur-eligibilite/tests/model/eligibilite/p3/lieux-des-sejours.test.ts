@@ -1,9 +1,3 @@
-// Les lieux d'un séjour en cours, d'une admission en HAD, d'une permission et
-// d'une séance sans séjour en P3 (Q3.2, Q3.3) : les rôles de QST-LIEUX-001
-// (`REFERENTIEL/02`). Le lieu de vie d'une permission n'est pas présumé
-// domicile, une séance ne présume pas l'hôpital, et deux rôles qui se
-// contredisent se refusent.
-
 import { describe, expect, it } from "vitest";
 import { ciblesValant } from "../r2/traces-du-prescripteur";
 import {
@@ -54,7 +48,6 @@ describe("les lieux d'un séjour, d'une HAD et d'une permission (QST-LIEUX-001)"
     ).toContain("3_AUTRE_LIEU");
   });
 
-  // Le sens vient de Q3.1.2, pas de Q2.8.5.
   it("plusieurs permissions du S3141, en aller-retour, partent de l'établissement, sans domicile présumé", () => {
     const S3141 = ciblesValant({ cible_support_id: "S3141" });
     const permissions: Reponses = {
@@ -176,8 +169,6 @@ describe("les lieux d'un séjour, d'une HAD et d'une permission (QST-LIEUX-001)"
     expect(ids("P3/arrivee", retour)).toEqual(etablissement("Q3.3"));
   });
 
-  // L'USLD de Q2.6 peut être l'établissement du séjour, une structure de soins
-  // comme lui : l'autre lieu reste libre.
   it("avec l'USLD de Q2.6, l'établissement du séjour est une structure, et l'autre lieu reste libre", () => {
     const usld: Reponses = {
       ...AUTRE_DEPLACEMENT,
@@ -199,8 +190,6 @@ describe("les lieux d'un séjour, d'une HAD et d'une permission (QST-LIEUX-001)"
     ).toEqual(["Q3.3.nom", "Q3.3.service", "Q3.3.adresse"]);
   });
 
-  // Une séance n'est pas un séjour : sans hospitalisation en cours, le départ
-  // de l'aller et l'arrivée du retour se choisissent, domicile compris.
   it.each<[string, Reponses]>([
     ["une chimiothérapie", { "Q1.3": ["3_CHIMIOTHERAPIE"] }],
     ["une hémodialyse", { "Q1.3": ["5_DIALYSE"], "Q1.3.a": "1_OUI" }],
@@ -250,9 +239,6 @@ describe("les lieux d'un séjour, d'une HAD et d'une permission (QST-LIEUX-001)"
     ).toEqual(CONTRADICTION);
   });
 
-  // Une dialyse cochée en partie 1 fixe le centre de dialyse comme lieu de
-  // soins : il contredit le lieu de vie de la permission, au départ de l'aller
-  // comme à l'arrivée du retour, et l'hôpital d'une admission en HAD.
   it.each<[string, Reponses]>([
     ["une permission, à l'aller", { ...ALLER, ...PERMISSION }],
     ["une permission, au retour", { ...RETOUR, ...PERMISSION }],

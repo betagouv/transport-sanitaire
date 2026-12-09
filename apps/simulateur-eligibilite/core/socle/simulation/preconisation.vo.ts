@@ -1,10 +1,3 @@
-// La préconisation : ce que le simulateur établit sur des réponses, les faits
-// qu'elles donnent puis les cibles que les règles en tirent. Le résultat la
-// lit, le verrou la fige (`simulation-stage.vo.ts`), la trace l'affiche.
-//
-// Un objet valeur : immuable, sans identité. Le service l'établit
-// (`preconisation.service.ts`).
-
 import type { AnyCibles } from "../decision-engine/index.ts";
 import type { AnyFaits } from "../model.types.ts";
 

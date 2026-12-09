@@ -1,6 +1,3 @@
-// Les réponses et les lectures que partagent les tests des lieux de P3 que
-// P2 fixe ou borne (Q3.2, Q3.3).
-
 import { model } from "../../../../core/models/eligibilite";
 import type { Questions } from "../../../../core/models/eligibilite/questions/reponses.types";
 import {
@@ -20,7 +17,6 @@ export const ADRESSE = {
   city: "Paris",
 };
 
-/** Les questions posées sur la page, pour ces réponses. */
 export function posees(pageId: string, reponses: Reponses, cibles = PMT) {
   const pages = model.complement.pages;
   const page = pages.find(({ id }) => id === pageId);
@@ -28,19 +24,16 @@ export function posees(pageId: string, reponses: Reponses, cibles = PMT) {
   return new Questionnaire(pages).readWith(reponses, cibles).questionsOn(page);
 }
 
-/** Les identifiants des questions posées sur la page. */
 export function ids(pageId: string, reponses: Reponses) {
   return posees(pageId, reponses).map(({ id }) => id);
 }
 
-/** La question posée sur la page ; elle doit l'être. */
 export function posee(pageId: string, id: keyof Questions, reponses: Reponses) {
   const trouvee = posees(pageId, reponses).find((q) => q.id === id);
   if (!trouvee) throw new Error(`${id} ne se pose pas`);
   return trouvee;
 }
 
-/** Le rappel de ce que P2 établit, au-dessus de la question. */
 export function rappel(
   pageId: string,
   id: keyof Questions,
@@ -49,7 +42,6 @@ export function rappel(
   return posee(pageId, id, reponses).reminder;
 }
 
-/** Les réponses possibles qu’une question à choix unique propose. */
 export function reponsesPossiblesDe(
   pageId: string,
   id: keyof Questions,
@@ -60,7 +52,5 @@ export function reponsesPossiblesDe(
     ? question.possibleAnswers.map(({ value }) => value)
     : [];
 }
-
-// ---- implémentation ----
 
 const PMT = ciblesValant({ cible_support_id: "S3138g" });

@@ -1,13 +1,8 @@
-/* L'encadré du résultat (Panel.tsx). Les couleurs sont des jetons du DSFR,
-   qui suivent le thème. */
-
 .socle-panel {
   margin-top: 2rem;
   padding: 1.5rem;
 }
 
-/* L'échelle de `fr-h5`, dont le DSFR force la taille : la feuille ne pourrait
-   pas la réduire. */
 .socle-panel__title {
   margin-bottom: 1rem;
   font-size: 1.25rem;

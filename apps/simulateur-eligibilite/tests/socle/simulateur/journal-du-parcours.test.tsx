@@ -1,7 +1,3 @@
-// Ce que le simulateur envoie au journal des parcours sur P0 : le début d'une
-// simulation, une seule fois, et l'intention du premier choix validé. Voir
-// ADR-0042.
-
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
@@ -21,7 +17,6 @@ import {
   radio,
 } from "./questionnaire";
 
-// On vient goûter un thé, et commander un café.
 const venuPourUneBoisson: Model = {
   ...modeleDeTest,
   core: {
@@ -49,7 +44,6 @@ async function ouvrirAvecUnJournal() {
 
 const types = (envoyes: { type: string }[]) => envoyes.map((e) => e.type);
 
-// Le début et l'intention, sans les questions ni les phases.
 const duParcours = (envoyes: AnalyticsEvent[]) =>
   envoyes.filter(({ type }) =>
     ["simulation_started", "intent_selected"].includes(type),
@@ -188,9 +182,6 @@ describe("le journal des parcours sur P0", () => {
   });
 });
 
-// ---- implémentation ----
-
-// Deux établissements qui ont chacun un service « Cardiologie ».
 const DEUX_CARDIOLOGIES: Referentiel = {
   async listerEtablissements() {
     return [

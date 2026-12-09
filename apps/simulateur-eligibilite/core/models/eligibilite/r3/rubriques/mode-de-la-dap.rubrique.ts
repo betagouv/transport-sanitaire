@@ -1,12 +1,3 @@
-// Le mode de transport de la DAP et ses liens (rubrique ②, « hormis l'avion
-// ou le bateau ») : ceux de la PMT, tant que le trajet peut avoir une partie
-// terrestre. Quand Q2.3.2.terrestre l'écarte, la ligne régulière est tout le
-// trajet : aucune case du mode terrestre ne se coche, même si P1 a établi ses
-// critères. Les faits de P1 restent acquis : une réponse « Oui » les recoche.
-//
-// Une réponse absente, sans avion ni bateau, n'écarte rien (R03) : la DAP
-// coche son mode comme la PMT. La réponse se lit comme R2 la lit.
-
 import type { Condition } from "../../../../socle/index.ts";
 import { CompositionDuTransport } from "../../cibles/composition-du-transport.vo.ts";
 import { given } from "../../questions/reponses.ts";
@@ -48,9 +39,6 @@ export const MODE_DE_LA_DAP: Rubrique<Mode & Liens> = {
   ),
 };
 
-// ---- implémentation ----
-
-// La case, si le trajet peut avoir une partie terrestre ; vide sinon.
 function siPartieTerrestre(coche: Condition): Condition {
   return partieTerrestrePossible.and(coche);
 }

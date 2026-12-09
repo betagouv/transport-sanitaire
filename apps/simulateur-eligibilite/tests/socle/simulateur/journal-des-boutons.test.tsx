@@ -1,10 +1,3 @@
-// Ce que les boutons du premier résultat envoient au journal des parcours :
-// leur exposition, une fois tant qu'ils restent affichés sur la même fiche,
-// puis chaque clic, au clavier comme à la souris, avec la même exposition.
-//
-// Le navigateur de test ne met pas en page : le PDF de la fiche y échoue
-// toujours, et son téléchargement n'y réussit jamais.
-
 import { fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
@@ -22,7 +15,6 @@ import {
   repondreJusquAuResultat,
 } from "./questionnaire";
 
-// Un premier résultat qui montre une fiche.
 const avecUneFiche = qui(async () => ({
   title: "Le résultat",
   sheet: { title: "Votre commande", body: "Un contenu" },

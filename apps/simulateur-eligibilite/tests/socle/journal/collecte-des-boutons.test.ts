@@ -1,8 +1,4 @@
 // @vitest-environment node
-//
-// La collecte des boutons exposés et de leurs clics (ANA22-02), sur le vrai
-// serveur Express et le journal en mémoire : quatre boutons fermés, chacun sur
-// son écran, l'objet qu'il montre, et un clic qui vient du prescripteur.
 
 import { afterEach, describe, expect, it } from "vitest";
 import { MemoryJournal } from "../../../server/journal/memory-journal.adapter.ts";
@@ -21,7 +17,6 @@ async function collecteSur(journal = new MemoryJournal()) {
 const collecter = (evenement: unknown) =>
   postTo(app.base, "/api/journal/v1/events", evenement);
 
-// « Imprimer » exposé sur la fiche f1 du R2.
 const surLaFiche = {
   ...simulationStarted,
   event_id: "s-1:5",
@@ -34,7 +29,6 @@ const surLaFiche = {
   artifact_id: "f1",
 };
 
-// « Télécharger » cliqué sur le document d1 du R3.
 const surLeDocument = {
   ...simulationStarted,
   event_id: "s-1:9",
@@ -50,7 +44,6 @@ const surLeDocument = {
   artifact_id: "d1",
 };
 
-// Le téléchargement lancé du document d1.
 const lance = {
   ...simulationStarted,
   event_id: "s-1:10",

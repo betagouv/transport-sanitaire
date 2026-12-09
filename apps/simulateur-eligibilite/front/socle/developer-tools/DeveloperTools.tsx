@@ -1,13 +1,3 @@
-// L'encadré des developer tools, et leurs boutons.
-//
-// Ces outils ne s'ouvrent qu'en local, quel que soit le service choisi
-// (`unlock.service.ts`).
-//
-// L'encadré est à part, avec une bordure tiretée : ces boutons ne doivent pas se
-// confondre avec ceux du parcours.
-//
-// Ce fichier ne garde pas l'accès. C'est l'appelant qui décide de l'afficher.
-
 import type { ReactNode } from "react";
 
 export function DeveloperTools({ children }: { children: ReactNode }) {
@@ -15,9 +5,6 @@ export function DeveloperTools({ children }: { children: ReactNode }) {
     <section
       aria-label="Developer tools"
       className="fr-mt-4w fr-p-2w"
-      // Propriétés longues, pas le raccourci `border` : une variable CSS absente
-      // invaliderait toute la déclaration. L'encadré disparaîtrait sans bruit,
-      // alors que lui seul distingue ces boutons du questionnaire.
       style={{
         borderWidth: "1px",
         borderStyle: "dashed",
@@ -43,10 +30,6 @@ export function DeveloperTools({ children }: { children: ReactNode }) {
   );
 }
 
-/**
- * Bouton d'un developer tool. Même apparence pour tous : aucun n'est « l'action ».
- * Avec `pressed`, il porte un état : coché tant qu'il est enfoncé.
- */
 export function ToolButton({
   onClick,
   pressed,
@@ -68,8 +51,4 @@ export function ToolButton({
   );
 }
 
-// ---- implémentation ----
-
-// L'icône d'un bouton enfoncé. Son groupe porte `fr-btns-group--icon-left` :
-// sans lui, le DSFR réduirait le bouton à son icône, sans libellé.
 const PRESSED = " fr-btn--icon-left fr-icon-check-line";

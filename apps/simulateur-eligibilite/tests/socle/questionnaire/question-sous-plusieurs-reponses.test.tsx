@@ -4,12 +4,6 @@ import { page, QuestionFactory, ReadingFactory } from "../../../core/socle";
 import { afficher } from "./afficher";
 import { declencheurDe } from "./panneaux";
 
-// Une question peut s'afficher sous plusieurs réponses de sa page
-// (`shownUnder` répété) : elle va sous la première devenue effective, y reste
-// quand une autre le devient, et passe sous la suivante, sa réponse gardée,
-// quand on la retire (NAV-PANNEAUX-20261116). Une place peut ne valoir que
-// tant qu'une condition tient. Les pages sont écrites ici.
-
 type Questions = {
   grave: "oui" | "non";
   situations: readonly ("ald" | "autre" | "aucune")[];

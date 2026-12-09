@@ -1,5 +1,3 @@
-// Les commandes de tsp : trouver celle qu'on tape, et l'aide qui les liste.
-
 import type { Command } from "./core/invocation.ts";
 import { columns, section } from "./core/output.ts";
 import { branchCommand } from "./git/branches.ts";
@@ -12,7 +10,6 @@ export function findCommand(name: string): Command | undefined {
   return COMMANDS.find((entry) => entry.name === name)?.run;
 }
 
-/** Pour une commande retirée, ce qui la remplace. */
 export function replacementOf(name: string): string | undefined {
   if (LAUNCHERS.includes(name)) return `pnpm --filter <app> ${name}`;
   if (READERS.includes(name)) return "lis directement les fichiers du dépôt";
@@ -28,8 +25,6 @@ export function helpText(): string {
     "Le reste passe par pnpm : pnpm --filter <app> <script>.",
   ].join("\n\n");
 }
-
-// ---- implémentation ----
 
 type Entry = { name: string; usage: string; summary: string; run: Command };
 

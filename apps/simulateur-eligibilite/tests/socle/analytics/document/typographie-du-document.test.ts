@@ -1,7 +1,3 @@
-// La taille des textes imprimés du document R3 (ANA22-03) : une mesure par
-// version, sous les identifiants fermés de son support, liée à ses impressions
-// par la version, sans aucun texte.
-
 import { describe, expect, it } from "vitest";
 import type { Typography } from "../../../../front/socle/analytics/document/document-version.entity";
 import { Journey } from "../../../../front/socle/analytics/simulation/journey.entity";
@@ -9,7 +5,6 @@ import type { Support } from "../../../../shared/analytics/analytics-event.const
 import type { AnalyticsEvent } from "../../../../shared/analytics/analytics-event.types";
 import { PROVENANCE } from "../envoi/journal-de-test";
 
-// Le R2 affiché d'une PMT : ses codes, sans motif.
 const unR2 = (support: Support = "S3138g") => ({
   canComplete: true,
   codes: {
@@ -21,8 +16,6 @@ const unR2 = (support: Support = "S3138g") => ({
   },
 });
 
-// Une PMT : le nombre de transports à 9 pt, l'adresse d'arrivée rapetissée à
-// 7,5 pt.
 const LU: Typography = {
   sizes: { "S3138g.nombre": 9, "S3138g.arrivee_adresse_native": 7.5 },
   unmeasured: [],
@@ -37,7 +30,6 @@ const unDocument = (typography = LU) => ({
   typography,
 });
 
-// Le R3 ouvert, son document prêt.
 function afficherLeR3(journey: Journey, document = unDocument(), r2 = unR2()) {
   journey.displayResult(r2);
   journey.openAResultScreen("R3");

@@ -3,10 +3,6 @@ import { describe, expect, it } from "vitest";
 import { page, QuestionFactory, ReadingFactory } from "../../../core/socle";
 import { afficher } from "./afficher";
 
-// Une sous-question que la page ne pose plus perd sa réponse dès la saisie,
-// sans `dependsOn` : rouverte, elle revient vide (NAV-SOUS-QUESTIONS-20261112,
-// SQ-02, SQ-03, SQ-05 et SQ-08). Les pages sont écrites ici.
-
 type Questions = {
   situations: readonly ("ald" | "autre" | "aucune")[];
   lien: "direct" | "indirect";

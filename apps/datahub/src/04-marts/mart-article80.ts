@@ -1,12 +1,3 @@
-// Mart « Article 80 » : le remboursement national ne couvre PAS l'art. 80, donc pas de
-// dénominateur indépendant → le ratio « via plateforme » vaudrait 100 % par construction.
-// L'information utile est le **volume** et la **part de chaque plateforme** dans ce total.
-//
-// Produit un seul fichier, à deux grains (juridique et GHT), avec une colonne `grain` :
-//   part_plateforme = nb(source) / Σ nb(toutes plateformes) pour la cellule.
-// La plateforme au niveau GHT sans finess (rôle plateforme, ni finess ni GHT rattaché) ne
-// remonte pour l'instant ni au juridique ni au GHT — cf. spec/points-attention-metier.md.
-
 import { join } from "node:path";
 import type { TrajetReconcilieRow } from "../contrats.ts";
 import { Csv } from "../csv.ts";
@@ -34,7 +25,6 @@ export class MartArticle80 {
     );
   }
 
-  /** Le calcul pur (sans écriture), pour le test comme pour `execute`. */
   calculer(trajets: TrajetReconcilieRow[]): Row[] {
     const art80 = trajets.filter(
       (t) => t.enveloppe === "Article 80" && t.role === "plateforme",
@@ -43,8 +33,8 @@ export class MartArticle80 {
   }
 
   #pourGrain(art80: TrajetReconcilieRow[], grain: Grain): Row[] {
-    const parSource = this.#agreger(art80, grain); // (grain|annee|vehicule|source) → nb
-    const totaux = this.#totaux(parSource); // (grain|annee|vehicule) → Σ plateformes
+    const parSource = this.#agreger(art80, grain);
+    const totaux = this.#totaux(parSource);
     return [...parSource.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([cle, nb]) => this.#toRow(grain, cle, nb, totaux));
@@ -91,13 +81,11 @@ export class MartArticle80 {
   }
 }
 
-// ---- implémentation ----
-
 type Row = Record<string, string | number>;
 type Libelle = (cle: string) => string;
 
 interface Grain {
-  nom: string; // valeur de la colonne `grain`
-  cle: (t: TrajetReconcilieRow) => string; // "" pour ignorer
+  nom: string;
+  cle: (t: TrajetReconcilieRow) => string;
   libelle: Libelle;
 }

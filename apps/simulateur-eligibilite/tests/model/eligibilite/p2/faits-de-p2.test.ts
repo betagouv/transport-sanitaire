@@ -1,9 +1,3 @@
-// Les faits que P2 établit, chacun à trois états : « oui », « non », ou absent,
-// et alors jamais transmis aux règles.
-//
-// `CONTRAT_REPONSES_FAITS.json` dit, fait par fait, ce qui donne chaque état.
-// Seule la page du trajet est posée : les autres faits de P2 restent absents.
-
 import { describe, expect, it } from "vitest";
 import { model } from "../../../../core/models/eligibilite";
 import type { Cibles } from "../../../../core/models/eligibilite/cibles/noms.constants";

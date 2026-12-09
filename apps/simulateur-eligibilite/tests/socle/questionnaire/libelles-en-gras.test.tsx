@@ -3,9 +3,6 @@ import { describe, expect, it } from "vitest";
 import { page, QuestionFactory } from "../../../core/socle";
 import { afficher } from "./afficher";
 
-// Un choix unique peut mettre le libellé de ses réponses possibles en gras,
-// leur description restant grise dessous. Les pages sont écrites ici.
-
 type Questions = { besoin: "verifier" | "prescrire" };
 
 const question = new QuestionFactory<Questions>();
@@ -35,8 +32,6 @@ describe("libellés de réponses possibles en gras", () => {
     expect(enGras("Vérifier")).toBe(false);
   });
 });
-
-// ---- implémentation ----
 
 function enGras(libelle: string) {
   return screen.getByText(libelle).closest(".fr-text--bold") !== null;

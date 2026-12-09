@@ -1,8 +1,3 @@
-// Les questions à choix telles qu'elles se posent : avec les seules réponses
-// possibles qui se proposent, sous leur libellé du moment. Une réponse n'en
-// garde que ces réponses possibles, et l'une d'elles peut bloquer le
-// questionnaire.
-
 import type { OfferedPossibleAnswer } from "../possible-answer.types.ts";
 import type {
   Answer,
@@ -24,13 +19,10 @@ export type AskedSingleChoiceData = AskedCommonData & {
   readonly boldLabels?: boolean;
 };
 
-/** Un choix unique, tel qu'il se pose. */
 export class AskedSingleChoice extends AskedCommon {
   readonly kind = "single choice";
   readonly possibleAnswers: readonly OfferedPossibleAnswer[];
-  /** Affiché en liste déroulante, et non en boutons radio. */
   readonly dropdown: boolean;
-  /** Les libellés des réponses possibles en gras. */
   readonly boldLabels: boolean;
 
   constructor(data: AskedSingleChoiceData) {
@@ -70,13 +62,10 @@ export type AskedMultipleChoiceData = AskedCommonData & {
   readonly incompatiblePossibleAnswers?: readonly IncompatiblePossibleAnswers[];
 };
 
-/** Un choix multiple, tel qu'il se pose. */
 export class AskedMultipleChoice extends AskedCommon {
   readonly kind = "multiple choice";
   readonly possibleAnswers: readonly OfferedPossibleAnswer[];
-  /** La cocher décoche les autres. Absente : elle ne se propose pas. */
   readonly exclusivePossibleAnswer: OfferedPossibleAnswer | undefined;
-  /** Les réponses possibles qui s'excluent deux à deux. */
   readonly incompatiblePossibleAnswers: readonly IncompatiblePossibleAnswers[];
 
   constructor(data: AskedMultipleChoiceData) {
@@ -117,8 +106,6 @@ export class AskedMultipleChoice extends AskedCommon {
     );
   }
 
-  // L'écran ne laisse pas cocher deux réponses possibles incompatibles. Ceci
-  // couvre une réponse venue d'ailleurs, comme une seed.
   #incompatibilityOf(checked: readonly string[]): AnswerProblem | NoError {
     const incompatible = this.incompatiblePossibleAnswers.find(({ values }) =>
       values.every((value) => checked.includes(value)),
@@ -127,12 +114,8 @@ export class AskedMultipleChoice extends AskedCommon {
   }
 }
 
-// ---- implémentation ----
-
-/** Aucune réponse possible choisie ne bloque. */
 type NoneBlocks = undefined;
 
-// La première réponse possible choisie qui bloque, s'il y en a une.
 function blockingOf(
   possibleAnswers: readonly OfferedPossibleAnswer[],
   chosen: readonly string[],
@@ -144,7 +127,6 @@ function blockingOf(
   );
 }
 
-// Son blocage, s'il y en a un.
 function blockOf(
   possibleAnswers: readonly OfferedPossibleAnswer[],
   chosen: readonly string[],

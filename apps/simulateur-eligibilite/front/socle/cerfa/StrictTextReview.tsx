@@ -1,23 +1,10 @@
-// Un texte strict à relire avant le document : tout le texte, modifiable, sous
-// les dernières questions du complément. Dessous, une phrase à la fois, selon
-// qu'il déborde, qu'il tient ou qu'il est vide, puis son compteur « caractères
-// saisis / maximum ». Trop long, la phrase est une erreur reliée au champ et
-// le compteur passe en rouge. Rien ne tronque la saisie, pas même un collage.
-//
-// La mesure est celle du PDF. Tant qu'elle se charge, le champ n'a ni compteur
-// ni erreur. Si elle ne se charge pas, la phrase le dit, le texte reste, et
-// « Réessayer » la retente : ce n'est pas un texte trop long. Le passage d'une phrase à l'autre s'annonce une fois, pas à chaque
-// frappe. Rien de la saisie ne part au journal.
-
 import { useId } from "react";
 import type { StrictMeasure, StrictReview } from "./cerfa.types";
 
 type Props = {
   readonly review: StrictReview;
   readonly text: string;
-  /** La mesure du texte. Absente tant qu'elle se charge. */
   readonly measured: StrictMeasure | undefined;
-  /** La mesure ne s'est pas chargée : de quoi la retenter. */
   readonly onRetry: (() => void) | undefined;
   readonly onEdit: (text: string) => void;
 };
@@ -59,9 +46,6 @@ export function StrictTextReview({
   );
 }
 
-// ---- implémentation ----
-
-// Retente la mesure qui ne s'est pas chargée, sans valider la page.
 function Retry({ onRetry }: { onRetry: () => void }) {
   return (
     <button
@@ -74,7 +58,6 @@ function Retry({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-// Sous le champ : la phrase, le compteur, et l'annonce de la phrase.
 function Said({
   ids,
   sentence,
@@ -84,7 +67,6 @@ function Said({
 }: Pick<Props, "text" | "measured"> & {
   ids: { said: string; counter: string };
   sentence: string;
-  /** La phrase est une erreur : le texte déborde, ou ne se mesure pas. */
   wrong: boolean;
 }) {
   const tone = wrong ? "fr-message--error" : "fr-message--info";

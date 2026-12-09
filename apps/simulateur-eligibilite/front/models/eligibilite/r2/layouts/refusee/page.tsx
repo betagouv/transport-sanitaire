@@ -1,7 +1,3 @@
-// La page de l'issue refusée, `ISSUE_NON_ELIGIBLE`. Elle donne au
-// socle le titre du prescripteur, sa phrase d'introduction, la feuille du
-// patient. Une fiche négative ne restitue aucune portion du trajet.
-
 import type { ResultatR2 } from "../../../../../../core/models/eligibilite/r2/r2.types";
 import type { FirstResult } from "../../../../../socle";
 import { pageDeLaFeuille } from "../../components/page-de-la-fiche";
@@ -16,6 +12,5 @@ export function pageRefusee({
     intro: fiche.raison,
     body: <FicheNegative texte={fiche} />,
   });
-  // Le titre du prescripteur dit le refus, en rouge foncé (TS1014-J05).
   return { ...page, tone: "refusal" };
 }

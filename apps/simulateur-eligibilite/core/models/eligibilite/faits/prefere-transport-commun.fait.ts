@@ -1,11 +1,3 @@
-// fait_prefere_transport_commun : préférence transports en commun si mode
-// non professionnel.
-//
-// Q1.4 le dit, et ne se pose qu'au patient qui se passe d'un professionnel.
-// Sinon, la préférence est sans objet : elle vaut « non ».
-//
-// Il suit `CONTRAT_REPONSES_FAITS.json`.
-
 import { unFait } from "../../../socle/index.ts";
 import { given } from "./communs.ts";
 

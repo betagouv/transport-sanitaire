@@ -3,10 +3,6 @@ import { describe, expect, it } from "vitest";
 import { page, QuestionFactory, ReadingFactory } from "../../../core/socle";
 import { afficher } from "./afficher";
 
-// Le libellé d'une réponse possible peut dépendre des réponses. La réponse
-// possible exclusive aussi, et elle peut ne pas se proposer. Les pages sont
-// écrites ici.
-
 type Questions = {
   hospitalise: "oui" | "non";
   situations: readonly ("etranger" | "autre" | "aucune")[];

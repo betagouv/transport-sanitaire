@@ -1,13 +1,3 @@
-// fait_htnm_hors_maternite : segment HTNM hors Engagement maternité.
-//
-// Q2.2.1 le dit. Le HTNM se dit hors Engagement maternité dans son libellé
-// même (point 11). Coché avec l'examen ou l'hébergement de la maternité, il
-// attend que Q2.14.trajet dise le déplacement évalué : celui de la maternité
-// l'écarte (`DEPLACEMENT_EVALUE_EXPLICITE`, TS1018-04). Une maternité cochée
-// seule l'écarte, proposé et non coché.
-//
-// Il suit `CONTRAT_REPONSES_FAITS.json` et `CONTRAT_Q221_PROGRESSIF.json`.
-
 import { unFait } from "../../../socle/index.ts";
 import { given } from "./communs.ts";
 import { PAS_ENCORE_ETABLI } from "./noms.constants.ts";

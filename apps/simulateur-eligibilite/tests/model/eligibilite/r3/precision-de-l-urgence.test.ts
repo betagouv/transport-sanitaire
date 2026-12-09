@@ -1,8 +1,3 @@
-// La précision de l'urgence sur la PMT et la DAP (T06, R04) : un texte strict,
-// sur une ligne, en 8 pt, sur chaque volet qui la porte. Elle s'écrit telle que
-// saisie : trop longue, ou coupée d'un retour à la ligne, elle ne tient pas, le
-// cerfa n'est qu'un aperçu et la génération la signale.
-
 import { describe, expect, it } from "vitest";
 import { CerfaDtoService } from "../../../../core/socle/cerfa";
 import type { BoundCerfa, GeneratedCerfa } from "../../../../front/socle/cerfa";
@@ -13,8 +8,6 @@ import { DAP, donnees, gabarit, PMT, type Reponses } from "./reponses-du-cerfa";
 
 const AUTRE = { cible_urgence_appel15: false, cible_urgence_autre: true };
 const COURTE = "Douleur thoracique";
-// La phrase de l'éditeur : 232 points en 8 pt, elle tient sur la DAP et pas
-// sur la PMT, qui en a 218 (`urgence-document.mjs`).
 const PHRASE = "Douleur thoracique aiguë avec suspicion de syndrome coronarien";
 
 type Support = {
@@ -77,9 +70,6 @@ describe("la phrase de l'éditeur", () => {
   });
 });
 
-// ---- implémentation ----
-
-// Le support rempli, l'urgence attestée hors Centre 15 avec cette précision.
 async function rempli(
   { nom, cerfa, reponses }: Support,
   precision: string,
@@ -90,8 +80,6 @@ async function rempli(
   return generateCerfa(depuisLeDisque, dto);
 }
 
-// La précision, si elle déborde. La cellule médicale de la DAP déborde aussi,
-// avec la justification de la distance.
 function debordeDe(genere: GeneratedCerfa) {
   return genere.overflowing.filter(
     ({ entry }) => entry === "urgence_precision",

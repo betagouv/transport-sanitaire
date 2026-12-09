@@ -1,6 +1,3 @@
-// Ce qu'un événement de la mesure d'audience garde du rattachement : l'id du
-// service, rien d'autre.
-
 import { describe, expect, it } from "vitest";
 import { AudienceEvent } from "../../../../front/socle/analytics/envoi/audience-event.entity";
 import type { RattachementSaisi } from "../../../../shared/rattachement-saisi.vo";

@@ -1,9 +1,3 @@
-// L'avis du modèle de l'éditeur, comme à l'écran (COR-13) : le vrai simulateur,
-// ouvert sur une seed dont Q0.1 dit ce que le prescripteur est venu faire. En
-// R2, l'avis vient s'il vérifie, ou si rien ne se complète. En R3, il vient
-// dans les deux cas, une fois le document prêt : les gabarits se lisent sur le
-// disque, le PDF se génère.
-
 import { screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { R2 } from "../../../core/models/eligibilite/r2/r2.service";
@@ -15,12 +9,9 @@ import { ouvrirLeSimulateur } from "../../socle/simulateur/questionnaire";
 import { completerP3 } from "./completer-p3";
 import { MODELE_AUX_GABARITS_DU_DISQUE } from "./modele-aux-gabarits-du-disque";
 
-// Le catalogue des textes et celui des seeds sont chargés une fois : la
-// première fiche n'attend pas leurs 900 ko.
 await R2.catalogue();
 await model.core.seeds();
 
-// Le § 2.3 de `REFERENTIEL/03` de la v10.1.4 : le libellé et l'adresse.
 const LIBELLE = "Donner mon avis";
 const ADRESSE =
   "https://grist.numerique.gouv.fr/o/transports-sanitaires/forms/5Pftvy64N7M7i1ZeP9zs3f/6";
@@ -94,13 +85,9 @@ describe("l'avis du modèle de l'éditeur en R3", () => {
   );
 });
 
-// ---- implémentation ----
-
 const avis = () =>
   screen.queryAllByRole("link", { name: `${LIBELLE} (nouvel onglet)` });
 
-// La seed `id`, où Q0.1 vaut `besoin`, ouverte par l'écran des seeds jusqu'à
-// son résultat.
 async function ouvrirLaSeed(id: string, besoin: string, modele: Model = model) {
   const seed = SEEDS.find((candidate) => candidate.id === id);
   if (!seed) throw new Error(`Seed inconnue : ${id}`);
@@ -112,7 +99,6 @@ async function ouvrirLaSeed(id: string, besoin: string, modele: Model = model) {
   await user.click(
     await screen.findByRole("button", { name: `Ouvrir : ${seed.label}` }),
   );
-  // Le `h1` vient avec le résultat, une fois ses textes chargés.
   await screen.findByRole("heading", { level: 1 });
   return user;
 }

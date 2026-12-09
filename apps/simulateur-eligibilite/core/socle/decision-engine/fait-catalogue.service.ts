@@ -1,35 +1,18 @@
-// Le catalogue des faits d'un modèle : la liste de ses faits, chacun déclaré
-// une fois (`fait/fait-declare.vo.ts`). Chaque fait lit les questions validées
-// et, au besoin, d'autres faits.
-//
-// Le catalogue refuse un fait déclaré deux fois, oublié, ou qui n'est pas du
-// modèle. Il calcule chaque fait à sa première lecture : une garde qui lit deux
-// faits n'en calcule que deux. Un fait qui se lit lui-même, par d'autres faits
-// ou par une garde, s'arrête net.
-
 import { Reads, type ValidatedAnswers } from "../questionnaire-engine/index.ts";
 
 import { Fait } from "./fait/fait.vo.ts";
 import { FaitContext } from "./fait/fait-context.vo.ts";
 import type { FaitDeclare } from "./fait/fait-declare.vo.ts";
 
-/** Les faits d'un modèle, chacun sous son nom et avec sa valeur. */
 export type FaitsDeclares<Faits> = readonly {
   readonly [Nom in keyof Faits & string]: FaitDeclare<Nom, Faits[Nom]>;
 }[keyof Faits & string][];
 
-/** Les faits d'un modèle, chacun déclaré une fois. */
 export class FaitCatalogue<Faits extends object> {
   readonly #names: readonly (keyof Faits & string)[];
   readonly #declares: ReadonlyMap<string, FaitDeclare<string, unknown>>;
-  // Les faits en cours de calcul, toutes lectures de ce catalogue confondues.
-  // Un fait qui s'y trouve déjà se lit lui-même : il bouclerait.
   readonly #computing: string[] = [];
 
-  /**
-   * `names` : tous les faits du modèle, dans l'ordre où ils se lisent. Chacun
-   * se déclare une fois dans `declares`.
-   */
   constructor(
     names: readonly (keyof Faits & string)[],
     declares: FaitsDeclares<Faits>,
@@ -38,16 +21,10 @@ export class FaitCatalogue<Faits extends object> {
     this.#declares = indexed(names, declares);
   }
 
-  /** Ce que lit chaque fait : des questions et d'autres faits, dans l'ordre du modèle. */
   get reads(): ReadonlyMap<keyof Faits & string, Reads> {
     return this.readsWith({});
   }
 
-  /**
-   * Ce que lit chaque fait, avec ce que lisent ceux qu'impose la décision
-   * (`imposed`) : le catalogue ne les calcule pas, mais ils lisent des
-   * questions.
-   */
   readsWith(
     imposed: Partial<Record<keyof Faits & string, Reads>>,
   ): ReadonlyMap<keyof Faits & string, Reads> {
@@ -62,10 +39,6 @@ export class FaitCatalogue<Faits extends object> {
     );
   }
 
-  /**
-   * Les faits de ces questions validées, calculés à la lecture. `fixed` : des
-   * faits imposés, qui ne se calculent pas.
-   */
   read(validated: ValidatedAnswers, fixed: Partial<Faits> = {}): Faits {
     const faits = {} as Faits;
     const context = new FaitContext(validated, faits);
@@ -84,16 +57,10 @@ export class FaitCatalogue<Faits extends object> {
     return Object.freeze(faits);
   }
 
-  /**
-   * Ces faits, si celui-ci valait « oui » : ce qu'une garde suppose pour lire
-   * une règle qui attend la fin d'une partie.
-   */
   assuming(faits: Faits, fait: string): Faits {
     const supposed = Fait.oui(`Supposé pour la garde : ${fait}.`);
     return { ...faits, [fait]: supposed };
   }
-
-  // ---- implémentation ----
 
   #computed(declare: FaitDeclare<string, unknown>, context: FaitContext) {
     const computing = this.#computing;

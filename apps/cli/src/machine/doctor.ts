@@ -1,6 +1,3 @@
-// Dire ce qui manque à la machine pour travailler dans le dépôt, et la
-// commande qui le répare.
-
 import fs from "node:fs";
 import path from "node:path";
 import type { Invocation } from "../core/invocation.ts";
@@ -9,19 +6,15 @@ import { captureProgram } from "../core/run-program.ts";
 import { isLinked, isOnPath, linkPath } from "./launcher-link.ts";
 import { missingLocalFiles } from "./local-files.ts";
 
-/** `tsp doctor`. Échoue seulement sur un manque qui empêche de travailler. */
 export function doctorCommand(invocation: Invocation): number {
   const checks = runChecks(invocation.root);
   emit(invocation.options.json, checks, render);
   return checks.some((check) => check.required && !check.ok) ? 1 : 0;
 }
 
-// ---- implémentation ----
-
 type Check = {
   name: string;
   ok: boolean;
-  /** Faux pour ce dont l'absence dégrade une commande sans l'empêcher. */
   required: boolean;
   detail: string;
   fix: string;
@@ -38,7 +31,6 @@ function runChecks(root: string): Check[] {
   ];
 }
 
-/** L'outil répond à la version qu'épingle `mise.toml`. */
 function toolVersion(root: string, tool: string): Check {
   const pinned = pinnedVersion(root, tool);
   const output = captureProgram(tool, ["--version"], root).stdout;

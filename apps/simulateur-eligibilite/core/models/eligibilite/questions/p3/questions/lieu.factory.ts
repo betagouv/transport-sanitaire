@@ -1,10 +1,3 @@
-// Les questions d'un lieu du trajet, départ (Q3.2) ou arrivée (Q3.3)
-// (QST-LIEUX-TROIS-CATEGORIES-20261105) : sa catégorie, sur la page d'arrivée
-// le côté de l'USLD ou de l'EHPAD de Q2.6, puis la nature d'un autre lieu, le
-// nom, le service, l'adresse. Ce que P2 établit se rappelle sans se redemander
-// (`lieux/lieux-du-trajet.service.ts`). Aucune distance ne se compare aux
-// adresses.
-
 import type {
   AddressData,
   Answered,
@@ -29,7 +22,6 @@ import { CotesDuLieuFactory } from "./cotes-du-lieu.factory.ts";
 import type { Libelles } from "./lieu.types.ts";
 
 export class LieuFactory {
-  /** Le lieu de départ : ses questions, et ce que l'arrivée en lit. */
   static deDepart(libelles: Libelles) {
     const lieu = RolesDansLeSens.ENTREES_DES_LIEUX.compute((entrees) =>
       LieuxDuTrajet.lieuDu("depart", entrees),
@@ -57,11 +49,6 @@ export class LieuFactory {
     };
   }
 
-  /**
-   * Le lieu d'arrivée, après le départ, dont il lit la catégorie et l'adresse.
-   * Sa page porte le côté de l'USLD et de l'EHPAD, une fois les deux catégories
-   * connues.
-   */
   static dArrivee(
     libelles: Libelles,
     depart: ReturnType<typeof LieuFactory.deDepart>,
@@ -94,9 +81,6 @@ export class LieuFactory {
   }
 }
 
-// ---- implémentation ----
-
-// L'arrivée lue dans un contexte : elle tient compte de la catégorie du départ.
 function lectureDeLArrivee(
   categorie: ReturnType<typeof ChampsDuLieuFactory.categorie>,
   depart: ReturnType<typeof LieuFactory.deDepart>,
@@ -110,9 +94,6 @@ function lectureDeLArrivee(
   );
 }
 
-// Les côtés de l'USLD et de l'EHPAD, une fois les deux catégories connues.
-// Ils précèdent les champs de la catégorie choisie, dans son panneau : ils
-// disent la nature du lieu.
 function cotesDeLArrivee(
   depart: ReturnType<typeof LieuFactory.deDepart>,
   categorie: ReturnType<typeof ChampsDuLieuFactory.categorie>,
@@ -135,18 +116,12 @@ function cotesDeLArrivee(
   };
 }
 
-// Ce que les champs lisent du lieu dans un contexte.
 type Lecture = {
   readonly categorie: ReturnType<typeof ChampsDuLieuFactory.categorie>;
   readonly lire: (contexte: Contexte) => Lieu;
   readonly categorieLue: (contexte: Contexte) => Categorie | NonChoisie;
 };
 
-// Les champs après la catégorie. La nature du lieu tient compte de ce que les
-// catégories et les côtés ont dit. Ceux d'une structure ou d'un autre lieu
-// s'affichent dans le panneau de la catégorie choisie ; l'adresse, commune
-// aux trois, reste dessous (NAV-PANNEAUX-20261116). Une catégorie fixée ne se
-// choisit pas : ses champs se posent à leur rang.
 function champsDuLieu<E extends Extremite>(
   extremite: E,
   libelles: Libelles,
@@ -177,7 +152,6 @@ function champsDuLieu<E extends Extremite>(
   };
 }
 
-// Le nom et le service, dans le panneau de leur catégorie.
 function nomEtService<E extends Extremite>(
   extremite: E,
   etat: Etat & {
@@ -199,7 +173,6 @@ function nomEtService<E extends Extremite>(
   };
 }
 
-// Ce que les champs savent du lieu, d'après les catégories et les côtés.
 function etatDu(extremite: Extremite, choix: Reading<Choix>): Etat {
   return {
     categorie: choix.compute(({ categories }) => categories?.[extremite]),
@@ -207,15 +180,11 @@ function etatDu(extremite: Extremite, choix: Reading<Choix>): Etat {
   };
 }
 
-// Les catégories qui ouvrent un panneau.
 const STRUCTURE = "2_STRUCTURE_DE_SOINS";
 const AUTRE_LIEU = "3_AUTRE_LIEU";
 
-// Le champ qui porte le rappel : le premier que la catégorie pose.
 type Champ = "nature" | "nom" | "adresse";
 
-// Le rappel ne vaut que pour une catégorie certaine : ce que P2 établit, sinon
-// la nature que Q2.6 place, sinon la catégorie seule possible.
 function rappelSur(champ: Champ, { lire }: Lecture, label: string): Rappel {
   return (contexte) => {
     const lieu = lire(contexte);
@@ -238,7 +207,6 @@ function premierChamp({ fixee, nature }: Lieu): Champ {
   return "nom";
 }
 
-// La catégorie fixée, sinon celle que la question donne.
 function categorieRetenue(
   lieu: Reading<Lieu>,
   categorie: ReturnType<typeof ChampsDuLieuFactory.categorie>,
@@ -249,7 +217,6 @@ function categorieRetenue(
   );
 }
 
-// Le lieu lu dans un contexte, et sa catégorie : fixée, sinon répondue.
 function lectureDu(
   categorie: ReturnType<typeof ChampsDuLieuFactory.categorie>,
   lire: Lecture["lire"],
@@ -262,7 +229,6 @@ function lectureDu(
   };
 }
 
-// Le départ et l'arrivée ont la même adresse.
 function memeAdresseQue(
   depart: Answered<AddressData>,
   arrivee: Answered<AddressData>,

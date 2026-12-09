@@ -1,5 +1,3 @@
-// La saisie d'un texte libre : l'`Input` du DSFR.
-
 import { Input } from "@codegouvfr/react-dsfr/Input";
 import { ErrorLines } from "./ErrorLines";
 
@@ -9,11 +7,8 @@ type Props = {
   hint?: string;
   value: string;
   onChange: (value: string) => void;
-  /** Un message par ligne, sous le champ. */
   errors?: readonly string[];
-  /** Met le libellé en avant, quand le champ est la question de la page. */
   lead?: boolean;
-  /** Le nombre de caractères au plus. */
   maxLength?: number;
 };
 

@@ -1,4 +1,3 @@
-// Projette les motifs présentés et les modes du R2 ou du document courants.
 import { favorable, measures } from "../reference/calculs.mjs";
 import { jour } from "./cohorte.mjs";
 import { classe, retenu } from "./indicateurs.mjs";
@@ -59,7 +58,6 @@ export function projectionIssuesVehicules(c, q, cap) {
   };
 }
 
-// ---- implémentation ----
 function selection(ids, valeur) {
   return !ids?.length || ids.includes(valeur);
 }

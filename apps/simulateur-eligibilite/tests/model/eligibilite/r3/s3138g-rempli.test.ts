@@ -1,10 +1,3 @@
-// La PMT remplie : chaque cellule de l'éditeur a son champ ou sa raison de
-// rester vide, et un parcours réel s'écrit sur les deux volets du gabarit,
-// pages 3 et 4. Rien de médical ne s'écrit sur la page 4. Ce que vaut chaque
-// cellule se teste avec sa rubrique (`rubriques-du-cerfa.test.ts`,
-// `rubriques-de-la-pmt.test.ts`, `texte-medical.test.ts`), la consigne du
-// mineur avec la DAP (`consigne-du-mineur.test.ts`).
-
 import { describe, expect, it } from "vitest";
 import { CerfaDtoService } from "../../../../core/socle/cerfa";
 import {
@@ -23,7 +16,6 @@ import {
   type Reponses,
 } from "./reponses-du-cerfa";
 
-// Les cellules de la PMT, recopiées de `mapping_documents.json` (v10.1.3).
 const CELLULES = [
   ...["beneficiaire_nom_prenom", "beneficiaire_nir", "beneficiaire_naissance"],
   ...["beneficiaire_adresse", "organisme", "assure_nom_prenom", "assure_nir"],
@@ -46,8 +38,6 @@ const CELLULES = [
   ...["structure_adresse", "structure_identifiant", "date_prescription"],
 ];
 
-// Aucune source fiable : l'identité reste à écrire à la main, hors l'adresse du
-// domicile.
 const IDENTITES = [
   ...["beneficiaire_nom_prenom", "beneficiaire_nir", "beneficiaire_naissance"],
   ...["organisme", "assure_nom_prenom", "assure_nir"],
@@ -55,7 +45,6 @@ const IDENTITES = [
   ...["structure_adresse", "structure_identifiant"],
 ];
 
-// Les parties d'un lieu, écrites ensemble dans sa zone.
 const PARTIES_D_UN_LIEU = ["depart", "arrivee"].flatMap((extremite) =>
   ["nom", "adresse", "complement", "code_postal", "commune", "pays"].map(
     (partie) => `${extremite}_${partie}`,
@@ -136,7 +125,6 @@ describe("l'adresse du bénéficiaire sur la PMT", () => {
     ]);
   });
 
-  // Le champ n'admet que 100 caractères : l'adresse se dessine dessous.
   it("écrit en entier une adresse de plus de 100 caractères", async () => {
     const reponses: Reponses = {
       ...PMT,
@@ -156,7 +144,6 @@ describe("l'adresse du bénéficiaire sur la PMT", () => {
 });
 
 describe("la PMT de 4 allers-retours", () => {
-  // Quatre allers-retours valent 4, et non 8 trajets simples.
   const QUATRE: Reponses = {
     ...PMT,
     "Q3.1.2": "3_ALLER_RETOUR_EQUIVALENT",
@@ -232,9 +219,6 @@ describe("l'urgence de la PMT", () => {
   });
 });
 
-// ---- implémentation ----
-
-// La PMT de ce parcours, remplie sur son gabarit.
 function rempli(
   reponses: Reponses,
   cibles: ValeursDesCibles = {},
@@ -246,7 +230,6 @@ function rempli(
   return genere(DOCUMENTS.S3138g.cerfa, "S3138g", dto);
 }
 
-// Les états marqués de la case `champ`, sur la PMT de ce parcours.
 async function marquees(
   reponses: Reponses,
   cibles: ValeursDesCibles,

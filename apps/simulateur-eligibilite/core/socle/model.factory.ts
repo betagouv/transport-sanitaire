@@ -1,6 +1,3 @@
-// Vérifie le métier d'un modèle contre ses propres types (`model.types.ts`),
-// puis le donne avec ce qu'une question change de ce que lisent ses résultats.
-
 import type { AnyCibles } from "./decision-engine/index.ts";
 import type {
   AnyDocuments,
@@ -15,13 +12,7 @@ import {
 } from "./questionnaire-engine/index.ts";
 import { Relevance } from "./relevance/index.ts";
 
-/** La fabrique du métier d'un modèle. */
 export class CoreModelFactory {
-  /**
-   * Vérifie le métier d'un modèle contre ses propres types, puis y ajoute, avec
-   * un graphe de décision, ce qu'une question change de ce que lisent ses
-   * résultats : le même parcours à l'écran et sous Node.
-   */
   static define<
     Questions extends AnyQuestions,
     Faits extends AnyFaits,
@@ -49,9 +40,6 @@ export class CoreModelFactory {
     Documents,
     Resultat
   > {
-    // La pertinence ne lit aucune clé du modèle : elle reçoit ce que le modèle
-    // lui a donné. L'effacement des types est donc sans risque, et il n'a lieu
-    // qu'ici.
     const untyped = model as unknown as CoreModelDeclaration;
     const { decision } = untyped;
     if (!decision) return model;
@@ -71,8 +59,6 @@ export class CoreModelFactory {
     return { ...model, relevance };
   }
 
-  // Tout ce que lisent les résultats : le premier, le choix du document, son
-  // titre, son texte et son bouton, puis le besoin.
   static #shown({
     result,
     cerfa,

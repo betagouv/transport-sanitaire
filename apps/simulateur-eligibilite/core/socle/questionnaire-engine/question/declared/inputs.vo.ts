@@ -1,6 +1,3 @@
-// Les saisies libres déclarées : un nombre, un texte, une date, une case seule,
-// une adresse. Chacune n'a que ses réglages : `min` n'existe pas sur un texte.
-
 import type { AddressData } from "../address.vo.ts";
 import { AskedAddress } from "../asked/address.vo.ts";
 import type { AskedCommonData } from "../asked/common.vo.ts";
@@ -15,7 +12,6 @@ import type { AnyQuestions } from "../question.types.ts";
 import { DeclaredQuestion } from "./question.vo.ts";
 import type { CommonSettings } from "./settings.types.ts";
 
-/** Un nombre déclaré. */
 export class DeclaredNumber<
   Questions extends AnyQuestions,
   Cibles,
@@ -24,7 +20,6 @@ export class DeclaredNumber<
 > extends DeclaredQuestion<Questions, Cibles, Faits, NumberOwn, Id, number> {
   readonly kind = "number";
 
-  /** N'accepte qu'un nombre entier : une décimale est refusée. */
   integer(): this {
     return this.withOwn({ integer: true });
   }
@@ -37,7 +32,6 @@ export class DeclaredNumber<
     return this.withOwn({ max });
   }
 
-  /** L'unité, affichée après le champ : `semaine(s)`. */
   unit(unit: string): this {
     return this.withOwn({ unit });
   }
@@ -54,7 +48,6 @@ export class DeclaredNumber<
   }
 }
 
-/** Un texte déclaré, sur une ligne ou sur plusieurs (`long text`). */
 export class DeclaredText<
   Questions extends AnyQuestions,
   Cibles,
@@ -65,7 +58,6 @@ export class DeclaredText<
     return this.own.kind;
   }
 
-  /** Ce que dit l'écran d'une saisie blanche : la phrase de l'éditeur. */
   whenMissing(missingMessage: string): this {
     return this.withOwn({ missingMessage });
   }
@@ -82,10 +74,6 @@ export class DeclaredText<
   }
 }
 
-/**
- * Une date déclarée, ou une date et une heure (`datetime`). Ses bornes
- * s'écrivent comme sa réponse : `2026-10-12`, ou `2026-10-12T08:30`.
- */
 export class DeclaredDate<
   Questions extends AnyQuestions,
   Cibles,
@@ -111,7 +99,6 @@ export class DeclaredDate<
     return this.withOwn({ max });
   }
 
-  /** Les bornes, quand elles dépendent des réponses ou du jour. */
   boundsFrom(
     bounds: (context: QuestionContext<Questions, Cibles, Faits>) => DateBounds,
   ): this {
@@ -135,11 +122,6 @@ export class DeclaredDate<
   }
 }
 
-/**
- * Une case seule déclarée. Son libellé coiffe la case, et `box` est le texte
- * de la case. Sans `box`, le libellé est celui de la case, sans titre au-dessus. Sa réponse est `true` ou `false` : décochée sur une page
- * validée, elle vaut `false`.
- */
 export class DeclaredCheckbox<
   Questions extends AnyQuestions,
   Cibles,
@@ -160,7 +142,6 @@ export class DeclaredCheckbox<
   }
 }
 
-/** Une adresse déclarée, saisie champ par champ (`question/address.vo.ts`). */
 export class DeclaredAddress<
   Questions extends AnyQuestions,
   Cibles,
@@ -176,21 +157,14 @@ export class DeclaredAddress<
 > {
   readonly kind = "address";
 
-  /** Demande aussi le nom du lieu, avant la voie. */
   withPlaceName(): this {
     return this.withOwn({ withPlaceName: true });
   }
 
-  /** L'adresse est à l'étranger : le pays se demande, le code postal est libre. */
   abroad(): this {
     return this.abroadIf(() => true);
   }
 
-  /**
-   * L'adresse est-elle à l'étranger, vu les réponses ? Sans `dependsOn`, une
-   * adresse déjà saisie survit au changement : elle se relit dans le nouveau
-   * mode.
-   */
   abroadIf(
     condition: (context: QuestionContext<Questions, Cibles, Faits>) => boolean,
   ): this {
@@ -218,7 +192,6 @@ export class DeclaredAddress<
   }
 }
 
-/** Ce qu'un nombre règle de plus qu'une question. */
 export type NumberOwn = {
   readonly min?: number;
   readonly max?: number;
@@ -226,13 +199,11 @@ export type NumberOwn = {
   readonly unit?: string;
 };
 
-/** Ce qu'un texte règle de plus qu'une question : sa sorte. */
 export type TextOwn = {
   readonly kind: "text" | "long text";
   readonly missingMessage?: string;
 };
 
-/** Ce qu'une date règle de plus qu'une question. */
 export type DateOwn<
   Questions extends AnyQuestions,
   Cibles,
@@ -242,19 +213,11 @@ export type DateOwn<
   boundsFrom?(context: QuestionContext<Questions, Cibles, Faits>): DateBounds;
 };
 
-/**
- * Ce qu'une case seule règle de plus qu'une question : le texte de la case,
- * quand un titre la coiffe.
- */
 export type CheckboxOwn = { readonly box?: string };
 
-/** Ce qu'une adresse règle de plus qu'une question. */
 export type AddressOwn<Questions extends AnyQuestions, Cibles, Faits> = {
   readonly withPlaceName?: boolean;
   abroadIf?(context: QuestionContext<Questions, Cibles, Faits>): boolean;
 };
 
-// ---- implémentation ----
-
-// Les bornes d'une date, écrites comme sa réponse.
 type DateBounds = { readonly min?: string; readonly max?: string };

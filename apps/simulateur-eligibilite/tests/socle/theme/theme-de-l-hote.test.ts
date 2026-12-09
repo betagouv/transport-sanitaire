@@ -1,7 +1,3 @@
-// Le thème du simulateur suit celui de la page qui l'embarque. Le simulateur le
-// demande, le CMS répond, puis prévient de chaque changement. La page parente
-// est une vraie fenêtre d'iframe, qui répond par de vrais évènements `message`.
-
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApplyThemeService } from "../../../front/socle/theme/apply-theme.service";
 import {

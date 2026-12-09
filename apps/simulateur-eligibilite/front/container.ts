@@ -1,8 +1,3 @@
-// Le conteneur du navigateur : il instancie une fois les classes qui parlent à
-// l'extérieur, et les exporte à `main.tsx`. Rien ne s'instancie au chargement du
-// module (QUAL-004) : le choix du prescripteur se demande au CMS dès la
-// création de Matomo et du journal, qui le partagent.
-
 import type { ComponentProps } from "react";
 import {
   type AnalyticsUseCases,
@@ -50,8 +45,6 @@ export function createContainer(): Container {
   };
 }
 
-// Matomo ne mesure qu'en build de prod, ou en local sur demande
-// (`configFromEnv`). Il ne charge matomo.js qu'au suivi accepté.
 function audienceOf(consent: CmsConsent) {
   const config = configFromEnv();
   return config.enabled

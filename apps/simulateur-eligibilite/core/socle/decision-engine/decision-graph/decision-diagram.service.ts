@@ -1,12 +1,3 @@
-// Les nœuds du graphe de décision, et ce qu'on en construit. Le
-// compilateur y combine les règles (`publicodes-graph-compiler.adapter.ts`). Le
-// filtrage y restreint une règle aux faits qu'on sait déjà, puis regarde
-// quels faits elle teste encore.
-//
-// Les nœuds sont partagés : deux nœuds identiques n'en font qu'un, et un fait
-// dont les trois réponses mènent au même nœud ne se teste pas. Une règle qui ne
-// dépend plus d'un fait ne le teste donc plus.
-
 import {
   type DecisionGraphData,
   type FaitValue,
@@ -15,16 +6,13 @@ import {
   type RuleValue,
 } from "./decision-graph.vo.ts";
 
-/** Les faits fixés, par leur rang dans le graphe, et ce qu'ils valent. */
 export type FixedFaits = ReadonlyMap<number, FaitValue>;
 
-/** Les nœuds d'un graphe, et les graphes qu'on en tire. */
 export class DecisionDiagram {
   readonly nodes: GraphNode[] = [];
   readonly #unique = new Map<string, number>();
   readonly #memo = new Map<string, number>();
 
-  /** Les nœuds de ce graphe, aux mêmes numéros. */
   static of(data: DecisionGraphData): DecisionDiagram {
     const diagram = new DecisionDiagram();
     for (const node of data.nodes) {
@@ -47,10 +35,6 @@ export class DecisionDiagram {
     return this.#test(fait, kids);
   }
 
-  // Combine ces graphes feuille à feuille, en testant leurs faits dans
-  // l'ordre : le premier fait testé se teste d'abord, et chaque réponse
-  // combine ce qui suit. `operation` nomme `combine` : deux combinaisons du
-  // même nom sont la même.
   apply(
     operation: string,
     combine: (...values: RuleValue[]) => RuleValue,
@@ -69,37 +53,27 @@ export class DecisionDiagram {
     return result;
   }
 
-  /** Ce graphe, quand ces faits valent ce qu'on sait d'eux. */
   restrict(id: number, fixed: FixedFaits): number {
     return this.#restricted(id, fixed, new Map());
   }
 
-  /**
-   * La restriction à ces faits, pour plusieurs graphes : ce qu'ils partagent ne
-   * se restreint qu'une fois.
-   */
   restrictorTo(fixed: FixedFaits): (id: number) => number {
     const known = new Map<number, number>();
     return (id) => this.#restricted(id, fixed, known);
   }
 
-  /** Les faits que ces graphes testent, par leur rang. */
   testedFaits(...ids: readonly number[]): ReadonlySet<number> {
     const tested = new Set<number>();
     this.#visit(ids, (node) => isTest(node) && tested.add(node[0]));
     return tested;
   }
 
-  /** Les valeurs que ce graphe peut prendre. */
   valuesOf(id: number): ReadonlySet<RuleValue> {
     const values = new Set<RuleValue>();
     this.#visit([id], (node) => isTest(node) || values.add(node.value));
     return values;
   }
 
-  // ---- implémentation ----
-
-  // Chaque nœud atteint depuis ces graphes, une fois.
   #visit(ids: readonly number[], see: (node: GraphNode) => unknown) {
     const seen = new Set<number>();
     const pending = [...ids];
@@ -133,8 +107,6 @@ export class DecisionDiagram {
     return this.#test(fait, kids);
   }
 
-  // Un fait fixé ne se teste plus : on suit sa réponse. Les autres gardent
-  // leurs trois réponses, restreintes à leur tour.
   #restricted(
     id: number,
     fixed: FixedFaits,
@@ -185,7 +157,6 @@ export class DecisionDiagram {
 
 type Leaf = { readonly value?: RuleValue };
 
-// Le rang de la réponse parmi les trois enfants d'un test : oui, non, rien.
 function answerOf(value: FaitValue): 0 | 1 | 2 {
   if (value === true) return 0;
   return value === false ? 1 : 2;

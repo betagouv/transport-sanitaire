@@ -1,8 +1,3 @@
-// La partie terrestre d'un trajet en avion ou en bateau de ligne régulière,
-// Q2.3.2.terrestre (v10.2.1, R02 et R03) : sous la case cochée, et seulement
-// alors ; effacée quand on décoche la case ; lue par R2, jamais en « non »
-// par défaut.
-
 import { describe, expect, it } from "vitest";
 import { model } from "../../../../core/models/eligibilite";
 import { R2 } from "../../../../core/models/eligibilite/r2/r2.service";
@@ -16,8 +11,6 @@ const TRAJET = (() => {
   return page;
 })();
 
-// Un patient seul, pour une consultation à 50 km ou moins, dont une partie du
-// trajet se fait en avion ou en bateau de ligne régulière.
 const LIGNE: Reponses = {
   "Q0.1": "1_VERIFIER",
   "Q1.1": "1_SEUL",
@@ -104,8 +97,6 @@ describe("ce que R2 lit de la partie terrestre", () => {
   });
 });
 
-// ---- implémentation ----
-
 function posees(reponses: Reponses): string[] {
   return new Questionnaire(pages)
     .readWith(reponses)
@@ -120,7 +111,6 @@ function questionPosee(reponses: Reponses) {
     .find(({ id }) => id === "Q2.3.2.terrestre");
 }
 
-// Les réponses une fois la page du trajet rouverte, changée, puis validée.
 function valideeAvec(reponses: Reponses, changees: Reponses): Reponses {
   const brouillon = Object.fromEntries(
     TRAJET.questions.flatMap(({ id }) => {

@@ -1,8 +1,3 @@
-// Q2.5 : le transfert entre établissements, distingué d'un autre déplacement
-// pendant l'hospitalisation. Q2.1 = 9 les regroupe, et Q2.2.1.a écarte
-// la permission sans dire de quel déplacement il s'agit. Les faits du
-// transfert vivent sous `faits/`.
-
 import { Q1_3 } from "../../p1/questions/q1-3.question.ts";
 import { given, question } from "../../question.ts";
 import { unRetourPenitentiaire } from "../conditions/retour-penitentiaire.condition.ts";
@@ -17,7 +12,6 @@ import {
 } from "./q2-13-admission-had.question.ts";
 import { TRANSFERT_VERS_LA_PRISON } from "./transfert-vers-la-prison.constants.ts";
 
-// La question, avant les règles qui lisent sa réponse.
 const declaree = question
   .singleChoice(
     "Q2.5",
@@ -28,17 +22,10 @@ const declaree = question
     "2_AUTRE_DEPLACEMENT": "Autre déplacement",
   });
 
-// Une sortie d'hospitalisation vers la prison, hors permission, est définitive
-// (TS1012-04).
 const uneSortieVersLaPrison = unRetourPenitentiaire
   .and(given.question(Q2_1_G).answer().is("2_SORTIE"))
   .and(given.question(Q2_2_1_A).answer().is("1_OUI").not());
 
-// Q2.5 se pose : Q2.1 dit un transfert, ou Q2.2.1.a écarte la permission, un
-// déplacement pendant l'hospitalisation au type à préciser. Une sortie
-// définitive vers la prison n'en est pas un. Une admission en HAD depuis le
-// séjour attend son départ : confirmé, il dit déjà le déplacement, et Q2.5 ne
-// se pose que s'il est écarté (Q2.13.admission_had).
 const unTransfertAPoser = given
   .question(Q2_1)
   .answer()
@@ -51,7 +38,6 @@ const unTransfertAPoser = given
       .or(given.question(Q2_13_ADMISSION_HAD).answer().is("2_NON")),
   );
 
-// Un transfert entre établissements ne mène pas à une prison.
 const unTransfertVersLaPrison = given
   .question(declaree)
   .answer()
@@ -61,7 +47,6 @@ const unTransfertVersLaPrison = given
 export const Q2_5 = declaree
   .appliesWhen(unTransfertAPoser)
   .inconsistentWhen(unTransfertVersLaPrison, TRANSFERT_VERS_LA_PRISON)
-  // Un autre déplacement part du séjour, ou y revient.
   .inconsistentWhen(
     ...ConflitDeLieux.incoherence("transfert", {
       soins: Q1_3,

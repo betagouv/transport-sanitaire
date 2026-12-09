@@ -1,8 +1,3 @@
-// Des pages de P2 rouvertes dans le formulaire : la page composée du trajet,
-// qui attend « Suivant », et les champs qu'une réponse révèle, qui le bloquent
-// tant qu'ils sont vides. Ce sont les cas « Distance/ligne » et « Conditions
-// obligatoires » des compléments de recette de l'éditeur (v10.1.4).
-
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { afficherLaPage, choisir, page } from "../formulaire-du-modele";
@@ -15,7 +10,6 @@ const Q284 = /^Cette permission a-t-elle été autorisée/;
 const Q210A = /^Le fournisseur est-il agréé/;
 const Q210B = /^Sélectionnez l’appareillage concerné/;
 
-// Le bouton qui avance : « Voir le résultat » sur la dernière page posée.
 const suivant = () =>
   screen.getByRole("button", { name: /^(Suivant|Voir le résultat)$/ });
 const dans = (question: RegExp, reponse: RegExp) =>
@@ -75,8 +69,6 @@ describe("les champs qu'une réponse révèle bloquent « Suivant »", () => {
   });
 });
 
-// Des dates valides une à une, mais qui se contredisent : « Suivant » reste
-// actif, et le message vient au clic, sans quitter la page (SQ-28).
 describe("une permission qui finit avant de commencer", () => {
   const Q283 = /^Quand se termine cette première permission/;
   const FIN_AVANT_LE_DEBUT =

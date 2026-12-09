@@ -1,10 +1,3 @@
-// L'urgence, Q2.3.4, a deux places : la page du trajet, puis celle de la
-// branche (ARCH-007). Elle se pose à la première où sa garde tient, sous une
-// seule réponse. Une correction qui la déplace d'une place à l'autre la garde
-// répondue.
-//
-// Les pages sont lues comme l'écran les lit, filtrage par le graphe compris.
-
 import { describe, expect, it } from "vitest";
 import type { Questions } from "../../../../core/models/eligibilite/questions/reponses.types";
 import {
@@ -51,11 +44,6 @@ describe("l'urgence à deux places", () => {
   });
 });
 
-// ---- implémentation ----
-
-// La maternité établie, à plus de 150 km, sans série. La consultation prouve la
-// finalité de soins : sans elle, l'examen seul n'ouvre pas l'accord préalable
-// au-delà de 150 km (v10.1.8).
 const LONGUE: Answers<Questions> = {
   ...MATERNITE_ETABLIE,
   "Q2.1": "1_CONSULTATION",
@@ -74,7 +62,6 @@ const pageDe = (id: string) => {
   return page;
 };
 
-// Les pages où se pose l'urgence.
 const urgences = (reponses: Answers) => {
   const lue = lire(reponses);
   return lue
@@ -83,9 +70,6 @@ const urgences = (reponses: Answers) => {
     .map(({ id }) => id);
 };
 
-// Les réponses une fois la page `id` rouverte, changée par `changees`, puis
-// validée. Son brouillon porte les réponses de toutes ses questions, comme à
-// l'écran.
 const suivant = (reponses: Answers, id: string, changees: Answers) => {
   const page = pageDe(id);
   const brouillon = Object.fromEntries(

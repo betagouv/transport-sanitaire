@@ -1,5 +1,3 @@
-// Tests des helpers CSV (sans mock) : round-trip RFC 4180 et lecture UTF-16 tabulé.
-
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

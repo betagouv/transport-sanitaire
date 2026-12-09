@@ -1,6 +1,3 @@
-// Le modèle qui se charge à la demande : l'écran de rattachement ne l'attend
-// pas, le simulateur si.
-
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -13,7 +10,6 @@ import { seRattacher } from "../se-rattacher";
 
 const PREMIERE_QUESTION = { name: /^quelle boisson souhaitez-vous/i };
 
-// Un chargement dont le test décide l'issue, et le moment.
 function chargement() {
   let resolve: (model: Model) => void = () => {};
   let reject: (raison: Error) => void = () => {};

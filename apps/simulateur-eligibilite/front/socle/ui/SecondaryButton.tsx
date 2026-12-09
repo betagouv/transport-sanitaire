@@ -1,6 +1,3 @@
-// Un bouton secondaire du DSFR : « Précédent », « Faire une nouvelle
-// simulation », sous un résultat.
-
 import type { ReactNode } from "react";
 
 type Props = { onClick: () => void; children: ReactNode };

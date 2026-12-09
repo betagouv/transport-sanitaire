@@ -1,9 +1,3 @@
-// Le texte médical se relit en fin de P3, sur la PMT et la DAP : le champ « Éléments
-// d’ordre médical » vient sous les dernières questions, prérempli du texte
-// composé, avec la phrase de l'éditeur et le compteur mesuré sur le gabarit.
-// Trop long, « Suivant » attend. Raccourci, il s'écrit tel quel sur le volet
-// médical du document.
-
 import { screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { SEEDS } from "../../../../core/models/eligibilite/seeds-catalogue";
@@ -118,9 +112,6 @@ describe("le texte médical, en fin de P3 d'une DAP", () => {
   });
 });
 
-// ---- implémentation ----
-
-// La seed `id`, menée par P3 jusqu'au texte à relire.
 async function jusquAuTexteMedical(
   id = "issue-pmt",
   completer = "Compléter la prescription",
@@ -140,7 +131,6 @@ async function jusquAuTexteMedical(
   return user;
 }
 
-// « saisis / maximum », sous le champ, une fois la mesure chargée.
 async function compteurDe(champ: HTMLElement): Promise<[number, number]> {
   const [, saisis, maximum] = await waitFor(() => {
     const trouve = (champ.getAttribute("aria-describedby") ?? "")

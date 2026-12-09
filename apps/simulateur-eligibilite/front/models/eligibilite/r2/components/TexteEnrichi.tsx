@@ -1,7 +1,3 @@
-// Un texte du catalogue avec son gras et ses liens, affichés sans HTML : ce
-// sont des éléments React, jamais du balisage injecté. Un lien s'ouvre dans un
-// nouvel onglet, et le dit dans son titre.
-
 import { SegmentsDuTexte } from "../../../../../core/models/eligibilite/r2/textes/segments-du-texte.service";
 
 export function TexteEnrichi({ texte }: { texte: string }) {

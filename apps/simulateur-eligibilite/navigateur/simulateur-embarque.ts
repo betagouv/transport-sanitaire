@@ -1,7 +1,3 @@
-// Ce que partagent les parcours en navigateur : le simulateur ouvert dans
-// l'iframe de la page hôte, les gestes d'un prescripteur jusqu'au premier
-// résultat, et le relevé des défauts d'accessibilité graves.
-
 import AxeBuilder from "@axe-core/playwright";
 import {
   test as base,
@@ -12,15 +8,11 @@ import {
 import { TITRE_DE_L_IFRAME } from "./page-hote.ts";
 
 type Embarque = {
-  /** Les appels partis vers la mesure d'audience, dans l'ordre. */
   mesures: string[];
-  /** Le simulateur, dans l'iframe de la page hôte déjà ouverte. */
   simulateur: FrameLocator;
 };
 
 export const test = base.extend<Embarque>({
-  // Le build de production active la mesure d'audience : rien ne doit partir
-  // vers la vraie instance. Chaque appel est noté, puis reçoit une réponse vide.
   mesures: async ({ page }, use) => {
     const appels: string[] = [];
     await page.route(MESURE_D_AUDIENCE, (route) => {
@@ -35,7 +27,6 @@ export const test = base.extend<Embarque>({
   },
 });
 
-/** Franchit l'écran de rattachement : le questionnaire s'ouvre sur Q0.1. */
 export async function seRattacher(simulateur: FrameLocator) {
   const liste = (nom: RegExp) =>
     simulateur.getByRole("combobox", { name: nom });
@@ -43,10 +34,6 @@ export async function seRattacher(simulateur: FrameLocator) {
   await liste(/Nom du service/).selectOption("Cardiologie");
 }
 
-/**
- * Répond jusqu'au premier résultat : un patient autonome, en véhicule
- * personnel, qui entre à l'hôpital depuis son domicile, à moins de 50 km.
- */
 export async function jusquAuResultat(simulateur: FrameLocator) {
   const radio = (nom: RegExp) => simulateur.getByRole("radio", { name: nom });
   const case_ = (nom: RegExp) =>
@@ -68,10 +55,6 @@ export async function jusquAuResultat(simulateur: FrameLocator) {
   await choisir(radio(/^Son domicile/));
 }
 
-/**
- * Les défauts d'accessibilité graves ou critiques de la page, iframe comprise,
- * d'après axe. Les défauts modérés ne sont pas relevés ici.
- */
 export async function defautsGraves(page: Page): Promise<string[]> {
   const { violations } = await new AxeBuilder({ page }).analyze();
   return violations
@@ -79,12 +62,8 @@ export async function defautsGraves(page: Page): Promise<string[]> {
     .map(({ id, nodes }) => `${id} : ${nodes[0]?.target.join(" ")}`);
 }
 
-// ---- implémentation ----
-
 const MESURE_D_AUDIENCE = /stats\.beta\.gouv\.fr/;
 
-// Le DSFR dessine sa case par-dessus l'`input` : le clic est forcé, il tombe
-// sur le libellé comme celui d'un prescripteur.
 function choisir(reponse: Locator) {
   return reponse.check({ force: true });
 }

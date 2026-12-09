@@ -1,9 +1,3 @@
-// Les rubriques que la PMT ajoute à celles du S3141, et que la DAP reprend :
-// les motifs, le nombre de transports, l'urgence et le centre de référence. Des
-// réponses d'un parcours complet et les cibles figées au verrou, les cellules
-// qu'elles donnent. « Sources et cases » de `COMPLETION_DOCUMENTS.md` et
-// `mapping_documents.json`, en v10.1.3.
-
 import { describe, expect, it } from "vitest";
 import { CENTRE_DE_REFERENCE } from "../../../../core/models/eligibilite/r3/rubriques/centre-de-reference.rubrique";
 import { MOTIFS } from "../../../../core/models/eligibilite/r3/rubriques/motifs.rubrique";
@@ -68,7 +62,6 @@ describe("le nombre de transports", () => {
     });
   });
 
-  // Le nombre compte les trajets du sens choisi (CONTRAT_Q31_QUANTITES.json).
   it("trois allers-retours valent 3, pas 6", () => {
     const allersRetours: Reponses = {
       ...PMT,

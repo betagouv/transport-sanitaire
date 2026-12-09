@@ -6,9 +6,6 @@ import {
 } from "../../../core/socle/decision-engine/decision-graph/decision-graph.vo";
 import { PublicodesGraphCompiler } from "../../../core/socle/decision-engine/publicodes-graph-compiler.adapter";
 
-// Le graphe restreint aux faits qu'on sait déjà : il vaut ce que vaut le graphe
-// entier, et ne teste plus que les faits qu'on ne sait pas.
-
 const DONNEES = new PublicodesGraphCompiler({
   fait_pluie: { titre: "Il pleut" },
   fait_vent: { titre: "Il vente" },
@@ -65,15 +62,12 @@ describe("le graphe restreint", () => {
     expect(diagramme.testedFaits(sortie)).toEqual(
       new Set([PLUIE, VENT, FROID]),
     );
-    // Sans froid, on ne sort pas : la pluie et le vent ne changent plus rien.
     const sansFroid = diagramme.restrict(sortie, new Map([[FROID, false]]));
     expect(diagramme.testedFaits(sansFroid)).toEqual(new Set());
     const sansPluie = diagramme.restrict(sortie, new Map([[PLUIE, false]]));
     expect(diagramme.testedFaits(sansPluie)).toEqual(new Set([VENT, FROID]));
   });
 });
-
-// ---- implémentation ----
 
 function graphe(diagramme: DecisionDiagram, racine: number): DecisionGraph {
   return new DecisionGraph({

@@ -1,15 +1,3 @@
-// Les scénarios de test B01 à B21 de l'éditeur, rejoués contre nos règles. Ils
-// viennent de sa recette v10.1.3 (`tests/release_test_vectors.json`). Chacun
-// teste la frontière entre deux issues.
-//
-// Un scénario part de la base de l'oracle : tous les faits à « non », P1 et P2
-// complètes. Il change quelques faits. Un fait que l'éditeur omet vaut ici
-// `undefined` : il est inconnu.
-//
-// L'assertion porte sur trois cibles : l'issue, le support et le financeur.
-// Comme l'éditeur, on lit chaque cible avec `?? null`. Une cible inconnue et
-// une cible sans objet valent donc toutes deux `null`.
-
 import { describe, expect, it } from "vitest";
 import type { Cibles } from "../../../../core/models/eligibilite/cibles/noms.constants";
 import {
@@ -68,7 +56,6 @@ const SCENARIOS: readonly [id: string, faits: Changements, attendu: Attendu][] =
       PERMISSION_PATIENT,
     ],
     ["B09", CONVOCATION, ["ISSUE_CONVOCATION", "AUCUN", "ASSURANCE_MALADIE"]],
-    // R31 (v10.2.1) : sans motif de DAP, l'étranger va vers la caisse.
     ["B10", { ...BRANCARD, fait_trajet_etranger: true }, CAISSE],
     ["B11", { ...PERMISSION_DU_MINEUR, ...LONGUE_DISTANCE }, DAP],
     [

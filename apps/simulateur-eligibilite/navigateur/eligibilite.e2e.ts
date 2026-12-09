@@ -1,7 +1,3 @@
-// Le questionnaire déroulé dans l'iframe jusqu'au premier résultat, puis ce
-// qu'un prescripteur en fait : télécharger la fiche du patient, compléter la
-// prescription.
-
 import { readFile } from "node:fs/promises";
 import { expect } from "@playwright/test";
 import {

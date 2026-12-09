@@ -1,5 +1,3 @@
-// Le couvercle : une case seule, sans titre.
-
 import { question } from "../../question.ts";
 
 export const COUVERCLE = question

@@ -1,15 +1,3 @@
-// fait_convocation : convocation ou appareillage relevant de R.322-10 2°.
-//
-// Une catégorie de Q2.10 vérifiée donne « oui », une catégorie négative
-// vérifiée donne « non ». Une condition impossible à vérifier laisse le fait
-// inconnu : `fait_convocation_condition_inverifiable` le dit, et les règles
-// envoient à la caisse.
-// Avant Q2.10, la convocation cochée en Q2.2.1.b reste à qualifier, et
-// écartée, elle vaut « non ».
-//
-// Il suit `CORRECTIF_FAITS_SANS_REPONSE.md`, qui prime sur
-// `CONTRAT_REPONSES_FAITS.json`.
-
 import { unFait } from "../../../socle/index.ts";
 import { given } from "./communs.ts";
 import { PAS_ENCORE_ETABLI } from "./noms.constants.ts";

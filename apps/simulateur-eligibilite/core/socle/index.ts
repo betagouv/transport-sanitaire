@@ -62,8 +62,6 @@ export {
   CerfaDtoService,
   type CerfaMapping,
 } from "./cerfa/index.ts";
-// Sans l'adaptateur publicodes du moteur de décision : exporté ici, il
-// amènerait publicodes dans le chunk d'entrée.
 export {
   Cible,
   type DecisionEngine,

@@ -4,10 +4,6 @@ import { type AddressData, page, QuestionFactory } from "../../../core/socle";
 import { Questionnaire } from "../../../core/socle/questionnaire-engine";
 import { afficher } from "./afficher";
 
-// C'est la question qui dit si son adresse est à l'étranger, d'après les
-// réponses : jamais une case de la page. Quand le mode change, l'adresse déjà
-// saisie se relit dans le nouveau. Les pages sont écrites ici.
-
 type Questions = {
   destination: "france" | "etranger";
   arrivee: AddressData;
@@ -43,7 +39,6 @@ const LONDRES = {
 };
 
 const adresse = (name: string) => screen.findByRole("group", { name });
-// Le nom d'un champ commence par son libellé : son indication le suit.
 const nomme = (libelle: string) => (nom: string) => nom.startsWith(libelle);
 const champ = (name: string) =>
   screen.getByRole("textbox", { name: nomme(name) });
@@ -141,8 +136,6 @@ describe("mode d'une adresse, donné par une réponse antérieure", () => {
   });
 });
 
-// Une adresse peut venir d'ailleurs que de l'écran : d'une seed, ou de réponses
-// acquises avant le verrou.
 describe("adresse déjà répondue", () => {
   const { country: _pays, ...SANS_PAYS } = LONDRES;
 

@@ -1,4 +1,3 @@
-// La connexion ouvre une session nominative ; seul le propriétaire gère les comptes.
 import { Router } from "express";
 
 const cookie = "__Host-dashboard";
@@ -41,7 +40,6 @@ export function accesRoutes(comptes, origin) {
   routes.use("/admin", admin(comptes));
   return routes;
 }
-// ---- implémentation ----
 function cookieDe(req) {
   return (req.headers.cookie ?? "")
     .split(";")

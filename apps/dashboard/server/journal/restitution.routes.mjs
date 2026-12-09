@@ -1,4 +1,3 @@
-// Une période fige le jeu d’événements pour les blocs d’un même compte.
 import { randomUUID } from "node:crypto";
 import { Router } from "express";
 import capacites from "../reference/capacites-par-bloc.json" with {
@@ -35,7 +34,6 @@ export function restitutionRoutes(collecte, referentiel = null) {
   r.post(["/query", "/members"], interroger(snapshots));
   return r;
 }
-// ---- implémentation ----
 function creerCatalogue(referentiel) {
   const catalogues = new WeakMap();
   return async function references(source) {

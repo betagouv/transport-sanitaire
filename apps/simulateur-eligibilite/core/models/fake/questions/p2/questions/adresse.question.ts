@@ -1,5 +1,3 @@
-// L'adresse : des champs séparés, en France ou à l'étranger.
-
 import { question } from "../../question.ts";
 import { FACTURATION } from "./facturation.question.ts";
 

@@ -1,7 +1,3 @@
-// L'enregistrement d'une saisie libre, du navigateur au vrai serveur de test :
-// les ids qu'il donne, et l'entrée sans ids quand il ne répond pas, ou trop
-// tard.
-
 import { afterEach, describe, expect, it } from "vitest";
 import { referentielDuServeur } from "../../../front/socle/rattachement";
 import { RegisterTheRattachement } from "../../../front/socle/rattachement/register-the-rattachement.usecase";
@@ -60,11 +56,6 @@ describe("enregistrer une saisie libre au serveur", () => {
   });
 });
 
-// ---- implémentation ----
-
-// La page de test passe sur l'origine du serveur, comme l'app servie par lui :
-// happy-dom applique la règle de même origine à `fetch`. Le délai est court,
-// pour ne pas attendre le vrai.
 async function enregistrerSur(referentiel: Referentiel) {
   app = await demarrer(referentiel);
   (window as unknown as HappyDomWindow).happyDOM.setURL(app.base);

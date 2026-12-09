@@ -1,7 +1,3 @@
-/* Le bloc dépliable (Disclosure.tsx). Le résumé est en bleu, en gras et en
-   petit ; le contenu, en petit. Les couleurs sont des jetons du DSFR, qui
-   suivent le thème. */
-
 .socle-disclosure > summary {
   color: var(--text-action-high-blue-france);
   font-size: 0.875rem;

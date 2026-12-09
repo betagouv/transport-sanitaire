@@ -1,6 +1,3 @@
-// Lire une page du journal des parcours, pour le tableau de bord qui
-// l'exploite. Une page n'a jamais plus de `MAX_PAGE_SIZE` entrées.
-
 import type {
   Cursor,
   FromTheStart,

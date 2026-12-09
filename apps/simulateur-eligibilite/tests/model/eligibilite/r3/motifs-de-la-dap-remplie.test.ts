@@ -1,8 +1,3 @@
-// Les motifs que la DAP remplie coche : les fondements que les règles
-// établissent, l'Engagement maternité, le seul motif de la demande d'examen à
-// l'étranger, et l'avion ou le bateau avec ses cases, puis le mode terrestre
-// qu'il laisse. Le reste de la DAP se vérifie dans `s3139h-rempli.test.ts`.
-
 import { describe, expect, it } from "vitest";
 import { CerfaDtoService } from "../../../../core/socle/cerfa";
 import { markedStates, textsOn } from "../../../socle/cerfa/pdf-aplati";
@@ -40,8 +35,6 @@ describe("les motifs de la DAP", () => {
     expect(await marquees(reponses, {}, "km")).toEqual(["engag"]);
   });
 
-  // Depuis R31 (v10.2.1), l'étranger à examiner a toujours un motif : ici la
-  // série (« non » est l'état de sa case dans le gabarit).
   it("cochent le seul motif établi du transport à l'étranger à examiner", async () => {
     expect(await marquees(ETRANGER, {}, "km")).toEqual(["non"]);
     expect(await marquees(ETRANGER, {}, "bat ou av")).toEqual([]);
@@ -66,7 +59,6 @@ describe("le transport par avion ou bateau", () => {
     expect(await marquees(DATE_AT_MP, AVION, champ)).toEqual(etats);
   });
 
-  // Une fois sous l'avion ou le bateau, une fois sous le mode de transport.
   it.each(VOLETS)(
     "écrit deux fois la date de l'AT/MP sur la page %i",
     async (page) => {
@@ -77,8 +69,6 @@ describe("le transport par avion ou bateau", () => {
     },
   );
 
-  // La recette du 19 novembre 2026 : la surveillance, le TAP et le fauteuil
-  // établis en P1. Un champ natif porte les trois volets, pages 2 à 4.
   const RECETTE = {
     ...AVION,
     cible_mode_tap_ou_tpmr: true,
@@ -121,8 +111,6 @@ describe("le transport par avion ou bateau", () => {
     );
   });
 
-  // Volet par volet : une marque absente d'un seul volet ne se cache pas
-  // derrière celles des deux autres.
   it.each(
     ["surv", "vsl", "faut adapt"].flatMap((champ) =>
       VOLETS.map((page) => [champ, page] as const),
@@ -137,9 +125,6 @@ describe("le transport par avion ou bateau", () => {
   );
 });
 
-// ---- implémentation ----
-
-// La DAP de ce parcours, remplie sur son gabarit.
 function rempli(
   reponses: Reponses,
   cibles: ValeursDesCibles = {},
@@ -151,8 +136,6 @@ function rempli(
   return genere(DOCUMENTS.S3139h.cerfa, "S3139h", dto);
 }
 
-// Les états marqués de la case `champ`, sur la DAP de ce parcours : sur tous
-// ses volets, ou sur la seule page `page` si elle est donnée.
 async function marquees(
   reponses: Reponses,
   cibles: ValeursDesCibles,

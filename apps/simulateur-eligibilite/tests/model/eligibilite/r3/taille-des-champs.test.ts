@@ -1,9 +1,3 @@
-// La taille des champs de chaque document de R3 (ANA22-03) : chaque texte que
-// nous remplissons se mesure sous son identifiant fermé, `<support>.<champ>`,
-// et les parties d'une adresse de départ ou d'arrivée sous un seul,
-// `*_adresse_native`. Les champs jamais remplis chez nous (bénéficiaire hors
-// son adresse, assuré, prescripteur, structure, `S3141.cadence`) n'y sont pas.
-
 import { describe, expect, it } from "vitest";
 import type { CerfaDto } from "../../../../core/socle/cerfa";
 import type { BoundCerfa } from "../../../../front/socle/cerfa";
@@ -50,7 +44,6 @@ const DOCUMENTS = [
   },
 ] as const;
 
-// Les champs que nous ne remplissons jamais : aucune source fiable.
 const JAMAIS_REMPLIS = [
   /\.beneficiaire_(nom_prenom|nir|naissance)$/,
   /\.organisme$/,
@@ -91,10 +84,6 @@ describe.each(DOCUMENTS)("la taille des champs du $support", (document) => {
   });
 });
 
-// ---- implémentation ----
-
-// La taille des textes du document où chaque texte est rempli : une date pour
-// une date, un texte court sinon, sauf ceux que le test donne.
 async function typographieDe(
   { support, cerfa: { cerfa } }: { support: string; cerfa: BoundCerfa },
   donnes: Readonly<Record<string, string>>,

@@ -1,6 +1,3 @@
-// Les versions du document R3 dans le parcours : `d1`, `d2`…, qui viennent de
-// la révision courante. Un échec n'en ouvre aucune.
-
 import { describe, expect, it } from "vitest";
 import { Journey } from "../../../../front/socle/analytics/simulation/journey.entity";
 import type {
@@ -10,7 +7,6 @@ import type {
 import type { AnalyticsEvent } from "../../../../shared/analytics/analytics-event.types";
 import { PROVENANCE } from "../envoi/journal-de-test";
 
-// Le R2 affiché : ses codes, sans motif.
 const unR2 = {
   canComplete: true,
   codes: {
@@ -22,13 +18,11 @@ const unR2 = {
   },
 } as const;
 
-// Un R2 de cette composition du transport, et de ce mode terrestre.
 const unR2Compose = (
   transportComposition: TransportComposition,
   mode: Mode | null,
 ) => ({ ...unR2, codes: { ...unR2.codes, transportComposition, mode } });
 
-// La dernière page de P2 validée, ses réponses changées : le R2 tombe.
 function modifierP2(journey: Journey) {
   journey.openAPage({
     id: "P2/prestation",
@@ -44,15 +38,12 @@ function modifierP2(journey: Journey) {
   });
 }
 
-// Le document d'un R3 : le nom de son fichier daté, et son DTO.
 const unDocument = (quantite: string) => ({
   file: "bon-de-commande-2026-11-13.pdf",
   dto: { fields: { quantite }, drawings: {} },
   typography: { sizes: { quantite: 9 }, unmeasured: [] },
 });
 
-// Les documents envoyés, en bref : le type, la version et la révision. Leur
-// mesure typographique a ses propres tests.
 const documents = (envoyes: AnalyticsEvent[]) =>
   envoyes
     .filter(({ type }) => type !== "document_typography_measured")

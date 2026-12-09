@@ -1,4 +1,3 @@
-// Établit la cohorte, les révisions courantes et la couverture au même instant.
 import { reduceLifecycle } from "../reference/cycle.mjs";
 
 const paris = new Intl.DateTimeFormat("sv-SE", {
@@ -10,7 +9,6 @@ const paris = new Intl.DateTimeFormat("sv-SE", {
 export function jour(at) {
   return paris.format(new Date(at));
 }
-// Les noms du journal servent aux filtres. Seul l’événement contractuel entre dans les calculs.
 export function grouperParcours(events) {
   return Map.groupBy(
     events.filter((e) => e.type !== "alive").map(evenementDuParcours),
@@ -159,8 +157,6 @@ function selection(byId, period, filters) {
   }
   return selectionnee;
 }
-// Le bandeau suit les rangs des événements identifiables du contrat courant,
-// y compris ceux dont la charge utile ne peut pas alimenter un indicateur.
 function sequenceIncompleteDuJournal(journal) {
   const rangs = new Set();
   let debut = false;
@@ -184,7 +180,6 @@ function joursDuParcours(journal, period) {
       e.type === "simulation_started" ||
       (e.type === "phase_entered" && e.screen === "P1"),
   );
-  // Sans entrée reconnue, l’exclusion porte sur les dates des événements observés.
   return (entrees.length ? entrees : journal)
     .map((e) => jour(e.occurred_at))
     .filter((date) => date >= period.from && date <= period.to);
@@ -209,8 +204,6 @@ function incomplet(journal, first) {
   );
 }
 function accepte(e, intent, f, horsContrat) {
-  // Quand un ancien format omet une dimension, il ne prouve pas l’exclusion
-  // du parcours d’une cohorte filtrée.
   const selected = (a, v) =>
     !a?.length || (horsContrat && v == null) || a.includes(v);
   return (
@@ -228,8 +221,6 @@ function accepte(e, intent, f, horsContrat) {
       }[f.intention] === intent)
   );
 }
-// Une heure en cours ne peut pas encore être exigée. Le fuseau de Paris
-// détermine quelles heures appartiennent aux journées de 23 ou 25 heures.
 function couvertureHoraire(events, period, end) {
   const hour = 3600000;
   const start = Date.parse(period.from) / hour - 2;

@@ -1,7 +1,3 @@
-// Q2.3.3 : la série de transports. Elle se révèle sous la distance quand le
-// trajet dépasse 50 km, dans le panneau de la tranche choisie
-// (NAV-PANNEAUX-GENERAL-20261116).
-
 import { given, question } from "../../question.ts";
 import { Q2_3_1 } from "./q2-3-1.question.ts";
 

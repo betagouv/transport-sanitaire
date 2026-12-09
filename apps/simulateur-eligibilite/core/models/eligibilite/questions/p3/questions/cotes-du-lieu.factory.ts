@@ -1,10 +1,3 @@
-// Le côté de l'USLD et de l'EHPAD que Q2.6 cite, sur la page d'arrivée
-// (QST-LIEUX-TROIS-CATEGORIES-20261105, QST-COTE-LIEUX-20261113). Il ne se
-// demande que si les deux catégories choisies laissent encore plus d'un
-// placement (`lieux/cotes-de-q26.service.ts`) : un retour à domicile depuis une
-// USLD n'en pose aucune. « Au départ et à l'arrivée » se propose quand les deux
-// extrémités permettent la structure.
-
 import type { Condition, Reading } from "../../../../../socle/index.ts";
 import { given, question } from "../../question.ts";
 import { avecUnDocument } from "../conditions/supports-du-complement.condition.ts";
@@ -17,7 +10,6 @@ import type {
 import { RolesDansLeSens } from "../lieux/roles-dans-le-sens.service.ts";
 import type { Cote, SansCote } from "./cotes-du-lieu.types.ts";
 
-/** Les côtés qu'une structure de Q2.6 peut prendre sur le trajet. */
 const COTES = {
   "1_DEPART": "Au départ",
   "2_ARRIVEE": "À l’arrivée",
@@ -25,10 +17,6 @@ const COTES = {
 } as const satisfies Record<Cote, string>;
 
 export class CotesDuLieuFactory {
-  /**
-   * Les deux questions de côté, et le choix des lieux une fois répondues. Celle
-   * de l'EHPAD lit celle de l'USLD : deux natures ne se placent pas au même lieu.
-   */
   static cotesDesStructures(categories: Reading<Choix>) {
     const usld = coteDeLUsld(possibles("4_USLD", categories));
     const avecUsld = avecLeCote(
@@ -45,8 +33,6 @@ export class CotesDuLieuFactory {
     return { usld, ehpad, choix };
   }
 }
-
-// ---- implémentation ----
 
 const PLACEMENTS: Record<Cote, Placement> = {
   "1_DEPART": "depart",
@@ -84,8 +70,6 @@ function coteDeLEhpad(placements: Reading<Placement[]>) {
   );
 }
 
-// La question de côté : chaque réponse ne se propose que si son placement
-// reste possible.
 function coteDe<Id extends string>(
   id: Id,
   libelle: string,
@@ -106,12 +90,10 @@ function coteDe<Id extends string>(
     .mattersWhile(avecUnDocument.and(enDoute(placements)));
 }
 
-// Le placement que la réponse désigne.
 function placementDe(reponse: { readonly value?: Cote }): Placement | SansCote {
   return reponse.value && PLACEMENTS[reponse.value];
 }
 
-// Le choix, avec le placement que cette question donne.
 function avecLeCote(
   nature: NatureDeQ26,
   choix: Reading<Choix>,

@@ -1,6 +1,3 @@
-// Les saisies libres telles qu'elles se posent : un nombre, un texte, une
-// date, une case seule. Chacune dit ce qui ne va pas dans sa saisie.
-
 import type { Answer, Unanswered } from "../question.types.ts";
 import {
   type AnswerProblem,
@@ -18,12 +15,10 @@ export type AskedNumberData = AskedCommonData & {
   readonly unit?: string;
 };
 
-/** Un nombre, tel qu'il se demande. */
 export class AskedNumber extends AskedCommon {
   readonly kind = "number";
   readonly min: number | undefined;
   readonly max: number | undefined;
-  /** N'accepte qu'un nombre entier : une décimale est refusée. */
   readonly integer: boolean;
   readonly unit: string | undefined;
 
@@ -52,10 +47,6 @@ export type AskedTextData = AskedCommonData & {
   readonly missingMessage?: string;
 };
 
-/**
- * Un texte, sur une ligne ou sur plusieurs. Une saisie blanche manque : elle
- * se dit avec la phrase de l'éditeur, s'il en a une.
- */
 export class AskedText extends AskedCommon {
   readonly kind: "text" | "long text";
   readonly #missing: AnswerProblem;
@@ -79,11 +70,6 @@ export type AskedDateData = AskedCommonData & {
   readonly max?: string;
 };
 
-/**
- * Une date, ou une date et une heure, entre ses bornes du moment. Les bornes
- * s'écrivent comme la réponse, au format ISO : l'ordre des textes est alors
- * celui des dates.
- */
 export class AskedDate extends AskedCommon {
   readonly kind: "date" | "datetime";
   readonly min: string | undefined;
@@ -111,13 +97,8 @@ export type AskedCheckboxData = AskedCommonData & {
   readonly box?: string;
 };
 
-/**
- * Une case seule, sous son libellé. Sa réponse est `true` ou `false` : elle
- * n'a rien d'autre à garder, ni rien à corriger.
- */
 export class AskedCheckbox extends AskedCommon {
   readonly kind = "checkbox";
-  /** Le texte de la case. Absent, le libellé est celui de la case. */
   readonly box?: string;
 
   constructor(data: AskedCheckboxData) {
@@ -130,15 +111,10 @@ export class AskedCheckbox extends AskedCommon {
   }
 }
 
-// ---- implémentation ----
-
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const DATE_AND_TIME =
   /^(\d{4})-(\d{2})-(\d{2})T([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/;
 
-// Une date du calendrier, `AAAA-MM-JJ`, suivie de son heure pour une date et
-// heure. `setUTCFullYear` garde les années à deux chiffres que le navigateur
-// donne en cours de saisie (`0020`).
 function isRealDate(answer: string, kind: "date" | "datetime"): boolean {
   const match = (kind === "date" ? DATE : DATE_AND_TIME).exec(answer);
   if (!match) return false;

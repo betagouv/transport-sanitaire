@@ -1,6 +1,3 @@
-// Vérifie le découpage du bundle, après `vite build` : le chunk d'entrée ne doit
-// pas contenir ce qui se charge à la demande.
-
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,20 +23,6 @@ console.log(
   `✓ ${attendus.length} modules à la demande absents du chunk d'entrée.`,
 );
 
-// ---- implémentation ----
-
-/**
- * Marqueurs cherchés dans le chunk d'entrée, et ce que chacun révèle.
- *
- * `pdf-lib` (~400 ko) ne se charge qu'à la demande, par import dynamique. Un
- * `import` statique mal placé le ferait télécharger à chaque prescripteur, sans
- * rien casser. Même chose pour modern-screenshot, qui photographie la feuille
- * à remettre pour son PDF, pour l'écran des seeds, un developer tool,
- * et pour les modèles, qui se chargent pendant l'écran de rattachement. L'énoncé
- * d'une question n'existe que dans le modèle de démonstration, un nom de fait
- * que dans les règles du modèle de l'éditeur, et le schéma de ses textes de R2
- * que dans leur catalogue.
- */
 function interdits(): Array<[marqueur: string, quoi: string]> {
   const marqueurs: Array<[string, string]> = [
     ["PDFDocument", "pdf-lib (remplissage d'un PDF)"],
@@ -56,13 +39,6 @@ function interdits(): Array<[marqueur: string, quoi: string]> {
   return marqueurs;
 }
 
-/**
- * Le premier identifiant de chaque catalogue de seeds qui en a un : un par
- * modèle. Un libellé ne convient pas comme marqueur : « Seeds » est aussi le
- * texte du bouton d'`App`, présent à bon droit dans le chunk d'entrée. Un
- * identifiant de seed n'existe que dans un catalogue. Le lire ici évite de
- * pointer une seed supprimée.
- */
 function premieresSeeds(): string[] {
   const modeles = resolve(dist(), "../../core/models");
   return readdirSync(modeles).flatMap((modele) => {
@@ -72,7 +48,6 @@ function premieresSeeds(): string[] {
   });
 }
 
-/** Le chunk d'entrée : celui que `index.html` charge, nommé `index-*.js`. */
 function chunkEntree(): { nom: string; contenu: string } {
   const nom = readdirSync(dist()).find((f) => /^index-.*\.js$/.test(f));
   if (!nom) {

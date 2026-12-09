@@ -1,12 +1,4 @@
 // @vitest-environment node
-//
-// Smoke test de lecture contre le vrai Grist, sans mock. Désactivé sans
-// `GRIST_API_KEY` ni `GRIST_DOC_URL` : il ne tourne pas en CI, mais en local avec
-// les deux exportées :
-//   export $(grep -E '^GRIST_(API_KEY|DOC_URL)=' .env | xargs) && pnpm test
-//
-// Le référentiel évolue à la main. On vérifie donc la forme et l'enchaînement
-// établissement → service, pas des libellés.
 
 import { describe, expect, it } from "vitest";
 import { lireConfiguration } from "../../../server/configuration.adapter.ts";
@@ -29,7 +21,7 @@ describe.skipIf(!actif)("référentiel Grist (smoke)", () => {
 
   it("enchaîne établissement → services", async () => {
     const [etab] = await ref.listerEtablissements();
-    if (!etab) return; // référentiel vide : rien à vérifier
+    if (!etab) return;
     const services = await ref.listerServices(etab.id);
     expect(Array.isArray(services)).toBe(true);
     for (const s of services) {

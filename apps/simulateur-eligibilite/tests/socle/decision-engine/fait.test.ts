@@ -1,6 +1,3 @@
-// Un fait : oui, non ou inconnu, avec sa provenance. C'est un objet valeur :
-// immuable, égal à tout fait de même valeur et de même provenance.
-
 import { describe, expect, it } from "vitest";
 import { Fait } from "../../../core/socle";
 

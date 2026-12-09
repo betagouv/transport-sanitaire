@@ -1,7 +1,3 @@
-// Préparer la machine, une fois Node disponible : dépendances, hooks, fichiers
-// locaux, lien vers le lanceur, puis le diagnostic. `mise` et le toolchain sont posés
-// avant, en shell, par `bin/setup.sh`.
-
 import fs from "node:fs";
 import path from "node:path";
 import type { Invocation } from "../core/invocation.ts";
@@ -11,7 +7,6 @@ import { doctorCommand } from "./doctor.ts";
 import { isOnPath, linkLauncher, linkPath } from "./launcher-link.ts";
 import { missingLocalFiles } from "./local-files.ts";
 
-/** `tsp setup`. Rejouable : chaque étape ne fait que ce qui manque. */
 export function setupCommand(invocation: Invocation): number {
   const { root } = invocation;
   for (const step of [installDependencies, plugHooks]) {
@@ -24,14 +19,11 @@ export function setupCommand(invocation: Invocation): number {
   return doctorCommand(invocation);
 }
 
-// ---- implémentation ----
-
 function installDependencies(root: string): number {
   print("Dépendances : pnpm install");
   return runProgram("pnpm", ["install"], root);
 }
 
-/** Le `prepare` de la racine le fait déjà. Le redire ici le rend visible. */
 function plugHooks(root: string): number {
   print("Hooks git : core.hooksPath = .githooks");
   return runProgram("git", ["config", "core.hooksPath", ".githooks"], root);

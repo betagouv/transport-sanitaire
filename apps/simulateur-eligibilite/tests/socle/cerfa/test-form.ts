@@ -1,7 +1,3 @@
-// Un formulaire PDF fabriqué pour les tests, et de quoi relire un PDF rempli.
-// Pas de gabarit réel : on connaît la taille et les états de chaque champ. Ce
-// qu'un PDF aplati montre se relit par `pdf-aplati.ts`.
-
 import {
   decodePDFRawStream,
   PDFCheckBox,
@@ -13,13 +9,6 @@ import {
   PDFTextField,
 } from "pdf-lib";
 
-/**
- * Un formulaire à huit champs : `nom` sur une ligne, `nir` limité à treize
- * caractères, `motif` multiligne et étroit, la case `ald`, `acc`, trois cases
- * sous un même nom (`lait`, `sucre`, `citron`), comme les cases groupées de la
- * DAP, `adresse`, recopiée sur deux volets, comme sur la PMT, et deux dates :
- * `naissance` sur huit cases, `echeance` sans limite.
- */
 export async function testForm(): Promise<Uint8Array> {
   const document = await PDFDocument.create();
   const page = document.addPage([400, 400]);
@@ -47,10 +36,6 @@ export async function testForm(): Promise<Uint8Array> {
   return document.save();
 }
 
-/**
- * Le formulaire `pdf`, dont les cases `field` n'ont plus d'apparence `/Off`,
- * comme les cases des gabarits réels : seul l'état coché s'y dessine.
- */
 export async function withoutOffAppearance(
   pdf: Uint8Array,
   field: string,
@@ -65,11 +50,9 @@ export async function withoutOffAppearance(
         .lookup(PDFName.of("AP"), PDFDict)
         .lookup(PDFName.of(kind), PDFDict)
         .delete(PDFName.of("Off"));
-  // Sans quoi `pdf-lib` les redessine en enregistrant.
   return document.save({ updateFieldAppearances: false });
 }
 
-/** Le bon de commande du modèle factice : trois champs sur une ligne. */
 export async function bonDeCommande(): Promise<Uint8Array> {
   const document = await PDFDocument.create();
   const page = document.addPage([400, 200]);
@@ -81,7 +64,6 @@ export async function bonDeCommande(): Promise<Uint8Array> {
   return document.save();
 }
 
-/** Relit un PDF rempli et rend `{ nom du champ → valeur }`, champs vides exclus. */
 export async function readBack(
   pdf: Uint8Array,
 ): Promise<Record<string, string>> {
@@ -99,7 +81,6 @@ export async function readBack(
   return read;
 }
 
-/** Les états d'apparence qu'un champ sait rendre, `/Off` exclu, dans l'ordre. */
 export async function statesOf(
   pdf: Uint8Array,
   name: string,
@@ -117,7 +98,6 @@ export async function statesOf(
   return [...new Set(states)];
 }
 
-/** La taille de police d'un champ texte, telle que son `/DA` la déclare. */
 export async function fontSizeOf(
   pdf: Uint8Array,
   name: string,
@@ -127,7 +107,6 @@ export async function fontSizeOf(
   return Number(fontSize?.[1]);
 }
 
-/** Le champ texte `name` du PDF rempli passe-t-il à la ligne ? */
 export async function isMultilineIn(
   pdf: Uint8Array,
   name: string,
@@ -138,10 +117,6 @@ export async function isMultilineIn(
     .isMultiline();
 }
 
-/**
- * Le formulaire `pdf`, dont le dernier widget du champ `field` déclare sa
- * propre taille de police, comme ceux des volets 3 et 4 de la DAP.
- */
 export async function withWidgetFontSize(
   pdf: Uint8Array,
   field: string,
@@ -157,7 +132,6 @@ export async function withWidgetFontSize(
   return document.save({ updateFieldAppearances: false });
 }
 
-/** Les tailles de police que les widgets du champ `name` dessinent, dans l'ordre. */
 export async function drawnSizesOf(
   pdf: Uint8Array,
   name: string,
@@ -173,10 +147,6 @@ export async function drawnSizesOf(
   });
 }
 
-// ---- implémentation ----
-
-// Une case par état, sous un même nom : on renomme l'état « coché » de chaque
-// widget, que `pdf-lib` crée tous sous le même nom.
 function sharedBoxes(box: PDFCheckBox, page: PDFPage, states: string[]) {
   for (const [rank] of states.entries())
     box.addToPage(page, { x: 20 + 30 * rank, y: 210, width: 12, height: 12 });

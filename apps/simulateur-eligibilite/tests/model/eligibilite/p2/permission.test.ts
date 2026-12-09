@@ -1,8 +1,3 @@
-// La permission (Q2.7) : quand les pages se posent, ce qu'elles proposent, ce
-// qu'elles établissent, et l'issue qu'elles donnent.
-// `CONTRAT_REPONSES_FAITS.json`, `CONTRAT_SAISIES_ET_PAGES.md` et
-// `TSREF-20261015-05` du paquet de l'éditeur.
-
 import { describe, expect, it } from "vitest";
 import type { Faits } from "../../../../core/models/eligibilite/faits/noms.constants";
 import {
@@ -92,7 +87,6 @@ describe("quand Q2.7 se pose", () => {
   );
 });
 
-// Les deux confirmations n'ont plus « Je ne peux pas le vérifier ».
 describe("Q2.7.a et Q2.8.4", () => {
   const valeurs = (idDePage: string, id: "Q2.7.a" | "Q2.8.4", r: Reponses) => {
     const question = posee(idDePage, id, r);
@@ -158,9 +152,6 @@ describe("les faits de la permission", () => {
     expect(deux(ADULTE_A_SA_CHARGE)).toEqual([true, false]);
   });
 
-  // `CONTRAT_REPONSES_FAITS.json` : une facturation non établie garde le fait
-  // inconnu. Un « non » rendrait la permission ordinaire, et l'hospitalisation
-  // ouvrirait une PMT.
   it("4 avec Q2.7.a = Non : la charge patient reste inconnue, et dit pourquoi", () => {
     expect(
       unFait(ADULTE_NON_CONFIRME, "fait_permission_charge_patient"),
@@ -206,7 +197,6 @@ describe("les faits de la permission", () => {
     ).toMatch(/R\.1112-56/);
   });
 
-  // Du 14 au 16 octobre, les dates ne contredisent ni Oui ni Non.
   it.each([
     ["1_OUI", true],
     ["2_NON", false],
@@ -255,8 +245,6 @@ describe("l'issue des règles", () => {
     expect(issue(ADULTE_A_SA_CHARGE)).toBe("ISSUE_PERMISSION_PATIENT");
   });
 
-  // Recette de production du 19 novembre 2026 : la consultation de Q2.1 et
-  // l'hospitalisation ouvraient une PMT à une facturation non confirmée.
   it.each([
     ["pour un autre motif", ADULTE_NON_CONFIRME],
     [

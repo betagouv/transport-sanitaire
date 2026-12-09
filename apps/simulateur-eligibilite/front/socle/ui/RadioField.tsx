@@ -1,5 +1,3 @@
-// Un choix unique, en boutons radio : chaque option est une carte bordée.
-
 import { type Choice, ChoiceFieldset } from "./ChoiceFieldset";
 
 type Props = {
@@ -9,11 +7,8 @@ type Props = {
   options: ReadonlyArray<Omit<Choice, "input">>;
   value: string | undefined;
   onChange: (value: string) => void;
-  /** Un message par ligne, sous le groupe. */
   errors?: readonly string[];
-  /** Met le libellé en avant, quand le champ est la question de la page. */
   lead?: boolean;
-  /** Les libellés des options en gras. */
   boldLabels?: boolean;
 };
 
@@ -35,8 +30,6 @@ export function RadioField(props: Props) {
     />
   );
 }
-
-// ---- implémentation ----
 
 function radios(props: Props): Choice[] {
   return props.options.map((option) => ({

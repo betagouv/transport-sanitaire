@@ -1,16 +1,7 @@
-// L'indicateur de parcours ALD : le verdict d'une simulation sur son
-// premier résultat, avec le nombre de questions posées. Le modèle dit quel
-// parcours compte et lequel finit à la caisse ; le socle compte les pages et
-// les questions. La mesure d'audience l'envoie (`useAldResultReached`).
-
 import type { Simulation } from "../../../core/socle/simulation";
 import { type AldVerdict, EventName } from "../analytics";
 import type { AldIndicator, Model } from "../model.types";
 
-/**
- * Le verdict d'un parcours ALD, et ce qu'il a posé de pages et de questions
- * dans les parties comptées. `null` : ce parcours ne compte pas.
- */
 export type AldPathway = {
   verdict: AldVerdict;
   pages: number;
@@ -24,7 +15,6 @@ export class AldPathwayService {
     this.#model = model;
   }
 
-  /** Ce que cette simulation, sur son premier résultat, donne à l'indicateur, sans rien envoyer. */
   of(simulation: Simulation): AldPathway | null {
     const indicator = this.#model.aldIndicator;
     if (!indicator) return null;
@@ -47,7 +37,6 @@ export class AldPathwayService {
     };
   }
 
-  // Les pages posées dans ces parties, et leurs questions hors sous-champs.
   #countOf({ parts, subFields = [] }: AldIndicator, simulation: Simulation) {
     const counted = new Set(
       this.#model.core.questionnaire
@@ -62,8 +51,6 @@ export class AldPathwayService {
     return { pages: pages.length, questions };
   }
 
-  // Une page pose au moins une question : trop de pages, c'est aussi trop de
-  // questions. Le verdict garde le dépassement le plus large.
   static #verdictOf(
     caisse: boolean,
     pages: number,

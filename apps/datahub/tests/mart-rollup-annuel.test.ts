@@ -1,8 +1,3 @@
-// Tests du rollup annuel (sans mock, sans I/O) : on appelle `calculer()` sur des lignes de
-// mart de ratio synthétiques et on vérifie les règles (une ligne par véhicule plus leur
-// somme, année filtrée, ratio, entités sans plateforme ou sans remboursement, ratio>1)
-// ainsi que les deux configurations livrées, GHT et établissement.
-
 import { describe, expect, it } from "vitest";
 import {
   MartRollupAnnuel,
@@ -10,7 +5,6 @@ import {
 } from "../src/04-marts/mart-rollup-annuel.ts";
 import { TOUS_TRANSPORTS } from "../src/04-marts/vehicules.ts";
 
-// Ligne au format d'un mart de ratio relu depuis son CSV : valeurs en chaînes.
 function ligne(p: Record<string, string>): Record<string, string> {
   return {
     ght_code: "G1",
@@ -23,7 +17,6 @@ function ligne(p: Record<string, string>): Record<string, string> {
   };
 }
 
-// La configuration qui produit mart_ght_<année> : elle sert de témoin de non-régression.
 function parGht(p: Partial<MartRollupAnnuelConfig> = {}): MartRollupAnnuel {
   return new MartRollupAnnuel({
     annee: "2024",
@@ -39,7 +32,6 @@ function parGht(p: Partial<MartRollupAnnuelConfig> = {}): MartRollupAnnuel {
 
 type Row = Record<string, string | number>;
 
-/** Les seules lignes « Tous transports », une par entité. */
 const tous = (rows: Row[]) =>
   rows.filter((r) => r.vehicule === TOUS_TRANSPORTS);
 
@@ -52,8 +44,8 @@ describe("MartRollupAnnuel.calculer", () => {
         nb_reference: "100",
       }),
       ligne({ vehicule: "Assis", nb_plateforme: "20", nb_reference: "50" }),
-      ligne({ annee: "2023", nb_plateforme: "999" }), // autre année : volume ignoré
-      ligne({ ght_code: "", nb_plateforme: "999" }), // clé vide : ligne ignorée
+      ligne({ annee: "2023", nb_plateforme: "999" }),
+      ligne({ ght_code: "", nb_plateforme: "999" }),
     ]);
     const mesures = { ght_code: "G1", annee: "2024", alerte_qualite: "" };
     expect(rows).toEqual([
@@ -114,7 +106,7 @@ describe("MartRollupAnnuel.calculer", () => {
       [ligne({ ght_code: "AUTRE_ANNEE", annee: "2023", nb_plateforme: "9" })],
       new Map([["UNIVERS", { ght_code: "UNIVERS" }]]),
     );
-    expect(rows).toHaveLength(8); // deux entités, quatre lignes chacune
+    expect(rows).toHaveLength(8);
     expect(tous(rows)).toMatchObject([
       { ght_code: "AUTRE_ANNEE", nb_plateforme: 0, nb_cnam: 0, ratio: "" },
       { ght_code: "UNIVERS", nb_plateforme: 0, nb_cnam: 0, ratio: "" },
@@ -181,7 +173,6 @@ describe("MartRollupAnnuel.calculer", () => {
     });
     const rows = parEtablissement.calculer([
       ligne({ finess_juridique: "J1", nom: "CH Test", nb_reference: "40" }),
-      // L'identité vient de la première ligne rencontrée, pas des suivantes.
       ligne({
         finess_juridique: "J1",
         nom: "AUTRE LIBELLE",

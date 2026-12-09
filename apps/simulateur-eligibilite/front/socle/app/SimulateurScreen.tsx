@@ -1,9 +1,3 @@
-// L'écran du simulateur : le simulateur, et le pied de page en bas.
-//
-// À l'écran, la page fait au moins la hauteur de la fenêtre. Le pied de page
-// reste donc en bas, même quand le contenu est court. À l'impression, non : la
-// feuille ne laisse pas de page blanche derrière elle (simulateur-screen.css).
-
 import type { ComponentProps } from "react";
 import { Simulateur } from "../simulateur";
 import { Container } from "../ui";

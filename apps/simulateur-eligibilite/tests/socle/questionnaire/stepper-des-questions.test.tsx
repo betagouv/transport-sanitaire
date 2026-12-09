@@ -9,10 +9,6 @@ import { RememberedPlacements } from "../../../front/socle/questionnaire";
 import { QuestionnaireForm } from "../../../front/socle/questionnaire/QuestionnaireForm";
 import { detailsDuStepper } from "../simulateur/questionnaire";
 
-// Le stepper d'une page de questions : le titre de la partie en est le titre,
-// et le seul `h1` de l'écran. Il annonce la partie suivante du questionnaire,
-// jamais celle qui suivrait la dernière. Les parties sont écrites ici.
-
 type Questions = { boisson: "the" | "cafe"; quantite: number };
 
 const question = new QuestionFactory<Questions>();
@@ -67,9 +63,6 @@ describe("le stepper des pages de questions", () => {
   });
 });
 
-// ---- implémentation ----
-
-// Un modèle sans préconisation, sur sa première page.
 const CORE: SimulationModel = {
   preconisation: { faits: () => ({}), cibles: () => ({}), reads: new Map() },
   questionnaire: PARTS,

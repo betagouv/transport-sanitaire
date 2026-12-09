@@ -1,8 +1,3 @@
-// Les boutons du résultat du modèle de l'éditeur, comme à l'écran : le vrai
-// simulateur, ouvert sur une seed de l'écran des seeds. Chaque issue a ses
-// boutons, et seulement eux. Les libellés se testent issue par issue dans
-// `boutons-du-resultat.test.ts`.
-
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -13,8 +8,6 @@ import { RattachementSessionService } from "../../../../front/socle/rattachement
 import { ouvrirLeSimulateur } from "../../../socle/simulateur/questionnaire";
 import { MODELE_AUX_GABARITS_DU_DISQUE } from "../modele-aux-gabarits-du-disque";
 
-// Le catalogue des textes et celui des seeds sont chargés une fois : la
-// première fiche n'attend pas leurs 900 ko.
 await R2.catalogue();
 await model.core.seeds();
 
@@ -22,7 +15,6 @@ const PRECEDENT = "Précédent";
 const NOUVELLE = "Faire une nouvelle simulation";
 const COMPLETER = "Compléter la prescription";
 const ACCORD = "Compléter la demande d’accord préalable";
-// La fiche à remettre au patient, en PDF : seules les issues à fiche l'ont.
 const TELECHARGER = "Télécharger";
 
 beforeEach(() => RattachementSessionService.ranger(null));
@@ -30,7 +22,6 @@ beforeEach(() => RattachementSessionService.ranger(null));
 async function ouvrirLaSeed(id: string) {
   const seed = SEEDS.find((candidate) => candidate.id === id);
   if (!seed) throw new Error(`Seed inconnue : ${id}`);
-  // L'écran des seeds rejoue chacune de celles qu'il liste : il n'a que celle-ci.
   const user = await ouvrirLeSimulateur({
     modele: MODELE_AUX_GABARITS_DU_DISQUE,
     seeds: [seed],
@@ -39,12 +30,9 @@ async function ouvrirLaSeed(id: string) {
   await user.click(
     await screen.findByRole("button", { name: `Ouvrir : ${seed.label}` }),
   );
-  // Le `h1` vient avec le résultat, une fois ses textes chargés.
   await screen.findByRole("heading", { level: 1 });
 }
 
-// Les boutons que le résultat peut poser, dans l'ordre où il les pose. Ceux des
-// developer tools et de la trace de debug n'y figurent pas.
 const boutonsDuResultat = () =>
   [
     PRECEDENT,
@@ -136,7 +124,6 @@ describe("les boutons du modèle de l'éditeur", () => {
     );
     await saisirUneAdresse(user, "2 rue B", "75002");
     await user.click(screen.getByRole("button", { name: "Suivant" }));
-    // Le centre de référence, seul sur sa page, avance de lui-même.
     await user.click(await screen.findByLabelText("Non"));
     await user.click(await screen.findByLabelText(/^Non, aucun autre cas/));
     await user.click(screen.getByRole("button", { name: "Suivant" }));
@@ -147,7 +134,6 @@ describe("les boutons du modèle de l'éditeur", () => {
         name: /^Prescription préremplie prête à imprimer/,
       }),
     ).toBeInTheDocument();
-    // Le texte attend le PDF.
     expect(
       await screen.findByText(/^Le document est prêt à être imprimé\./),
     ).toBeInTheDocument();
@@ -160,7 +146,6 @@ describe("les boutons du modèle de l'éditeur", () => {
   });
 });
 
-// Une adresse à Paris, dans les champs de la page ouverte.
 async function saisirUneAdresse(
   user: ReturnType<typeof userEvent.setup>,
   voie: string,

@@ -1,5 +1,3 @@
-// Q3.2 : le lieu de départ (`lieu.factory.ts`).
-
 import { LieuFactory } from "./lieu.factory.ts";
 
 export const Q3_2 = LieuFactory.deDepart({

@@ -1,18 +1,3 @@
-// L'ALD et le mineur en soins continus, posés en Q1.3 : les cas Q1.3 de
-// `tests/audit_final_a.mjs` du paquet, sous leur identifiant chez l'éditeur, et
-// `CONTRAT_Q13_ALD_MINEUR.json`.
-//
-// La preuve clinique de l'éditeur se lit dans P1 : un critère de Q1.2
-// (« clinical: [1] »), l'aide nécessaire d'un proche (« autonomyChoice: 2 »),
-// ou un patient qui se déplace seul (« autonomyChoice: 1 »).
-//
-// Trois familles de cas ne se posent pas en Q1.3 :
-// - l'incertitude (`mineur-inconnu`, `ald-base-inconnue`,
-//   `proche-mineur-inconnu`, `aucune-et-incertitude`) vient du rattrapage, en
-//   P2 ;
-// - l'âge incompatible (`adulte-mineur`) se constate par le validateur ;
-// - le `doublon` est impossible : une case se coche une fois.
-
 import { describe, expect, it } from "vitest";
 import { model } from "../../../../core/models/eligibilite";
 import type { Faits } from "../../../../core/models/eligibilite/faits/noms.constants";

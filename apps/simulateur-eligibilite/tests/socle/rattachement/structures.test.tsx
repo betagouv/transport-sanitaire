@@ -4,11 +4,6 @@ import { describe, expect, it, vi } from "vitest";
 import { RattachementForm } from "../../../front/socle/rattachement/RattachementForm";
 import type { Referentiel } from "../../../shared/referentiel.port";
 
-// Les structures sous le trait : une liste fixe, reconnue parmi les services de
-// l'établissement fourre-tout, où arrivent aussi les saisies des prescripteurs.
-
-// Le fourre-tout tel que Grist le sert : ses structures, CNAM et CPAM, et des
-// services saisis par les prescripteurs, dans le désordre et avec des espaces.
 const FOURRE_TOUT_DE_GRIST: Referentiel = {
   async listerEtablissements() {
     return [

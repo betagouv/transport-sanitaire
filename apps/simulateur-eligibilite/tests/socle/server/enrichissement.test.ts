@@ -1,8 +1,4 @@
 // @vitest-environment node
-//
-// L'écriture de la saisie libre dans le référentiel, et les ids qu'elle donne au
-// parcours. Chaque cas démarre sa propre app, avec un référentiel injecté : un
-// double qui capture, un en panne, ou le snapshot, qui n'écrit pas.
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { RattachementSaisi } from "../../../shared/rattachement-saisi.vo.ts";
@@ -18,8 +14,6 @@ const SERVICE_SAISI = {
 };
 
 describe("POST /api/rattachement : enrichissement du référentiel", () => {
-  // Référentiel double : lit le snapshot, capture les appels d'enrichissement,
-  // et donne les ids d'un service créé.
   const appels: RattachementSaisi[] = [];
   const referentiel: Referentiel = {
     ...snapshotReferentiel,
@@ -104,8 +98,6 @@ describe("POST /api/rattachement : référentiel muet", () => {
     expect(status).toBe(503);
   });
 });
-
-// ---- implémentation ----
 
 async function rattacherSur(referentiel: Referentiel) {
   const app = await demarrer(referentiel);

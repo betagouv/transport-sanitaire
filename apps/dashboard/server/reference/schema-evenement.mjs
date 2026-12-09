@@ -1,4 +1,3 @@
-// Le dashboard valide les événements et partage le référentiel de champs typographiques du simulateur.
 import { TYPOGRAPHIC_FIELDS } from '../../../simulateur-eligibilite/shared/analytics/typographic-fields.constants.ts';
 
 const champsDeTousLesSupports = Object.values(TYPOGRAPHIC_FIELDS).flat();

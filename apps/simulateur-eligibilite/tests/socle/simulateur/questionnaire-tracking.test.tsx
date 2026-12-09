@@ -14,9 +14,6 @@ import {
   question,
 } from "./questionnaire";
 
-// Ce que le questionnaire compte dans la mesure d'audience : son début, ses
-// étapes, sa fin.
-
 let mesure: ReturnType<typeof audienceDeTest>;
 const evenements = () => nomsEtValeurs(mesure.mesures);
 const ouvrir = () => ouvrirLeSimulateur({ analytics: mesure.analytics });

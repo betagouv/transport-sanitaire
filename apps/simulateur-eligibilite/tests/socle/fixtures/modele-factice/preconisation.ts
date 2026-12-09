@@ -1,6 +1,3 @@
-// La préconisation factice : la commande, lue dans les réponses validées. Elle
-// ne décide rien du transport.
-
 import {
   Cible,
   FaitCatalogue,
@@ -13,8 +10,6 @@ import type { Cibles } from "./declarations/cibles";
 import type { Faits } from "./declarations/faits";
 import type { Questions } from "./declarations/questions";
 
-// Ce que les faits lisent. `given` ne vient pas de `questionnaire.ts`, qui lit
-// ce fichier.
 const given = new ReadingFactory<Questions, Faits>();
 
 const BOISSONS: Record<Questions["boisson"], string | null> = {
@@ -28,7 +23,6 @@ const ACCOMPAGNEMENTS: Record<string, string | undefined> = {
   sucre: "sucre",
 };
 
-/** Les faits factices : ce qui est commandé, en toutes lettres. */
 export const CATALOGUE_DES_FAITS = new FaitCatalogue<Faits>(
   ["boisson", "accompagnements"],
   [
@@ -51,7 +45,6 @@ export const CATALOGUE_DES_FAITS = new FaitCatalogue<Faits>(
   ],
 );
 
-/** Des réponses aux faits, par le catalogue. */
 export function faits(
   _answers: GivenAnswers<Questions>,
   validated: ValidatedAnswers<Questions>,
@@ -59,7 +52,6 @@ export function faits(
   return CATALOGUE_DES_FAITS.read(validated);
 }
 
-/** Des faits aux cibles : la commande, en une phrase. */
 export function cibles({ boisson, accompagnements }: Faits): Cibles {
   if (boisson === null) return { commande: Cible.of(SANS_COMMANDE) };
   return {
@@ -71,5 +63,4 @@ export function cibles({ boisson, accompagnements }: Faits): Cibles {
   };
 }
 
-/** La commande d'un questionnaire où rien n'est demandé. */
 export const SANS_COMMANDE = "aucune";

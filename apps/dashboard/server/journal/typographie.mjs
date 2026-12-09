@@ -1,5 +1,3 @@
-// K10 et K11 relient les mesures du PDF à une demande d'impression observée.
-
 import { jour } from "./cohorte.mjs";
 import { cellule } from "./indicateurs.mjs";
 import { trierLignes } from "./tri-tableaux.mjs";
@@ -40,8 +38,6 @@ export function typographie(c, q) {
       : tableau(documents, filtres, q.sort);
   return { data: { ...data, summary }, warnings };
 }
-
-// ---- implémentation ----
 
 function imprimes(events) {
   const demandes = new Map(),

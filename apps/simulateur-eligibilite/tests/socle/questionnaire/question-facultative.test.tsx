@@ -3,8 +3,6 @@ import { describe, expect, it } from "vitest";
 import { page, QuestionFactory, ReadingFactory } from "../../../core/socle";
 import { afficher } from "./afficher";
 
-// Une question peut rester sans réponse. Les pages sont écrites ici.
-
 type Questions = {
   voie: string;
   complement: string;
@@ -30,7 +28,6 @@ const AVIS = page(
     .optional(),
 );
 
-// Le nom n'est demandé que pour un foyer.
 const LIEU = page(
   "lieu",
   question

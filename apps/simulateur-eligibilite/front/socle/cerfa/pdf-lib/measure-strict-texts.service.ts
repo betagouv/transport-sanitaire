@@ -1,7 +1,3 @@
-// La mesure des textes stricts d'un gabarit : la même que celle de
-// l'écriture (`strict-text.service.ts`), sur une copie de travail du gabarit que rien
-// n'écrit.
-
 import { PDFDocument, type PDFFont, StandardFonts } from "pdf-lib";
 import type { StrictEntry } from "../cerfa.types";
 import type { MeasureStrictText, PdfBytes } from "../cerfa-pdf.types";
@@ -13,7 +9,6 @@ import {
 import { WriteATextService } from "./write-a-text.service";
 
 export class MeasureStrictTextsService {
-  /** Mesure un texte destiné à un texte strict de `entries`, par son entrée. */
   static async of(
     template: PdfBytes,
     entries: readonly StrictEntry[],
@@ -28,10 +23,6 @@ export class MeasureStrictTextsService {
     };
   }
 
-  /**
-   * La mesure des textes stricts dessinés de `entries` : sans champ, Helvetica
-   * suffit, sans gabarit.
-   */
   static async lineMeasurersOf(
     entries: readonly StrictEntry[],
   ): Promise<Map<string, StrictMeasurer>> {
@@ -42,10 +33,6 @@ export class MeasureStrictTextsService {
   }
 }
 
-// ---- implémentation ----
-
-// La mesure de chaque texte strict, par entrée : dans son champ de `document`,
-// ou sur une ligne de sa place dessinée.
 function measurersOf(
   document: PDFDocument,
   font: PDFFont,

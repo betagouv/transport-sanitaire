@@ -1,9 +1,3 @@
-// Tests de l'adaptateur « plateforme au niveau GHT » (sans mock) : écrit un vrai .xlsx
-// synthétique en temp et le fait lire par l'adaptateur, pour traverser SheetJS — c'est là
-// que vivent les surprises du format (cellules vides, en-têtes multi-niveaux).
-//
-// Aucune donnée réelle : les libellés et les finess sont inventés.
-
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -17,8 +11,6 @@ afterEach(() => {
   while (dirs.length) rmSync(dirs.pop()!, { recursive: true, force: true });
 });
 
-// Une ligne du format : libellé, art. 80 par année, puis le détail véhicule (colonnes P à W).
-// `vehicules` vaut [taxi23, taxi24, vsl23, vsl24, amb23, amb24, tpmr23, tpmr24].
 function ligne(
   libelle: string,
   art80: [number | null, number | null],
@@ -47,7 +39,6 @@ function extraire(lignes: unknown[][]) {
   return new AdapterPlateformeGhtXlsx(path, entry).execute().trajets;
 }
 
-/** Les trajets d'une enveloppe et d'un véhicule, en [clé, année, nb]. */
 function cellules(
   trajets: ReturnType<typeof extraire>,
   enveloppe: string,
@@ -121,7 +112,6 @@ describe("AdapterPlateformeGhtXlsx", () => {
       ligne("- Site D (040000044)", [30, 35]),
       ligne("- Site E (050000055)", [60, 60]),
     ]);
-    // L'article 80 vient des filles, le détail véhicule du parent : aucun double compte.
     expect(cellules(trajets, "Article 80", "Total")).toEqual([
       ["040000044", "2023", 30],
       ["040000044", "2024", 35],

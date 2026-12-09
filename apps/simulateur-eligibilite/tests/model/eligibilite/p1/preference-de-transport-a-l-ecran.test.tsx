@@ -1,7 +1,3 @@
-// Les sous-titres des choix de Q1.4 (module 02, textes validés pour la
-// v10.2.4) : sous chaque titre, gris comme en P0, une phrase par ligne,
-// rattachés au choix pour les lecteurs d'écran, dans les deux parcours.
-
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { afficherLaPage, page } from "../formulaire-du-modele";
@@ -39,8 +35,6 @@ describe("les choix de transport de Q1.4", () => {
   );
 });
 
-// ---- implémentation ----
-
 const VEHICULE_PERSONNEL = [
   "Véhicule du patient ou celui d'un proche",
   "Prise en charge sur la base de 0,30€/km + parking et péage",
@@ -52,14 +46,12 @@ const TRANSPORTS_EN_COMMUN = [
   "Remboursement en moins d'une semaine",
 ];
 
-// Le label du radio : le titre, puis la description qui lui est rattachée.
 function labelDe(radio: HTMLElement) {
   const label = radio instanceof HTMLInputElement && radio.labels?.[0];
   if (!label) throw new Error("radio sans label");
   return label;
 }
 
-// Le texte propre du label, sans sa description : le titre exact.
 function titreDe(label: HTMLLabelElement) {
   return Array.from(label.childNodes)
     .filter((node) => node.nodeType === Node.TEXT_NODE)

@@ -1,10 +1,3 @@
-// Ce que le modèle et l'écran lisent, rendu exécutable (ARCH-005, ARCH-008) : un
-// fait et une cible se lisent par leurs méthodes, et R2 comme R3 lisent des
-// valeurs, pas les réponses brutes.
-//
-// Comme dans `architecture.test.ts`, chaque règle donne son pourquoi dans son
-// message d'échec.
-
 import { join } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
@@ -12,8 +5,6 @@ import { racine, sources, texteDe } from "./inspection-des-sources";
 
 const RACINES = ["core", "front", "server", "shared"];
 
-// Ce qui définit un fait et une cible, et en fait des conditions : lire leur
-// valeur nue est leur métier. Tout le reste passe par leurs méthodes.
 const DEFINISSENT = [
   "core/socle/decision-engine/",
   "core/socle/questionnaire-engine/conditions/given-readings.vo.ts",
@@ -26,14 +17,7 @@ const COMPARAISONS = new Set([
   ts.SyntaxKind.ExclamationEqualsEqualsToken,
 ]);
 
-// Les réponses brutes, que le socle donne au calcul des faits et aux gardes de
-// déclaration seulement.
 const REPONSES_BRUTES = /\b(GivenAnswers|ValidatedAnswers)\b/;
-// R2 et R3 d'un modèle : ce qu'ils disent (leurs lectures, leurs valeurs, les
-// cerfa de R3 compris) est dans `core/models/<nom>/r2|r3/`, leur rendu dans
-// `front/models/<nom>/r2|r3/`. Le modèle de démonstration range à plat son
-// rendu (`r2.tsx`, `r3.tsx`, que l'expression couvre) : son cerfa est
-// `front/models/fake/bon-de-commande.ts`.
 const UN_RESULTAT =
   /^(core|front)\/models\/[^/]+\/(r[23](\/|\.tsx?$)|bon-de-commande\.ts$)/;
 
@@ -65,10 +49,6 @@ describe("R2 et R3 lisent des valeurs", () => {
   });
 });
 
-// ---- implémentation ----
-
-// « fichier:ligne — texte de la comparaison », sur le typage du compilateur : un
-// nom de variable ne dit pas si elle tient un fait.
 function comparaisonsDeValeur(): string[] {
   const programme = ts.createProgram({
     rootNames: sources(...RACINES).map((fichier) => join(racine, fichier)),

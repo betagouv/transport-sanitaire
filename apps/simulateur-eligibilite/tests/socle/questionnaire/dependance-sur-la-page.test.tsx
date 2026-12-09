@@ -3,9 +3,6 @@ import { describe, expect, it } from "vitest";
 import { page, QuestionFactory } from "../../../core/socle";
 import { afficher } from "./afficher";
 
-// Une réponse qui dépend d'une autre sur la même page (`dependsOn`) se vide à
-// l'écran quand celle-ci change. Les pages sont écrites ici.
-
 type Questions = {
   sens: "aller" | "retour";
   nombre: number;

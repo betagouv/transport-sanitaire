@@ -1,8 +1,3 @@
-// Les listes du référentiel que l'écran affiche : les établissements (sans le
-// fourre-tout), les structures (certains services du fourre-tout), et les
-// services de l'établissement choisi. Un échec de l'une marque le référentiel
-// indisponible.
-
 import { useEffect, useState } from "react";
 import type {
   Etablissement,
@@ -17,7 +12,6 @@ import {
 export type Listes = {
   etablissements: Etablissement[];
   structures: StructureAffichee[];
-  // L'établissement fourre-tout, que porte le rattachement d'une structure.
   fourreTout: Etablissement | null;
   services: Service[];
   indisponible: boolean;
@@ -34,8 +28,6 @@ export function useListes(referentiel: Referentiel, etabId: string): Listes {
       .catch(() => setIndisponible(true));
   }, [referentiel]);
 
-  // La liste des services se vide d'abord, pour ne pas montrer ceux de
-  // l'établissement précédent pendant l'appel réseau.
   useEffect(() => {
     setServices([]);
     if (etabId) {
@@ -49,14 +41,10 @@ export function useListes(referentiel: Referentiel, etabId: string): Listes {
   return { ...tete, services, indisponible };
 }
 
-/** « Autre » (service non listé) : reconnu à son libellé. */
 export function estAutre(libelle: string): boolean {
   return libelle.trim().toLowerCase() === "autre";
 }
 
-// ---- implémentation ----
-
-// Ce que la première liste montre : les établissements et les structures.
 type Tete = Pick<Listes, "etablissements" | "structures" | "fourreTout">;
 
 const TETE_VIDE: Tete = {
@@ -79,8 +67,6 @@ async function chargerTete(referentiel: Referentiel): Promise<Tete> {
   };
 }
 
-// Tri alphabétique français, sans tenir compte de la casse ni des accents.
-// « Autre » passe en fin de liste.
 function triParLibelle<T extends { libelle: string }>(liste: T[]): T[] {
   return [...liste].sort((a, b) => {
     if (estAutre(a.libelle) !== estAutre(b.libelle)) {

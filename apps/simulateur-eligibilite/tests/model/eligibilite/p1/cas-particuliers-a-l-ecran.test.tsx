@@ -1,8 +1,3 @@
-// La page des cas particuliers de P1 (P1/3), déroulée dans le formulaire : les
-// sous-champs que révèlent l'ALD (Q1.3.b) et la dialyse (Q1.3.a), sur la même
-// page. Ce sont les cas « ALD statut/lien » et « Deux sous-champs » des
-// compléments de recette de l'éditeur (v10.1.4).
-
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
@@ -30,7 +25,6 @@ const reponsesPossiblesDe = (question: RegExp) =>
   ).getAllByRole<HTMLInputElement>("radio");
 
 describe("la page des cas particuliers de P1", () => {
-  // Les libellés de `CONTRAT_Q13_LIEN_ALD.json` (TS1018-10).
   it("Q1.3.b dit ses deux liens mot pour mot", async () => {
     const user = afficherLeQuestionnaire();
     await avecUnProfessionnel(user, [/^Nécessite un brancardage/]);

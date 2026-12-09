@@ -1,33 +1,3 @@
-// Ce qu'une question change de ce qui compte. Le socle ne pose une
-// question que si sa réponse peut changer ce que montre le résultat, ou si une
-// question qui reste se pose. Le graphe de décision le dit, sans
-// dérouler les règles.
-//
-// Une question qui porte une incohérence compte toujours : elle bloque la suite,
-// et le graphe n'en sait rien. Ce que lisent ses incohérences compte
-// comme ce que lisent ses gardes. Une question déclarée `alwaysAsked` compte
-// aussi toujours.
-//
-// Ce qui compte, c'est ce que lisent les résultats (`shown`) : sans branche,
-// toujours ; dans une branche (`onBranch`), tant que sa cible peut encore
-// prendre une de ses valeurs. Ex. : ce que lit la fiche positive ne compte que
-// tant que l'issue peut encore être positive. S'y ajoute ce que lisent les
-// gardes des questions qui restent et qui comptent : la question elle-même,
-// celles qui la suivent et peuvent encore se poser (`askability.service.ts`),
-// et celles d'avant qui attendent leur réponse.
-//
-// Les faits d'une question qui reste sont libres : sa réponse n'est pas encore
-// donnée. Ceux qu'impose la décision aussi : le graphe ne suppose rien de la
-// complétude. Les autres valent ce que donnent les questions validées avant
-// elle. Le graphe restreint à ces faits ne teste plus que les faits libres : la
-// question compte s'il teste un fait qu'elle change.
-//
-// Après le verrou, les faits et les cibles sont figés : seul compte ce qui lit
-// la question telle quelle, et les gardes qui lisent ses faits.
-//
-// Une question à plusieurs places compte à la sienne : ce qui la suit dépend
-// de la place. Ses gardes sont celles de toutes ses places.
-
 import type { DecisionGraphData, FaitValue } from "../decision-engine/index.ts";
 import {
   type Page,
@@ -47,26 +17,19 @@ import {
   type Section,
 } from "./relevance-graph.vo.ts";
 
-/** Ce que la pertinence lit du modèle. */
 export type RelevanceSources = {
   readonly graph: DecisionGraphData;
-  /** Toutes les pages, dans l'ordre, celles d'après le verrou comprises. */
   readonly pages: readonly Page[];
   readonly faits: {
-    /** Ce que lit chaque fait. */
     readonly reads: ReadonlyMap<string, Reads>;
-    /** Les faits qu'impose la décision, que le graphe laisse libres. */
     readonly imposed: readonly string[];
-    /** Les faits de ces questions validées, sauf ceux qu'impose la décision. */
     readonly of: (
       validated: ValidatedAnswers,
     ) => Readonly<Record<string, unknown>>;
   };
-  /** Ce que lisent les résultats, branches comprises. */
   readonly shown: Reads;
 };
 
-/** Ce qu'une question change de ce qui compte. */
 export class Relevance implements QuestionRelevance {
   readonly #graph: RelevanceGraph;
   readonly #order: readonly string[];
@@ -111,7 +74,6 @@ export class Relevance implements QuestionRelevance {
     this.#of = faits.of;
   }
 
-  /** Cette question, à cette place, peut-elle changer ce qui compte ? */
   matters(question: Question, place: RelevancePlace): boolean {
     const { id } = question;
     const rank = this.#ranks.get(question) ?? this.#order.indexOf(id);
@@ -131,17 +93,12 @@ export class Relevance implements QuestionRelevance {
     return matters;
   }
 
-  // ---- implémentation ----
-
-  // La question compte si elle porte une incohérence ou se déclare toujours
-  // posée, si ce que montrent les résultats dépend d'elle, ou si elle décide
-  // de la garde d'une question qui reste et qui compte elle-même.
   #counts(id: string, remaining: readonly string[], lens: Lens): boolean {
     const known = new Map<string, boolean>();
     const counts = (question: string): boolean => {
       const cached = known.get(question);
       if (cached !== undefined) return cached;
-      known.set(question, false); // Une garde qui se lit en boucle ne compte pas.
+      known.set(question, false);
       const reaches = (read: Read) =>
         read.questions.includes(question) ||
         [...this.#changes(question)].some((nom) => read.faits.has(nom));
@@ -158,8 +115,6 @@ export class Relevance implements QuestionRelevance {
     return counts(id);
   }
 
-  // Avant le verrou, le graphe restreint aux faits figés dit de quels faits
-  // dépendent encore les résultats ouverts et les gardes.
   #beforeLock(fixed: Fixed): Lens {
     const graph = this.#graph.restrictedTo(fixed);
     const open = this.#sections.filter(({ gates }) => gates.every(graph.opens));
@@ -175,8 +130,6 @@ export class Relevance implements QuestionRelevance {
     return { shown, guard: memoized(guard) };
   }
 
-  // Après le verrou, les cibles sont figées : ce que lisent tels quels les
-  // résultats qu'elles ouvrent, et les gardes.
   #afterLock(cibles: SeenCibles): Lens {
     const opens = ({ cible, values }: Gate) =>
       values.includes(
@@ -194,8 +147,6 @@ export class Relevance implements QuestionRelevance {
     return { shown, guard: memoized(guard) };
   }
 
-  // Les faits qui lisent la question, puis ceux qui les lisent, de proche en
-  // proche, sans passer par les gardes. Ceux qu'impose la décision n'y sont pas.
   #changes(id: string): ReadonlySet<string> {
     const cached = this.#changed.get(id);
     if (cached) return cached;
@@ -218,7 +169,6 @@ export class Relevance implements QuestionRelevance {
     return this.#guards.get(id) ?? Reads.none();
   }
 
-  // Les faits figés : ceux des questions validées, hors des faits libres.
   #fixed(remaining: readonly string[], validated: Validated): Fixed {
     const free = new Set(this.#imposed);
     for (const id of remaining)
@@ -232,14 +182,11 @@ export class Relevance implements QuestionRelevance {
   }
 }
 
-// Ce qu'une lecture voit d'une question : ce qu'elle en lit tel quel, et les
-// faits dont elle dépend encore.
 type Read = {
   readonly questions: readonly string[];
   readonly faits: ReadonlySet<string>;
 };
 
-// Ce que lisent les résultats, et la garde de chaque question qui reste.
 type Lens = {
   readonly shown: Read;
   readonly guard: (id: string) => Read;
@@ -254,8 +201,6 @@ function memoized(read: (id: string) => Read): (id: string) => Read {
   };
 }
 
-// Ce que lisent les gardes de chaque question, à toutes ses places : quand elle
-// se pose, quand elle se contredit, quand elle devient obligatoire.
 function guardsByQuestion(
   questions: readonly Question[],
 ): ReadonlyMap<string, Reads> {

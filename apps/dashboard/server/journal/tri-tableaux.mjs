@@ -1,4 +1,3 @@
-// Trie le jeu complet avant pagination ou limitation, sur le libellé visible ou la valeur numérique.
 import { ecrans, modes } from "../../libelles.js";
 
 export function trierLignes(rows, sort = []) {
@@ -17,7 +16,6 @@ export function trierLignes(rows, sort = []) {
   });
 }
 
-// ---- implémentation ----
 function valeur(row, key) {
   const dim = row.dimensions.find((d) => d.key === key);
   if (dim) {

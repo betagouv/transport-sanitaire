@@ -1,24 +1,13 @@
-// Lecture et écriture des CSV du pipeline — sources en entrée, artefacts en sortie.
-//
-// Deux formats coexistent :
-//  - certains CSV *sources* sont en UTF-16LE, séparés par des tabulations, sans
-//    échappement ;
-//  - les CSV *artefacts* (build/, ref/) que l'on produit sont en UTF-8, séparés par
-//    des virgules, avec échappement RFC 4180 (indispensable : des libellés de GHT
-//    contiennent des virgules).
-
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
 export class Csv {
-  /** Lit un CSV source UTF-16LE tabulé et renvoie les lignes de données (en-tête exclu). */
   static readUtf16Tsv(path: string): string[][] {
     const text = Csv.#stripBom(readFileSync(path).toString("utf16le"));
     const lines = text.split(/\r?\n/).filter((l) => l.length > 0);
     return lines.slice(1).map((l) => l.split("\t").map((c) => c.trim()));
   }
 
-  /** Écrit un tableau d'objets en CSV UTF-8 (virgule, RFC 4180). Crée le dossier au besoin. */
   static write(path: string, rows: Record<string, string | number>[]): void {
     mkdirSync(dirname(path), { recursive: true });
     if (rows.length === 0) {
@@ -28,7 +17,6 @@ export class Csv {
     writeFileSync(path, Csv.#serialize(Object.keys(rows[0]!), rows));
   }
 
-  /** Lit un CSV UTF-8 (virgule, RFC 4180) produit par `write`, en tableau d'objets. */
   static read(path: string): Record<string, string>[] {
     const text = readFileSync(path, "utf8").replace(/\n$/, "");
     if (text.length === 0) return [];
@@ -64,7 +52,6 @@ export class Csv {
   }
 }
 
-/** Parseur CSV RFC 4180 (guillemets, virgules et retours ligne échappés), en machine à états. */
 class CsvParser {
   readonly #text: string;
   readonly #records: string[][] = [];
@@ -93,7 +80,6 @@ class CsvParser {
   #stepInQuotes(ch: string): void {
     if (ch !== '"') this.#field += ch;
     else if (this.#text[this.#i] === '"') {
-      // Guillemet doublé : c'en est un vrai, et il consomme les deux caractères.
       this.#i++;
       this.#field += '"';
     } else this.#inQuotes = false;

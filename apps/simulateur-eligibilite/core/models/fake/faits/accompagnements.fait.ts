@@ -1,5 +1,3 @@
-// accompagnements : ce qui accompagne la boisson, en toutes lettres.
-
 import { unFait } from "../../../socle/index.ts";
 import { AVEC } from "./communs.ts";
 

@@ -1,7 +1,3 @@
-// Partage une lecture complète entre les visiteurs du dashboard. L’API du
-// simulateur conserve l’historique ; le cache de lecture reste en mémoire.
-// Chaque événement garde le nom que le journal donne à son établissement et à
-// son service : il sert quand le référentiel ne les connaît plus.
 import { validateAnalyticsEvent } from "../reference/contrat-analytics.mjs";
 
 export class Collecte {
@@ -58,10 +54,6 @@ export class Collecte {
   }
 }
 
-// ---- implémentation ----
-
-// Les versions de nos colonnes que le lecteur sait valider : la 4 du contrat
-// 10.2.2 et la 5 du contrat 10.2.3.
 const SCHEMAS_LUS = [4, 5];
 
 function lireEntree(entree) {
@@ -70,16 +62,11 @@ function lireEntree(entree) {
   if (event.type === "alive") return date;
   if (SCHEMAS_LUS.includes(schema_version)) {
     try {
-      // Le contrat valide event.version. model_version sert au filtre produit.
-      // Les noms s’ajoutent après : le contrat ne les porte pas.
       return { ...validateAnalyticsEvent(date), ...nomsDe(entree) };
-    } catch {
-      // La cohorte reste identifiable même quand le contenu est hors contrat.
-    }
+    } catch {}
   }
   return {
     contrat_incompatible: true,
-    // Un rang reconnu reste utilisable pour vérifier la continuité du journal.
     ...(SCHEMAS_LUS.includes(schema_version) &&
       ["10.2.2", "10.2.3"].includes(event.version) &&
       Number.isFinite(Date.parse(event.occurred_at)) && {

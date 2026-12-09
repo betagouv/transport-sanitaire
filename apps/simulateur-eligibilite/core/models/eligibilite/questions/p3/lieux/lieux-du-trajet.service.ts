@@ -1,11 +1,3 @@
-// Les deux lieux du trajet de P3 (Q3.2, Q3.3) : ce que P2 en établit, et la
-// catégorie où chacun se reporte (QST-LIEUX-TROIS-CATEGORIES-20261105).
-//
-// P2 fixe la nature précise d'un lieu par le motif du trajet, ses contextes ou
-// Q2.13 (`roles-dans-le-sens.service.ts`). Elle ne se redemande pas : le lieu se
-// rappelle, et sa catégorie avec elle. Sinon, P3 ne propose que les catégories
-// que P2 et l'autre lieu laissent, et une seule possible se fixe.
-
 import type {
   GivenAnswers,
   ReadByObject,
@@ -25,18 +17,11 @@ import type {
   Nature,
 } from "./roles-dans-le-sens.types.ts";
 
-/** P2 ne fixe pas la nature du lieu. */
 type NonEtablie = undefined;
 
-/** Rien ne prouve la nature précise du lieu. */
 type NonProuvee = undefined;
 
 export class LieuxDuTrajet {
-  /**
-   * Ce qu'on sait d'un lieu avant d'en choisir la catégorie. L'arrivée lit
-   * celle du départ : deux domiciles ne font pas un trajet, et l'USLD ou l'EHPAD
-   * de Q2.6 va là où le départ ne l'a pas mise.
-   */
   static lieuDu(
     extremite: Extremite,
     entrees: Entrees,
@@ -59,7 +44,6 @@ export class LieuxDuTrajet {
     };
   }
 
-  /** Cette nature précise, telle que l'endroit la lit. */
   static natureDuLieuChoisi(
     extremite: Extremite,
     choix: Reading<Choix>,
@@ -69,10 +53,6 @@ export class LieuxDuTrajet {
     );
   }
 
-  /**
-   * Q2.6 cite une USLD ou un EHPAD que les lieux ne peuvent pas être : le trajet
-   * se corrige (`contraintes-lieux.mjs`).
-   */
   static lieuxContrairesAQ26(entrees: Entrees): boolean {
     return (
       RolesDesLieux.naturesDeQ26(entrees).length > 0 &&
@@ -80,7 +60,6 @@ export class LieuxDuTrajet {
     );
   }
 
-  /** Q2.2.5 situe-t-elle ce lieu à l'étranger ? Q3.2 et Q3.3 ne le découvrent pas. */
   static aLEtranger(
     extremite: Extremite,
     reponses: GivenAnswers<ReadByObject>,
@@ -90,9 +69,6 @@ export class LieuxDuTrajet {
   }
 }
 
-// ---- implémentation ----
-
-/** La nature que P2 établit pour ce lieu. */
 function natureEtablie(
   extremite: Extremite,
   entrees: Entrees,
@@ -100,10 +76,6 @@ function natureEtablie(
   return RolesDansLeSens.lieuxEtablis(entrees)[extremite];
 }
 
-/**
- * La nature précise du lieu, une fois les catégories choisies et le côté de
- * Q2.6 répondu. Une catégorie seule n'en prouve aucune.
- */
 function natureDuLieu(
   extremite: Extremite,
   entrees: Entrees,
@@ -115,8 +87,6 @@ function natureDuLieu(
   );
 }
 
-// Les catégories que P2 permet, sauf un second domicile, et sauf celles où
-// l'USLD ou l'EHPAD de Q2.6 n'aurait plus de place.
 function categoriesPossibles(
   extremite: Extremite,
   entrees: Entrees,

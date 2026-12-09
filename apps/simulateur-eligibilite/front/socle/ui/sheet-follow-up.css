@@ -1,6 +1,3 @@
-/* Le bloc de suivi d'une feuille (SheetFollowUp.tsx). Son premier titre est
-   plus grand que ceux des encadrés qu'il range. */
-
 .socle-sheet-follow-up {
   padding: 5mm 4mm 4mm;
   border-radius: 10px;
@@ -11,8 +8,6 @@
   margin-bottom: 0;
 }
 
-/* Il se détache de l'encadré qui le précède, celui d'un refus, comme les
-   cartes d'une feuille positive, qui portent leur propre espace (#343). */
 .socle-panel + .socle-sheet-follow-up {
   margin-top: 2rem;
 }
@@ -33,9 +28,6 @@
   }
 }
 
-/* Il ne se coupe pas, sauf s'il est plus haut qu'une page : la pagination
-   mesurée le dit à la feuille (sheet-viewer-print.css). Ses tailles sur papier
-   sont dans sheet-paper.css. */
 @media print {
   .socle-sheet-follow-up {
     break-inside: avoid;

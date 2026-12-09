@@ -1,8 +1,3 @@
-// Le cadre du séjour en cours, « déjà hospitalisé » coché : un établissement de
-// santé ou une Hospitalisation à Domicile (TS1014-B01, `CONTRAT_CONTEXTES_V1012.json`).
-// Une HAD écarte la permission et laisse l'article 80 à Q2.6 ; seul un séjour
-// en établissement établit l'hospitalisation.
-
 import { describe, expect, it } from "vitest";
 import { model } from "../../../../core/models/eligibilite";
 import type { Faits } from "../../../../core/models/eligibilite/faits/noms.constants";

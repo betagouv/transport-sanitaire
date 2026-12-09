@@ -1,10 +1,3 @@
-// La cellule médicale de la PMT et de la DAP remplies : un seul texte, écrit à
-// 9 pt. Un texte qui n'y tient pas fait du cerfa un aperçu : seul son plus long
-// début s'écrit, et la génération le signale avec son maximum. Seule la
-// justification du lieu éloigné (Q3.4.distance) y entre en saisie libre : la
-// DAP la porte, et la PMT déborde avec la mention du mineur
-// (`consigne-du-mineur.test.ts`).
-
 import { describe, expect, it } from "vitest";
 import { CerfaDtoService } from "../../../../core/socle/cerfa";
 import type { BoundCerfa, Overflowing } from "../../../../front/socle/cerfa";
@@ -17,7 +10,6 @@ const SEANCE = "Ce déplacement concerne une séance de dialyse en centre";
 const ELOIGNEMENT = "lieu de soins éloigné : ";
 const LONG = "Suivi pluridisciplinaire au long cours ".repeat(20).trim();
 
-// Un support, son parcours et son champ médical.
 type Support = {
   readonly nom: string;
   readonly cerfa: BoundCerfa;
@@ -25,8 +17,6 @@ type Support = {
   readonly champ: string;
 };
 
-// Un texte de base qui tient seul dans son cadre. Celui qui n'y tient pas
-// attend l'éditeur : la DAP perd la justification de la distance.
 const { "Q3.4.distance": _distance, ...DAP_COURTE } = DAP;
 
 const LA_DAP: Support = {
@@ -79,9 +69,6 @@ describe("la cellule médicale trop longue, S3139h", () => {
   });
 });
 
-// ---- implémentation ----
-
-// Le support rempli : le texte de son champ médical, et ce qui en déborde.
 async function rempli(
   { nom, cerfa, champ }: Support,
   reponses: Reponses,

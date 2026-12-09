@@ -1,7 +1,3 @@
-// Un résultat peut nommer sa page : le socle range sous ce nom tout ce qu'il
-// compose, du stepper aux boutons, même quand le résultat n'a pas de corps. Le
-// lecteur d'écran l'annonce alors comme une zone.
-
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {

@@ -1,17 +1,8 @@
-// Mener P3 jusqu'à R3, à l'écran, comme un prescripteur pressé : chaque champ
-// obligatoire reçoit la première réponse qui convient, « Non » ou « Aucun »
-// quand la question les propose, puis la page se valide. Les tests de R3 n'y
-// lisent pas les réponses : ils regardent la page où elles mènent.
-
 import { screen, waitFor } from "@testing-library/react";
 import type userEvent from "@testing-library/user-event";
 
 type User = ReturnType<typeof userEvent.setup>;
 
-/**
- * Remplit P3, page après page, jusqu'au texte de R3, ou jusqu'à ce que
- * `arrive` le dise.
- */
 export async function completerP3(
   user: User,
   arrive = () => screen.queryByText(TEXTE_DE_R3) !== null,
@@ -25,16 +16,12 @@ export async function completerP3(
   throw new Error("P3 ne mène pas à R3.");
 }
 
-// ---- implémentation ----
-
 const TEXTE_DE_R3 = /^Le document est prêt à être imprimé\./;
 
 type Geste = (user: User) => Promise<void>;
 
-/** Tous les champs obligatoires de la page ont leur réponse. */
 type PageRemplie = undefined;
 
-// Le premier champ obligatoire sans réponse, et ce qu'on y répond.
 function premierChampVide(): Geste | PageRemplie {
   return (
     nombreVide() ?? listeVide() ?? texteVide() ?? choixVide() ?? casesVides()
@@ -48,7 +35,6 @@ function nombreVide(): Geste | PageRemplie {
   return champ && ((user) => user.type(champ, "1"));
 }
 
-// Un lieu se dit domicile s'il le peut : il n'a pas de nom à saisir.
 function listeVide(): Geste | PageRemplie {
   const liste = screen
     .queryAllByRole("combobox")
@@ -62,13 +48,14 @@ function listeVide(): Geste | PageRemplie {
 }
 
 function texteVide(): Geste | PageRemplie {
-  const champ = screen.queryAllByRole("textbox").find(
-    (element) =>
-      (element as HTMLInputElement).value === "" &&
-      !nomDe(element).includes("facultatif") &&
-      // Le texte médical à relire peut rester vide.
-      !nomDe(element).startsWith("Éléments d’ordre médical"),
-  );
+  const champ = screen
+    .queryAllByRole("textbox")
+    .find(
+      (element) =>
+        (element as HTMLInputElement).value === "" &&
+        !nomDe(element).includes("facultatif") &&
+        !nomDe(element).startsWith("Éléments d’ordre médical"),
+    );
   return champ && ((user) => user.type(champ, saisiePour(nomDe(champ))));
 }
 
@@ -79,7 +66,6 @@ function saisiePour(nom: string): string {
   return "Précision";
 }
 
-// Un groupe de boutons radio sans réponse : « Non » s'il le propose.
 function choixVide(): Geste | PageRemplie {
   const groupe = groupesDe("radio").find((radios) =>
     radios.every((radio) => !radio.checked),
@@ -90,7 +76,6 @@ function choixVide(): Geste | PageRemplie {
   return choisi && ((user) => user.click(choisi));
 }
 
-// Un groupe de cases sans case cochée, qui propose « Aucun… » ou « Non, aucun… ».
 function casesVides(): Geste | PageRemplie {
   const aucune = groupesDe("checkbox")
     .filter((cases) => cases.every((boite) => !boite.checked))
@@ -101,18 +86,12 @@ function casesVides(): Geste | PageRemplie {
   return aucune && ((user) => user.click(aucune));
 }
 
-// Une page à une seule question à choix avance seule : on attend la suivante.
-// Sur la dernière page, le clic sur « Terminer » lance la génération du
-// document : le bouton reste inactif jusqu'à ce que la page cède la place au
-// document, plus longtemps quand la machine est chargée. On attend donc que le
-// bouton redevienne actif, ou que la page avance.
 async function valider(user: User) {
   if (!boutonDeSuite()) return await waitFor(pageSuivante);
   const suite = await waitFor(suiteActive);
   if (suite) await user.click(suite);
 }
 
-/** La page a avancé pendant l'attente : il n'y a plus rien à cliquer. */
 type PageQuittee = undefined;
 
 function suiteActive(): HTMLButtonElement | PageQuittee {
@@ -123,7 +102,6 @@ function suiteActive(): HTMLButtonElement | PageQuittee {
   return suite;
 }
 
-/** La page n'a ni « Terminer » ni « Suivant ». */
 type PageQuiAvanceSeule = undefined;
 
 function boutonDeSuite(): HTMLButtonElement | PageQuiAvanceSeule {
@@ -143,7 +121,6 @@ function texteDeLaPage(): string {
   return document.querySelector("main")?.textContent?.slice(0, 600) ?? "";
 }
 
-// Le départ et l'arrivée n'ont pas la même adresse : le trajet n'existerait pas.
 function voie(): string {
   const arrivee = screen.queryByText("Adresse du lieu d’arrivée");
   return arrivee ? "2 rue B" : "1 rue A";

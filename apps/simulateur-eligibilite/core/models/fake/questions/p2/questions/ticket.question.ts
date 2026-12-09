@@ -1,5 +1,3 @@
-// Le ticket : une case seule, avec un titre.
-
 import { question } from "../../question.ts";
 
 export const TICKET = question

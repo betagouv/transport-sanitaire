@@ -1,6 +1,3 @@
-// Un bloc d'une consigne des fiches patient : un paragraphe, ou une liste à
-// puces, dont une puce peut introduire des badges.
-
 import type {
   BlocDeConsigne as Bloc,
   Puce,
@@ -26,9 +23,6 @@ export function BlocDeConsigne({ bloc }: { bloc: Bloc }) {
   );
 }
 
-// ---- implémentation ----
-
-// Une puce qui introduit des badges : sa légende, puis les besoins à signaler.
 function PuceDeConsigne({ puce }: { puce: Puce }) {
   if (!puce.badges) return <TexteEnrichi texte={puce.texte} />;
   return (

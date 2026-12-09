@@ -4,11 +4,6 @@ import { page, QuestionFactory, ReadingFactory } from "../../../core/socle";
 import { Questionnaire } from "../../../core/socle/questionnaire-engine";
 import { afficher } from "./afficher";
 
-// Une réponse peut en contredire une page antérieure. La règle se déclare sur
-// la plus tardive des deux questions : celle qui lirait une page suivante
-// s'arrête net (`conditions-dans-une-garde.test.ts`). Après le verrou, elle lit
-// les réponses verrouillées. Les pages sont écrites ici.
-
 type Questions = {
   livraison: "domicile" | "relais";
   mode: "carte" | "especes";
@@ -22,7 +17,6 @@ const LIVRAISON = question
   .singleChoice("livraison", "Comment livrer ?")
   .possibleAnswers({ domicile: "À domicile", relais: "En point relais" });
 
-// Le mode de paiement, sans règle.
 const PAIEMENT = question
   .singleChoice("mode", "Comment payer ?")
   .possibleAnswers({ carte: "Par carte", especes: "En espèces" });

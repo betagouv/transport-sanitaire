@@ -1,12 +1,7 @@
-// Tests du mart de synthèse (sans mock, sans I/O) : on appelle `calculer()` sur des lignes
-// de rollup synthétiques et on vérifie les comptages, les classes de taille et les deux
-// ratios.
-
 import { describe, expect, it } from "vitest";
 import { MartSynthese } from "../src/04-marts/mart-synthese.ts";
 import { TOUS_TRANSPORTS } from "../src/04-marts/vehicules.ts";
 
-// Ligne au format d'un rollup relu depuis son CSV : valeurs en chaînes.
 function entite(
   nb_cnam: number,
   nb_plateforme: number,
@@ -24,9 +19,9 @@ describe("MartSynthese.calculer", () => {
     entite(60_000, 6_000),
     entite(20_000, 0),
     entite(500, 50),
-    entite(0, 7), // trajets plateforme sans remboursement
+    entite(0, 7),
     entite(0, 0),
-    entite(60_000, 6_000, "Ambulance"), // ligne véhicule : déjà dans « Tous transports »
+    entite(60_000, 6_000, "Ambulance"),
   ]);
   const parTaille = Object.fromEntries(rows.map((r) => [r.taille, r]));
 

@@ -1,14 +1,3 @@
-// La consigne transitoire du mineur en ALD non exonérante, sur la PMT et la DAP
-// remplies. Le mineur reconnu en soins prolongés coche « ALD non exonérante »
-// sur chaque volet, et sa mention entre une fois dans le texte du seul volet
-// médical (`COMPLETION_DOCUMENTS.md`, `mapping_documents.json`). Avec elle, ce
-// texte ne tient pas à 9 pt : le prescripteur le réécrit.
-//
-// Quand la cible vaut oui se teste contre les règles (`mineur.test.ts`,
-// `ald-et-mineur.test.ts`) : jamais avec une ALD à 100 % établie, ni sans le
-// cas 8 de Q1.3. La place de la mention dans le texte se teste avec sa
-// rubrique (`texte-medical.test.ts`).
-
 import { describe, expect, it } from "vitest";
 import { CerfaDtoService } from "../../../../core/socle/cerfa";
 import type { BoundCerfa, Overflowing } from "../../../../front/socle/cerfa";
@@ -33,8 +22,6 @@ const SERIE = {
   cible_dap_motif_longue_distance: false,
 };
 
-// Un support : son parcours, sa case « ALD non exonérante » et l'état qui la
-// coche, ses volets et son volet médical.
 type Support = {
   readonly nom: string;
   readonly cerfa: BoundCerfa;
@@ -50,7 +37,6 @@ const LA_PMT: Support = {
   ...{ nom: "S3138g", cerfa: DOCUMENTS.S3138g, reponses: PMT, cibles: {} },
   ...{ case: "ALD exo", etat: "NON", volets: [3, 4], medical: 3 },
 };
-// La DAP d'une série, sans avion ni bateau.
 const LA_DAP: Support = {
   ...{ nom: "S3139h", cerfa: DOCUMENTS.S3139h, reponses: DAP, cibles: SERIE },
   ...{ case: "sit", etat: "ald", volets: [2, 3, 4], medical: 2 },
@@ -106,8 +92,6 @@ describe("la DAP du mineur reconnu", () => {
   });
 });
 
-// Le parcours de la seed ne coche pas le cas 8 de Q1.3 : les règles ne
-// reconnaissent aucun mineur.
 describe("hors du mineur reconnu", () => {
   it.each([
     ["S3138g", "sans le cas 8 de Q1.3", LA_PMT, {}, []],
@@ -125,9 +109,6 @@ describe("hors du mineur reconnu", () => {
   );
 });
 
-// ---- implémentation ----
-
-// Le support rempli pour son parcours, et ses textes qui débordent.
 async function rempli(
   { nom, cerfa, reponses, cibles }: Support,
   choisies: ValeursDesCibles,
@@ -142,7 +123,6 @@ async function rempli(
   return { pdf, overflowing: genere.overflowing };
 }
 
-// Les états marqués de la case `champ`, sur la page `page` ou sur toutes.
 async function marquees(
   support: Support,
   pdf: Uint8Array,
@@ -152,8 +132,6 @@ async function marquees(
   return markedStates(await gabarit(support.nom), pdf, champ, page);
 }
 
-// Combien de fois la mention s'écrit sur la page. `pdf-lib` l'écrit en
-// WinAnsi, où l'apostrophe typographique est l'octet 0x92.
 async function mentions(pdf: Uint8Array, page: number): Promise<number> {
   const ecrit = (await textsOn(pdf, page)).join(" ").replaceAll("\x92", "’");
   return ecrit.split(MENTION).length - 1;

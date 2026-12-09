@@ -1,9 +1,4 @@
 // @vitest-environment node
-//
-// La configuration est lue depuis un environnement passé en paramètre. Ces tests
-// décrivent donc des déploiements possibles, sans rien simuler. En production,
-// une variable manquante ou mal formée arrête le démarrage. Sinon le serveur
-// servirait un référentiel factice.
 
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

@@ -1,16 +1,3 @@
-// L'adaptateur PostgreSQL du journal : le seul à connaître ses
-// tables. Chaque entrée y est une ligne : des colonnes communes à tous les
-// types, pour filtrer, et l'événement entier en JSON dans `payload`, pour le
-// relire tel quel. La table ne change pas quand le contrat gagne un champ.
-//
-// Une collision va dans `journal_collisions`, un événement hors du référentiel
-// dans `journal_quarantine`, avec sa raison (ANA22-01). L'établissement et le
-// service ont chacun leur colonne. Leurs noms au référentiel et le commit du
-// serveur qui a reçu l'événement aussi : le contrat ne les porte pas.
-//
-// Les tables se créent à la première requête si elles manquent, et celles
-// d'avant les noms reçoivent leurs colonnes.
-
 import type { RattachementDuParcours } from "../../shared/analytics/analytics-event.types.ts";
 import type { Sql } from "../postgres/postgres.client.ts";
 import type {
@@ -55,8 +42,6 @@ export class PostgresJournal implements Journal, JournalPages {
       .find((entry) => entry.measures(simulationId, documentId));
   }
 
-  // Deux envois simultanés du même événement passent tous deux `find` : la
-  // contrainte d'unicité n'en garde qu'un.
   async append(entry: JournalEntry): Promise<void> {
     await this.#insert(EVENTS, entry, "ON CONFLICT (event_id) DO NOTHING");
   }
@@ -74,8 +59,6 @@ export class PostgresJournal implements Journal, JournalPages {
     );
   }
 
-  // Le curseur est l'id de la ligne, que la base attribue dans l'ordre des
-  // écritures.
   async pageAfter(
     after: Cursor | FromTheStart,
     size: number,
@@ -106,7 +89,6 @@ export class PostgresJournal implements Journal, JournalPages {
     );
   }
 
-  // Une création qui échoue se retente à la requête suivante.
   #ready(): Promise<void> {
     this.#tables ??= createTables(this.#sql).catch((err: unknown) => {
       this.#tables = undefined;
@@ -115,8 +97,6 @@ export class PostgresJournal implements Journal, JournalPages {
     return this.#tables;
   }
 }
-
-// ---- implémentation ----
 
 const EVENTS = "journal_events";
 const COLLISIONS = "journal_collisions";
@@ -156,7 +136,6 @@ async function createTables(sql: Sql): Promise<void> {
   for (const statement of SCHEMA) await sql.query(statement);
 }
 
-// Les colonnes écrites, dans l'ordre de `valuesOf`.
 const COLUMNS = [
   "event_id",
   "simulation_id",
@@ -178,7 +157,6 @@ const COLUMNS = [
 function valuesOf(entry: JournalEntry): unknown[] {
   const { event, receivedAt, environment, commitSha, schemaVersion, names } =
     entry;
-  // Le signe de vie n'appartient à aucun parcours : il n'a pas de rattachement.
   const of: RattachementDuParcours = event.type === "alive" ? {} : event;
   return [
     event.event_id,
@@ -203,7 +181,6 @@ function placeholders(values: unknown[]): string {
   return values.map((_, i) => `$${i + 1}`).join(", ");
 }
 
-// Ce qu'une ligne relue rend à l'entrée.
 const STORED =
   "id::text AS cursor, payload, received_at, environment, commit_sha, schema_version, establishment_name, service_name";
 

@@ -1,12 +1,3 @@
-// Les parcours ALD et mineur, de la réponse au premier résultat : les questions
-// posées, l'issue, le mode, le support, le financeur, l'accompagnant et les
-// badges de la fiche, pour les deux besoins de Q0.1.
-//
-// Ce sont les profils de la recette N2 de l'éditeur, sous leur identifiant chez
-// lui (`Recette_parcours_N2.json`, v10.1.3). Ses numéros de réponse possible
-// sont ceux de nos identifiants : la réponse possible 8 de Q1.2 est
-// `8_BRANCARDAGE`.
-
 import { describe, expect, it } from "vitest";
 import type { Questions } from "../../../../core/models/eligibilite/questions/reponses.types";
 import { TexteAcceptee } from "../../../../core/models/eligibilite/r2/acceptee/texte.service";
@@ -23,7 +14,6 @@ import { badges, catalogue } from "./acceptee/fiches-du-test";
 
 const BESOINS = ["1_VERIFIER", "2_VERIFIER_ET_PRESCRIRE"] as const;
 
-// Un nouveau patient, à 50 km au plus, sans avion ni bateau.
 const FIN_DE_P2: Reponses = {
   "Q2.2.1": ["0_AUCUNE"],
   "Q2.2.1.b": ["0_AUCUN"],
@@ -42,8 +32,6 @@ const brancard = (
   ...FIN_DE_P2,
 });
 
-// Un soin sans lien direct avec l'ALD : l'ALD ne fonde rien, le brancard
-// suffit à l'ambulance.
 const ALD_SANS_LIEN = brancard(["2_ALD"], "2_SANS_LIEN_DIRECT");
 
 const PROCHE: Reponses = {
@@ -70,8 +58,6 @@ const AMBULANCE = {
   accompagnant: false,
 };
 
-// Q1.3.b, le lien du soin avec l'ALD, se pose sur la page de Q1.3 : elle
-// n'ajoute aucune page.
 const AMBULANCE_ALD = {
   ...AMBULANCE,
   posees: [
@@ -106,7 +92,6 @@ const VEHICULE_PERSONNEL = {
 
 const PROFILS = [
   ["ald-brancard", brancard(["2_ALD"]), AMBULANCE_ALD],
-  // Le cas « ALD sans lien » des compléments de recette (v10.1.4).
   ["ald-sans-lien-brancard", ALD_SANS_LIEN, AMBULANCE_ALD],
   ["ald-proche", PROCHE, VEHICULE_PERSONNEL],
   ["mineur-brancard", brancard(["8_MINEUR_SOINS_CONTINUS"]), AMBULANCE],

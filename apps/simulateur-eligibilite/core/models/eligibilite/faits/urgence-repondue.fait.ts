@@ -1,10 +1,3 @@
-// fait_urgence_repondue : question d'urgence DAP répondue.
-//
-// Q2.3.4 a sa réponse, sur la page du trajet ou sur celle de la branche :
-// « Oui » comme « Non » l'établissent.
-//
-// Il suit `CONTRAT_REPONSES_FAITS.json`.
-
 import { unFait } from "../../../socle/index.ts";
 import { given, URGENCE_EN_ATTENTE } from "./communs.ts";
 

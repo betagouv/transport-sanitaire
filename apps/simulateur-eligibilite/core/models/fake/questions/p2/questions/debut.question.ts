@@ -1,5 +1,3 @@
-// Le début du retrait : la première des deux réponses que la fin compare.
-
 import { question } from "../../question.ts";
 
 export const DEBUT = question

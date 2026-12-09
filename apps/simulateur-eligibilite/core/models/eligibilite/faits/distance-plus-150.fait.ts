@@ -1,10 +1,3 @@
-// fait_distance_plus_150 : trajet aller dépasse 150 km.
-//
-// Q2.3.1 range le trajet dans une tranche : seule celle de plus de 150 km
-// l'établit. 150 km exactement ne dépassent pas le seuil.
-//
-// Il suit `CONTRAT_REPONSES_FAITS.json`.
-
 import { unFait } from "../../../socle/index.ts";
 import { given } from "./communs.ts";
 

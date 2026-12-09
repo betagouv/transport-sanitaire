@@ -1,9 +1,3 @@
-// Une case seule, sans titre au-dessus : son libellé est celui de la case.
-//
-// Elle se range comme une option d'un groupe, en carte bordée. Le conteneur
-// reprend les classes du groupe du DSFR, sans en être un : une case seule n'a
-// pas de légende, et son nom lui vient de son propre libellé.
-
 import type { ReactNode } from "react";
 import "./checkbox-card.css";
 
@@ -13,12 +7,7 @@ type Props = {
   hint?: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
-  /** Un message par ligne, sous la case. */
   errors?: readonly string[];
-  /**
-   * Ce qui s'affiche juste sous la case cochée : ses questions, dans leur
-   * panneau (`ConditionalPanel`).
-   */
   below?: ReactNode;
 };
 
@@ -54,9 +43,6 @@ export function LoneCheckbox(props: Props) {
   );
 }
 
-// ---- implémentation ----
-
-// Les erreurs sous la case, annoncées dès qu'elles changent.
 function Messages({ id, errors }: { id: string; errors: readonly string[] }) {
   return (
     <div className="fr-messages-group" id={id} aria-live="assertive">

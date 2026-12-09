@@ -1,12 +1,3 @@
-// Ce que le document R3 envoie au journal des parcours : chaque version
-// affichée, une fois son PDF prêt, et chaque génération ratée.
-//
-// Le modèle de test donne une PMT en taxi : son document porte le support
-// S3138g et le mode TAP, et sa taille imprimée part sous les identifiants de
-// la PMT. Le détail de la mesure se teste sur le parcours
-// (`analytics/typographie-du-document.test.ts`) et sur les cerfa du modèle de
-// l'éditeur (`r3/taille-des-champs.test.ts`).
-
 import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { AnalyticsEvent } from "../../../shared/analytics/analytics-event.types";
@@ -32,8 +23,6 @@ async function ouvrirAvecUnJournal(
   return { user, envoyes };
 }
 
-// Les documents envoyés, en bref : le type, la version et la révision. La
-// taille imprimée, qui suit chaque version affichée, n'y est pas.
 const documents = (envoyes: AnalyticsEvent[]) =>
   envoyes
     .filter(
@@ -45,18 +34,13 @@ const documents = (envoyes: AnalyticsEvent[]) =>
         `${type} ${document_id ?? "-"} ${revision}`,
     );
 
-// Le texte du second résultat ne vient qu'avec le PDF prêt, qui se génère
-// plus lentement sous charge.
 const documentPret = () => screen.findByText(/^Commande : thé, lait/);
 
-// Va jusqu'au second résultat, et attend son PDF.
 async function allerAuDocument(user: User) {
   await allerAuCerfa(user);
   await documentPret();
 }
 
-// Du second résultat, revient au complément, y saisit `quantite` s'il est
-// donné, et revalide.
 async function revaliderLeComplement(user: User, quantite?: string) {
   await user.click(bouton("Précédent"));
   const saisie = await screen.findByRole("spinbutton", QUANTITE);

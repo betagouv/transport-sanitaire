@@ -1,12 +1,3 @@
-// Une question à plusieurs places (ARCH-007) : déclarée sur deux pages, sous
-// une seule réponse. Elle se pose à la première place où ses gardes tiennent ;
-// la seconde ne la repose pas. Une place cachée ne lui fait perdre sa réponse
-// que si c'est la dernière, et qu'aucune place d'avant ne la pose. Les pages
-// sont écrites ici.
-//
-// L'urgence se pose au trajet pour un trajet long, et à la branche quand la
-// branche la rend utile.
-
 import { describe, expect, it } from "vitest";
 import {
   afterLock,
@@ -159,8 +150,6 @@ describe("la déclaration de ses places", () => {
   });
 });
 
-// ---- implémentation ----
-
 type Questions = {
   trajet: "court" | "long";
   urgence: "oui" | "non";
@@ -204,7 +193,6 @@ const PAGES = [
   page("suite", question.text("dependante", "Ensuite ?").dependsOn("urgence")),
 ];
 
-// L'urgence répondue à la branche, pour un trajet court.
 const BRANCHE_URGENTE = {
   trajet: "court",
   branche: "oui",
@@ -216,7 +204,6 @@ function lire(reponses: Answers<Questions>) {
   return new Questionnaire(PAGES).readWith(reponses);
 }
 
-// Les questions posées, par page.
 function posees(reponses: Answers<Questions>): string[] {
   const lue = lire(reponses);
   return lue

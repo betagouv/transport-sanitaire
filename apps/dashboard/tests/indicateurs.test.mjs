@@ -1,4 +1,3 @@
-// Exerce les agrégats sur les parcours fictifs de la recette du dossier d’intégration.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
@@ -237,7 +236,6 @@ test("distingue sur la courbe un jour exclu, un zéro couvert et les simulations
 test("ne trace pas un zéro sur une journée ou une semaine sans base observable", async () => {
   const events = await donnees();
   const plage = { from: "2026-11-14", to: period.to };
-  // Dimanche et mardi sont entièrement couverts, samedi et lundi n’ont aucune observation.
   for (const debut of ["2026-11-14T23:00:00Z", "2026-11-16T23:00:00Z"]) {
     for (let i = 0; i < 24; i++) {
       const t = new Date(Date.parse(debut) + 3600000 * i).toISOString();

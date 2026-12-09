@@ -1,12 +1,5 @@
-// Les cibles du modèle : ce que ses règles calculent des faits, sous le nom que
-// l'éditeur leur donne. Ce sont elles qui font la préconisation.
-//
-// Les listes suivent l'ordre des règles. `tests/model/eligibilite/declarations.test.ts`
-// les compare à `rules/regles.publicodes`.
-
 import type { Cible } from "../../../socle/index.ts";
 
-/** Les cibles qui valent une constante, et les constantes que chacune peut valoir. */
 export const CIBLES_ENUMEREES = {
   cible_mode_id: [
     "AMBULANCE",
@@ -66,7 +59,6 @@ export const CIBLES_ENUMEREES = {
   ],
 } as const;
 
-/** Les cibles qui valent « oui » ou « non ». */
 const CIBLES_BOOLEENNES = [
   "cible_mode_ambulance",
   "cible_ambulance_equipement_bariatrique",
@@ -132,23 +124,16 @@ const CIBLES_BOOLEENNES = [
 
 type CibleEnumeree = keyof typeof CIBLES_ENUMEREES;
 
-/** Un mode de transport des règles : la valeur de `cible_mode_id` quand elles concluent. */
 export type ModeId = (typeof CIBLES_ENUMEREES.cible_mode_id)[number];
 
-/** Une issue des règles : la valeur de `cible_issue_id` quand elles concluent. */
 export type IssueId = (typeof CIBLES_ENUMEREES.cible_issue_id)[number];
 
-/**
- * Ce que les règles donnent pour des faits : chaque cible, « oui ou non » ou à
- * constantes. Sans objet ou inconnue, elle n'est pas une décision.
- */
 export type Cibles = Readonly<
   Record<(typeof CIBLES_BOOLEENNES)[number], Cible<boolean>> & {
     [Nom in CibleEnumeree]: Cible<(typeof CIBLES_ENUMEREES)[Nom][number]>;
   }
 >;
 
-/** Le nom de chaque cible que les règles calculent. */
 export const CIBLES: readonly (keyof Cibles)[] = [
   ...CIBLES_BOOLEENNES,
   ...(Object.keys(CIBLES_ENUMEREES) as CibleEnumeree[]),

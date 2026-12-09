@@ -3,9 +3,6 @@ import { describe, expect, it } from "vitest";
 import { page, QuestionFactory } from "../../../core/socle";
 import { afficher } from "./afficher";
 
-// Une date, avec ou sans heure, peut avoir des bornes. Elles sont fixes, ou
-// calculées d'après les réponses. Les pages sont écrites ici.
-
 type Questions = { accident: string; debut: string; fin: string };
 
 const question = new QuestionFactory<Questions>();

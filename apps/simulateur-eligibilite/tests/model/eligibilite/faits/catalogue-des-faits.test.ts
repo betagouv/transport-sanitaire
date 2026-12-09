@@ -1,13 +1,7 @@
-// Le catalogue des faits : un fichier `.fait.ts` par fait sous `faits/`, qui
-// porte son nom sans `fait_`. On y lit tout ce que vaut un fait, sans chercher ailleurs.
-// Autour d'eux, l'étape : `noms.constants.ts` les nomme, `index.ts` les assemble,
-// `preconisation.service.ts` les évalue, et `communs.ts` tient ce que plusieurs lisent.
-
-import { basename } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { FAITS } from "../../../../core/models/eligibilite/faits/noms.constants";
-import { astDe, sources, texteDe } from "../../../inspection-des-sources";
+import { astDe, sources } from "../../../inspection-des-sources";
 
 const DOSSIER = "core/models/eligibilite/faits";
 const ETAPE = [
@@ -41,27 +35,11 @@ describe("le catalogue des faits", () => {
     expect(
       exportsDe(fichierDe(fait)),
       "Le fichier d'un fait n'exporte que sa déclaration, au nom du fait en " +
-        "camelCase. Ce qu'il est seul à lire reste privé, sous le marqueur " +
-        "d'implémentation. Ce que d'autres lisent va dans `communs.ts`.",
+        "camelCase. Ce qu'il est seul à lire reste privé. Ce que d'autres lisent va dans `communs.ts`.",
     ).toEqual([declarationDe(fait)]);
-  });
-
-  it.each(FAITS)("%s s'ouvre sur le titre de l'éditeur", (fait) => {
-    const texte = texteDe(fichierDe(fait));
-    expect(
-      [
-        texte.startsWith(`// ${fait} : `),
-        /Il suit `[A-Z0-9_/]+\.(json|md)`/.test(texte),
-      ],
-      `${basename(fichierDe(fait))} s'ouvre sur « // ${fait} : », suivi du ` +
-        "titre que l'éditeur donne au fait, et dit le contrat qu'il suit : " +
-        "`CONTRAT_REPONSES_FAITS.json`, le correctif qui le reprend, ou le " +
-        "module du référentiel.",
-    ).toEqual([true, true]);
   });
 });
 
-// Les noms qu'un fichier exporte, dans l'ordre où il les déclare.
 function exportsDe(fichier: string): string[] {
   return astDe(fichier).statements.filter(estExporte).flatMap(nomsDe);
 }

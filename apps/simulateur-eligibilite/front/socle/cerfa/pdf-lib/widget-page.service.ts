@@ -1,12 +1,6 @@
-// La page où se trouve le widget d'un champ.
-
 import type { PDFDocument, PDFPage, PDFWidgetAnnotation } from "pdf-lib";
 
 export class WidgetPageService {
-  /**
-   * La page qui porte `widget`. Un gabarit ne renseigne pas toujours la page du
-   * widget (`/P`) : on la cherche aussi parmi les annotations de chaque page.
-   */
   static of(document: PDFDocument, widget: PDFWidgetAnnotation): PDFPage {
     const ref = document.context.getObjectRef(widget.dict);
     const page = document

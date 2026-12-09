@@ -1,6 +1,3 @@
-// Une cible des règles : une valeur, sans objet ou inconnue. C'est un objet
-// valeur : immuable, égal à toute cible de même valeur, et lu par ses méthodes.
-
 import { describe, expect, it } from "vitest";
 import { Cible } from "../../../core/socle";
 

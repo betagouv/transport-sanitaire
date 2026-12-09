@@ -1,13 +1,3 @@
-// fait_exception_article80_dialyse_domicile : patient pratiquant la dialyse à
-// domicile.
-//
-// La réponse possible 9 de Q2.6 le dit, une fois Q2.6 validée : cochée, elle
-// l'établit ; proposée et écartée, elle vaut « non ». Sans Q2.6, il reste
-// absent.
-//
-// Il suit `CORRECTIF_FAITS_SANS_REPONSE.md`, qui prime sur
-// `CONTRAT_REPONSES_FAITS.json`.
-
 import { unFait } from "../../../socle/index.ts";
 import { given } from "./communs.ts";
 import { PAS_ENCORE_ETABLI } from "./noms.constants.ts";

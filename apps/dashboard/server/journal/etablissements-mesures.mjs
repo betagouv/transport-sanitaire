@@ -1,4 +1,3 @@
-// Projette chaque parcours sur son établissement à la première entrée en P0.
 import { jour } from "./cohorte.mjs";
 
 export const referenceManquante =

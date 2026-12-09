@@ -1,9 +1,3 @@
-// Racine de l'app. Elle choisit l'écran à afficher et branche les developer
-// tools sur le simulateur.
-//
-// L'écran de rattachement passe en premier : on ne simule pas sans s'être
-// rattaché.
-
 import type { ComponentProps } from "react";
 import { AnalyticsProvider, type AnalyticsUseCases } from "../analytics";
 import { type CerfaUseCases, CerfaUseCasesProvider } from "../cerfa";
@@ -29,14 +23,9 @@ import type { Navigation } from "./navigation.hook";
 import { useNavigation } from "./navigation.hook";
 import { SimulateurScreen } from "./SimulateurScreen";
 
-// `referentiel` et `analytics` viennent du conteneur ; les tests
-// passent les leurs.
 type Props = ScreensProps & {
-  /** La mesure d'audience et le journal des parcours. Absents, rien ne part. */
   analytics?: AnalyticsUseCases;
-  /** La génération du cerfa et la mesure de ses textes. Absents, il ne se génère pas. */
   cerfa?: CerfaUseCases;
-  /** Le PDF de la feuille à remettre. Absents, il ne se télécharge pas. */
   sheet?: SheetUseCases;
 };
 
@@ -44,17 +33,7 @@ type ScreensProps = Pick<
   ComponentProps<typeof RattachementScreen>,
   "referentiel"
 > & {
-  /**
-   * Les modèles que l'app peut dérouler, chacun sous le nom que `main.tsx` lui
-   * donne. Le premier s'ouvre au démarrage. S'il y en a plusieurs, les
-   * developer tools proposent d'en changer.
-   */
   models: Models;
-  /**
-   * Les developer tools s'ouvrent-ils ? En local oui, sur un build de
-   * production jamais (`UnlockService.developerToolsUnlocked`). Un test passe `false` pour
-   * voir l'app comme en production.
-   */
   developerTools?: boolean;
 };
 
@@ -70,10 +49,6 @@ export function App({ analytics, cerfa, sheet, ...screens }: Props) {
   );
 }
 
-// ---- implémentation ----
-
-// Le rattachement n'attend pas le modèle : il se charge pendant que
-// le prescripteur se rattache.
 function Screens({
   models,
   referentiel,
@@ -115,7 +90,6 @@ function ModelPending({ failed }: { failed: boolean }) {
   );
 }
 
-// Ce qui suit le rattachement : l'écran des seeds, ou le simulateur.
 function AfterRattachement({
   model,
   navigation,
@@ -155,11 +129,6 @@ function AfterRattachement({
   );
 }
 
-// Le branchement des developer tools sur le simulateur se décide ici. Le
-// simulateur reçoit du contenu déjà composé et n'importe rien de
-// `developer-tools/`. En local, ils ouvrent trois choses : le bouton vers
-// l'écran des seeds, le choix du modèle quand l'app en a plusieurs, et la trace
-// de debug. La trace s'ouvre aussi partout pour « Assurance Maladie ».
 function developerToolsPanel(
   navigation: Navigation,
   modelChoices: ModelChoice[],
@@ -178,8 +147,6 @@ function developerToolsPanel(
   );
 }
 
-// Changer de modèle commence une simulation : les réponses de l'un ne valent
-// rien pour l'autre. Choisir le modèle déjà ouvert ne change rien.
 function ModelChoiceButton({
   modelChoice,
   onChange,

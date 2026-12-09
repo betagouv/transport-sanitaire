@@ -1,6 +1,3 @@
-// Le chargement du premier résultat se garde par modèle et par réponses : un
-// rendu de plus ne relance pas le chargement.
-
 import { describe, expect, it } from "vitest";
 import { Simulation } from "../../../core/socle/simulation";
 import type { FirstResult } from "../../../front/socle/model.types";

@@ -1,9 +1,3 @@
-// La pagination de la feuille à remettre, décidée sur ses hauteurs en papier,
-// en millimètres. Une A4 offre 278,5 mm utiles. La feuille tient sur une page,
-// ou s'imprime sur deux, la seconde ouverte au bloc de suivi ; ses dessins
-// grandissent alors dans la place libre de la première. Un bloc de suivi plus
-// haut qu'une page se coupe, sans saut forcé.
-
 import { describe, expect, it } from "vitest";
 import type { MeasuredIllustration } from "../../../front/socle/simulateur/sheet/print-layout.types";
 import { SheetPaginationService } from "../../../front/socle/simulateur/sheet/sheet-pagination.service";
@@ -28,7 +22,6 @@ describe("la pagination de la feuille", () => {
   });
 
   it("agrandit les dessins jusqu'à ce que le plus étroit touche les bords", () => {
-    // 60 mm de large pour un dessin en 4/3 : 45 mm de haut, pas plus.
     const layout = SheetPaginationService.printLayoutOf(
       feuille({ followUpTop: 150 }),
     );
@@ -174,8 +167,6 @@ describe("les pages du PDF de la feuille", () => {
   });
 });
 
-// ---- implémentation ----
-
 type Feuille = {
   height?: number;
   followUpTop?: number;
@@ -183,8 +174,6 @@ type Feuille = {
   illustrations?: MeasuredIllustration[];
 };
 
-// Une feuille de deux pages par défaut : 300 mm, le bloc de suivi à 150 mm, et
-// les trois dessins des transports dans des zones de 60 × 37 mm.
 function feuille({
   height = 300,
   followUpTop = 150,

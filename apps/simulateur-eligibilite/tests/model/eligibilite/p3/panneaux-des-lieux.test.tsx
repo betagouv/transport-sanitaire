@@ -1,8 +1,3 @@
-// Les panneaux de P3 à l'écran (`12_INVENTAIRE_PANNEAUX_10_2_1.md`) : le nombre
-// de trajets sous le sens choisi, les champs d'un lieu sous sa catégorie,
-// l'adresse hors du panneau. Une catégorie que P2 fixe ne se choisit pas : ses
-// champs se posent à leur rang, sans choix coché.
-
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { model } from "../../../../core/models/eligibilite";
@@ -83,11 +78,8 @@ describe("les champs du lieu de départ", () => {
   });
 });
 
-// ---- implémentation ----
-
 const liste = () => screen.getByRole("combobox", LIEU_DE_DEPART);
 
-// P3 après le verrou, sur ces réponses de P2, pour un document de transport.
 function afficherP3(p2: Answers = {}) {
   return afficher(model.complement.pages, {
     lockedAnswers: p2,
@@ -95,7 +87,6 @@ function afficherP3(p2: Answers = {}) {
   });
 }
 
-// Un aller simple, puis la page du départ.
 async function jusquAuDepart(p2?: Answers) {
   const { user } = afficherP3(p2);
   await user.click(screen.getByLabelText("Aller simple"));

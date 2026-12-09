@@ -1,4 +1,3 @@
-// Recalcule chaque indicateur par date de démarrage, dans le fuseau du dashboard.
 import { cellule, indicateurs } from "./indicateurs.mjs";
 
 const mesures = {

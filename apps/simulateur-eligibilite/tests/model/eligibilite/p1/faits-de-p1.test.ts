@@ -1,10 +1,3 @@
-// Les faits que P1 établit, chacun à trois états : « oui », « non », ou absent,
-// et alors jamais transmis aux règles.
-//
-// `CONTRAT_REPONSES_FAITS.json` et `CORRECTIF_FAITS_SANS_REPONSE.md` disent,
-// fait par fait, ce qui donne chaque état. Une question pas encore validée
-// laisse ses faits absents.
-
 import { describe, expect, it } from "vitest";
 import { model } from "../../../../core/models/eligibilite";
 import type { Faits } from "../../../../core/models/eligibilite/faits/noms.constants";

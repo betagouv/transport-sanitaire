@@ -1,7 +1,3 @@
-// La permission déroulée dans le formulaire du socle, comme à l'écran : celle
-// du mineur et sa période, celle de l'adulte et ses exceptions. Voir
-// `parcours.test.tsx`.
-
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
@@ -27,8 +23,6 @@ const HOSPITALISE = /^Hospitalisation en cours/;
 
 const champ = (libelle: RegExp) => screen.getByLabelText(libelle);
 
-// Le parcours du mineur remplit une vingtaine de champs : sous la charge de la
-// suite entière, il dépasse les 5 s par défaut.
 const PARCOURS_LONG = 15_000;
 
 describe("la permission, déroulée dans le formulaire", () => {
@@ -77,8 +71,6 @@ describe("la permission, déroulée dans le formulaire", () => {
     PARCOURS_LONG,
   );
 
-  // Sa garde ne lit pas les dates : aucune réponse de la page ne l'ouvre, et
-  // elle reste à son rang (arbitrages du 23 novembre 2026, point 8).
   it("pose la durée de 48 heures juste après la date de fin, hors de tout panneau", async () => {
     const user = await enPermission();
     await page(Q27);
@@ -102,8 +94,6 @@ describe("la permission, déroulée dans le formulaire", () => {
       await page(Q27);
       await choisir(user, /^20 ans ou plus : permission autorisée/);
 
-      // Une exception encore inconnue empêche de décider (correctif du
-      // 13 novembre) : ni l'admission sans séjour, ni le Centre 15.
       expect(await page(Q26)).toBeInTheDocument();
       expect(
         screen.queryByRole("checkbox", { name: /^Admission dans un nouvel/ }),
@@ -124,10 +114,6 @@ describe("la permission, déroulée dans le formulaire", () => {
   );
 });
 
-// ---- implémentation ----
-
-// Un autre motif, en séjour dans un établissement : seule Q2.2.1.a dit la
-// permission. Puis aucun soin, et 50 km ou moins : jusqu'à Q2.7.
 async function enPermission() {
   const user = await jusquAQ21();
   await choisir(user, /^Autre motif de déplacement/);

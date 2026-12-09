@@ -1,10 +1,3 @@
-// La garde d'affichage de Q2.3.4, rejouée contre les règles : les états
-// partiels et les paires finales de `tests/test_urgence_q234_a.mjs` du paquet.
-//
-// Un état partiel est ce qu'on sait à la page du trajet : P1, la distance, et
-// ce que les pages d'avant ont établi. Tout le reste est absent, et la garde
-// ne le lit pas comme un « non ». Les identifiants sont ceux de l'éditeur.
-
 import { describe, expect, it } from "vitest";
 import { decisionEngine } from "../../../../core/models/eligibilite/cibles/evaluation";
 import { Cible } from "../../../../core/socle";

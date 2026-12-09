@@ -1,5 +1,3 @@
-// Exerce les tris sur les valeurs affichées et le maintien de l’ordre du journal à égalité.
-
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { construire } from "../server/journal/cohorte.mjs";

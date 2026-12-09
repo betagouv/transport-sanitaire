@@ -1,9 +1,3 @@
-// La page du prescripteur : ce que la caisse, l'établissement, la permission,
-// la convocation et le transport à l'étranger montrent à la place d'une fiche
-// patient. Elle range un `TexteDuPrescripteur` sous le titre et
-// l'introduction que le socle place ; elle n'écrit que ses intertitres, ceux
-// des gabarits de l'éditeur.
-
 import type {
   ElementDuPourquoi,
   TexteDuPrescripteur,
@@ -20,8 +14,6 @@ export function PageDuPrescripteur({ texte }: { texte: TexteDuPrescripteur }) {
     </>
   );
 }
-
-// ---- implémentation ----
 
 type PourquoiProps = { pourquoi: NonNullable<TexteDuPrescripteur["pourquoi"]> };
 
@@ -55,7 +47,6 @@ function Element({ element }: { element: ElementDuPourquoi }) {
   );
 }
 
-// Sans question, l'encadré n'a rien à dire : il ne s'affiche pas.
 function Questions({ questions }: { questions: readonly string[] }) {
   if (questions.length === 0) return null;
   return (

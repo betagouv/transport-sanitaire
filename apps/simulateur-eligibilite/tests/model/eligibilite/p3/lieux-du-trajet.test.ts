@@ -1,8 +1,3 @@
-// Les pages du départ et de l'arrivée de P3 (Q3.2, Q3.3) : chaque lieu se range
-// dans l'une des trois catégories, ce que P2 établit se rappelle sans se
-// redemander, et les adresses se contrôlent sans toucher à R2.
-// QST-LIEUX-TROIS-CATEGORIES-20261105, `CATALOGUE_COMPLET_QUESTIONS.md` Q2.13.
-
 import { describe, expect, it } from "vitest";
 import { model } from "../../../../core/models/eligibilite";
 import type { Questions } from "../../../../core/models/eligibilite/questions/reponses.types";
@@ -114,7 +109,6 @@ describe("ce que P2 établit d'un lieu (Q2.13, Q3.3)", () => {
       ...DIALYSE,
       "Q3.1.2": "3_ALLER_RETOUR_EQUIVALENT",
     };
-    // La maternité de Q3.8 a une adresse, mais n'est pas un lieu du trajet.
     const lieux = pages.filter(({ questions }) =>
       questions.some(
         ({ id }) => id.endsWith(".adresse") && !id.startsWith("Q3.8."),

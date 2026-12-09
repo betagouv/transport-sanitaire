@@ -1,4 +1,3 @@
-// Les mots de passe attribués ne quittent pas la création ou la vérification.
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 
@@ -28,7 +27,6 @@ export class MotDePasse {
     return /^[0-9a-f]{32}:[0-9a-f]{128}$/.test(value);
   }
 }
-// ---- implémentation ----
 function deriveCle(secret, sel) {
   return derive(secret, sel, 64, {
     N: 32768,

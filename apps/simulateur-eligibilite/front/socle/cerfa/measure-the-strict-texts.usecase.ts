@@ -1,6 +1,3 @@
-// Mesure les textes stricts d'un cerfa : ce qu'un texte saisi y tient, et le
-// maximum de son compteur. Le PDF et le gabarit se chargent avec elle.
-
 import type { CerfaDto } from "../../../core/socle/cerfa";
 import type { Cerfa } from "./cerfa.types";
 import type { CerfaPdf } from "./cerfa-pdf.port";
@@ -14,7 +11,6 @@ export class MeasureTheStrictTexts {
     this.#pdf = pdf;
   }
 
-  /** La mesure des textes stricts de `cerfa`, par entrée du DTO. */
   async execute(cerfa: Cerfa<CerfaDto>): Promise<MeasureStrictText> {
     const template = await cerfa.template();
     return this.#pdf.measureStrictTexts(

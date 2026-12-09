@@ -1,8 +1,4 @@
 // @vitest-environment node
-//
-// La collecte de la taille des champs du document R3 (ANA22-03), sur le vrai
-// serveur Express et le journal en mémoire : des identifiants fermés, propres
-// au support, et une seule mesure par `document_id`.
 
 import { afterEach, describe, expect, it } from "vitest";
 import { MemoryJournal } from "../../../server/journal/memory-journal.adapter.ts";
@@ -21,7 +17,6 @@ async function collecteSur(journal = new MemoryJournal()) {
 const collecter = (evenement: unknown) =>
   postTo(app.base, "/api/journal/v1/events", evenement);
 
-// Une PMT mesurée en partie : l'adresse de départ, pas les éléments médicaux.
 const mesure = {
   ...simulationStarted,
   event_id: "s-1:9",
@@ -41,7 +36,6 @@ const mesure = {
   ],
 };
 
-// La même mesure, envoyée de nouveau sous un autre `event_id`.
 const rejouee = (champs: object = {}) => ({
   ...mesure,
   event_id: "s-1:10",

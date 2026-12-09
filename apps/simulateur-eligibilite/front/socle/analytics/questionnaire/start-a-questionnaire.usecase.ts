@@ -1,5 +1,3 @@
-// Commencer un questionnaire : ouvrir son passage, et compter son début.
-
 import type { Audience } from "../envoi/audience.port";
 import {
   QuestionnaireRun,

@@ -1,6 +1,3 @@
-// Ce que montre un PDF aplati : les champs qui y restent, les textes dessinés,
-// page par page ou à la place d'un champ du gabarit, et les cases marquées.
-
 import {
   decodePDFRawStream,
   PDFArray,
@@ -12,10 +9,6 @@ import {
   PDFRawStream,
 } from "pdf-lib";
 
-/**
- * Ce qu'un PDF aplati montre : le nombre de champs qui y restent, et les textes
- * dessinés, dans l'ordre où le fichier les range.
- */
 export async function drawnOn(
   pdf: Uint8Array,
 ): Promise<{ fields: number; texts: string[] }> {
@@ -28,10 +21,6 @@ export async function drawnOn(
   return { fields: document.getForm().getFields().length, texts };
 }
 
-/**
- * Les textes dessinés sur la page `number`, comptée depuis 1 : ceux des champs
- * aplatis et ceux dessinés hors champ.
- */
 export async function textsOn(
   pdf: Uint8Array,
   number: number,
@@ -48,11 +37,6 @@ export async function textsOn(
   );
 }
 
-/**
- * Les états de la case `field` dont l'apparence cochée est dessinée à sa place
- * sur le PDF aplati, sans doublon. Sur la seule page `page`, comptée depuis 1,
- * si elle est donnée.
- */
 export async function markedStates(
   template: Uint8Array,
   pdf: Uint8Array,
@@ -84,10 +68,6 @@ export async function markedStates(
   return [...new Set(states.map(({ state }) => state))];
 }
 
-/**
- * Les textes que le PDF aplati dessine à la place du champ texte `field` du
- * gabarit, widget après widget. Un même texte dessiné ailleurs n'y compte pas.
- */
 export async function textsIn(
   template: Uint8Array,
   pdf: Uint8Array,
@@ -112,10 +92,6 @@ export async function textsIn(
     });
 }
 
-// ---- implémentation ----
-
-// Relire un PDF coûte : les mêmes octets ne se relisent qu'une fois. Rien ici
-// ne modifie le document relu.
 const PARSED = new WeakMap<Uint8Array, Promise<PDFDocument>>();
 
 function parsed(pdf: Uint8Array): Promise<PDFDocument> {
@@ -124,8 +100,6 @@ function parsed(pdf: Uint8Array): Promise<PDFDocument> {
   return known;
 }
 
-// Les textes qu'un flux dessine. `pdf-lib` les écrit en hexadécimal, encodés
-// en WinAnsi, qui ne diffère pas de Latin-1 pour les lettres accentuées.
 function textsOf(stream: PDFRawStream): string[] {
   const content = new TextDecoder("latin1").decode(
     decodePDFRawStream(stream).decode(),
@@ -137,8 +111,6 @@ function textsOf(stream: PDFRawStream): string[] {
   );
 }
 
-// Les objets qu'une page dessine, et où : `12 0 R` à « 20,210 ». L'aplatissement
-// de `pdf-lib` glisse une rotation entre le placement et le dessin.
 function drawnObjects(page: PDFPage): { object?: PDFObject; at: string }[] {
   const objects = page.node
     .Resources()
@@ -156,7 +128,6 @@ function drawnObjects(page: PDFPage): { object?: PDFObject; at: string }[] {
   });
 }
 
-// Les flux de contenu de la page.
 function contentsOf(page: PDFPage): PDFRawStream[] {
   const contents = page.node.Contents();
   const refs = contents instanceof PDFArray ? contents.asArray() : [contents];

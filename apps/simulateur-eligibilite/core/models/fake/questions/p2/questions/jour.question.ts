@@ -1,5 +1,3 @@
-// Le jour : une date bornée, qui dépend du retrait sur la même page.
-
 import { Jour } from "../../../jour.service.ts";
 import { question } from "../../question.ts";
 import { RETRAIT } from "./retrait.question.ts";

@@ -1,9 +1,3 @@
-// Le compteur de Q3.5 (T06, R04) : la précision de l'urgence se mesure dès sa
-// saisie, sur le cerfa où elle s'écrira, en 8 pt sur une ligne. Le compteur dit
-// « saisis / maximum caractères ». Trop longue, elle a le message de l'éditeur
-// et retient « Suivant » : elle se raccourcit ici, avant le document. Blanche,
-// elle se dit avec la phrase de l'éditeur.
-
 import { screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { SEEDS } from "../../../../core/models/eligibilite/seeds-catalogue";
@@ -79,11 +73,8 @@ describe("la précision de l'urgence, en P3", () => {
   });
 });
 
-// ---- implémentation ----
-
 const SEED = SEEDS.filter(({ id }) => id === "issue-dap-urgence-attestee");
 
-// La seed d'une urgence attestée hors Centre 15, menée par P3 jusqu'à Q3.5.
 async function jusquAQ35() {
   const user = await ouvrirLeSimulateur({
     modele: MODELE_AUX_GABARITS_DU_DISQUE,
@@ -103,7 +94,6 @@ async function jusquAQ35() {
   return user;
 }
 
-// « saisis / maximum », sous le champ, une fois la mesure chargée.
 async function compteur(): Promise<[number, number]> {
   const texte = await waitFor(() => {
     const trouve = screen.getByText(COMPTEUR).textContent ?? "";

@@ -1,8 +1,5 @@
-// Les questions que tsp pose à git.
-
 import { captureProgram } from "../core/run-program.ts";
 
-/** Ce que git répond. Lève une erreur s'il échoue. */
 export function git(root: string, args: string[]): string {
   const result = captureProgram("git", args, root);
   if (result.code !== 0) {
@@ -11,7 +8,6 @@ export function git(root: string, args: string[]): string {
   return result.stdout;
 }
 
-/** La branche vers laquelle tout travail est fusionné, telle que le distant la connaît. */
 export function mainRef(root: string): string {
   const remote = "origin/main";
   const args = ["rev-parse", "--verify", "--quiet", remote];

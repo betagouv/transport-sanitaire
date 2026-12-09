@@ -1,11 +1,7 @@
-// Tests du mart de répartition (sans mock, sans I/O) : on appelle `calculer()` sur des
-// lignes de rollup synthétiques et on vérifie le classement par tranche de ratio.
-
 import { describe, expect, it } from "vitest";
 import { MartRepartition } from "../src/04-marts/mart-repartition.ts";
 import { TOUS_TRANSPORTS } from "../src/04-marts/vehicules.ts";
 
-// Ligne au format d'un rollup relu depuis son CSV : valeurs en chaînes.
 function ligne(
   nb_plateforme: number,
   nb_cnam: number,
@@ -34,14 +30,14 @@ describe("MartRepartition.calculer", () => {
     const rows = mart.calculer(
       "2024",
       [
-        ligne(0, 100), // aucun trajet plateforme
-        ligne(0, 0), // aucun volume : pas de ratio à classer
-        ligne(5, 1000), // 0,5 %
-        ligne(10, 1000), // 1 % : borne basse de « 1 à 5 % »
-        ligne(60, 100), // 60 %
-        ligne(150, 100), // 150 %
-        ligne(7, 0), // sans remboursement
-        ligne(999, 1000, { vehicule: "Ambulance" }), // ligne véhicule : ignorée
+        ligne(0, 100),
+        ligne(0, 0),
+        ligne(5, 1000),
+        ligne(10, 1000),
+        ligne(60, 100),
+        ligne(150, 100),
+        ligne(7, 0),
+        ligne(999, 1000, { vehicule: "Ambulance" }),
       ],
       [],
     );

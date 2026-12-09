@@ -1,19 +1,3 @@
-// Étape 5 — publication : pousse les marts dans Grist pour la dataviz.
-//
-// Générique : chaque mart déclare son fichier source, sa table Grist et ses colonnes
-// (dans `marts()` ci-dessous) ; le moteur — garantir la table + remplacer son contenu — est
-// mutualisé (voir grist.ts). Ajouter un mart publiable = ajouter une ligne à `marts()`.
-//
-// Config (env, .env lu automatiquement s'il existe) :
-//   GRIST_DOC_URL — base API du doc cible, ex. https://…/api/docs/<docId>
-//   GRIST_API_KEY — clé API Grist
-//
-//   GRIST_DOC_URL_<NOM> — le doc d'une cible (cf. cible.ts)
-//
-//   pnpm publish-grist            # tous les marts publiables
-//   pnpm publish-grist ght_2025   # un seul (par son nom court)
-//   pnpm publish-grist --cible partenaire-a   # les marts d'une cible, dans son doc
-
 import { join } from "node:path";
 import { ANNEES_ROLLUP } from "../04-marts/mart-rollup-annuel.ts";
 import { Marts } from "../04-marts/marts.ts";
@@ -47,9 +31,7 @@ export class PublishMart {
 if (import.meta.url === `file://${process.argv[1]}`) {
   try {
     process.loadEnvFile();
-  } catch {
-    // Pas de .env : on se rabat sur l'environnement du shell.
-  }
+  } catch {}
   const { cible, reste } = lireArguments(process.argv.slice(2));
   const docUrl = process.env[variableDocUrl(cible)]?.trim();
   const apiKey = process.env.GRIST_API_KEY?.trim();
@@ -69,26 +51,19 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     );
     process.exit(1);
   }
-  // Une cible se recalcule toujours avant d'être publiée : son document ne peut ainsi
-  // recevoir ni un mart périmé, ni un mart du périmètre complet.
   if (cible) new Marts(cible).execute();
   const publisher = new PublishMart(new GristDoc(docUrl, apiKey));
   for (const spec of specs) await publisher.execute(spec);
   console.log(`Document : ${lienDocument(docUrl)}`);
 }
 
-// ---- implémentation ----
-
 interface MartSpec {
-  nom: string; // nom court : sélection en CLI + log
-  fichier: string; // CSV source dans build/marts/
-  table: string; // table Grist cible
-  columns: ColumnSpec[]; // ordre = ordre des colonnes à la création de la table
+  nom: string;
+  fichier: string;
+  table: string;
+  columns: ColumnSpec[];
 }
 
-// Hoistée, et non un `const` : le bloc CLI ci-dessus s'exécute au chargement du
-// module, donc une constante déclarée ici serait lue en TDZ. Il en va de même des
-// fonctions de colonnes plus bas.
 function marts(): MartSpec[] {
   const annuels = (
     nom: string,
@@ -117,8 +92,6 @@ function marts(): MartSpec[] {
   ];
 }
 
-// Le fichier et la table se déduisent du nom court : `hors_ght` lit `mart_hors_ght.csv`
-// et alimente `Mart_Hors_Ght`.
 function spec(
   nom: string,
   identite: ColumnSpec[],
@@ -148,7 +121,6 @@ function juridique(): ColumnSpec[] {
   return texte("finess_juridique", "nom", "ville", "departement");
 }
 
-// Les mesures d'un mart de ratio, par véhicule.
 function ratio(): ColumnSpec[] {
   return [
     { id: "annee", type: "Int" },
@@ -160,8 +132,6 @@ function ratio(): ColumnSpec[] {
   ];
 }
 
-// Les mesures d'un rollup annuel : une ligne par véhicule plus leur somme, et les mêmes
-// colonnes d'une année à l'autre.
 function rollup(): ColumnSpec[] {
   return [
     { id: "annee", type: "Int" },
@@ -173,7 +143,6 @@ function rollup(): ColumnSpec[] {
   ];
 }
 
-// Dans l'ordre du CSV : les volumes puis leur taux, la distribution à la fin.
 function tauxPlateforme(): ColumnSpec[] {
   const entier = (id: string): ColumnSpec => ({ id, type: "Int" });
   const decimal = (id: string): ColumnSpec => ({ id, type: "Numeric" });

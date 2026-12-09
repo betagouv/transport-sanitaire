@@ -1,10 +1,4 @@
 // @vitest-environment node
-//
-// Les règles croisées du contrat v10.2.3 : les 26 conditions (`allOf`) du
-// schéma de l'éditeur, numérotées comme lui. Chacune se lit sur un événement
-// qui la respecte, et sur le même qui l'enfreint. Les règles 4 et 6 lisent
-// aussi `question_hidden` et `page_validated`. Un envoi refusé laisse sa raison
-// dans les traces du serveur, sans rien de son contenu.
 
 import { describe, expect, it } from "vitest";
 import {

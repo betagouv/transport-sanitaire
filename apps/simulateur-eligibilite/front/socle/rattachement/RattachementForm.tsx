@@ -1,16 +1,3 @@
-// Le formulaire de rattachement : l'établissement ou la structure, puis ce qui
-// en découle.
-//
-// Chaque réponse dévoile le champ suivant, et le simulateur s'ouvre dès que le
-// choix suffit : un service de la liste ou une structure. Une saisie libre
-// garde un bouton, car on ne sait pas quand elle est finie. Le formulaire
-// remonte la saisie à `onValide` et ne range rien lui-même : c'est
-// `RattachementScreen`. Le temps que `onValide` aboutisse, le bouton dit que le
-// simulateur s'ouvre, et ne se clique plus.
-//
-// Si le référentiel ne répond pas, il le dit et laisse entrer sans
-// rattachement.
-
 import { useState } from "react";
 import { LONGUEUR_MAX_D_UN_NOM } from "../../../shared/rattachement-saisi.vo";
 import type { Referentiel } from "../../../shared/referentiel.port";
@@ -25,8 +12,6 @@ import type { Structure } from "./structures.service";
 
 type Props = {
   referentiel: Referentiel;
-  // Toutes les entrées passent par lui : le rattachement est obligatoire.
-  // La structure choisie l'accompagne, `null` pour un établissement.
   onValide: (
     saisie: SaisieRattachement["saisie"],
     structure: Structure | null,
@@ -61,8 +46,6 @@ export function RattachementForm({ referentiel, onValide }: Props) {
   );
 }
 
-// ---- implémentation ----
-
 type Modifier = (
   champ: Parameters<SaisieRattachement["modifier"]>[0],
   valeur: string,
@@ -70,8 +53,6 @@ type Modifier = (
 
 type FieldsProps = { saisie: SaisieRattachement; modifier: Modifier };
 
-// Les deux façons d'entrer : valider une dérivation (bouton), ou changer un
-// champ quand la sélection suffit. Le simulateur s'ouvre alors sans bouton.
 function entrees(saisie: SaisieRattachement, onValide: Props["onValide"]) {
   const entrer = (derivation: Derivation) => {
     if (derivation.valide) {
@@ -85,8 +66,6 @@ function entrees(saisie: SaisieRattachement, onValide: Props["onValide"]) {
   return { entrer, modifier };
 }
 
-// Chaque réponse dévoile le champ suivant (docs/knowledge/domain/rattachement.md). Sans référentiel, il
-// n'y a rien à choisir : l'écran le dit, et laisse entrer sans rattachement.
 function ProgressiveFields(props: FieldsProps) {
   if (props.saisie.indisponible) return <ReferentielIndisponible />;
   return (
@@ -110,7 +89,6 @@ function ReferentielIndisponible() {
   );
 }
 
-// L'emoji est décoratif : les lecteurs d'écran ne le lisent pas.
 function PhaseExperimentale() {
   return (
     <p>
@@ -121,8 +99,6 @@ function PhaseExperimentale() {
   );
 }
 
-// Choisir dans cette liste peut ouvrir le simulateur, sans aide qui l'annonce
-// (RGAA 7.4) : le porteur l'a retirée.
 function ChoixField({ saisie, modifier }: FieldsProps) {
   return (
     <SelectField
@@ -179,8 +155,6 @@ function ServiceLibreField({ saisie, modifier }: FieldsProps) {
   );
 }
 
-// Le bouton n'existe que quand la sélection ne suffit pas : sans référentiel,
-// et pour une saisie libre. Il dit l'attente de l'entrée, sans autre écran.
 function EntreeDansLApplication({
   saisie,
   enCours,

@@ -1,11 +1,3 @@
-// La finalité de soins au-delà de 150 km, rejouée en faits : les cas du test
-// post-audit de l'éditeur (`tests/post_audit_20261110.mjs` du paquet v10.1.8).
-//
-// Ils partent de sa base : tous les faits à « non », P1 et P2 complètes,
-// l'urgence répondue, plus de 50 et plus de 150 km, et la finalité inconnue.
-// Chaque cas dit l'issue, et si la finalité reste à demander : c'est ce que
-// `cible_finalite_longue_distance_decisive` porte.
-
 import { describe, expect, it } from "vitest";
 import { type Changements, preconiser } from "./faits-de-l-oracle";
 

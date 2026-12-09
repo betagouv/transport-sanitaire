@@ -1,17 +1,7 @@
-// L'avancement automatique du questionnaire.
-//
-// Une page autonome, un seul choix unique affiché seul, avance d'elle-même
-// 200 ms après la réponse. Le bouton « Suivant » n'est alors pas affiché.
-//
-// Au retour sur une page déjà répondue, le bouton revient. Sinon « Précédent »
-// renverrait aussitôt d'où l'on vient. Changer la réponse relance l'avancement.
-
 import { useEffect, useRef, useState } from "react";
 
 export type AutoAdvance = {
-  /** La page avancera d'elle-même : le bouton « Suivant » n'a pas à s'afficher. */
   autoAdvances: boolean;
-  /** À appeler sur toute saisie : elle relance l'avancement automatique. */
   onInput: () => void;
 };
 
@@ -41,7 +31,5 @@ export function useAutoAdvance(
 
   return { autoAdvances, onInput: () => setWaitsForButton(false) };
 }
-
-// ---- implémentation ----
 
 const DELAY_MS = 200;

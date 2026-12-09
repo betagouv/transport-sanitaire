@@ -1,11 +1,3 @@
-// Le premier résultat, que le verrou suit. Le modèle donne ses morceaux : le
-// titre, l'introduction, le corps, la feuille à remettre au patient. Le socle
-// compose la page autour : le stepper et ce qui suit, puis les boutons. Sans
-// feuille, ils sont sous le corps, séparés d'un trait. Avec une feuille, ils
-// passent au-dessus d'elle, et seule la feuille s'imprime. Les boutons
-// secondaires sont à gauche, l'avis et la complétion à droite (V02). Le titre d'un résultat
-// avec feuille et complétion est vert.
-
 import type { ReactNode } from "react";
 import {
   type Button,
@@ -31,10 +23,6 @@ import { useLoaded } from "./first-result.hook";
 import { FirstResultService, type Loading } from "./first-result.service";
 import "./resultat-screen.css";
 
-// Le verrou ne s'annonce pas à l'écran : l'interface nomme l'action, et le
-// « Précédent » de cette page dit ce qui reste ouvert. Sans action qui
-// verrouille, rien ne suit ce résultat : le stepper s'arrête sur lui. Le
-// stepper et les boutons restent pendant le chargement du résultat.
 export function ResultatScreen({
   model,
   simulation,
@@ -69,17 +57,12 @@ export function ResultatScreen({
   );
 }
 
-// ---- implémentation ----
-
-/** Ce que font les boutons de la page : rouvrir le questionnaire, verrouiller, recommencer. */
 type Actions = {
   onReopen: () => void;
   onLock: () => void;
   onRestart: () => void;
 };
 
-// Ce qui suit le résultat : l'action qui verrouille, et son libellé ; rien ;
-// ou on ne le sait pas encore, le temps que le résultat charge.
 type Completion = { label: string } | "none" | "pending";
 
 type Buttons = Actions & {
@@ -88,7 +71,6 @@ type Buttons = Actions & {
   tracking: ButtonTracking;
 };
 
-// Où le stepper en est : le titre du résultat, et la partie qu'il clôt.
 type Step = { title: string; part: number };
 
 type Placement = "below" | "above";
@@ -102,9 +84,6 @@ type ContentProps = {
   codes: ResultCodes | null;
 };
 
-// L'avis entre dans la barre d'actions, une fois le résultat chargé. La page
-// prend le nom que le résultat lui donne, une fois chargé. Le journal le
-// reçoit chargé.
 function Content({
   result,
   step,
@@ -142,8 +121,6 @@ function Content({
   );
 }
 
-// Les boutons que le résultat chargé offre au journal : ceux de sa fiche, et
-// l'avis.
 function offered(
   loaded: FirstResult | null,
   feedback: FeedbackOffer | null,
@@ -163,8 +140,6 @@ function sheetSignals(tracking: ButtonTracking): PdfSignals {
   };
 }
 
-// La complétion n'est offerte qu'une fois le résultat chargé : un résultat qui
-// ne peut rien compléter (`terminal`) la retire, quoi que dise le libellé.
 function completionOf(
   startLabel: string | null,
   loaded: FirstResult | null,
@@ -174,7 +149,6 @@ function completionOf(
   return { label: startLabel };
 }
 
-// Une partie de plus tant que la complétion est possible, ou pas encore connue.
 function ResultStepper({
   title,
   part,
@@ -198,8 +172,6 @@ function detailsOf(completion: Completion): ReactNode {
   return <NextStep label={completion.label} />;
 }
 
-// Le titre d'un refus est rouge foncé ; celui d'un résultat avec feuille et
-// complétion, vert ; les autres restent noirs.
 function titleClass({ tone, sheet }: FirstResult, buttons: Buttons): string {
   if (tone === "refusal") return "fr-h2 socle-result-title--refusal";
   const success = sheet !== undefined && typeof buttons.completion === "object";
@@ -232,9 +204,6 @@ function Page({ result, buttons }: { result: FirstResult; buttons: Buttons }) {
   );
 }
 
-// Une seule rangée, empilée sur mobile : les secondaires à gauche, l'avis et la
-// complétion poussés à droite. Elle n'est posée qu'offerte. Rien de ces
-// boutons ne s'imprime.
 function PageActions({
   placement,
   completion,

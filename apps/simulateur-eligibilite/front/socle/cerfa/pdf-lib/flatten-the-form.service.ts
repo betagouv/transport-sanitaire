@@ -1,11 +1,3 @@
-// Aplatit un cerfa rempli : il n'y reste aucun champ.
-//
-// Chaque champ devient le dessin de sa valeur, sur la page. Ce qu'un champ ne
-// sait pas montrer se dessine ensuite : la marque d'une case qui partage son
-// champ, un texte là où le gabarit n'a pas de champ, et un texte trop long
-// pour son cadre. Le PDF s'imprime tel quel, et rien ne s'y corrige plus dans
-// un lecteur. Un aperçu porte en plus sa marque en travers de chaque page.
-
 import {
   degrees,
   drawObject,
@@ -27,16 +19,13 @@ import { TextFitService } from "./text-fit.service";
 import { WidgetPageService } from "./widget-page.service";
 
 export class FlattenTheFormService {
-  /** L'interligne d'un texte dessiné, en proportion de sa taille. */
   static readonly LINE_HEIGHT = 1.2;
 
-  /** Le PDF rempli `pdf`, sans aucun champ, avec `drawn` dessiné par-dessus. */
   static async flatten(
     pdf: Uint8Array,
     { marks = [], drawings = [], watermark }: Drawn = {},
   ): Promise<Flattened> {
     const document = await PDFDocument.load(pdf);
-    // Les marques se relèvent avant : l'aplatissement retire les cases.
     const stamps = marks.flatMap((mark) => stampsOf(document, mark));
     document.getForm().flatten();
     for (const stamp of stamps) drawStamp(stamp);
@@ -46,13 +35,8 @@ export class FlattenTheFormService {
   }
 }
 
-// ---- implémentation ----
-
-// L'apparence « cochée » d'une case, et où la poser.
 type Stamp = { page: PDFPage; widget: PDFWidgetAnnotation; appearance: PDFRef };
 
-// Chaque volet recopie la case : un widget par page, tous marqués. La marque
-// est l'apparence cochée de la case elle-même, celle qu'un lecteur montrerait.
 function stampsOf(document: PDFDocument, { field, state }: Mark): Stamp[] {
   const box = document.getForm().getField(field);
   if (!(box instanceof PDFCheckBox)) {
@@ -68,13 +52,11 @@ function stampsOf(document: PDFDocument, { field, state }: Mark): Stamp[] {
     ];
   });
   if (stamps.length === 0) {
-    // La case resterait vide sans rien signaler, sur un document opposable.
     throw new Error(`« ${field} » ne connaît pas l'état « /${state} ».`);
   }
   return stamps;
 }
 
-// Le même dessin que l'aplatissement de `pdf-lib` pour un widget.
 function drawStamp({ page, widget, appearance }: Stamp): void {
   const name = page.node.newXObject("Mark", appearance);
   const { x, y } = widget.getRectangle();
@@ -86,7 +68,6 @@ function drawStamp({ page, widget, appearance }: Stamp): void {
   );
 }
 
-// Dessine chaque texte, et donne la taille de chacun.
 async function drawTexts(
   document: PDFDocument,
   drawings: readonly Drawing[],
@@ -112,8 +93,6 @@ async function drawTexts(
   });
 }
 
-// La marque, en diagonale, centrée sur chaque page, grise et transparente : ce
-// qu'elle couvre reste lisible.
 async function drawWatermark(document: PDFDocument, text: string) {
   const font = await document.embedFont(StandardFonts.HelveticaBold);
   const angle = Math.PI / 4;

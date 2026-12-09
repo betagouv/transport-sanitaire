@@ -1,4 +1,3 @@
-// Vérifie la couverture de taille du PDF sur des versions fictives imprimées.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { typographie } from "../server/journal/typographie.mjs";

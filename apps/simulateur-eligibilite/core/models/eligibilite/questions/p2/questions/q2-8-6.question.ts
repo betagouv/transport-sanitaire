@@ -1,25 +1,17 @@
-// Q2.8.6 : la période de plusieurs permissions (Q2.8.5), et ses sous-questions
-// a (la fréquence) et b (le patient reste mineur de 20 ans).
-
 import { given, question } from "../../question.ts";
 import { unMineurDeVingtAns } from "../conditions/permission.condition.ts";
 import { Q2_8_3 } from "./q2-8-3.question.ts";
 import { Q2_8_5 } from "./q2-8-5.question.ts";
 
-/** Q2.8.5 dit plusieurs permissions, pour un patient de moins de 20 ans. */
 const plusieursPermissions = unMineurDeVingtAns.and(
   given.question(Q2_8_5).answer().is("1_OUI"),
 );
 
-// La question, avant les règles qui lisent sa réponse.
 const declaree = question.date(
   "Q2.8.6",
   "Jusqu’à quelle date ces permissions sont-elles prévues ?",
 );
 
-// La période des permissions finit un jour avant la fin de la première. Le
-// jour même est permis : la période se donne en jours, la permission en
-// heures.
 const periodeFinitAvantLaPremiere = given
   .question(declaree)
   .answer()

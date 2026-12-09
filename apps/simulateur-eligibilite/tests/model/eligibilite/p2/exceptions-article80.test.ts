@@ -1,7 +1,3 @@
-// Les exceptions de l'article 80 (Q2.6.a et Q2.6) : leurs réponses possibles,
-// et le fait de chacune. Une exception proposée vaut « oui » cochée, « non »
-// sinon. Une exception qui ne s'est pas proposée prend un prédicat structurel.
-
 import { describe, expect, it } from "vitest";
 import { decisionEngine } from "../../../../core/models/eligibilite/cibles/evaluation";
 import { Questionnaire } from "../../../../core/socle/questionnaire-engine";
@@ -164,7 +160,6 @@ describe("ce que les exceptions non proposées valent", () => {
 });
 
 describe("l'avion ou le bateau (Q2.3.2)", () => {
-  // L'avion ou le bateau pose l'urgence en Q2.3.4, avant le transfert.
   const ligne = definitif(["11_AUCUNE"], {
     ...SEJOUR,
     "Q2.3.2": true,

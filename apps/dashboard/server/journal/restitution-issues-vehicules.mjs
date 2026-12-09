@@ -1,5 +1,3 @@
-// Présente les effectifs en tableaux et recalcule chaque intervalle et sa synthèse.
-
 import { intervalles } from "./evolution.mjs";
 import { cellule } from "./indicateurs.mjs";
 import { trierLignes } from "./tri-tableaux.mjs";

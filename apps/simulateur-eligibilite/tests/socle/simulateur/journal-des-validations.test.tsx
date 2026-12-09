@@ -1,10 +1,3 @@
-// Ce que le questionnaire envoie au journal des parcours pour une page
-// validée : une fois par validation, après ses questions. Une validation
-// refusée n'en envoie pas. Le parcours est rejoué dans la vraie application.
-//
-// Le modèle de test pose la boisson puis les accompagnements. Le modèle de
-// l'incohérence ajoute une seconde page qui contredit la première.
-
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { page, QuestionFactory, ReadingFactory } from "../../../core/socle";
@@ -32,8 +25,6 @@ async function ouvrirAvecUnJournal() {
 const duType = (envoyes: AnalyticsEvent[], type: AnalyticsEvent["type"]) =>
   envoyes.filter((envoye) => envoye.type === type);
 
-// Le modèle de test, sur un questionnaire dont la seconde page peut contredire
-// la première : « Voir le résultat » refuse alors la validation.
 type QuestionsQuiSeContredisent = {
   boisson: "the" | "cafe" | "rien";
   sucre: readonly ("oui" | "non")[];

@@ -1,7 +1,3 @@
-// Le client HTTP du backend, préconfiguré : la même origine, sous `/api`, en
-// JSON. Une réponse en erreur lève une `ServerApiError`, qui garde son statut :
-// l'appelant décide s'il réessaie.
-
 export class ServerApiError extends Error {
   readonly status: number;
 
@@ -24,7 +20,6 @@ export class ServerApiClient {
     return (await response.json()) as T;
   }
 
-  /** `keepalive` : l'envoi survit à la fermeture de l'onglet. */
   async post(
     path: string,
     body: unknown,
@@ -38,7 +33,6 @@ export class ServerApiClient {
     });
   }
 
-  /** Envoie `body`, et lit la réponse. `timeout`, en ms, l'abandonne. */
   async postAndRead<T>(
     path: string,
     body: unknown,

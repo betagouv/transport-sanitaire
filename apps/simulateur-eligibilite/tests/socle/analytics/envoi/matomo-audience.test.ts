@@ -1,7 +1,3 @@
-// La mesure d'audience envoyée à Matomo, lue dans la file `_paq` du tag. Le
-// choix du prescripteur est donné par le test ; le dialogue avec le CMS est
-// éprouvé dans cms-consent.test.ts.
-
 import { beforeEach, describe, expect, it } from "vitest";
 import { AudienceEvent } from "../../../../front/socle/analytics/envoi/audience-event.entity";
 import type { Consent } from "../../../../front/socle/analytics/envoi/consent.port";
@@ -13,7 +9,6 @@ import { ConsentementDeTest } from "./consentement-de-test";
 
 const config = { enabled: true, url: "https://matomo.test/", siteId: "275" };
 
-// Le chargeur de matomo.js est remplacé par un relevé : pas de réseau en test.
 let chargements: string[];
 function matomo(choix?: Consent) {
   const consentement = new ConsentementDeTest(choix);

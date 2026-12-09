@@ -1,5 +1,3 @@
-// La boisson : un choix unique, qui avance seul.
-
 import { question } from "../../question.ts";
 
 export const BOISSON = question

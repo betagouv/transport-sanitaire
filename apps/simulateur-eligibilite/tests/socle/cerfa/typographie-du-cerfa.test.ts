@@ -1,6 +1,3 @@
-// La taille des textes imprimés d'un cerfa, par entrée de son DTO : celle où
-// chaque texte s'imprime vraiment, jamais le texte.
-
 import { describe, expect, it } from "vitest";
 import { CerfaFactory } from "../../../front/socle/cerfa/cerfa.factory";
 import type { Cerfa, Position } from "../../../front/socle/cerfa/cerfa.types";
@@ -23,7 +20,6 @@ type Fiche = {
 
 const template = testForm();
 
-// La consigne tient sur une ligne : sur le second volet, son cadre est étroit.
 async function fiche(...consigne: Position[]): Promise<Cerfa<Fiche>> {
   const [ald] = await statesOf(await template, "ald");
   return {

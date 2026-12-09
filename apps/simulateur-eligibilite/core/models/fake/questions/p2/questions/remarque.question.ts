@@ -1,5 +1,3 @@
-// La remarque : un texte sur plusieurs lignes, facultatif.
-
 import { question } from "../../question.ts";
 
 export const REMARQUE = question

@@ -1,38 +1,28 @@
-// Ce que le premier résultat du modèle de l'éditeur donne au journal des
-// parcours, sur la seed de chaque issue : ses codes, calculés par les règles,
-// et la composition du transport (ANA22-04).
-
 import { describe, expect, it } from "vitest";
 import { SEEDS } from "../../../../core/models/eligibilite/seeds-catalogue";
 import { CODES_DU_RESULTAT } from "../../../../front/models/eligibilite/codes-du-resultat";
 import { luDe, type Reponses } from "../p2/reponses-de-la-permission";
 
-// Les réponses de la seed.
 function reponsesDe(id: string): Reponses {
   const seed = SEEDS.find((candidate) => candidate.id === id);
   if (!seed) throw new Error(`Seed inconnue : ${id}`);
   return seed.answers as Reponses;
 }
 
-// Ce que le R2 de la seed donne au journal.
 function journalDe(id: string) {
   return luDe(CODES_DU_RESULTAT, reponsesDe(id));
 }
 
-// La composition du transport de ces réponses, et son mode terrestre.
 function compositionDe(reponses: Reponses) {
   const { transportComposition, mode } = luDe(CODES_DU_RESULTAT, reponses);
   return { transportComposition, mode };
 }
 
-// Le transport assis : le cas commun.
 const COMMUN = {
   mode: "TAP",
   transportComposition: "terrestrial_only",
 } as const;
 const QUALIFIE = { ...COMMUN, reasonCodes: ["MOTIF_QUALIFIE"] } as const;
-// Sans support, aucun mode ne s'applique (hypothèse, point 23 du retour
-// v10.2.2).
 const SANS_SUPPORT = {
   mode: null,
   transportComposition: "not_applicable",
@@ -122,9 +112,6 @@ describe("le journal du premier résultat, sur la seed de chaque issue", () => {
   });
 });
 
-// ANA22-04 : la composition du cœur part au journal sous le code du contrat, et
-// `mode` ne dit que le mode terrestre. Les cas de la composition elle-même sont
-// dans `tests/model/eligibilite/cibles/composition-du-transport.test.ts`.
 describe("la composition du transport dans le journal", () => {
   it.each([
     ["un trajet terrestre seul", "issue-pmt", "terrestrial_only", "TAP"],

@@ -1,20 +1,14 @@
-// Ce que le parcours d'une simulation garde au journal : un début, une seule
-// intention, puis ses pages, ses questions et ses phases. Une seed n'est pas un
-// parcours de prescripteur.
-
 import { describe, expect, it } from "vitest";
 import type { OpenedPage } from "../../../../front/socle/analytics/questionnaire/page-view.entity";
 import { Journey } from "../../../../front/socle/analytics/simulation/journey.entity";
 import { PROVENANCE } from "../envoi/journal-de-test";
 
-// Un parcours rattaché à un service du référentiel.
 const RATTACHE = {
   ...PROVENANCE,
   establishment_id: "7",
   service_id: "42",
 };
 
-// Une page de P2 qui n'est ni la première ni la dernière de la phase.
 const pageDeP2 = (id: string, questions: string[]): OpenedPage => ({
   id,
   part: "P2",

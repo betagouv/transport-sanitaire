@@ -1,7 +1,3 @@
-// L'assemblage des use cases de la mesure d'audience et du journal : un par geste
-// de l'écran, branché sur l'audience et le journal que le conteneur du
-// navigateur choisit.
-
 import { OpenAResultScreen } from "./boutons/open-a-result-screen.usecase";
 import { PressAButton } from "./boutons/press-a-button.usecase";
 import { DeliverADownload } from "./document/deliver-a-download.usecase";
@@ -28,7 +24,6 @@ import {
   StartASimulation,
 } from "./simulation/start-a-simulation.usecase";
 
-/** Un use case par geste de l'écran, qui parle à l'audience, au journal, ou aux deux. */
 export type AnalyticsUseCases = ReturnType<typeof analyticsUseCases>;
 
 export function analyticsUseCases(

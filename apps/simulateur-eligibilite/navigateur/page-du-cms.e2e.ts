@@ -1,6 +1,3 @@
-// Ce que le simulateur échange avec la page qui l'embarque, par le script du
-// CMS : le thème de la page, et le refus de la mesure d'audience.
-
 import { expect } from "@playwright/test";
 import { seRattacher, test } from "./simulateur-embarque.ts";
 
@@ -34,7 +31,6 @@ test("plus rien ne part vers la mesure d'audience après un refus, même après 
   mesures.length = 0;
   await page.reload();
 
-  // Jusqu'au questionnaire : un parcours ouvert se mesure, quand il est suivi.
   await seRattacher(simulateur);
   await expect(
     simulateur.getByRole("group", { name: "Quel est votre besoin ?" }),

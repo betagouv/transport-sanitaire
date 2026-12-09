@@ -3,9 +3,6 @@ import { describe, expect, it } from "vitest";
 import { page, QuestionFactory, ReadingFactory } from "../../../core/socle";
 import { afficher } from "./afficher";
 
-// Une réponse possible peut ne se proposer que pour certaines réponses. Le
-// questionnaire factice n'en a pas, les pages sont donc écrites ici.
-
 type Questions = {
   regime: "tout" | "vegetarien";
   plats: readonly ("salade" | "steak" | "rien")[];

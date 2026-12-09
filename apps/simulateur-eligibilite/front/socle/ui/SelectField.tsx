@@ -1,5 +1,3 @@
-// Une liste déroulante : le `fr-select` du DSFR.
-
 import type { ReactNode } from "react";
 import { ErrorLines } from "./ErrorLines";
 
@@ -7,20 +5,12 @@ type Props = {
   id: string;
   label: string;
   hint?: string;
-  /** Option affichée tant que rien n'est sélectionné. */
   placeholder: string;
-  /** Une option `disabled` ne se choisit pas : elle sert de trait ou d'intitulé. */
   options: ReadonlyArray<{ value: string; label: string; disabled?: boolean }>;
   value: string;
   onChange: (value: string) => void;
-  /** Un message par ligne, sous la liste. */
   errors?: readonly string[];
-  /** Met le libellé en avant, quand le champ est la question de la page. */
   lead?: boolean;
-  /**
-   * Ce qui s'affiche juste sous la liste : les questions de l'option choisie,
-   * dans leur panneau (`ConditionalPanel`).
-   */
   below?: ReactNode;
 };
 
@@ -51,8 +41,6 @@ export function SelectField(props: Props) {
   );
 }
 
-// ---- implémentation ----
-
 function Label({ id, label, hint, lead }: Props) {
   return (
     <label className={`fr-label${lead ? " fr-text--lead" : ""}`} htmlFor={id}>
@@ -62,8 +50,6 @@ function Label({ id, label, hint, lead }: Props) {
   );
 }
 
-// Les options de la liste. La première tient lieu d'invite : on ne peut pas la
-// choisir, et elle disparaît de la liste ouverte.
 function Options({
   placeholder,
   options,

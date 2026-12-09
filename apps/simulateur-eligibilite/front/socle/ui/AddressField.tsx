@@ -1,45 +1,28 @@
-// La saisie d'une adresse : un groupe de champs du DSFR, un `Input` par champ.
-// Chaque champ porte son libellé, et son message quand il est fautif. Le groupe
-// porte les siens, quand l'adresse entière est en cause.
-
 import { Input } from "@codegouvfr/react-dsfr/Input";
 
 type Field<Name extends string> = {
   name: Name;
   label: string;
   hint?: string;
-  /** Un champ court, pour une saisie de quelques caractères. */
   short?: boolean;
-  /** Le champ se range sur la ligne de celui qui le précède. */
   sameLine?: boolean;
   value: string;
-  /** Affichée sous ce champ, sans toucher aux autres. */
   error?: string;
 };
 
 type Props<Name extends string> = {
   id: string;
-  /** Ce qui coiffe le groupe : la question. */
   label: string;
   hint?: string;
-  /**
-   * Ce qui ne va pas dans l'adresse entière, un message par ligne sous le
-   * groupe, dont tous les champs rougissent.
-   */
   errors?: readonly string[];
-  /** Les champs, dans l'ordre où ils se saisissent. */
   fields: readonly Field<Name>[];
   onChange: (name: Name, value: string) => void;
-  /** Met le libellé en avant, quand le groupe est la question de la page. */
   lead?: boolean;
 };
 
 export function AddressField<Name extends string>(props: Props<Name>) {
   const { id, fields } = props;
   const failing = props.errors !== undefined && props.errors.length > 0;
-  // `fr-fieldset--error` rougit tous les champs : il ne sert qu'à un message de
-  // groupe. Une erreur de champ n'a que son champ, et passe devant : tant qu'il
-  // y en a, l'appelant ne donne pas de message de groupe.
   return (
     <fieldset
       id={id}
@@ -57,8 +40,6 @@ export function AddressField<Name extends string>(props: Props<Name>) {
     </fieldset>
   );
 }
-
-// ---- implémentation ----
 
 function Legend({
   id,
@@ -99,9 +80,6 @@ function GroupMessages({
   );
 }
 
-// Les classes du DSFR pour une adresse : le champ court garde sa largeur, et
-// celui qui le suit sur sa ligne prend le reste. Sur un écran étroit, il
-// repasse dessous.
 function elementClass(field: { short?: boolean; sameLine?: boolean }): string {
   if (field.sameLine)
     return "fr-fieldset__element fr-fieldset__element--inline@md fr-fieldset__element--inline-grow";

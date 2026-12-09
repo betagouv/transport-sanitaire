@@ -1,9 +1,3 @@
-// Les limites de taille du code, rendues exécutables (QUAL-005, QUAL-010).
-//
-// Elles détectent un problème, elles ne disent pas où couper. Comme dans
-// `architecture.test.ts`, chaque règle donne son pourquoi dans son message
-// d'échec.
-
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -14,18 +8,10 @@ import {
   sources,
 } from "./inspection-des-sources";
 
-// Le catalogue de seeds d'un modèle : une liste de données.
 const CATALOGUE_DE_SEEDS = /^core\/models\/[^/]+\/seeds-catalogue\.ts$/;
 
-// Les fichiers d'un seul sujet qui dépassent quand même 300 lignes : chacun a
-// son plafond, et la raison pour laquelle le couper serait artificiel.
-const PLAFONDS: Readonly<Record<string, { lignes: number; raison: string }>> = {
-  "core/socle/questionnaire-engine/question/declared/question.vo.ts": {
-    lignes: 303,
-    raison:
-      "ses réglages sont son interface ; l'incohérence en est déjà sortie",
-  },
-};
+const PLAFONDS: Readonly<Record<string, { lignes: number; raison: string }>> =
+  {};
 
 describe("taille du code", () => {
   it("aucune fonction ne dépasse 30 lignes", () => {

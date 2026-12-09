@@ -1,7 +1,3 @@
-// Les dimensions qui habillent les marts : à une clé (finess géographique, finess juridique,
-// code GHT), ses colonnes d'identité. Lues une fois, dans les artefacts d'`extract` et de
-// `reconcile` et dans les mappings manuels de `ref/`.
-
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type {
@@ -61,7 +57,6 @@ export class Dimensions {
     ) as unknown as EtablissementDimensionRow[];
   }
 
-  // Un site (finess géographique) peut apparaître plusieurs fois : on garde le plus gros volume.
   #geoDimension(): Map<string, EtablissementRow> {
     const map = new Map<string, EtablissementRow>();
     for (const raw of Csv.read(join(Paths.EXTRACT, "etablissements.csv"))) {
@@ -91,8 +86,6 @@ export class Dimensions {
     return map;
   }
 
-  // Les mappings manuels peuvent introduire des codes hors référentiel (ex. « AP-HP ») : on
-  // les habille avec leur libellé (colonne ght_officiel) pour qu'ils s'affichent proprement.
   #completerAvecMappingManuel(map: Map<string, GhtRattachementRow>): void {
     for (const fichier of [
       "plateforme-ght-mapping.csv",
@@ -113,11 +106,8 @@ export class Dimensions {
   }
 }
 
-/** Un finess géographique vide ou à zéro ne désigne aucun site. */
 export function utilisable(finess: string): boolean {
   return Boolean(finess) && finess !== "0";
 }
-
-// ---- implémentation ----
 
 type Row = Record<string, string | number>;

@@ -1,7 +1,3 @@
-// Ce que partagent les tests qui déroulent le modèle de l'éditeur dans le
-// formulaire du socle : l'afficher, au début ou sur une page, puis répondre
-// comme un prescripteur.
-
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { type ReactNode, useState } from "react";
@@ -20,8 +16,6 @@ import {
 
 type User = ReturnType<typeof userEvent.setup>;
 
-// Sans le graphe de décision : le formulaire pose tout ce que le modèle
-// déclare. Le filtrage par le graphe a ses propres tests.
 const { relevance: _graphe, ...core } = model.core;
 
 const Q11 = /^Concernant son déplacement/;
@@ -35,10 +29,6 @@ export function afficherLeQuestionnaire(onComplete: () => void = () => {}) {
   return userEvent.setup();
 }
 
-// Le questionnaire rouvert sur cette page, avec ces réponses : un retour
-// depuis le résultat, sans dérouler les pages d'avant. Les réponses s'arrêtent
-// avant la page : la simulation reprend dessus. Avec `analytics`, un parcours
-// s'ouvre, qui reçoit ce que le formulaire signale.
 export function afficherLaPage(
   id: string,
   answers: Answers,
@@ -62,7 +52,6 @@ export const cocher = (user: User, reponse: RegExp) =>
 export const suivant = (user: User) =>
   user.click(screen.getByRole("button", { name: "Suivant" }));
 
-// Le choix de cette réponse, dans le groupe de cette question.
 export const choisirDans = (user: User, question: RegExp, reponse: RegExp) =>
   user.click(
     within(screen.getByRole("group", { name: question })).getByRole("radio", {
@@ -70,15 +59,12 @@ export const choisirDans = (user: User, question: RegExp, reponse: RegExp) =>
     }),
   );
 
-// Un patient seul, sans cas particulier, en véhicule personnel : jusqu'à Q2.1.
 export async function jusquAQ21(onComplete?: () => void) {
   const user = afficherLeQuestionnaire(onComplete);
   await seulEnVehiculePersonnel(user);
   return user;
 }
 
-// Q0.1, puis un patient seul, sans cas particulier, en véhicule personnel,
-// sur le questionnaire déjà affiché : jusqu'à Q2.1.
 export async function seulEnVehiculePersonnel(user: User) {
   await choisir(user, /^Vérifier une éligibilité(?! et prescrire)/);
   await page(Q11);
@@ -91,7 +77,6 @@ export async function seulEnVehiculePersonnel(user: User) {
   await page(Q21);
 }
 
-// Q0.1, puis Q1.1 avec un professionnel, Q1.2 avec ces critères.
 export async function avecUnProfessionnel(
   user: User,
   criteres: readonly RegExp[],
@@ -104,8 +89,6 @@ export async function avecUnProfessionnel(
   await suivant(user);
   await page(Q13);
 }
-
-// ---- implémentation ----
 
 function avecUnParcours(analytics: AnalyticsUseCases, formulaire: ReactNode) {
   const journey = analytics.startASimulation.execute({
@@ -122,8 +105,6 @@ function avecUnParcours(analytics: AnalyticsUseCases, formulaire: ReactNode) {
   );
 }
 
-// Le formulaire garde la simulation ; atteindre le résultat ne l'enlève pas
-// de l'écran.
 function Formulaire({
   depart,
   onComplete,

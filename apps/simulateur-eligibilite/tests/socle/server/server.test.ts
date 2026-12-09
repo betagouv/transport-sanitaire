@@ -1,8 +1,4 @@
 // @vitest-environment node
-//
-// L'API du référentiel sur le vrai serveur Express, sans mock. L'app démarre
-// avec le référentiel snapshot, comme le backend sans GRIST_API_KEY. Elle reçoit
-// de vraies requêtes HTTP.
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { snapshotReferentiel } from "../../../shared/snapshot-referentiel.adapter.ts";

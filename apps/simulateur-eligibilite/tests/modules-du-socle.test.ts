@@ -1,16 +1,8 @@
-// Les modules du socle et leur index, rendus exécutables.
-//
-// Un module du socle est un dossier direct de `core/socle/` ou `front/socle/`.
-// Son `index.ts` dit ce qu'il promet au reste du socle (ARCH-003). Ce fichier
-// vérifie que chaque module en a un, que personne ne le contourne, et que deux
-// modules ne dépendent pas l'un de l'autre.
-
 import { existsSync, readdirSync } from "node:fs";
 import { basename, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { importsDe, racine, sources } from "./inspection-des-sources";
 
-// Le socle, à l'écran et dans le métier.
 const SOCLE = ["front/socle", "core/socle"];
 
 const MODULES = SOCLE.flatMap((socle) =>
@@ -19,12 +11,8 @@ const MODULES = SOCLE.flatMap((socle) =>
     .map((entree) => `${socle}/${entree.name}`),
 );
 
-// Les portes à part d'un module, importables sans passer par son index, avec
-// leur pourquoi.
 const PORTES = [
-  // Importe publicodes, qui ne doit entrer que dans le chunk d'un modèle.
   "core/socle/decision-engine/publicodes-decision-engine.adapter",
-  // Importe publicodes, pour l'outil des règles et les tests seulement.
   "core/socle/decision-engine/publicodes-graph-compiler.adapter",
 ];
 
@@ -33,10 +21,8 @@ const moduleDe = (fichier: string) =>
     (module) => fichier === module || fichier.startsWith(`${module}/`),
   ) ?? null;
 const sansExtension = (cible: string) => cible.replace(/\.tsx?$/, "");
-// Une feuille de style, un gabarit : pas du code du module.
 const unAutreFichier = (cible: string) => /\.(?!tsx?$)\w+$/.test(cible);
 
-// Les tests d'un module lisent ses fichiers en direct.
 const testsDu = (module: string) => `tests/socle/${basename(module)}/`;
 
 describe("les modules du socle", () => {
@@ -80,8 +66,6 @@ describe("les modules du socle", () => {
   });
 });
 
-// Les modules que chaque module importe, puis les chemins qui reviennent à
-// leur point de départ. Un cycle se dit une fois, depuis son premier module.
 function cycles(): string[] {
   const importes = new Map(
     MODULES.map((module) => [

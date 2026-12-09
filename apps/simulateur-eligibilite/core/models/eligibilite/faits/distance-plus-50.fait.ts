@@ -1,11 +1,3 @@
-// fait_distance_plus_50 : le trajet actuellement évalué dépasse 50 km, la série
-// étant qualifiée séparément.
-//
-// Q2.3.1 range le trajet dans une tranche : plus de 50 km, ou plus de 150 km,
-// l'établissent. 50 km exactement ne dépassent pas le seuil.
-//
-// Il suit `CONTRAT_REPONSES_FAITS.json`.
-
 import { unFait } from "../../../socle/index.ts";
 import { given } from "./communs.ts";
 

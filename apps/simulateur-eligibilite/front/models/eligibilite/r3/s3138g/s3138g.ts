@@ -1,22 +1,3 @@
-// La PMT côté écran : où chaque entrée de son DTO va dans le gabarit de la
-// prescription médicale de transport (S3138g, Cerfa 11574*07). Ce que vaut
-// chaque entrée est dans `core/models/eligibilite/r3/s3138g.ts`.
-//
-// Elle a deux volets, pages 3 et 4, que chaque champ natif porte ensemble. Le
-// texte médical et le centre de référence n'ont de champ que sur la page 3, le
-// volet médical : rien de médical ne s'écrit sur la page 4.
-//
-// Les noms des champs et leurs états d'export sont ceux du gabarit
-// (`MAPPING_ACROFORM_GABARITS.json`). Chaque case suit son libellé imprimé.
-//
-// Ce qu'elle laisse vide :
-//
-// | Cellules | Pourquoi |
-// |---|---|
-// | bénéficiaire hors son adresse, organisme, assuré, prescripteur, structure | aucune source fiable |
-// | `raison sociale VSL`, `adresse VSL`, `fait à`, `date1`, `n° ident` | au transporteur, page 4 |
-// | Engagement maternité | « hors remplissage » pour l'éditeur |
-
 import type { DtoS3138g } from "../../../../../core/models/eligibilite/r3/s3138g.types";
 import {
   type Cerfa,
@@ -36,7 +17,6 @@ import {
 
 const { at, box, date, strictText, text, strictDrawing } = CerfaFactory;
 
-/** La PMT, où chaque entrée de son DTO s'écrit. */
 export const S3138G: Cerfa<DtoS3138g> = {
   template: templateAt(gabarit),
   fileName: "prescription-medicale-de-transport",
@@ -104,10 +84,6 @@ export const S3138G: Cerfa<DtoS3138g> = {
     pension_militaire_non: box("oui2", "NON"),
     date_prescription: date("date"),
   },
-  // À la suite de « autres (précisez) : », sur chaque volet. Une seconde ligne
-  // passerait sur le titre de la rubrique suivante. La place est celle
-  // que l'éditeur mesure : 220 points, moins un point de marge de chaque côté
-  // (`urgence-document.mjs`).
   drawings: {
     urgence_precision: strictDrawing(
       at(
@@ -118,8 +94,6 @@ export const S3138G: Cerfa<DtoS3138g> = {
       PRECISION_STRICTE,
     ),
   },
-  // Les identifiants de `champs-typographiques.json` (ANA22-03) : les deux
-  // parties d'une extrémité sont son adresse native.
   typographicIds: {
     beneficiaire_adresse: "S3138g.beneficiaire_adresse",
     tiers_date: "S3138g.tiers_date",

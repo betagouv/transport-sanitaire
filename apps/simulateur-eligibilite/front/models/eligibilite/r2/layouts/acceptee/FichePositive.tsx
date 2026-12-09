@@ -1,10 +1,3 @@
-// La fiche patient positive, à remettre au patient : la prescription médicale
-// de transport et le formulaire S3141, puis les deux demandes d'accord
-// préalable. Le socle la pose sur sa feuille, sous les logos, son titre,
-// le mode d'un trajet en ligne régulière et sa raison. Le composant range un
-// `TexteDeLaFichePositive` dans les blocs du socle ; il n'écrit aucun texte de
-// l'éditeur.
-
 import type {
   PartieTerrestre,
   TexteDeLaFichePositive,
@@ -39,10 +32,6 @@ export function FichePositive({ texte }: { texte: TexteDeLaFichePositive }) {
   );
 }
 
-// ---- implémentation ----
-
-// Les étapes de la partie terrestre d'un trajet en ligne régulière, à part
-// des consignes de l'accord préalable (R01).
 function EtapesTerrestres({ partie }: { partie: PartieTerrestre }) {
   return (
     <section aria-labelledby="partie-terrestre-titre">
@@ -52,8 +41,6 @@ function EtapesTerrestres({ partie }: { partie: PartieTerrestre }) {
   );
 }
 
-// Les trois modes de transport, chacun avec son dessin ; celui du patient est
-// marqué « Votre situation ».
 function Cartes({ cartes }: { cartes: readonly CarteAffichee[] }) {
   return (
     <section aria-label="Les modes de transport ; votre situation est indiquée sur la carte concernée">
@@ -91,7 +78,6 @@ function Etapes({ etapes }: { etapes: Consignes["etapes"] }) {
       steps={etapes.map((etape) => ({
         title: etape.titre,
         content: etape.blocs.map((bloc, rang) => (
-          // Les blocs d'une étape ne changent jamais d'ordre.
           <BlocDeConsigne bloc={bloc} key={`${etape.numero}-${rang}`} />
         )),
       }))}

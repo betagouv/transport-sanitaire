@@ -1,6 +1,3 @@
-// Un passage dans le questionnaire, tel que la mesure d'audience le compte : son
-// début, ses étapes, sa fin, ou son abandon.
-
 import type { RattachementDuReferentiel } from "../../../../shared/rattachement-du-referentiel.vo";
 import {
   AudienceEvent,
@@ -10,11 +7,8 @@ import {
 } from "../envoi/audience-event.entity";
 
 export type QuestionnaireRunOptions = {
-  /** `null` tant que personne ne s'est rattaché. */
   rattachement: RattachementDuReferentiel | null;
-  /** Le questionnaire est-il compté ? Le second, celui du cerfa, ne l'est pas. */
   counted: boolean;
-  /** Le questionnaire a déjà des réponses : il reprend, il ne commence pas. */
   resumed: boolean;
 };
 
@@ -30,12 +24,10 @@ export class QuestionnaireRun {
     this.#resumed = resumed;
   }
 
-  /** Le début, sauf pour un questionnaire qui reprend. */
   start(): AudienceEvent | NothingToCount {
     return this.#resumed ? null : this.#event(EventName.simulationStart);
   }
 
-  /** `page` : le rang de la page qui suit l'étape franchie. */
   pass(page: number): AudienceEvent | NothingToCount {
     return this.#event(EventName.simulationStep, page);
   }
@@ -45,7 +37,6 @@ export class QuestionnaireRun {
     return this.#event(EventName.simulationComplete);
   }
 
-  /** L'abandon, sur la page ouverte, sauf pour un questionnaire fini. */
   leave(page: number): AudienceEvent | NothingToCount {
     if (this.#completed) return null;
     return this.#event(EventName.simulationAbandon, page);

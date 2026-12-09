@@ -1,7 +1,3 @@
-// Les boutons de la fiche patient et l'avis, et leurs clics (ANA22-02) : une
-// exposition tant que le bouton reste affiché sur le même objet, et chaque clic
-// rattaché à l'exposition courante de son bouton.
-
 import { describe, expect, it } from "vitest";
 import type { AnalyticsEvent } from "../../../../shared/analytics/analytics-event.types";
 import {
@@ -36,7 +32,6 @@ describe("les boutons de la fiche patient", () => {
     ]);
     expect(exposes[0]?.exposure_id).not.toBe(exposes[1]?.exposure_id);
     expect(exposes[0]).not.toHaveProperty("document_id");
-    // Une exposition est passive : seul le clic vient du prescripteur.
     expect(exposes[0]?.activity_origin).toBe("background");
   });
 

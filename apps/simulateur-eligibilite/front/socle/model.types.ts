@@ -1,11 +1,3 @@
-// Ce que le socle attend d'une version du modèle : son métier
-// (`core/socle/model.types.ts`, qui porte ce que disent ses deux résultats), et
-// ce qu'il affiche : leur page, et où s'écrit le document.
-//
-// Le socle déroule le parcours et ne lit aucune clé du modèle. Il transporte les
-// réponses, les faits et les cibles de l'un à l'autre, et donne à chaque
-// résultat ce qu'il déclare lire.
-
 import type { ComponentType, ReactNode } from "react";
 import type { AnyCibles } from "../../core/socle/decision-engine";
 import type {
@@ -35,72 +27,32 @@ export type {
   TypographicFieldId,
 };
 
-/**
- * Ce qu'un résultat reçoit pour s'afficher : ce qu'il lit des questions
- * validées, des faits et des cibles (son `reading`), que le socle a calculé. Il
- * ne lit rien d'autre : ce qu'il lit se sait sans le dérouler.
- */
 export type ResultatProps<Reading = unknown> = {
   readonly reading: Reading;
 };
 
-/**
- * Ce que le premier résultat donne au socle, qui compose la page : le `h1`,
- * une introduction, puis le corps, et la feuille à remettre au patient s'il en
- * a une. Les boutons sont au socle : sous le corps, ou au-dessus de la feuille.
- */
 export type FirstResult = {
   title: string;
   intro?: ReactNode;
   body?: ReactNode;
   sheet?: Sheet;
-  /**
-   * Le nom de la page, du stepper aux boutons : le lecteur d'écran l'annonce
-   * comme une zone.
-   */
   label?: string;
-  /**
-   * Le titre dit un refus : il se lit en rouge foncé, et non en vert ou en
-   * noir.
-   */
   tone?: "refusal";
-  /**
-   * Rien ne suit ce résultat, quoi que donne `core.cerfa.startLabel` : il n'a pas
-   * pu conclure. Ni étape suivante ni complétion.
-   */
   terminal?: boolean;
 };
 
-/**
- * La feuille à remettre au patient, que le socle pose sur une A4 sous les
- * logos : son titre, son préambule, sa phrase d'introduction, puis son
- * contenu. Son pied, centré et en petit, la clôt : au bas de la page quand
- * elle en tient une, sous le dernier bloc sur deux.
- */
 export type Sheet = {
   title: string;
-  /** Ce qui se lit entre le titre et l'introduction, posé tel quel. */
   preamble?: ReactNode;
   intro?: ReactNode;
   body: ReactNode;
   footer?: ReactNode;
 };
 
-/**
- * Ce que reçoit ce qui tient la place de l'aperçu du cerfa : ce que reçoit le
- * second résultat, sur les faits et les cibles figés au verrou, et la date de
- * complétion. Ce jour est celui que `given.today()` lit.
- */
 export type CerfaInput<Reading = unknown> = ResultatProps<Reading> & {
   readonly completedAt: Date;
 };
 
-/**
- * L'invitation à donner son avis, après un résultat : un lien vers
- * l'adresse exacte, sans paramètre, ouvert dans un nouvel onglet. Le socle la
- * place selon ce que le prescripteur est venu faire (`CoreModel.intent`) : en R2
- * s'il vérifie ou si rien ne se complète, en R3 une fois le document prêt.
- */
 export type Feedback = {
   url: string;
   label: string;
@@ -114,11 +66,6 @@ export type Model<
   CerfaReading = unknown,
   Documents extends AnyDocuments = AnyDocuments,
 > = {
-  /**
-   * Le métier : les questions, la préconisation, les seeds, et ce que disent
-   * les deux résultats (ce qu'ils lisent, le document et ses valeurs, le
-   * besoin).
-   */
   core: CoreModel<
     Questions,
     Faits,
@@ -127,76 +74,29 @@ export type Model<
     CerfaReading,
     Documents
   >;
-  /**
-   * La version des règles, `10.1.8` : chaque événement du journal des parcours
-   * la porte.
-   */
   version: string;
-  /** Le premier résultat, après les parties du questionnaire. */
   result: {
-    /** Le titre du stepper, au-dessus du `h1` que le résultat donne. */
     title: string;
-    /**
-     * Le résultat de ce que `core.result.reading` lit. Une promesse quand il
-     * charge ses textes : elle ne rejette pas, un échec de chargement est un
-     * résultat comme un autre.
-     */
     content: (
       props: ResultatProps<FirstReading>,
     ) => FirstResult | Promise<FirstResult>;
   };
-  /** Le second résultat, après le complément : ce qui montre le document. */
   cerfa: {
-    /**
-     * Où chaque entrée du DTO de chaque document s'écrit dans son gabarit, par
-     * la clé que `core.cerfa.document` choisit. Le compilateur vérifie que le
-     * métier et l'écran parlent du même DTO : un document sans endroits, ou une
-     * entrée sans endroit, ne compile pas.
-     */
     places: { readonly [Key in keyof Documents]: Cerfa<Documents[Key]> };
-    /**
-     * Le texte du second résultat, sous le stepper, avant les boutons. Avec un
-     * cerfa, il attend que son PDF soit prêt.
-     */
     Resultat: ComponentType<ResultatProps<CerfaReading>>;
-    /**
-     * Ce qui tient la place de l'aperçu du document, pour un cerfa que son PDF
-     * ne remplit pas encore. Sans lui, ou s'il donne `null`, l'aperçu du PDF.
-     */
     standIn?: (props: CerfaInput<CerfaReading>) => ReactNode;
-    /** Les libellés des deux actions sur le cerfa, qui portent le même PDF. */
     printLabel: string;
     downloadLabel: string;
   };
-  /**
-   * Les codes du premier résultat, pour le journal des parcours. Sans eux, il
-   * ne reçoit que la révision. Ce qu'ils lisent ne fait poser aucune question.
-   */
   resultCodes?: Reading<ResultCodes>;
-  /** L'invitation à donner son avis. Sans elle, aucune. */
   feedback?: Feedback;
-  /** L'indicateur de parcours ALD. Sans lui, aucun verdict ne part. */
   aldIndicator?: AldIndicator;
 };
 
-/**
- * L'indicateur de parcours ALD : à chaque arrivée sur le premier
- * résultat, le socle compte les pages et les questions posées dans ces parties,
- * et envoie un verdict à Matomo. Ce qu'il lit ne fait poser aucune question :
- * la mesure suit le parcours, elle ne le change pas.
- */
 export type AldIndicator = {
-  /** Les parties comptées, par leur `id`. */
   parts: readonly string[];
-  /** Au plus autant de pages, et autant de questions. */
   limit: number;
-  /**
-   * Les sous-champs, par leur `id` : posés sur la page de leur question, ils
-   * n'en sont pas une de plus.
-   */
   subFields?: readonly string[];
-  /** Le parcours est-il un parcours ALD ? Sinon, aucun verdict. */
   counted: Reading<boolean>;
-  /** Finit-il à la caisse, sans conclusion sur le droit ? */
   caisse: Reading<boolean>;
 };

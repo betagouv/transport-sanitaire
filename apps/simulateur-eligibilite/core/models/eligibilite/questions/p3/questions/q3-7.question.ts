@@ -1,9 +1,3 @@
-// Q3.7 : l'exonération du ticket modérateur. Le cerfa n'a qu'une case
-// Oui / Non. Les cas aident à la cocher. Ils ne se proposent que dans un
-// contexte hospitalier, chacun pour les supports dont la notice le cite. Aucun
-// cas n'est encore acquis en P2 : « Aucun » n'a rien d'autre à préserver que
-// les cases de cette page.
-
 import { given, question } from "../../question.ts";
 import {
   avecUnDocument,
@@ -15,8 +9,6 @@ export const Q3_7 = question
     "Q3.7",
     "Un cas particulier d’exonération du ticket modérateur doit-il être reporté ?",
   )
-  // Les cas reprennent les notices des cerfa, seuils compris. Les cas
-  // 3 et 4 sont ceux de la PMT et du S3141, le cas 6 celui de la DAP.
   .possibleAnswers({
     "1_ACTE_LOURD":
       "Un acte réalisé lors de l’hospitalisation a un coefficient égal ou supérieur à K60, ou un tarif égal ou supérieur à 120 euros.",
@@ -37,8 +29,6 @@ export const Q3_7 = question
       given.cible("cible_hospitalisation_ou_seances_assimilees").isOui(),
     ),
   )
-  // La notice de la DAP n'a ni l'urgence hospitalière, ni la HAD ou la
-  // radiothérapie. Elle seule a le traitement mieux adapté.
   .possibleAnswer("3_URGENCE_HOSPITALIERE", (possibleAnswer) =>
     possibleAnswer.offeredWhen(uneDap.not()),
   )

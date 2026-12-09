@@ -1,5 +1,3 @@
-// Calcule les clics d’avis, les jalons affichés et les expositions par page à partir du journal de la cohorte.
-
 import { jour } from "./cohorte.mjs";
 import { avis, nombre, nommer, ratio } from "./etablissements-mesures.mjs";
 import { entonnoir, evenementsOuverts } from "./produit-parcours.mjs";
@@ -34,7 +32,6 @@ export function produit(cohorte, q, _cap, context = {}) {
   return restitution(data, warnings);
 }
 
-// ---- implémentation ----
 function restitution(data, warnings = []) {
   return {
     data,
@@ -133,8 +130,6 @@ function unitesVues(row, labels) {
       !e.question_id
     )
       continue;
-    // Le producteur suffixe chaque identifiant de visite par l’identifiant de question.
-    // Un format opaque inconnu permet encore de compter l’exposition à la page.
     const suffix = `:${e.question_id}`;
     const identifie =
       typeof e.exposure_id === "string" && e.exposure_id.endsWith(suffix);

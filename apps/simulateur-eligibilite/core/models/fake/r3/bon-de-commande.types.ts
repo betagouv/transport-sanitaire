@@ -1,6 +1,3 @@
-// Le DTO du bon de commande : ce que l'écran doit placer dans son gabarit. Il
-// parle en mots clairs (`avec_lait`).
-
 export type BonDeCommande = {
   fields: {
     commande: string;

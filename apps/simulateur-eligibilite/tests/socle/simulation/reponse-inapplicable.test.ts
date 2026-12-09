@@ -1,8 +1,3 @@
-// Une réponse que la validation d'une page rend inapplicable s'efface, sur
-// les autres pages aussi : reposée, sa question revient vide
-// (NAV-SOUS-QUESTIONS-20261112, SQ-10). Une réponse qui ne se décide pas
-// encore, derrière une question en attente, reste. Les pages sont écrites ici.
-
 import { describe, expect, it } from "vitest";
 import { page, QuestionFactory, ReadingFactory } from "../../../core/socle";
 import type { SimulationModel } from "../../../core/socle/model.types";
@@ -88,13 +83,9 @@ describe("une réponse devenue inapplicable", () => {
   });
 });
 
-// ---- implémentation ----
-
 const TRANSFERT = { deplacement: "transfert", type: "definitif" };
 const MOTIF = { motif: "une greffe", precision: "le matin" };
 
-// Ces réponses, rouvertes sur la première page : le questionnaire rouvert si
-// elles mènent au résultat.
 const surLeDeplacement = (answers: Answers) =>
   revenirAuDeplacement(Simulation.resume(core, answers).reopen());
 

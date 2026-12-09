@@ -1,6 +1,3 @@
-// Tests de la cible (sans mock, sans I/O) : lecture de la ligne de commande, nom de la
-// variable d'environnement, et restriction des trajets aux plateformes de la cible.
-
 import { describe, expect, it } from "vitest";
 import { restreindre, restriction } from "../src/04-marts/perimetre.ts";
 import { lienDocument, lireArguments, variableDocUrl } from "../src/cible.ts";

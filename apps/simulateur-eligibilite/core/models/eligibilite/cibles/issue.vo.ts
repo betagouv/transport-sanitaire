@@ -1,13 +1,6 @@
-// L'issue du résultat : la conclusion des règles (`cible_issue_id`), et sa
-// famille. Acceptée, elle a une fiche patient positive ; refusée,
-// une fiche négative ; orientée, elle renvoie le prescripteur vers
-// quelqu'un d'autre. Chaque issue des règles a sa famille, et une
-// seule : une issue que l'éditeur ajoute ne compile pas sans la sienne.
-
 import type { Cible } from "../../../socle/index.ts";
 import type { IssueId } from "./noms.constants.ts";
 
-/** La famille de chaque issue des règles. */
 const FAMILIES = {
   ISSUE_PMT: "accepted",
   ISSUE_S3141: "accepted",
@@ -31,10 +24,8 @@ export type AcceptedIssueId = IdsOf<"accepted">;
 export type RefusedIssueId = IdsOf<"refused">;
 export type OrientedIssueId = IdsOf<"oriented">;
 
-/** Les règles ne concluent pas encore. */
 type NoIssue = undefined;
 
-/** Les issues de chaque famille : ce qu'un cas de R2 lit sous les siennes. */
 export const ACCEPTED_ISSUES = idsOf("accepted");
 export const REFUSED_ISSUES = idsOf("refused");
 export const ORIENTED_ISSUES = idsOf("oriented");
@@ -52,7 +43,6 @@ export class Issue<Id extends IssueId = IssueId> {
     return new Issue(id, "oriented");
   }
 
-  /** L'issue que donne cette cible ; aucune tant que les règles ne concluent pas. */
   static of(cible: Cible<IssueId>): Issue | NoIssue {
     const id = cible.value;
     if (id === null || id === undefined) return undefined;
@@ -84,8 +74,6 @@ export class Issue<Id extends IssueId = IssueId> {
     return this.id === other.id;
   }
 }
-
-// ---- implémentation ----
 
 function idsOf<Of extends Family>(family: Of): readonly IdsOf<Of>[] {
   const ids = Object.keys(FAMILIES) as IssueId[];

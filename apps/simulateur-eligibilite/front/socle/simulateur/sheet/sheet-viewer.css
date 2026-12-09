@@ -1,22 +1,9 @@
-/* La visionneuse et sa feuille (SheetViewer.tsx). La feuille est du papier :
-   blanche et lisible dans les deux thèmes. Elle fixe donc pour ce qu'elle
-   contient les jetons du DSFR du thème clair, et les blocs du socle qu'on y
-   pose les suivent. Les mesures sont celles des gabarits de l'éditeur.
-
-   Sur un écran étroit, c'est la visionneuse qui adapte la feuille
-   (sheet-viewer-narrow.css) : ses règles ne valent que dans `.socle-viewer`.
-   La copie que la mesure pose hors d'elle garde ainsi l'A4, même mesurée
-   depuis un téléphone (§6.3). */
-
 .socle-viewer {
   margin-top: 2rem;
   padding: 1.75rem 1.75rem 2rem;
   background-color: #525659;
 }
 
-/* Les boutons restent côte à côte s'ils tiennent, et s'empilent sinon, dans
-   leur ordre : « Imprimer », puis « Télécharger ». Un libellé qui ne tient pas
-   passe à la ligne, sans être coupé ni perdre son icône (C04). */
 .socle-viewer__actions {
   display: flex;
   flex-wrap: wrap;
@@ -42,16 +29,12 @@
   cursor: pointer;
 }
 
-/* L'inversion du survol est immédiate, sans la teinte du DSFR. Le sélecteur
-   l'emporte sur `button:not(:disabled):hover:not([class^="Mui"])` du DSFR,
-   dont le fond, sinon, reste clair sous le texte blanc. */
 .socle-viewer .socle-viewer__button:not(:disabled):hover,
 .socle-viewer .socle-viewer__button:not(:disabled):active {
   background-color: #525659;
   color: #fff;
 }
 
-/* Le PDF qui se prépare : le bouton reste blanc, sous un curseur d'attente. */
 .socle-viewer .socle-viewer__button:disabled {
   background-color: #fff;
   color: #525659;
@@ -140,7 +123,6 @@
   line-height: 1.2;
 }
 
-/* Les logos et leur espace restent fixes, quelle que soit la longueur. */
 .socle-sheet__logos {
   display: flex;
   align-items: center;
@@ -183,9 +165,6 @@
   font-size: 10.5pt;
 }
 
-/* Les cartes illustrées, à l'échelle de la feuille. Trois par rangée, aussi
-   sur la copie que la mesure pose hors de la visionneuse (measure-on-paper.service.ts),
-   même sur un écran étroit. */
 .socle-sheet .socle-illustrated-cards {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 3mm;
@@ -209,7 +188,6 @@
   line-height: 1.25;
 }
 
-/* Les encadrés, à l'échelle de la feuille. */
 .socle-sheet .socle-panel {
   margin-top: 5mm;
   padding: 4mm;
@@ -225,9 +203,6 @@
   padding: 3.5mm 4mm;
 }
 
-/* Le pied de la feuille, après le dernier bloc : centré, petit et gris, son
-   lien de la couleur du texte (TS1014-J01). Sur une page, l'impression le
-   pose au bas de l'A4 (sheet-paper.css). */
 .socle-sheet .socle-sheet__footer {
   margin-top: 4mm;
   text-align: center;

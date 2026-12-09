@@ -1,14 +1,3 @@
-// Le S3141 : ce que dit la prescription de transport d'une permission de
-// sortie, pour un patient de moins de 20 ans (Cerfa 3141). Où chaque entrée
-// s'écrit dans le gabarit est dans `front/models/eligibilite/r3/s3141/`.
-//
-// Il assemble les rubriques que les cerfa partagent (`rubriques/`) et porte la
-// seule qui lui est propre : la permission. Le S3141 n'a aucune rubrique
-// médicale (COR-10).
-//
-// La case de l'accident causé par un tiers suit le libellé imprimé, pas
-// l'état d'export du gabarit : voir le cerfa.
-
 import type { CerfaMapping } from "../../../socle/index.ts";
 import { given } from "../questions/reponses.ts";
 import { ACCIDENT } from "./rubriques/accident.rubrique.ts";
@@ -36,7 +25,6 @@ const PERMISSION: Rubrique<Permission> = {
     .compute(({ value }) => value),
 };
 
-// Le DTO du S3141, rubrique par rubrique.
 export const VERS_LE_S3141: CerfaMapping<DtoS3141> = {
   fields: {
     ...ACCIDENT,

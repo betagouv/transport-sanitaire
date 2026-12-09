@@ -1,9 +1,3 @@
-// Les faits de l'oracle de l'éditeur, et les situations qu'il nomme.
-//
-// Un cas part de faits tous à « non », P1 et P2 complètes, et n'en change que
-// quelques-uns. Un fait changé en `undefined` est absent : il n'est pas
-// transmis aux règles.
-
 import { decisionEngine } from "../../../../core/models/eligibilite/cibles/evaluation";
 import type { Cibles } from "../../../../core/models/eligibilite/cibles/noms.constants";
 import {
@@ -20,7 +14,6 @@ export const ABSENTS = Object.fromEntries(
 );
 const TOUS_NON = Object.fromEntries(FAITS.map((fait) => [fait, false]));
 
-// Les faits de ces valeurs, tels que le modèle les transmet.
 export const faitsDe = (valeurs: Changements) =>
   Object.fromEntries(
     Object.entries(valeurs).map(([fait, value]) => [
@@ -29,13 +22,11 @@ export const faitsDe = (valeurs: Changements) =>
     ]),
   ) as Faits;
 
-// Un fait de l'oracle : « oui », « non », ou inconnu pour `undefined`.
 function etabliPar(value: boolean | undefined, provenance: string): Fait {
   if (value === undefined) return Fait.inconnu(provenance);
   return value ? Fait.oui(provenance) : Fait.non(provenance);
 }
 
-// Les faits d'un cas : la base de l'oracle, puis ces changements.
 export const faitsDuCas = (changements: Changements) =>
   faitsDe({
     ...TOUS_NON,
@@ -44,11 +35,9 @@ export const faitsDuCas = (changements: Changements) =>
     ...changements,
   });
 
-// La valeur des cibles que les règles calculent pour ces changements.
 export const preconiser = (changements: Changements) =>
   Cible.valuesOf(decisionEngine.cibles(faitsDuCas(changements)));
 
-// Aucun profil de code de soin ne prouve à lui seul un motif de transport.
 const SITUATION: Changements = {
   fait_situation_soins_qualifiante: true,
   fait_regime_verifie: true,

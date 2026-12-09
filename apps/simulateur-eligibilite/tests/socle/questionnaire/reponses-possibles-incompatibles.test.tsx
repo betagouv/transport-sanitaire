@@ -5,9 +5,6 @@ import { Questionnaire } from "../../../core/socle/questionnaire-engine";
 import { WordAProblemService } from "../../../front/socle/questionnaire/word-a-problem.service";
 import { afficher } from "./afficher";
 
-// Deux réponses possibles d'un choix multiple peuvent s'exclure : cocher l'une
-// décoche l'autre, avec une explication. Les pages sont écrites ici.
-
 type Questions = {
   criteres: readonly ("fauteuil" | "brancard" | "oxygene")[];
 };

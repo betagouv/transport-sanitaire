@@ -1,6 +1,3 @@
-// Test de la normalisation d'un finess : le zéro de tête perdu par une source se rétablit,
-// et rien d'autre ne bouge.
-
 import { describe, expect, it } from "vitest";
 import { normaliserFiness } from "../src/finess.ts";
 

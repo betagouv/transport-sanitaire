@@ -1,7 +1,3 @@
-// Les identifiants des champs d'un lieu du trajet, départ (Q3.2) ou arrivée
-// (Q3.3).
-
-/** Les identifiants des champs de chaque lieu. */
 export const CHAMPS_DU_LIEU = {
   depart: {
     categorie: "Q3.2.categorie",

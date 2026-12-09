@@ -3,11 +3,6 @@ import { describe, expect, it } from "vitest";
 import { page, QuestionFactory, ReadingFactory } from "../../../core/socle";
 import { afficher } from "./afficher";
 
-// Une question peut s'afficher juste sous la réponse possible d'une liste de
-// cases qui la fait apparaître, et non à son rang (`shownUnder`). Elle reste
-// une question à part : sa légende, son groupe, sa garde. Les pages sont
-// écrites ici.
-
 type Questions = {
   situations: readonly ("ald" | "autre" | "aucune")[];
   lien: "direct" | "indirect";

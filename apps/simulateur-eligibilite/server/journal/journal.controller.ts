@@ -1,9 +1,3 @@
-// Les routes du journal des parcours, montées sous `/api`. La collecte valide
-// le contrat, confie l'événement au use case, et traduit son issue en statut.
-// Un envoi refusé laisse sa raison dans les traces, sans son contenu.
-// Elle n'accuse réception qu'une fois l'événement écrit. Le signe de vie répond
-// à une sonde externe : 200 si la collecte écrit, 503 sinon.
-
 import express, { type Request, type Response, type Router } from "express";
 import {
   explainARefusal,
@@ -21,7 +15,6 @@ export class JournalController {
     this.#checkAlive = checkAlive;
   }
 
-  /** Les routes du journal, à monter sous `/api`. */
   routes(): Router {
     const router = express.Router();
     router.post("/journal/v1/events", (req, res) => this.#collect(req, res));
@@ -29,8 +22,6 @@ export class JournalController {
     return router;
   }
 
-  // Un journal qui ne répond pas vaut un signe de vie qui manque : la sonde
-  // alerte dans les deux cas.
   #alive(res: Response): void {
     this.#checkAlive.execute(new Date()).then(
       (alive) => res.status(alive ? 200 : 503).json({ alive }),
@@ -59,11 +50,6 @@ export class JournalController {
   }
 }
 
-// ---- implémentation ----
-
-// Un renvoi est un succès : le navigateur n'a pas à le savoir. Une collision,
-// ou un événement hors du référentiel, est une erreur du client, qu'il ne
-// réessaie pas.
 function respond(res: Response, collected: Collected) {
   if (collected === "quarantined") {
     console.warn("[simulateur] journal : rattachement hors du référentiel");

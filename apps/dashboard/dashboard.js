@@ -132,7 +132,6 @@ async function reload(){
     try{
      const params={...q,local_filters:filtresLocaux}, requestSignal=AbortSignal.any([signal,blockCtl.signal]);
      const result=await api.call('/analytics/query',params,requestSignal);
-     // Le tri et la lecture portent sur toutes les lignes de la sélection.
      while(result.data?.next_cursor && current()){
       const suite=await api.call('/analytics/query',{...params,cursor:result.data.next_cursor},requestSignal);
       if(suite.meta.snapshot_id!==q.snapshot_id||suite.meta.block_id!==q.block_id)throw Error('Réponse hors périmètre');
@@ -184,7 +183,6 @@ async function reload(){
    let controls=localControls(cap,q,actualiserBloc);if(controls.children.length)header.append(controls);
    work.push(()=>run())
   }
-  // Limiter la concurrence pour garder l’API disponible avec 16 cartes par page.
   async function drain(){while(work.length&&my===revision)await work.shift()()}await Promise.all(Array.from({length:4},drain))
  }catch(e){if(my===revision)$('status').textContent='Impossible de charger la période. Utilisez Actualiser pour réessayer.'}
 }

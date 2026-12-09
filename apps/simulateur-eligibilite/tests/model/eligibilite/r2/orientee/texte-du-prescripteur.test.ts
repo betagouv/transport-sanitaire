@@ -1,7 +1,3 @@
-// Le texte du résultat des cinq issues sans fiche patient. Les phrases
-// attendues sont recopiées du catalogue de l'éditeur : un texte qui change sans
-// que son oracle change échoue ici.
-
 import { describe, expect, it } from "vitest";
 import {
   ORIENTED_ISSUES,
@@ -105,7 +101,6 @@ describe("le texte des seeds", () => {
     });
   });
 
-  // L'oracle a une ALD de base inconnue ; la seed a un transfert du Centre 15.
   it("dit la caisse, comme le scénario centre15", () => {
     expect(texteDeLaSeed("issue-caisse", "ISSUE_CAISSE")).toEqual({
       motifs: [{ id: "centre15" }],
@@ -182,7 +177,6 @@ describe("le texte de repli", () => {
   });
 });
 
-// Plusieurs points ouverts : le titre de la caisse le dit (point 27).
 const PLUSIEURS_POINTS =
   "Plusieurs points restent à vérifier auprès de l’Assurance Maladie";
 
@@ -193,8 +187,6 @@ describe("le texte de la caisse quand plusieurs points sont ouverts", () => {
     fait_htnm_segment_verifie: faux,
   } as const;
 
-  // Les titres du pourquoi sont des clés communes de la caisse : aucun
-  // scénario n'en est la source (TS1017-16).
   it("lit le titre du pourquoi dans les clés communes de la caisse", () => {
     const caisse = catalogue.issues.ISSUE_CAISSE;
     const whyTitles = { single: "Un point", multiple: "Des points" };
@@ -209,7 +201,6 @@ describe("le texte de la caisse quand plusieurs points sont ouverts", () => {
     expect(titreDuPourquoi(appareillage, htnm)).toBe("Des points");
   });
 
-  // Trois points ouverts.
   it("donne l'introduction pour plusieurs points, puis chaque scénario", () => {
     const trois = trace(appareillage, { ...htnm, fait_motif_samsah: vrai });
     const texte = TexteOrientee.page(catalogue, "ISSUE_CAISSE", trois);
@@ -230,8 +221,6 @@ describe("le texte de la caisse quand plusieurs points sont ouverts", () => {
     ]);
   });
 
-  // Les règles disent la caisse sans qu'un point se relise : le catalogue n'a
-  // aucun texte à montrer, et rien n'est inventé. Le titre seul reste.
   it("ne montre que le titre quand aucun point ne se relit", () => {
     expect(TexteOrientee.page(catalogue, "ISSUE_CAISSE", trace({}))).toEqual({
       motifs: [],

@@ -1,9 +1,3 @@
-// La révision du document R3 (R13 du référentiel v10.2.1, contrat v10.2.2) :
-// `dr1`, `dr2`… Elle change quand une page de P3 validée change les réponses,
-// et `document_invalidated` annonce la nouvelle, avec la révision du R2. La
-// version du document, `d1`, `d2`…, change dès que le PDF change, même rendu
-// autrement sous la même révision.
-
 import { describe, expect, it } from "vitest";
 import type { Journey } from "../../../../front/socle/analytics/simulation/journey.entity";
 import type { AnalyticsEvent } from "../../../../shared/analytics/analytics-event.types";
@@ -14,7 +8,6 @@ import {
   unParcours,
 } from "../boutons/parcours-des-boutons";
 
-// La page du complément ouverte puis validée, ses réponses changées ou non.
 function validerP3(journey: Journey, changed: boolean) {
   journey.openAPage({
     id: "P3/complement",
@@ -26,7 +19,6 @@ function validerP3(journey: Journey, changed: boolean) {
   return journey.validate({ questions: ["Q3.1"], nextPart: null, changed });
 }
 
-// Revient au R3, son document prêt, et ses boutons exposés.
 function revenirAuR3(journey: Journey, quantite: string) {
   journey.openAResultScreen("R3");
   return [
@@ -35,7 +27,6 @@ function revenirAuR3(journey: Journey, quantite: string) {
   ];
 }
 
-// Les événements du document, en bref : le type, la version et la révision.
 const enBref = (events: AnalyticsEvent[]) =>
   events
     .filter(({ type }) => type.startsWith("document_"))

@@ -1,8 +1,3 @@
-// Le PDF de la feuille : une image par page, posée sur une A4 aux marges des
-// gabarits, 10 mm à gauche et 9 mm en haut, sur les 190 mm de la largeur
-// utile, à la hauteur de sa tranche. Les images sont de vraies JPEG, relues
-// dans le PDF par pdf-lib.
-
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,13 +31,9 @@ describe("le PDF de la feuille", () => {
       await new PaperPdfAdapter().assemble([page({ height: 170 })]),
     );
 
-    // 190 mm de large et 170 mm de haut, à 10 mm du bord gauche et à
-    // 297 − 9 − 170 = 118 mm du bas.
     expect(imagesPosees(pdf)).toEqual([[538.6, 481.9, 28.3, 334.5]]);
   });
 });
-
-// ---- implémentation ----
 
 const PAGE_BLANCHE = new Uint8Array(
   readFileSync(
@@ -69,10 +60,6 @@ function dixieme(points: number) {
   return Math.round(points * 10) / 10;
 }
 
-// Ce que chaque page dessine, en points : largeur, hauteur, gauche et bas de
-// chaque image. pdf-lib la place par une suite d'opérateurs `cm`, sans
-// rotation, avant `Do` : on y passe les deux coins du carré unité de l'image,
-// du dernier opérateur au premier.
 function imagesPosees(pdf: PDFDocument) {
   return pdf.getPages().flatMap((a4) =>
     contenuDe(a4)
@@ -100,7 +87,6 @@ function place(operateurs: number[][], point: Point): Point {
   );
 }
 
-// Le texte des flux de contenu de la page.
 function contenuDe(a4: PDFPage) {
   const contents = a4.node.Contents();
   const refs = contents instanceof PDFArray ? contents.asArray() : [contents];

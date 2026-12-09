@@ -1,5 +1,3 @@
-// Q2.2.5 : les adresses à l'étranger, sous la situation de Q2.2.1 qui l'ouvre.
-
 import { given, question } from "../../question.ts";
 import { Q2_2_1 } from "./q2-2-1.question.ts";
 

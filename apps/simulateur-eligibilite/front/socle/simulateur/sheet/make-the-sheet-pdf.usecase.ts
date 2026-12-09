@@ -1,13 +1,3 @@
-// La feuille à remettre en PDF, préparée dans le navigateur sur la feuille
-// affichée. Elle se mesure comme pour l'impression (`measure-on-paper.service.ts`) ; sa
-// copie en papier, à la mise en page retenue, est photographiée par le PDF
-// (`sheet-pdf.port.ts`), puis coupée là où l'impression coupe les pages
-// (`sheet-pagination.service.ts`). Chaque tranche va sur une A4, que le PDF
-// assemble.
-//
-// Ce fichier garde la règle de la feuille : l'ordre des opérations, et la
-// coupe en pages. Le PDF, lui, exécute : il ne décide de rien.
-
 import { MeasureOnPaperService } from "./measure-on-paper.service";
 import type { PageSlice } from "./print-layout.types";
 import { SheetPaginationService } from "./sheet-pagination.service";
@@ -26,7 +16,6 @@ export class MakeTheSheetPdf {
     const layout = await onPaper.whenStable();
     return onPaper.onCopy(layout, async (paper) => {
       const slices = SheetPaginationService.pageSlicesOf(layout, paper);
-      // Une feuille sans hauteur donnerait un PDF blanc : c'est un échec.
       if (slices.length === 0) throw new Error("La feuille ne se mesure pas.");
       const photo = await this.#pdf.photograph(paper.copy);
       return this.#pdf.assemble(
@@ -37,10 +26,8 @@ export class MakeTheSheetPdf {
 
   static readonly #JPEG_QUALITY = 0.92;
 
-  // La largeur de la photo, en millimètres : celle de la copie en papier.
   static readonly #PAPER_WIDTH = 190;
 
-  // La tranche `slice` de la photo, en JPEG.
   static async #cut(
     photo: HTMLCanvasElement,
     slice: PageSlice,
