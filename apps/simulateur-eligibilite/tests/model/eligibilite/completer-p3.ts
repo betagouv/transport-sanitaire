@@ -102,13 +102,20 @@ function casesVides(): Geste | PageRemplie {
 }
 
 // Une page à une seule question à choix avance seule : on attend la suivante.
+// Sur la dernière page, « Terminer » reste inactif tant que le document se
+// génère, plus longtemps quand la machine est chargée : on attend qu'il
+// redevienne actif.
 async function valider(user: User) {
+  if (!boutonDeSuite()) return await waitFor(pageSuivante);
+  await user.click(await waitFor(suiteActive));
+}
+
+function suiteActive(): HTMLButtonElement {
   const suite = boutonDeSuite();
-  if (!suite) return await waitFor(pageSuivante);
-  if (suite.disabled) {
+  if (!suite || suite.disabled) {
     throw new Error(`La page de P3 ne se valide pas. ${texteDeLaPage()}`);
   }
-  await user.click(suite);
+  return suite;
 }
 
 /** La page n'a ni « Terminer » ni « Suivant ». */
