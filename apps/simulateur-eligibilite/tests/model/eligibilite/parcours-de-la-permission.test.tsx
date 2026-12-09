@@ -77,6 +77,23 @@ describe("la permission, déroulée dans le formulaire", () => {
     PARCOURS_LONG,
   );
 
+  // Sa garde ne lit pas les dates : aucune réponse de la page ne l'ouvre, et
+  // elle reste à son rang (arbitrages du 23 novembre 2026, point 8).
+  it("pose la durée de 48 heures juste après la date de fin, hors de tout panneau", async () => {
+    const user = await enPermission();
+    await page(Q27);
+    await choisir(user, /^Moins de 16 ans/);
+    await page(Q284);
+
+    const fin = champ(/^Quand se termine cette première/);
+    const duree = screen.getByRole("group", { name: Q2848H });
+    const controles = [...document.querySelectorAll("input, select, textarea")];
+    expect(duree).toContainElement(
+      controles[controles.indexOf(fin) + 1] as HTMLElement,
+    );
+    expect(duree.closest(".socle-conditional-panel")).toBeNull();
+  });
+
   it(
     "pose à la permission d'un adulte ses seules exceptions, et attend leur réponse pour décider",
     async () => {
