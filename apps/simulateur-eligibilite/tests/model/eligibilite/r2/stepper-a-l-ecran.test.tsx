@@ -119,10 +119,10 @@ describe("le stepper au retour du résultat", () => {
     ).toBeInTheDocument();
   });
 
-  // Le transfert devenu un autre déplacement mène à la prescription. Tant
-  // qu'il n'est pas changé, les pages d'avant gardent trois étapes.
-  it("retrouve quatre étapes quand une réponse changée ouvre une prescription", async () => {
-    await ouvrirLaSeed("issue-etablissement");
+  // Le transfert devenu un autre déplacement mène à la prescription : la
+  // page rouverte garde trois étapes, le résultat d'après en annonce quatre.
+  it("issue-caisse : retrouve quatre étapes jusqu'à la prescription", async () => {
+    await ouvrirLaSeed("issue-caisse");
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Précédent" }));
     await screen.findByRole("group", {
@@ -136,7 +136,34 @@ describe("le stepper au retour du résultat", () => {
 
     await user.click(deplacement);
 
-    await waitFor(() => expect(etapeDuStepper()).toBe("Étape 3 sur 4"));
+    await jusquALaPrescription(user);
+    expect(etapeDuStepper()).toBe("Étape 3 sur 4");
+  });
+
+  // Le parcours de la recette : un séjour en établissement sans permission,
+  // un transfert définitif, aucune exception. Sans hospitalisation en cours,
+  // le même trajet mène à la prescription.
+  it("séjour, transfert définitif : retrouve quatre étapes jusqu'à la prescription", async () => {
+    await ouvrirSur(SEJOUR_TRANSFERT_DEFINITIF);
+    expect(etapeDuStepper()).toBe("Étape 3 sur 3");
+    const user = userEvent.setup();
+    const situations = /^Non, aucune de ces situations/;
+    while (!screen.queryByRole("checkbox", { name: situations })) {
+      await user.click(screen.getByRole("button", { name: "Précédent" }));
+      await screen.findByRole("heading", { level: 1 });
+    }
+    expect(etapeDuStepper()).toBe("Étape 3 sur 3");
+
+    await user.click(screen.getByRole("checkbox", { name: situations }));
+    await user.click(screen.getByRole("button", { name: "Suivant" }));
+    // Les soins dépendaient des situations : leur réponse est à redonner.
+    await user.click(
+      await screen.findByRole("checkbox", { name: /^Non, aucun\.$/ }),
+    );
+    await user.click(screen.getByRole("button", { name: "Suivant" }));
+
+    await jusquALaPrescription(user);
+    expect(etapeDuStepper()).toBe("Étape 3 sur 4");
   });
 });
 
@@ -191,6 +218,43 @@ async function ouvrir(
   await user.click(
     await screen.findByRole("button", { name: `Ouvrir : ${seed.label}` }),
   );
+}
+
+// Le patient de la recette du 19 novembre : avec un professionnel et de
+// l'oxygène, en séjour dans un établissement sans permission, à 50 km ou
+// moins sans ligne régulière, transféré définitivement, sans exception.
+const SEJOUR_TRANSFERT_DEFINITIF: Seed["answers"] = {
+  "Q0.1": "1_VERIFIER",
+  "Q1.1": "3_AVEC_UN_PROFESSIONNEL",
+  "Q1.2": ["10_OXYGENE"],
+  "Q1.3": ["7_AUCUNE"],
+  "Q2.2.1": ["1_HOSPITALISATION"],
+  "Q2.2.1.b": ["0_AUCUN"],
+  "Q2.2.1.cadre": "1_ETABLISSEMENT",
+  "Q2.2.1.a": "2_NON",
+  "Q2.3.1": "1_CINQUANTE_KM_OU_MOINS",
+  "Q2.3.2": false,
+  "Q2.5": "1_TRANSFERT",
+  "Q2.6.a": "1_DEFINITIF",
+  "Q2.6": ["11_AUCUNE"],
+};
+
+// Valide les pages qui restent, jusqu'au résultat qui offre la prescription.
+async function jusquALaPrescription(user: ReturnType<typeof userEvent.setup>) {
+  const prescription = { name: "Compléter la prescription" };
+  const avancer = /^(Suivant|Voir le résultat)$/;
+  for (let page = 0; page < 10; page += 1) {
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", prescription) ??
+          screen.queryByRole("button", { name: avancer }),
+      ).toBeEnabled(),
+    );
+    const bouton = screen.queryByRole("button", { name: avancer });
+    if (!bouton) break;
+    await user.click(bouton);
+  }
+  await screen.findByRole("button", prescription);
 }
 
 function titreDeLEcran() {
