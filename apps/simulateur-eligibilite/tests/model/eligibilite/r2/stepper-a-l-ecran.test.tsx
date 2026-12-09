@@ -3,7 +3,7 @@
 // et P1 annoncent la suivante, P2 et P3 rien. Le titre de R2 est vert pour les
 // issues avec fiche et complétion, noir ailleurs.
 
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import { R2 } from "../../../../core/models/eligibilite/r2/r2.service";
@@ -81,6 +81,65 @@ describe("le stepper des parties du modèle de l'éditeur", () => {
   });
 });
 
+// Rouvert depuis un résultat sans suite, le questionnaire garde le nombre
+// d'étapes que ce résultat a annoncé, tant que les réponses validées y mènent
+// encore (recette du 19 novembre 2026, constat 5).
+describe("le stepper au retour du résultat", () => {
+  it.each(["issue-etablissement", "issue-caisse"])(
+    "%s : trois étapes, comme le résultat",
+    async (id) => {
+      await ouvrirLaSeed(id);
+      expect(etapeDuStepper()).toBe("Étape 3 sur 3");
+
+      await userEvent
+        .setup()
+        .click(screen.getByRole("button", { name: "Précédent" }));
+
+      expect(
+        await screen.findByRole("heading", {
+          level: 1,
+          name: "Éligibilité Étape 3 sur 3",
+        }),
+      ).toBeInTheDocument();
+    },
+  );
+
+  it("issue-pmt : quatre étapes, la prescription reste à compléter", async () => {
+    await ouvrirLaSeed("issue-pmt");
+
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Précédent" }));
+
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: /Étape \d sur 4$/,
+      }),
+    ).toBeInTheDocument();
+  });
+
+  // Le transfert devenu un autre déplacement mène à la prescription. Tant
+  // qu'il n'est pas changé, les pages d'avant gardent trois étapes.
+  it("retrouve quatre étapes quand une réponse changée ouvre une prescription", async () => {
+    await ouvrirLaSeed("issue-etablissement");
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Précédent" }));
+    await screen.findByRole("group", {
+      name: /^Le transfert est-il définitif/,
+    });
+    await user.click(screen.getByRole("button", { name: "Précédent" }));
+    const deplacement = await screen.findByRole("radio", {
+      name: "Autre déplacement",
+    });
+    expect(etapeDuStepper()).toBe("Étape 3 sur 3");
+
+    await user.click(deplacement);
+
+    await waitFor(() => expect(etapeDuStepper()).toBe("Étape 3 sur 4"));
+  });
+});
+
 describe("la couleur du titre de R2", () => {
   it.each([
     ["issue-pmt", true],
@@ -136,6 +195,10 @@ async function ouvrir(
 
 function titreDeLEcran() {
   return screen.getByRole("heading", { level: 1 }).textContent;
+}
+
+function etapeDuStepper() {
+  return document.querySelector(".fr-stepper__state")?.textContent;
 }
 
 // Les réponses de P0 et P1 seules : la seed s'ouvre sur la première page de P2.
