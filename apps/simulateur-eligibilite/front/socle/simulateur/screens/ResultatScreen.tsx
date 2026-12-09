@@ -7,7 +7,6 @@
 // avec feuille et complétion est vert.
 
 import type { ReactNode } from "react";
-import type { Context } from "../../../../core/socle/questionnaire-engine";
 import {
   type Button,
   type ButtonTracking,
@@ -16,9 +15,10 @@ import {
   useResultTracking,
 } from "../../analytics";
 import type { PdfSignals } from "../../cerfa";
-import type { FirstResult, Model } from "../../model.types";
+import type { FirstResult } from "../../model.types";
 import { NextStep, Stepper } from "../../questionnaire";
 import { SecondaryButton } from "../../ui";
+import { CompletionService } from "../completion.service";
 import type { ScreenProps } from "../Simulateur";
 import { SheetViewer } from "../sheet/SheetViewer";
 import {
@@ -51,7 +51,7 @@ export function ResultatScreen({
       <Content
         result={new FirstResultService(model).of(simulation)}
         step={{ title: model.result.title, part: parts.length }}
-        startLabel={startLabelOf(model, context)}
+        startLabel={new CompletionService(model).labelIn(context)}
         actions={{
           onReopen: () => onChange(simulation.reopen()),
           onLock: () => onChange(simulation.lock()),
@@ -70,16 +70,6 @@ export function ResultatScreen({
 }
 
 // ---- implémentation ----
-
-// L'action qui verrouille, si elle a de quoi ouvrir la partie suivante : une
-// page à poser, ou un cerfa à remplir. Un modèle peut donner un libellé sans
-// avoir encore de partie à ouvrir ; le verrou ne mène pas à un écran vide.
-function startLabelOf(model: Model, context: Context): string | null {
-  const { document, startLabel } = model.core.cerfa;
-  const opens =
-    model.core.complement.pages.length > 0 || document.in(context) !== null;
-  return opens ? startLabel.in(context) : null;
-}
 
 /** Ce que font les boutons de la page : rouvrir le questionnaire, verrouiller, recommencer. */
 type Actions = {

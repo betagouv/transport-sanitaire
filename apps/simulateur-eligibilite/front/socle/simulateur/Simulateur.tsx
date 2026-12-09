@@ -33,6 +33,7 @@ import {
   RememberedPlacements,
 } from "../questionnaire";
 import { AldPathwayService } from "./ald-pathway.service";
+import { CompletionService } from "./completion.service";
 import { useDocumentPreparation } from "./document-preparation.hook";
 import { useFollowTheAddress } from "./follow-the-address.hook";
 import { CerfaScreen } from "./screens/CerfaScreen";
@@ -172,7 +173,10 @@ function useArrival(arriving: Arriving, prepare: (target: Simulation) => void) {
 }
 
 // Le stepper annonce une partie de plus que celles-ci : tant que rien n'est
-// décidé, le cerfa reste possible. Arriver au résultat envoie l'indicateur ALD.
+// décidé, le cerfa reste possible. Rouvert depuis un résultat sans complétion,
+// tant que les réponses validées y mènent, il annonce ce que ce résultat a
+// annoncé (`completion.service.ts`) ; au premier passage, rien n'est complet
+// avant le résultat. Arriver au résultat envoie l'indicateur ALD.
 function FirstQuestionnaire({
   model,
   simulation,
@@ -186,7 +190,10 @@ function FirstQuestionnaire({
   return (
     <QuestionnaireForm
       parts={parts}
-      partCount={parts.length + 1}
+      partCount={
+        parts.length +
+        (new CompletionService(model).remainsPossible(simulation) ? 1 : 0)
+      }
       simulation={simulation}
       counted
       placements={placements}
