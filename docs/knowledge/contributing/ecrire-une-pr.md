@@ -12,26 +12,29 @@ ni le plan recopié.
 ## Le modèle
 
 ```markdown
-## En bref
+## 🎯 En bref
 <2 ou 3 lignes : ce qu'est le produit, ce qui change pour l'utilisateur>
 
-## Avant / après
+## 🖼️ Avant / après
 | Avant | Après |
 |---|---|
 | ![](<adresse>) | ![](<adresse>) |
 
 <une ligne de légende par série>
 
-## Ce qui change
+## ✨ Ce qui change
 - <une idée par puce, 3 à 5 puces>
 
-## À relire de près
-## Écarts au plan
-## Reste à faire
+## 👀 À relire de près
+## ↩️ Écarts au plan
+## 🚧 Reste à faire
 
-Ticket : <adresse>
+🎫 Ticket : <adresse>
 ```
 
+- **Un emoji ouvre chaque titre de section, pour la couleur.** Toujours le même
+  par section, comme ci-dessus. Dans le texte, un emoji de statut au plus par
+  puce (✅ fait, ⚠️ attention, 🚧 pas fait) : jamais une rangée d'emoji.
 - **Une section sans contenu disparaît.** On n'écrit jamais « Aucun ».
 - **La PR peut être longue, si chaque section se lit d'un coup d'œil** : des
   puces et des tableaux, jamais un pavé. Le plus important vient en premier.
