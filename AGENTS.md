@@ -114,7 +114,7 @@ Dossier : `docs/knowledge/adr`
 | QUAL-018 | Un fichier dit son rôle par son suffixe | `roles-par-suffixe.test.ts` |
 | QUAL-019 | Hors de React, une notion est une classe | aucune |
 | QUAL-020 | Pas de test d'absence | aucune |
-| QUAL-021 | Pas de commentaire dans le code | `pnpm commentaires` (cliquet) |
+| QUAL-021 | Pas de commentaire dans le code | `pnpm commentaires` |
 
 ### Les règles de commit
 

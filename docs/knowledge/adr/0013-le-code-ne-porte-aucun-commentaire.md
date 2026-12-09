@@ -16,7 +16,7 @@ QUAL-002 sont retirées, avec leurs gardes dans `lisibilite.test.ts`. Les
 consignes à un outil (`biome-ignore`, `@ts-…`, `#!`, `///`, `@public`) ne sont
 pas des commentaires.
 
-Le dépôt n'est pas à zéro le jour de la décision : un cliquet
+Le dépôt n'était pas à zéro avant la purge : un compteur par fichier
 (`tooling/commentaires/`) tient par fichier le nombre toléré. Il ne monte
 jamais, et chaque PR qui touche un fichier le resserre.
 

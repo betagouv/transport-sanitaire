@@ -29,7 +29,7 @@
 | QUAL-018 | Un fichier dit son rôle par son suffixe | `roles-par-suffixe.test.ts` |
 | QUAL-019 | Hors de React, une notion est une classe | aucune |
 | QUAL-020 | Pas de test d'absence | aucune |
-| QUAL-021 | Pas de commentaire dans le code | `pnpm commentaires` (cliquet) |
+| QUAL-021 | Pas de commentaire dans le code | `pnpm commentaires` |
 
 Huit règles n'ont aucune garde. Une garde serait trop complexe à tenir ou trop
 restrictive : elle dirait *qu'*on a coupé, jamais *si* on a coupé au bon endroit.
@@ -634,11 +634,11 @@ const delaiDeGraceEnMs = 5_000;
 const delai = 5_000;
 ```
 
-Le dépôt n'est pas encore à zéro : un **cliquet** tient le compte. Il lit
+Le nombre de commentaires toléré par fichier ne monte jamais. Il lit
 `tooling/commentaires/base.json`, qui donne par fichier le nombre de commentaires
 toléré. Un fichier qui en gagne fait échouer `pnpm commentaires`, un fichier qui
-en perd demande de resserrer la base (`node tooling/commentaires/cliquet.mjs
+en perd demande de resserrer la base (`node tooling/commentaires/interdire-les-commentaires.mjs
 --ecrire`). Un fichier absent de la base n'en tolère aucun.
 
-*Gardé par* `tooling/commentaires/cliquet.mjs`, lancé par `pnpm commentaires`,
+*Gardé par* `tooling/commentaires/interdire-les-commentaires.mjs`, lancé par `pnpm commentaires`,
 `pnpm verifier` et la CI.

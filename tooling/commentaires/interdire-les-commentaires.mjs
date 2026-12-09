@@ -27,7 +27,7 @@ if (ecrire) {
   writeFileSync(BASE, `${JSON.stringify(comptes, null, 2)}\n`);
   console.log(`Base écrite : ${total(comptes)} commentaires, ${Object.keys(comptes).length} fichiers.`);
 } else if (hausses.length > 0) {
-  console.error("Les commentaires sont interdits (cliquet : le compte ne monte jamais).");
+  console.error("Les commentaires sont interdits.");
   console.error("Un commentaire qui répète le code se supprime ; un choix non évident va dans docs/.");
   for (const h of hausses) console.error(`  ${h}`);
   process.exit(1);
@@ -36,7 +36,7 @@ if (ecrire) {
   for (const f of baisses) console.error(`  ${f}`);
   process.exit(1);
 } else {
-  console.log(`Cliquet tenu : ${total(comptes)} commentaires tolérés.`);
+  console.log(`Aucun commentaire en trop : ${total(comptes)} commentaires tolérés.`);
 }
 
 function compter() {
