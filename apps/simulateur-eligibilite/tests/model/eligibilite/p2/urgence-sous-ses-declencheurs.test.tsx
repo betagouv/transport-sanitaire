@@ -26,6 +26,7 @@ const DISTANCE = /^Quelle distance sépare/;
 const URGENCE = /^Ce transport est-il urgent/;
 const SERIE = /^Pour le même traitement/;
 const FINALITE = /^Ce déplacement est-il nécessaire pour recevoir/;
+const TERRESTRE = /^Pour ce déplacement, un transport terrestre/;
 
 // Une consultation : au-delà de 150 km, la longue distance ouvre l'accord
 // préalable ; en avion ou en bateau de ligne, la ligne l'ouvre.
@@ -109,6 +110,57 @@ describe("l'urgence sous ses déclencheurs, sur la page du trajet", () => {
 
     expect(declencheurDeLUrgence()).toBe(ligne());
     expect(ouiDeLUrgence()).toBeChecked();
+  });
+});
+
+describe("l'urgence retirée puis réactivée, sur la page du trajet", () => {
+  it("passe sous la distance, répondue, quand on décoche la ligne qui la porte", async () => {
+    const user = afficherLaPage("P2/trajet", CONSULTATION);
+    await page(DISTANCE);
+    await user.click(ligne());
+    await user.click(plusDe150());
+    await choisirDans(user, URGENCE, /^Oui\.$/);
+
+    await user.click(ligne());
+
+    expect(urgences()).toHaveLength(1);
+    expect(declencheurDeLUrgence()).toBe(plusDe150());
+    expect(ouiDeLUrgence()).toBeChecked();
+  });
+
+  it("part avec le dernier déclencheur, et revient sans réponse", async () => {
+    const user = afficherLaPage("P2/trajet", CONSULTATION);
+    await page(DISTANCE);
+    await user.click(ligne());
+    await user.click(plusDe150());
+    await choisirDans(user, URGENCE, /^Oui\.$/);
+    await user.click(ligne());
+
+    await choisir(user, /^50 km ou moins/);
+    expect(urgences()).toHaveLength(0);
+
+    await user.click(ligne());
+    expect(urgences()).toHaveLength(1);
+    expect(declencheurDeLUrgence()).toBe(ligne());
+    expect(
+      within(groupe(URGENCE)).queryAllByRole("radio", { checked: true }),
+    ).toHaveLength(0);
+  });
+
+  it("se lit et se parcourt au clavier juste après son déclencheur", async () => {
+    const user = afficherLaPage("P2/trajet", CONSULTATION);
+    await page(DISTANCE);
+    await user.click(ligne());
+    await user.click(plusDe150());
+    await choisirDans(user, TERRESTRE, /^Non$/);
+
+    const panneau = panneauDe(groupe(URGENCE));
+    expect(panneau?.previousElementSibling?.contains(ligne())).toBe(true);
+    expect(suit(groupe(TERRESTRE), groupe(URGENCE))).toBeTruthy();
+
+    within(groupe(TERRESTRE)).getByRole("radio", { name: /^Non$/ }).focus();
+    await user.tab();
+    expect(groupe(URGENCE).contains(document.activeElement)).toBe(true);
   });
 });
 
