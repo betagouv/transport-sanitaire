@@ -57,6 +57,9 @@ Ce qui tient à l'outil :
   l'étape 1.
 - **Le référent produit** s'appelle Loïc dans Notion : retrouve son identifiant
   avec `notion-get-users`.
+- **Après chaque étape**, écris au porteur le compte rendu de la page (« Chaque
+  rôle finit par un compte rendu »), avant de lancer la suivante : les deux
+  adresses en liens cliquables, le résumé repris de la réponse du rôle.
 - **Une question au porteur** se pose avec l'outil `question`, une à la fois,
   avec ses options et ta recommandation en premier.
 - **Les mesures** s'écrivent par un script. Note l'heure avant de lancer une

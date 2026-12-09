@@ -20,5 +20,6 @@ Ce qui tient à l'outil :
   n'écris rien dans le ticket.
 - **Le verdict** se poste avec `gh pr comment <pr> --body-file <fichier>`. Écris
   ce fichier hors du dépôt, avec `mktemp`.
-- **Ta réponse** au chef d'orchestre : `LGTM` ou non, le nombre de bloquants, le
-  nombre de points « À corriger ».
+- **Ta réponse** au chef d'orchestre est le compte rendu de la page (« Chaque rôle
+  finit par un compte rendu »). Son résumé dit aussi : `LGTM` ou non, le
+  nombre de bloquants, le nombre de points « À corriger ».

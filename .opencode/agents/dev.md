@@ -24,5 +24,6 @@ Ce qui tient à l'outil :
   contexte (une dizaine de lignes au plus, voir « 3. Le dev »).
 - **La CI** se suit avec `gh pr checks --watch`. Au retour d'un verdict, lis le
   commentaire avec `gh pr view --comments`.
-- **Ta réponse** au chef d'orchestre : l'adresse de la PR, le worktree, l'état
-  de la CI, le nombre d'écarts au plan.
+- **Ta réponse** au chef d'orchestre est le compte rendu de la page (« Chaque rôle
+  finit par un compte rendu »). Son résumé dit aussi : le worktree, l'état de
+  la CI, le nombre d'écarts au plan.

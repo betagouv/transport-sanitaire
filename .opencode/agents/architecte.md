@@ -23,6 +23,7 @@ Ce qui tient à l'outil :
 - **Tu ne changes ni `Status P&T` ni `Tags`** : c'est le chef d'orchestre qui le
   fait.
 - **Le dossier des worktrees** est `.claude/worktrees/`.
-- **Ta réponse** au chef d'orchestre, à l'étape 2 : l'effort, le nombre
-  d'arbitrages ouverts, le nombre de questions à l'équipe produit. À l'étape 3 :
-  l'adresse de la PR, le worktree, l'état de la CI.
+- **Ta réponse** au chef d'orchestre est le compte rendu de la page (« Chaque rôle
+  finit par un compte rendu »). Son résumé dit aussi, à l'étape 2 : l'effort,
+  le nombre d'arbitrages ouverts, le nombre de questions à l'équipe produit. À
+  l'étape 3 : le worktree, l'état de la CI.

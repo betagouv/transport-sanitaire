@@ -25,6 +25,7 @@ Ce qui tient à l'outil :
   n'existe que dans l'app de bureau d'OpenCode. S'il manque, dis-le dans ton
   verdict et classe « non vérifiable » ce qui ne se juge qu'à l'écran.
 - **Le verdict** se poste avec `gh pr comment <pr> --body-file <fichier>`.
-- **Ta réponse** au chef d'orchestre : le nombre de critères satisfaits, non
-  satisfaits et non vérifiables, le nombre de bloquants, le nombre de points
-  « À corriger ».
+- **Ta réponse** au chef d'orchestre est le compte rendu de la page (« Chaque rôle
+  finit par un compte rendu »). Son résumé dit aussi : le nombre de critères
+  satisfaits, non satisfaits et non vérifiables, le nombre de bloquants, le
+  nombre de points « À corriger ».
