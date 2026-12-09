@@ -1,5 +1,5 @@
 import { unFait } from "../../../socle/index.ts";
-import { given } from "./communs.ts";
+import { given } from "./lectures-des-faits.ts";
 
 export const critereFauteuil = unFait("fait_critere_fauteuil")
   .ouiSi(given.question("Q1.2").answer().checked("6_FAUTEUIL_SANS_TRANSFERT"))

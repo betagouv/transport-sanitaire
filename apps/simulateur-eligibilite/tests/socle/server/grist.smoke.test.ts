@@ -7,26 +7,29 @@ import { adaptersFor } from "../../../server/container.ts";
 const actif =
   !!process.env.GRIST_API_KEY?.trim() && !!process.env.GRIST_DOC_URL?.trim();
 
-describe.skipIf(!actif)("référentiel Grist (smoke)", () => {
-  const ref = adaptersFor(lireConfiguration()).referentiel;
+describe.skipIf(!actif)(
+  "le référentiel Grist, qui évolue à la main (smoke)",
+  () => {
+    const ref = adaptersFor(lireConfiguration()).referentiel;
 
-  it("renvoie des établissements {id, libelle} non vides", async () => {
-    const etabs = await ref.listerEtablissements();
-    expect(Array.isArray(etabs)).toBe(true);
-    for (const e of etabs) {
-      expect(e.id).toBeTruthy();
-      expect(e.libelle).toBeTruthy();
-    }
-  });
+    it("renvoie des établissements {id, libelle} non vides", async () => {
+      const etabs = await ref.listerEtablissements();
+      expect(Array.isArray(etabs)).toBe(true);
+      for (const e of etabs) {
+        expect(e.id).toBeTruthy();
+        expect(e.libelle).toBeTruthy();
+      }
+    });
 
-  it("enchaîne établissement → services", async () => {
-    const [etab] = await ref.listerEtablissements();
-    if (!etab) return;
-    const services = await ref.listerServices(etab.id);
-    expect(Array.isArray(services)).toBe(true);
-    for (const s of services) {
-      expect(s.id).toBeTruthy();
-      expect(s.libelle).toBeTruthy();
-    }
-  });
-});
+    it("enchaîne établissement → services", async () => {
+      const [etab] = await ref.listerEtablissements();
+      if (!etab) return;
+      const services = await ref.listerServices(etab.id);
+      expect(Array.isArray(services)).toBe(true);
+      for (const s of services) {
+        expect(s.id).toBeTruthy();
+        expect(s.libelle).toBeTruthy();
+      }
+    });
+  },
+);

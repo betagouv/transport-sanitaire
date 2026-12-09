@@ -17,14 +17,14 @@ export class ApiGuard {
     app.use("/api", refuseOtherOrigins);
     app.post("/api/rattachement", perMinute(this.#limits.rattachement));
     app.post("/api/journal/v1/events", perMinute(this.#limits.journal));
-    app.get("/api/journal/v1/alive", perMinute(PROBES));
-    app.get("/api/journal/v1/events", perMinute(READS));
+    app.get("/api/journal/v1/alive", perMinute(APPELS_DE_LA_SONDE_PAR_MINUTE));
+    app.get("/api/journal/v1/events", perMinute(PAGES_DE_LECTURE_PAR_MINUTE));
   }
 }
 
-const PROBES = 10;
+const APPELS_DE_LA_SONDE_PAR_MINUTE = 10;
 
-const READS = 120;
+const PAGES_DE_LECTURE_PAR_MINUTE = 120;
 
 function refuseOtherOrigins(req: Request, res: Response, next: NextFunction) {
   const origin = req.get("origin");

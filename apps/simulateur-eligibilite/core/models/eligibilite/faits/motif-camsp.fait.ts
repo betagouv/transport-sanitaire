@@ -1,5 +1,5 @@
 import { unFait } from "../../../socle/index.ts";
-import { given } from "./communs.ts";
+import { given } from "./lectures-des-faits.ts";
 
 export const motifCamsp = unFait("fait_motif_camsp")
   .ouiSi(given.question("Q2.2.1.b").answer().checked("6_CAMSP"))

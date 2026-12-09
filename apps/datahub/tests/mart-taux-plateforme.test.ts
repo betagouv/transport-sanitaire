@@ -36,7 +36,7 @@ const tous = (rows: Row[]) =>
 describe("MartTauxPlateforme.calculer", () => {
   const mart = new MartTauxPlateforme(["2024"]);
 
-  it("rapporte chaque plateforme au remboursement national et à celui de ses seuls établissements", () => {
+  it("rapporte chaque plateforme au remboursement national et à celui de ses seuls établissements, en interpolant les quantiles entre les deux rangs voisins", () => {
     const rows = mart.calculer([
       reference("J1", 100),
       reference("J2", 300),

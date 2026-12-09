@@ -13,7 +13,7 @@ export function runProgram(
     printError(`${program} : ${result.error.message}`);
     return 1;
   }
-  return result.status ?? INTERRUPTED;
+  return result.status ?? INTERRUPTED_BY_CTRL_C_EXIT_CODE;
 }
 
 export function captureProgram(
@@ -26,10 +26,10 @@ export function captureProgram(
     return { code: 1, stdout: "", stderr: result.error.message };
   }
   return {
-    code: result.status ?? INTERRUPTED,
+    code: result.status ?? INTERRUPTED_BY_CTRL_C_EXIT_CODE,
     stdout: result.stdout.trim(),
     stderr: result.stderr.trim(),
   };
 }
 
-const INTERRUPTED = 130;
+const INTERRUPTED_BY_CTRL_C_EXIT_CODE = 130;

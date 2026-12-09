@@ -1,5 +1,5 @@
 import { unFait } from "../../../socle/index.ts";
-import { given, URGENCE_EN_ATTENTE } from "./communs.ts";
+import { given, URGENCE_EN_ATTENTE } from "./lectures-des-faits.ts";
 
 const URGENCE = given.question("Q2.3.4").answer();
 

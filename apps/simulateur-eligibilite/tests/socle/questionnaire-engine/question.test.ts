@@ -13,6 +13,7 @@ type Questions = {
   precision: string;
   douleur: "oui" | "non";
   endroit: string;
+  equipements: readonly ("fauteuil" | "brancard")[];
 };
 
 type Figees = { readonly urgence: Cible<boolean> };
@@ -78,5 +79,27 @@ describe("pages auxquelles tout est répondu", () => {
 
   it("ne le sont pas pour une réponse hors des réponses possibles", () => {
     expect(repondu({ douleur: "peut-être" })).toBe(false);
+  });
+});
+
+const PAS_LES_DEUX = "Pas les deux ensemble.";
+
+const EQUIPEMENTS = page(
+  "equipements",
+  question
+    .multipleChoice("equipements", "Quels équipements ?")
+    .possibleAnswers({ fauteuil: "Un fauteuil", brancard: "Un brancard" })
+    .incompatible("fauteuil", "brancard", PAS_LES_DEUX),
+);
+
+describe("deux réponses incompatibles", () => {
+  it("sont refusées, même saisies hors de l'écran", () => {
+    const [posee] = new Questionnaire([EQUIPEMENTS])
+      .readWith({ equipements: ["fauteuil", "brancard"] })
+      .questionsOn(EQUIPEMENTS);
+
+    expect(posee?.formatProblemsWith(["fauteuil", "brancard"])).toEqual([
+      { kind: "stated", text: PAS_LES_DEUX },
+    ]);
   });
 });

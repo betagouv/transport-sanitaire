@@ -11,7 +11,7 @@ export class GristApiClient {
 
   constructor(
     { docUrl, cleApi }: AccesGrist,
-    { timeout = TIMEOUT }: { timeout?: number } = {},
+    { timeout = DELAI_MAXIMAL_D_UN_APPEL_EN_MS }: { timeout?: number } = {},
   ) {
     this.#base = docUrl.replace(/\/$/, "");
     this.#apiKey = cleApi;
@@ -67,4 +67,4 @@ export function cellText(value: unknown): string {
       : String(value);
 }
 
-const TIMEOUT = 10_000;
+const DELAI_MAXIMAL_D_UN_APPEL_EN_MS = 10_000;

@@ -13,10 +13,11 @@ export function pageDeR2(lecture: Lecture): FirstResult | Promise<FirstResult> {
   const r2 = R2.of(lecture);
   const sansCatalogue = r2.sansCatalogue;
   if (sansCatalogue) return pageDuResultat(sansCatalogue);
-  return TextesDeLEditeur.catalogueDeLaSession().then((chargement) =>
-    "echec" in chargement
-      ? CHARGEMENT_EN_ECHEC
-      : pageDuResultat(r2.resultat(chargement.catalogue)),
+  return TextesDeLEditeur.memePromessePourTouteLaSessionSansJamaisRejeter().then(
+    (chargement) =>
+      "echec" in chargement
+        ? CHARGEMENT_EN_ECHEC
+        : pageDuResultat(r2.resultat(chargement.catalogue)),
   );
 }
 

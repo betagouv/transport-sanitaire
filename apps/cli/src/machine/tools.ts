@@ -18,7 +18,7 @@ export function openCommand(invocation: Invocation): number {
       printError(unknownTool(tools, name));
       return 1;
     }
-    const code = openInBrowser(tool, root);
+    const code = printAddressThenOpenInBrowser(tool, root);
     if (code !== 0) return code;
   }
   return 0;
@@ -45,7 +45,7 @@ function unknownTool(tools: Tool[], name: string): string {
   return `Outil inconnu ou ambigu : « ${name} ». Outils : ${names}.`;
 }
 
-function openInBrowser(tool: Tool, root: string): number {
+function printAddressThenOpenInBrowser(tool: Tool, root: string): number {
   print(`${tool.name} : ${tool.url}`);
   const opener = process.platform === "darwin" ? "open" : "xdg-open";
   const result = captureProgram(opener, [tool.url], root);

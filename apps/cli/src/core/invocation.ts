@@ -11,7 +11,7 @@ type Options = {
 
 export type Invocation = {
   root: string;
-  cwd: string;
+  callerDirectory: string;
   args: string[];
   options: Options;
 };
@@ -32,7 +32,7 @@ export function readInvocation(argv: string[]): {
     name,
     invocation: {
       root: path.resolve(import.meta.dirname, "../../../.."),
-      cwd: process.env.TSP_CWD ?? process.cwd(),
+      callerDirectory: process.env.TSP_CWD ?? process.cwd(),
       args,
       options: {
         json: values.json,

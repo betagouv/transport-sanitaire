@@ -87,7 +87,10 @@ export class R2 {
     if (issue.isOriented()) {
       const { id } = issue;
       const texte = TexteOrientee.page(catalogue, id, trace);
-      const page = TexteOrientee.selonLAffichage(texte, catalogue.issues[id]);
+      const page = TexteOrientee.reduitAuxSectionsMontrees(
+        texte,
+        catalogue.issues[id],
+      );
       return { cas: "orientée", issue: id, page };
     }
     const fiche = TexteRefusee.fiche(catalogue, trace);

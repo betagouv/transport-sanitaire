@@ -83,12 +83,18 @@ export class Reconcile {
     const geo = t.finess_geographique;
     return (
       (this.#usable(geo) && autorites.geoToJuridique.get(geo)) ||
-      this.#juridiqueDeclare(t.finess_juridique, autorites) ||
+      this.#juridiqueQuandLeCodeDeclareEstUnSite(
+        t.finess_juridique,
+        autorites,
+      ) ||
       this.#chercherParLibelle(t.ght_libelle, autorites.libelleToFiness)
     );
   }
 
-  #juridiqueDeclare(declare: string, autorites: Autorites): string {
+  #juridiqueQuandLeCodeDeclareEstUnSite(
+    declare: string,
+    autorites: Autorites,
+  ): string {
     if (!this.#usable(declare)) return declare;
     return autorites.geoToJuridique.get(declare) ?? declare;
   }

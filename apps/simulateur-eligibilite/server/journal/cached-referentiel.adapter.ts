@@ -48,7 +48,7 @@ export class CachedReferentiel implements KnownRattachements {
   }
 }
 
-const MAX_AGE = 10 * 60 * 1000;
+const DUREE_DE_VALIDITE_D_UN_NOM_EN_MS = 10 * 60 * 1000;
 
 class CachedNames {
   readonly #read: () => Promise<Map<string, string>>;
@@ -64,7 +64,12 @@ class CachedNames {
 
   async of(id: string): Promise<string | NotInTheReferentiel> {
     const copied = this.#names?.get(id);
-    if (copied !== undefined && this.#age() < MAX_AGE) return copied;
+    if (
+      copied !== undefined &&
+      this.#age() < DUREE_DE_VALIDITE_D_UN_NOM_EN_MS
+    ) {
+      return copied;
+    }
     try {
       return (await this.#reread()).get(id);
     } catch (error) {

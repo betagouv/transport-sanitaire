@@ -37,6 +37,10 @@ export type ResultatProps<Reading = unknown> = {
   readonly reading: Reading;
 };
 
+export type FirstResultOrPromiseThatNeverRejects =
+  | FirstResult
+  | Promise<FirstResult>;
+
 export type FirstResult = {
   title: string;
   intro?: ReactNode;
@@ -85,7 +89,7 @@ export type Model<
     title: string;
     content: (
       props: ResultatProps<FirstReading>,
-    ) => FirstResult | Promise<FirstResult>;
+    ) => FirstResultOrPromiseThatNeverRejects;
   };
   cerfa: {
     places: { readonly [Key in keyof Documents]: Cerfa<Documents[Key]> };

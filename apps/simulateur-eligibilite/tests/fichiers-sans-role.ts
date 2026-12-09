@@ -29,10 +29,13 @@ function estUnExportQuiNEstPasUneConstante(instruction: ts.Statement): boolean {
   );
 }
 
+const LE_MOTEUR_DU_MODELE_INSTANCIE_UN_ADAPTATEUR =
+  /^core\/models\/[^/]+\/cibles\/evaluation\.ts$/;
+
 const SANS_ROLE = [
   /^core\/models\/[^/]+\/besoin\.ts$/,
-  /^core\/models\/[^/]+\/cibles\/evaluation\.ts$/,
-  /^core\/models\/[^/]+\/faits\/communs\.ts$/,
+  LE_MOTEUR_DU_MODELE_INSTANCIE_UN_ADAPTATEUR,
+  /^core\/models\/[^/]+\/faits\/lectures-des-faits\.ts$/,
   /^core\/models\/[^/]+\/questions\/(question|reponses)\.ts$/,
   "core/models/eligibilite/r3/s3138g.ts",
   "core/models/eligibilite/r3/s3139h.ts",

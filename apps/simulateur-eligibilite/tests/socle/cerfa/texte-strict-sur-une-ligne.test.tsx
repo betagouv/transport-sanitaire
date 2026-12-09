@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -74,6 +74,30 @@ describe("un texte strict dessiné", () => {
 
     expect(champ).toHaveAccessibleDescription(expect.stringContaining(REQUISE));
     expect(screen.getByRole("button", VALIDER)).toBeDisabled();
+  });
+
+  it("ne change sa phrase qu'en changeant de verdict, pas à chaque frappe", async () => {
+    const user = userEvent.setup();
+    render(<Ecran note={"Dialyse\nen centre"} />);
+    const champ = await screen.findByRole("textbox", CHAMP);
+    const phrase = () =>
+      within(champ.closest(".fr-input-group") as HTMLElement).getByRole(
+        "status",
+      ).textContent;
+
+    await user.clear(champ);
+    await user.type(champ, "Dialyse en centre pendant une dialyse longue");
+    const deborde = phrase();
+    await user.type(champ, " encore");
+    expect(phrase()).toBe(deborde);
+
+    await user.clear(champ);
+    await user.type(champ, "Dialyse");
+
+    await waitFor(
+      () => expect(phrase()).toBe("Le texte tient sur le document."),
+      { timeout: 5000 },
+    );
   });
 
   it("remis sur une ligne, se valide et se dessine", async () => {

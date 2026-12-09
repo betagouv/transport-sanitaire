@@ -6,7 +6,7 @@ import {
   estSansRole,
   exporteAutreChoseQueDesConstantes,
 } from "./fichiers-sans-role";
-import { exportsQuiNeSontPasDesConditions } from "./inspection-des-conditions";
+import { exportsDontLeTypageNEstPasUneCondition } from "./inspection-des-conditions";
 import { astDe, racine, sources } from "./inspection-des-sources";
 
 const GARDES = ["core", "front", "server", "shared"];
@@ -157,14 +157,17 @@ describe("un fichier dit son rôle par son suffixe", () => {
   it("une condition n'exporte que des conditions", () => {
     const fautifs = sources(...GARDES)
       .filter((f) => f.endsWith(".condition.ts"))
-      .flatMap(exportsQuiNeSontPasDesConditions);
+      .flatMap(exportsDontLeTypageNEstPasUneCondition);
     expect(
       fautifs,
       "Un `.condition.ts` n'exporte que des conditions (QUAL-018) : des " +
         "lectures booléennes (`Reading<boolean>`), bâties avec `given…`. Une " +
         "fonction, une classe, un type ou une lecture d'autre chose qu'un oui " +
         "ou un non va dans le fichier de son rôle : `.service.ts`, `.types.ts`, " +
-        "`.constants.ts`. Elle sort de `conditions/`, vers ce qui la lit.",
+        "`.constants.ts`. Elle sort de `conditions/`, vers ce qui la lit. " +
+        "La condition se reconnaît au typage : une lecture bâtie par `given…` " +
+        "n'annonce son type nulle part, et un nom de variable ne dit pas si " +
+        "elle tient un fait.",
     ).toEqual([]);
   });
 

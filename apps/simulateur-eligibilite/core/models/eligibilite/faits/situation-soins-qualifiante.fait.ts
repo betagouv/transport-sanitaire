@@ -1,5 +1,5 @@
 import { unFait } from "../../../socle/index.ts";
-import { given, SANS_SEANCE_NI_SEJOUR } from "./communs.ts";
+import { given, SANS_SEANCE_NI_SEJOUR } from "./lectures-des-faits.ts";
 
 export const situationSoinsQualifiante = unFait(
   "fait_situation_soins_qualifiante",

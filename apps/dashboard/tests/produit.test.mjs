@@ -132,6 +132,23 @@ test("P09 dédoublonne les expositions, regroupe une visite composée, distingue
   ]);
   assert.deepEqual(local.summary, []);
 });
+test("compte une exposition au format opaque sur sa page, seule la visite n'est pas identifiée", () => {
+  const opaque = evenement(1, "question_exposed", {
+    screen: "P1",
+    page_id: "autonomie",
+    question_id: "Q1.1",
+    exposure_id: "opaque",
+  });
+  const { data } = projeter("P09", [simulation("sim", { events: [opaque] })]);
+  assert.deepEqual(
+    data.rows.map((r) => r.dimensions[0].label),
+    ["P0 · Choix du besoin", "P1 · autonomie"],
+  );
+  const page = data.rows.find(
+    (r) => r.dimensions[0].label === "P1 · autonomie",
+  );
+  assert.equal(page.metrics[0].cell.value, 1);
+});
 
 function documents() {
   const old = simulation("nouveau-r2", {

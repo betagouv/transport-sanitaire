@@ -1,5 +1,5 @@
 import { unFait } from "../../../socle/index.ts";
-import { given } from "./communs.ts";
+import { given } from "./lectures-des-faits.ts";
 
 export const accompagnant = unFait("fait_accompagnant")
   .ouiSi(given.question("Q1.1").answer().is("2_AVEC_UN_PROCHE"))

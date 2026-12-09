@@ -58,6 +58,14 @@ describe("origine d'une écriture", () => {
 
     expect(status).toBe(200);
   });
+
+  it("laisse passer un POST sans en-tête Origin, borné par le débit", async () => {
+    await serveur();
+
+    const { status } = await rattacher(SELECTION);
+
+    expect(status).toBe(200);
+  });
 });
 
 describe("débit par IP", () => {

@@ -1,5 +1,5 @@
 import { unFait } from "../../../socle/index.ts";
-import { given } from "./communs.ts";
+import { given } from "./lectures-des-faits.ts";
 
 const DISTANCE = given.question("Q2.3.1").answer();
 

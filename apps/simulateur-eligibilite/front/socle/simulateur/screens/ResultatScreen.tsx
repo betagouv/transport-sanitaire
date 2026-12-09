@@ -7,7 +7,10 @@ import {
   useResultTracking,
 } from "../../analytics";
 import type { PdfSignals } from "../../cerfa";
-import type { FirstResult } from "../../model.types";
+import type {
+  FirstResult,
+  FirstResultOrPromiseThatNeverRejects,
+} from "../../model.types";
 import { NextStep, Stepper } from "../../questionnaire";
 import { SecondaryButton } from "../../ui";
 import { CompletionService } from "../completion.service";
@@ -20,7 +23,7 @@ import {
   onFirstResult,
 } from "./FeedbackLink";
 import { useLoaded } from "./first-result.hook";
-import { FirstResultService, type Loading } from "./first-result.service";
+import { FirstResultService } from "./first-result.service";
 import "./resultat-screen.css";
 
 export function ResultatScreen({
@@ -76,7 +79,7 @@ type Step = { title: string; part: number };
 type Placement = "below" | "above";
 
 type ContentProps = {
-  result: Loading;
+  result: FirstResultOrPromiseThatNeverRejects;
   step: Step;
   startLabel: string | null;
   actions: Actions;

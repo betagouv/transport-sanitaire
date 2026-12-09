@@ -1,5 +1,5 @@
 import { unFait } from "../../../socle/index.ts";
-import { given } from "./communs.ts";
+import { given } from "./lectures-des-faits.ts";
 
 export const typeDialyseNonVerifiable = unFait(
   "fait_type_dialyse_non_verifiable",

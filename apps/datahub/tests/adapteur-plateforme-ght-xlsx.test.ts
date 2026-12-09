@@ -124,6 +124,17 @@ describe("AdapterPlateformeGhtXlsx", () => {
     ]);
   });
 
+  it("garde le volume d'une fille sans finess sous le libellé de son parent", () => {
+    const trajets = extraire([
+      ligne("GHT Alpha", [100, 110]),
+      ligne("- Site sans code", [40, 44], [null, null, 1, 2]),
+    ]);
+    expect(cellules(trajets, "Hors Article 80", "Assis")).toEqual([
+      ["GHT Alpha", "2023", 1],
+      ["GHT Alpha", "2024", 2],
+    ]);
+  });
+
   it("ignore la ligne de total et les lignes vides", () => {
     const trajets = extraire([
       ligne("GHT Delta", [10, 20], [null, null, null, null, 1, 1]),

@@ -1,5 +1,10 @@
 import { unFait } from "../../../socle/index.ts";
-import { AVEC, BOISSON, PAS_ENCORE_VALIDES, RIEN_COMMANDE } from "./communs.ts";
+import {
+  AVEC,
+  BOISSON,
+  PAS_ENCORE_VALIDES,
+  RIEN_COMMANDE,
+} from "./lectures-des-faits.ts";
 
 export const lait = unFait("lait")
   .nonSi(BOISSON.is("rien"), RIEN_COMMANDE)

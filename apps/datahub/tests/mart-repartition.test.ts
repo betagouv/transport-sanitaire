@@ -74,4 +74,11 @@ describe("MartRepartition.calculer", () => {
       nb_cnam: 0,
     });
   });
+
+  it("numérote chaque tranche pour qu'un tri de tableur garde leur ordre", () => {
+    const tranches = mart
+      .calculer("2024", [ligne(30, 100)], [])
+      .map((r) => r.tranche);
+    expect([...tranches].sort()).toEqual(tranches);
+  });
 });

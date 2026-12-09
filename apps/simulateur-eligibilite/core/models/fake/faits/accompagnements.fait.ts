@@ -1,5 +1,5 @@
 import { unFait } from "../../../socle/index.ts";
-import { AVEC } from "./communs.ts";
+import { AVEC } from "./lectures-des-faits.ts";
 
 const ACCOMPAGNEMENTS: Record<string, string | undefined> = {
   lait: "lait",

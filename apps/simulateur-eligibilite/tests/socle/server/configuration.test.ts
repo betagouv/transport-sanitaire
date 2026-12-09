@@ -103,6 +103,12 @@ describe("variables mal formées", () => {
     );
   });
 
+  it("refuse un jeton de lecture du journal de moins de 32 caractères", () => {
+    expect(() => lireConfiguration({ JOURNAL_READ_TOKEN: "court" })).toThrow(
+      /JOURNAL_READ_TOKEN/,
+    );
+  });
+
   it("nomme la variable et dit ce qui cloche", () => {
     try {
       lireConfiguration({ PORT: "quatre-mille" });

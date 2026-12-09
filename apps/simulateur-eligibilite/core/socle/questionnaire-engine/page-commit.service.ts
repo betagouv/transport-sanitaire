@@ -70,8 +70,8 @@ function dependentsOf(
   const seenAfter = (id: string) => (stale.has(id) ? undefined : after[id]);
   const differs = (dependency: Dependency) =>
     !sameAnswer(
-      dependency.seen(before[dependency.id]),
-      dependency.seen(seenAfter(dependency.id)),
+      dependency.restrictedToPossibleAnswers(before[dependency.id]),
+      dependency.restrictedToPossibleAnswers(seenAfter(dependency.id)),
     );
   let frontier = changed;
   while (frontier.length > 0) {

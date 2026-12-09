@@ -8,7 +8,7 @@ const remplir = async (...args: Parameters<typeof FillTheFormService.fill>) => {
 };
 
 describe("un caractère que la police ne sait pas écrire", () => {
-  it("s'écrit sous sa forme simple, sans bloquer le PDF", async () => {
+  it("s'écrit dans les caractères WinAnsi de sa police, sous sa forme simple, sans bloquer le PDF", async () => {
     const { read } = await remplir(await testForm(), [
       { field: "nom", text: "Examen du 8ᵉ mois, Ionuț Popescu" },
     ]);

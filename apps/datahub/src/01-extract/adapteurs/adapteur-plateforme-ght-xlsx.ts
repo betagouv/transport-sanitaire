@@ -57,7 +57,12 @@ export class AdapterPlateformeGhtXlsx implements Adapter {
       return;
     }
     for (const fille of groupe.filles)
-      this.#collectLigne(ws, fille.r, this.#cleFille(groupe, fille), trajets);
+      this.#collectLigne(
+        ws,
+        fille.r,
+        this.#cleDeLaFilleOuDuParentSansFiness(groupe, fille),
+        trajets,
+      );
     if (!this.#fillesOntUnDetailVehicule(ws, groupe))
       this.#collectVehicules(
         ws,
@@ -115,7 +120,7 @@ export class AdapterPlateformeGhtXlsx implements Adapter {
     return { finess_juridique: "", ght_libelle: libelle };
   }
 
-  #cleFille(groupe: Groupe, fille: Fille): Cle {
+  #cleDeLaFilleOuDuParentSansFiness(groupe: Groupe, fille: Fille): Cle {
     if (fille.finess)
       return { finess_juridique: fille.finess, ght_libelle: "" };
     console.log(

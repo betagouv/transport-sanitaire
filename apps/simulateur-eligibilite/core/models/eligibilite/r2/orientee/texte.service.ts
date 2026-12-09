@@ -34,7 +34,7 @@ export class TexteOrientee {
       : { ...SANS_TEXTE, titre: issues[issue].title };
   }
 
-  static selonLAffichage(
+  static reduitAuxSectionsMontrees(
     texte: TexteDuPrescripteur,
     affichage: AffichageDuPrescripteur,
   ): TexteDuPrescripteur {

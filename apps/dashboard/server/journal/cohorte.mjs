@@ -6,7 +6,7 @@ const paris = new Intl.DateTimeFormat("sv-SE", {
   month: "2-digit",
   day: "2-digit",
 });
-export function jour(at) {
+export function jourDeParis(at) {
   return paris.format(new Date(at));
 }
 export function grouperParcours(events) {
@@ -15,7 +15,11 @@ export function grouperParcours(events) {
     (e) => e.simulation_id ?? e.event_id,
   );
 }
-export function serviceSelectionne(e, f, horsContrat = false) {
+export function serviceSelectionneOuDimensionAbsenteHorsContrat(
+  e,
+  f,
+  horsContrat = false,
+) {
   return (
     !f.service_keys?.length ||
     (horsContrat && (e.establishment_id == null || e.service_id == null)) ||
@@ -181,7 +185,7 @@ function joursDuParcours(journal, period) {
       (e.type === "phase_entered" && e.screen === "P1"),
   );
   return (entrees.length ? entrees : journal)
-    .map((e) => jour(e.occurred_at))
+    .map((e) => jourDeParis(e.occurred_at))
     .filter((date) => date >= period.from && date <= period.to);
 }
 function motifExclusion(journal, first, horsContrat) {
@@ -204,13 +208,16 @@ function incomplet(journal, first) {
   );
 }
 function accepte(e, intent, f, horsContrat) {
-  const selected = (a, v) =>
+  const retenuOuDimensionAbsenteHorsContrat = (a, v) =>
     !a?.length || (horsContrat && v == null) || a.includes(v);
   return (
-    selected(f.establishment_ids, e.establishment_id) &&
-    selected(f.service_ids, e.service_id) &&
-    serviceSelectionne(e, f, horsContrat) &&
-    selected(f.version_ids, e.model_version) &&
+    retenuOuDimensionAbsenteHorsContrat(
+      f.establishment_ids,
+      e.establishment_id,
+    ) &&
+    retenuOuDimensionAbsenteHorsContrat(f.service_ids, e.service_id) &&
+    serviceSelectionneOuDimensionAbsenteHorsContrat(e, f, horsContrat) &&
+    retenuOuDimensionAbsenteHorsContrat(f.version_ids, e.model_version) &&
     (!f.intention ||
       f.intention === "all" ||
       (horsContrat && intent == null) ||
@@ -233,8 +240,9 @@ function couvertureHoraire(events, period, end) {
   );
   const joursVerifies = new Set();
   const partiels = new Set();
-  for (let h = start; h <= Math.min(last, Math.floor(end / hour) - 1); h++) {
-    const date = jour(h * hour);
+  const derniereHeureRevolue = Math.floor(end / hour) - 1;
+  for (let h = start; h <= Math.min(last, derniereHeureRevolue); h++) {
+    const date = jourDeParis(h * hour);
     if (date < period.from || date > period.to) continue;
     joursVerifies.add(date);
     if (!signaux.has(h)) partiels.add(date);

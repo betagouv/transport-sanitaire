@@ -32,7 +32,7 @@ const CRENEAU = page(
 const MOTIF = page("motif", question.text("motif", "Quel motif ?"));
 
 describe("une page refusée", () => {
-  it("dit la question incohérente, et ne donne pas de résultat", () => {
+  it("dit la question incohérente avec la phrase de l'éditeur telle quelle, et ne donne pas de résultat", () => {
     const surLeCreneau = Simulation.start(modele([CRENEAU]));
 
     const refus = refusDe(() => surLeCreneau.validate(FIN_AVANT));

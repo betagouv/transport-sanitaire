@@ -1,6 +1,8 @@
 import { resolveObjectURL } from "node:buffer";
 import { screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cerfaUseCases } from "../../../front/socle/cerfa";
+import type { CerfaPdf } from "../../../front/socle/cerfa/cerfa-pdf.port";
 import type { Model } from "../../../front/socle/model.types";
 import { casDUsageDuCerfa } from "../cerfa/generer-le-cerfa";
 import { drawnOn } from "../cerfa/pdf-aplati";
@@ -123,6 +125,16 @@ describe("le cerfa", () => {
 });
 
 describe("le cerfa qui se prépare, sur le complément", () => {
+  it("un PDF vide ne se donne pas pour prêt : la génération a échoué", async () => {
+    const user = await ouvrirLeSimulateur({ cerfa: cerfaUseCases(vide()) });
+    await validerLeComplement(user);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "La génération du document a échoué. Réessayez.",
+    );
+    expect(sansBouton(IMPRIMER)).toBe(true);
+  });
+
   it("dit qu'il se génère, fige la page, puis ouvre le résultat sous son titre", async () => {
     const gabarit = gabaritRetenu();
     const user = await ouvrirLeSimulateurAuVraiPdf({
@@ -232,4 +244,29 @@ function auTitreDAttente(modele: Model): Model {
 
 function sansGabarit(): Model {
   return auGabarit(() => Promise.reject(new Error("Gabarit introuvable.")));
+}
+
+function vide(): CerfaPdf {
+  return {
+    async fill() {
+      return {
+        pdf: new Uint8Array(),
+        overflows: [],
+        overflowing: [],
+        sizes: new Map(),
+      };
+    },
+    async flatten(pdf) {
+      return { pdf, drawnSizes: [] };
+    },
+    async lineMeasurers() {
+      return new Map();
+    },
+    async measureStrictTexts() {
+      return (_entry, text) => ({
+        fits: Array.from(text).length <= 1_000,
+        maximum: 1_000,
+      });
+    },
+  };
 }

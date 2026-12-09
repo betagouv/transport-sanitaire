@@ -38,6 +38,18 @@ describe("encadré des developer tools, début du parcours", () => {
     );
   });
 
+  it("se distingue du parcours par une bordure tiretée", () => {
+    render(
+      <DeveloperTools>
+        <ToolButton onClick={() => {}}>Seeds</ToolButton>
+      </DeveloperTools>,
+    );
+
+    expect(screen.getByRole("region", ENCADRE)).toHaveStyle({
+      borderStyle: "dashed",
+    });
+  });
+
   it("n'apparaît pas quand l'accès n'est pas fourni", () => {
     render(<Simulateur model={modeleDeTest} onNewSimulation={() => {}} />);
     expect(screen.queryByRole("region", ENCADRE)).toBeNull();

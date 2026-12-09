@@ -62,4 +62,18 @@ describe("MartSynthese.calculer", () => {
       ratio: "",
     });
   });
+
+  it("numérote chaque classe de taille pour qu'un tri de tableur la range dans l'ordre", () => {
+    const tailles = new MartSynthese(["2024"])
+      .calculer("2024", "juridique", [])
+      .map((r) => r.taille);
+    expect([...tailles].sort()).toEqual([
+      "0. Sans remboursement",
+      "1. Moins de 1 000 trajets",
+      "2. 1 000 à 9 999 trajets",
+      "3. 10 000 à 49 999 trajets",
+      "4. 50 000 trajets et plus",
+      "Toutes tailles",
+    ]);
+  });
 });

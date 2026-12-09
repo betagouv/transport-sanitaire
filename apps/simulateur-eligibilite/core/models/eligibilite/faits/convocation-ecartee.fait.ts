@@ -1,5 +1,5 @@
 import { unFait } from "../../../socle/index.ts";
-import { given } from "./communs.ts";
+import { given } from "./lectures-des-faits.ts";
 
 export const convocationEcartee = unFait("fait_convocation_ecartee")
   .ouiSi(

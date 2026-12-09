@@ -55,16 +55,18 @@ const estUnImportDeZodDUneValidation = (
   paquet: string | undefined,
 ) => estUneValidation(fichier) && paquet === "zod";
 
-const estUnImportTypeDeReactDuFront = (
+const estUnImportTypeDeReactQuiDisparaitALaCompilation = (
   fichier: string,
   paquet: string | undefined,
 ) =>
   fichier.startsWith("front/") &&
   fichier.endsWith(".types.ts") &&
   paquet === "react" &&
-  tousLesImportsDeReactSontDesTypes(fichier);
+  tousLesImportsDeReactDisparaissentALaCompilation(fichier);
 
-function tousLesImportsDeReactSontDesTypes(fichier: string): boolean {
+function tousLesImportsDeReactDisparaissentALaCompilation(
+  fichier: string,
+): boolean {
   const importsDeType = astDe(fichier).statements.filter(
     (instruction) =>
       ts.isImportDeclaration(instruction) &&
@@ -112,7 +114,7 @@ describe("le sens des dépendances", () => {
     ).toEqual([]);
   });
 
-  it("une bibliothèque externe reste derrière un port", () => {
+  it("une bibliothèque externe reste derrière un port, un `.types.ts` du front n'important `react` que par un type effacé à la compilation", () => {
     const fautifs = [
       ...sources(...SANS_PAQUET_PARTOUT).filter((f) => !estUnAdaptateur(f)),
       ...sources(...SANS_PAQUET_DANS_LE_DOMAINE).filter(
@@ -123,7 +125,10 @@ describe("le sens des dépendances", () => {
         .filter((paquet) => !estUnImportDuPaquetDeSonModule(f, paquet))
         .filter((paquet) => !estUnModuleNodeDuServeur(f, paquet))
         .filter((paquet) => !estUnImportDeZodDUneValidation(f, paquet))
-        .filter((paquet) => !estUnImportTypeDeReactDuFront(f, paquet))
+        .filter(
+          (paquet) =>
+            !estUnImportTypeDeReactQuiDisparaitALaCompilation(f, paquet),
+        )
         .map((paquet) => `${f} → ${paquet}`),
     );
     expect(
@@ -170,7 +175,7 @@ describe("le journal des parcours", () => {
     ).toEqual([]);
   });
 
-  it("le domaine du journal et de la mesure d'audience ne dépend que de lui-même et du contrat", () => {
+  it("le journal et la mesure d'audience ne lisent du métier qu'un type, et une valeur ajoutée au modèle casse leur traduction", () => {
     const fautifs = sources(...JOURNAL)
       .filter(duDomaine)
       .flatMap((f) =>

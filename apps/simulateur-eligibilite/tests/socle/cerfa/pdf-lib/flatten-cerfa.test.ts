@@ -19,7 +19,7 @@ describe("flattenCerfa", () => {
     });
   });
 
-  it("dessine une case cochée de l'apparence de son gabarit, même sans état « Off »", async () => {
+  it("dessine une case cochée de l'apparence du gabarit, sans que pdf-lib ne redessine la case", async () => {
     const template = await withoutOffAppearance(await testForm(), "acc");
     const filled = await FillTheFormService.fill(template, [
       { field: "acc", checked: "sucre" },

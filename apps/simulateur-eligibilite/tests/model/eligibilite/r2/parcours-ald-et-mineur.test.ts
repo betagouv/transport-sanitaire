@@ -127,21 +127,24 @@ const resultat = (reponses: Reponses) => {
 };
 
 describe("les parcours ALD et mineur", () => {
-  describe.each(BESOINS)("Q0.1 « %s »", (besoin) => {
-    it.each(PROFILS)("%s", (_id, profil, attendu) => {
-      const reponses: Reponses = { "Q0.1": besoin, ...profil };
+  describe.each(BESOINS)(
+    "Q0.1 ne pèse pas sur l'éligibilité, quel que soit « %s »",
+    (besoin) => {
+      it.each(PROFILS)("%s", (_id, profil, attendu) => {
+        const reponses: Reponses = { "Q0.1": besoin, ...profil };
 
-      expect(posees(reponses)).toEqual(attendu.posees);
-      expect(resultat(reponses)).toEqual({
-        issue: "ISSUE_PMT",
-        mode: attendu.mode,
-        support: "S3138g",
-        financeur: "ASSURANCE_MALADIE",
-        accompagnant: attendu.accompagnant,
-        badges: attendu.badges,
+        expect(posees(reponses)).toEqual(attendu.posees);
+        expect(resultat(reponses)).toEqual({
+          issue: "ISSUE_PMT",
+          mode: attendu.mode,
+          support: "S3138g",
+          financeur: "ASSURANCE_MALADIE",
+          accompagnant: attendu.accompagnant,
+          badges: attendu.badges,
+        });
       });
-    });
-  });
+    },
+  );
 
   it("ald-sans-lien-brancard : l'ALD ne qualifie pas, l'ambulance tient au brancard", () => {
     const cibles = ciblesDe({ "Q0.1": "1_VERIFIER", ...ALD_SANS_LIEN });

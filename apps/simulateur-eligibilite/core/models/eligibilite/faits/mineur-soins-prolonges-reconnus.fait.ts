@@ -1,5 +1,5 @@
 import { unFait } from "../../../socle/index.ts";
-import { given } from "./communs.ts";
+import { given } from "./lectures-des-faits.ts";
 
 export const mineurSoinsProlongesReconnus = unFait(
   "fait_mineur_soins_prolonges_reconnus",

@@ -35,10 +35,10 @@ export class PublicodesDecisionEngine<
   }
 }
 
-type Situation = ReturnType<typeof situationOf>;
+type Situation = ReturnType<typeof faitsEtablis>;
 
 class Evaluations {
-  static readonly #KEPT = 64;
+  static readonly #SITUATIONS_GARDEES = 64;
   readonly #rules: Rules;
   readonly #known = new Map<string, Map<string, Cible>>();
   #engine: Engine | undefined;
@@ -49,7 +49,7 @@ class Evaluations {
   }
 
   of(faits: AnyFaits, nom: string): Cible {
-    const situation = situationOf(faits);
+    const situation = faitsEtablis(faits);
     const key = JSON.stringify(situation);
     const cibles = this.#ciblesOf(key);
     const known = cibles.get(nom);
@@ -62,7 +62,8 @@ class Evaluations {
   #ciblesOf(key: string): Map<string, Cible> {
     const known = this.#known.get(key);
     if (known) return known;
-    if (this.#known.size >= Evaluations.#KEPT) this.#known.clear();
+    if (this.#known.size >= Evaluations.#SITUATIONS_GARDEES)
+      this.#known.clear();
     const cibles = new Map<string, Cible>();
     this.#known.set(key, cibles);
     return cibles;
@@ -102,7 +103,7 @@ function cibleOf(engine: Engine, nom: string): Cible {
   );
 }
 
-function situationOf(faits: AnyFaits) {
+function faitsEtablis(faits: AnyFaits) {
   return Object.fromEntries(
     Object.entries(faits).flatMap(([fait, { value }]) =>
       value === undefined ? [] : [[fait, asRuleValue(value)]],

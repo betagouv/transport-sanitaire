@@ -1,4 +1,4 @@
-import { jour } from "./cohorte.mjs";
+import { jourDeParis } from "./cohorte.mjs";
 import { cellule } from "./indicateurs.mjs";
 import { trierLignes } from "./tri-tableaux.mjs";
 
@@ -21,7 +21,7 @@ export function typographie(c, q) {
   const documents = [];
   for (const row of c.rows) {
     if (row.p1At == null) continue;
-    const date = jour(row.p1At);
+    const date = jourDeParis(row.p1At);
     if (date < c.period.from || date > c.period.to) continue;
     for (const doc of imprimes(row.events)) {
       if (

@@ -4,7 +4,7 @@ import {
   SANS_SEANCE_NI_SEJOUR,
   UN_SEJOUR_EN_ETABLISSEMENT,
   UN_SEJOUR_EN_HAD,
-} from "./communs.ts";
+} from "./lectures-des-faits.ts";
 
 const SANS_SEANCE_NI_SEJOUR_HORS_Q21 = SANS_SEANCE_NI_SEJOUR.and(
   given.question("Q2.1").answer().is("9_TRANSFERT").not(),

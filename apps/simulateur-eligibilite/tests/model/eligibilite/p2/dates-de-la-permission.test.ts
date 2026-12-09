@@ -96,7 +96,7 @@ describe("la durée déclarée contredit les dates", () => {
   });
 });
 
-describe("la période finit avant la première permission", () => {
+describe("la période peut finir le jour même de la première permission, pas avant", () => {
   it.each([
     ["2026-10-14", "2026-10-15", true],
     ["2026-10-15", "2026-10-15", false],

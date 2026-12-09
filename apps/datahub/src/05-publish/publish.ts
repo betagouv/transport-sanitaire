@@ -21,7 +21,7 @@ export class PublishMart {
       ),
     );
     await this.#doc.ensureTable(spec.table, spec.columns);
-    await this.#doc.replaceAll(spec.table, rows);
+    await this.#doc.replaceAllDroppingRowIds(spec.table, rows);
     console.log(
       `Grist ${spec.table.padEnd(16)} ← ${rows.length} lignes publiées.`,
     );

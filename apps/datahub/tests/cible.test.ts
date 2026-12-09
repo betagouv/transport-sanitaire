@@ -36,7 +36,7 @@ describe("variableDocUrl", () => {
 });
 
 describe("lienDocument", () => {
-  it("donne l'adresse du document à ouvrir, d'après sa base API", () => {
+  it("abrège l'identifiant du document à douze caractères, la forme qu'ouvre Grist", () => {
     const org = "https://grist.example/o/org";
     expect(lienDocument(`${org}/api/docs/abcdefghijkl`)).toBe(
       `${org}/abcdefghijkl`,

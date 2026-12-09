@@ -17,7 +17,7 @@ const PORTENT_SUR_LE_PDF = [
 ];
 
 describe("le PDF réel dans les tests", () => {
-  it("ne se demande que dans les tests qui portent sur le PDF", () => {
+  it("ne se demande que dans les tests qui portent sur le PDF, un import interrompu laissant un module à moitié chargé au worker", () => {
     const fautifs = sources("tests")
       .filter((fichier) => !fichier.startsWith("tests/socle/cerfa/"))
       .filter((fichier) => fichier !== "tests/pdf-reel-dans-les-tests.test.ts")

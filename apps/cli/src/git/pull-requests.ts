@@ -6,7 +6,7 @@ import { isConventionalSubject } from "./conventional-commits.ts";
 import { git, mainRef } from "./git.ts";
 
 export function prCommand(invocation: Invocation): number {
-  const { root, cwd, args, options } = invocation;
+  const { root, callerDirectory, args, options } = invocation;
   if (args.length > 0) {
     printError(`Usage : tsp pr. L'état d'une PR se lit par gh pr view.`);
     return 1;
@@ -26,7 +26,7 @@ export function prCommand(invocation: Invocation): number {
   const pushed = runProgram("git", ["push", "-u", "origin", branch], root);
   if (pushed !== 0) return pushed;
   const body = options.bodyFile
-    ? ["--body-file", path.resolve(cwd, options.bodyFile)]
+    ? ["--body-file", path.resolve(callerDirectory, options.bodyFile)]
     : ["--fill"];
   const create = ["pr", "create", "--base", BASE, "--head", branch];
   return runProgram("gh", [...create, "--title", title, ...body], root);

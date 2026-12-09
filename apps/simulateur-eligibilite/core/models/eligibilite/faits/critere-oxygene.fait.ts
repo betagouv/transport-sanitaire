@@ -1,5 +1,5 @@
 import { unFait } from "../../../socle/index.ts";
-import { given } from "./communs.ts";
+import { given } from "./lectures-des-faits.ts";
 
 export const critereOxygene = unFait("fait_critere_oxygene")
   .ouiSi(given.question("Q1.2").answer().checked("10_OXYGENE"))

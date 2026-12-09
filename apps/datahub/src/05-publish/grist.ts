@@ -32,7 +32,7 @@ export class GristDoc {
     }
   }
 
-  async replaceAll(
+  async replaceAllDroppingRowIds(
     table: string,
     rows: Record<string, unknown>[],
   ): Promise<void> {

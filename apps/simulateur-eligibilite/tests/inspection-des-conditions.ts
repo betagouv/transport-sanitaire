@@ -2,7 +2,9 @@ import { join } from "node:path";
 import ts from "typescript";
 import { racine } from "./inspection-des-sources";
 
-export function exportsQuiNeSontPasDesConditions(fichier: string): string[] {
+export function exportsDontLeTypageNEstPasUneCondition(
+  fichier: string,
+): string[] {
   const programme = ts.createProgram({
     rootNames: [join(racine, fichier)],
     options: optionsDeLApp(),

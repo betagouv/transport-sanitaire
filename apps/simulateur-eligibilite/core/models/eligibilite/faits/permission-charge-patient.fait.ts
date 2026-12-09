@@ -1,5 +1,5 @@
 import { unFait } from "../../../socle/index.ts";
-import { given } from "./communs.ts";
+import { given } from "./lectures-des-faits.ts";
 import { PAS_ENCORE_ETABLI, SANS_PERMISSION } from "./noms.constants.ts";
 
 const TRANCHE = given.question("Q2.7").answer();

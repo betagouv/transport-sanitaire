@@ -1,5 +1,5 @@
 import { unFait } from "../../../socle/index.ts";
-import { given } from "./communs.ts";
+import { given } from "./lectures-des-faits.ts";
 
 const UN_APPAREILLAGE = given.question("Q2.10").answer().is("6_APPAREILLAGE");
 const AGREMENT = given.question("Q2.10.a").answer();

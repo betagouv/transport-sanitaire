@@ -18,12 +18,12 @@ async function main(argv: string[]): Promise<number> {
     }
     return await command(invocation);
   } catch (error) {
-    printError(explain(error as NodeJS.ErrnoException));
+    printError(translateRefusedOptionToFrench(error as NodeJS.ErrnoException));
     return 1;
   }
 }
 
-function explain(error: NodeJS.ErrnoException): string {
+function translateRefusedOptionToFrench(error: NodeJS.ErrnoException): string {
   if (!error.code?.startsWith("ERR_PARSE_ARGS")) return error.message;
   const option = /'([^']+)'/.exec(error.message)?.[1] ?? error.message;
   return `Option refusée : ${option}. Lance tsp help.`;

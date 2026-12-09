@@ -1,5 +1,5 @@
 import { unFait } from "../../../socle/index.ts";
-import { given } from "./communs.ts";
+import { given } from "./lectures-des-faits.ts";
 
 const SOINS = given.question("Q1.3").answer();
 const FINALITE = given.question("Q2.3.1.finalite").answer();

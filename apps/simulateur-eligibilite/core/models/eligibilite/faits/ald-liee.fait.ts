@@ -1,5 +1,5 @@
 import { unFait } from "../../../socle/index.ts";
-import { given } from "./communs.ts";
+import { given } from "./lectures-des-faits.ts";
 
 const LIEN = given.question("Q1.3.b").answer();
 const LIEN_DIRECT = given

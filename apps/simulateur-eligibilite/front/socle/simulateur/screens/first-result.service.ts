@@ -1,8 +1,10 @@
 import type { Answers } from "../../../../core/socle/questionnaire-engine";
 import type { Simulation } from "../../../../core/socle/simulation";
-import type { FirstResult, Model } from "../../model.types";
-
-export type Loading = FirstResult | Promise<FirstResult>;
+import type {
+  FirstResult,
+  FirstResultOrPromiseThatNeverRejects,
+  Model,
+} from "../../model.types";
 
 export class FirstResultService {
   static readonly #loading = new WeakMap<
@@ -16,7 +18,7 @@ export class FirstResultService {
     this.#model = model;
   }
 
-  of(simulation: Simulation): Loading {
+  of(simulation: Simulation): FirstResultOrPromiseThatNeverRejects {
     const model = this.#model;
     const { answers } = simulation;
     const known = FirstResultService.#loading.get(model)?.get(answers);

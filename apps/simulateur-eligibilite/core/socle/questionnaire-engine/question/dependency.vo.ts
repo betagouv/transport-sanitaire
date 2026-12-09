@@ -35,7 +35,9 @@ export class Dependency {
     Object.freeze(this);
   }
 
-  seen(answer: Answer | Unanswered): Answer | Unanswered {
+  restrictedToPossibleAnswers(
+    answer: Answer | Unanswered,
+  ): Answer | Unanswered {
     const { possibleAnswers } = this;
     if (!possibleAnswers) return answer;
     const values = Array.isArray(answer) ? answer : [answer];

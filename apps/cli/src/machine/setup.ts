@@ -9,7 +9,7 @@ import { missingLocalFiles } from "./local-files.ts";
 
 export function setupCommand(invocation: Invocation): number {
   const { root } = invocation;
-  for (const step of [installDependencies, plugHooks]) {
+  for (const step of [installDependencies, plugHooksVisibleInSetupOutput]) {
     const code = step(root);
     if (code !== 0) return code;
   }
@@ -24,7 +24,7 @@ function installDependencies(root: string): number {
   return runProgram("pnpm", ["install"], root);
 }
 
-function plugHooks(root: string): number {
+function plugHooksVisibleInSetupOutput(root: string): number {
   print("Hooks git : core.hooksPath = .githooks");
   return runProgram("git", ["config", "core.hooksPath", ".githooks"], root);
 }

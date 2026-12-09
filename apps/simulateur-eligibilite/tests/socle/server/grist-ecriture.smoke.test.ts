@@ -10,7 +10,7 @@ const actif =
   !!process.env.GRIST_DOC_URL?.trim();
 
 describe.skipIf(!actif)(
-  "écriture Grist depuis une saisie libre (smoke)",
+  "écriture réelle dans le référentiel partagé, à purger à la main (smoke)",
   () => {
     const ref = adaptersFor(lireConfiguration()).referentiel;
 

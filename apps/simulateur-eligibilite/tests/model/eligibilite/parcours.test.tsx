@@ -34,7 +34,7 @@ async function sansSituation(user: ReturnType<typeof userEvent.setup>) {
   await suivant(user);
 }
 
-describe("le modèle de l'éditeur, déroulé dans le formulaire", () => {
+describe("l'assemblage du modèle de l'éditeur dans le formulaire, un parcours par mécanisme", () => {
   it("révèle Q2.1.g sur la page de Q2.1, puis attend « Suivant »", async () => {
     const user = await jusquAQ21();
 

@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 import { ORIGINE_HOTE, PORT_HOTE } from "./navigateur/page-hote.ts";
 import {
-  ORIGINE_SIMULATEUR,
+  ORIGINE_SIMULATEUR_SUR_UN_SITE_DISTINCT_DE_LA_PAGE_HOTE,
   PORT_SIMULATEUR,
 } from "./navigateur/simulateur.ts";
 
@@ -21,7 +21,7 @@ export default defineConfig({
     {
       command: "node server/server.ts",
       env: { PORT: String(PORT_SIMULATEUR) },
-      url: `${ORIGINE_SIMULATEUR}/robots.txt`,
+      url: `${ORIGINE_SIMULATEUR_SUR_UN_SITE_DISTINCT_DE_LA_PAGE_HOTE}/robots.txt`,
       reuseExistingServer: !process.env.CI,
     },
     {

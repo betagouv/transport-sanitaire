@@ -1,5 +1,5 @@
 import { favorable, measures } from "../reference/calculs.mjs";
-import { jour } from "./cohorte.mjs";
+import { jourDeParis } from "./cohorte.mjs";
 import { classe, retenu } from "./indicateurs.mjs";
 
 import {
@@ -34,12 +34,12 @@ export function projectionIssuesVehicules(c, q, cap) {
     .filter(
       (r) =>
         r.p1At != null &&
-        jour(r.p1At) >= c.period.from &&
-        jour(r.p1At) <= c.period.to,
+        jourDeParis(r.p1At) >= c.period.from &&
+        jourDeParis(r.p1At) <= c.period.to,
     )
     .map((r) => ({
       r,
-      date: jour(r.p1At),
+      date: jourDeParis(r.p1At),
       decision: retenu(r, "result_displayed", r.currentR2),
       document: retenu(r, "document_displayed", r.currentR3),
     }));

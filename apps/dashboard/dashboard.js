@@ -1,6 +1,6 @@
 import {select,picker} from './filtres.js';
 import {blocsDePage, cartesSimulations, lignesDePage, sousTitreBloc} from './presentation.js';
-import {modes, actions} from './libelles.js';
+import {modes, actions} from './libelles-journal.js';
 import {aideDuBloc,boutonAide,titreDuBloc} from './aides.js';
 import {periodeDuDashboard} from './calendrier.js';
 import {apiClient,lastSeven} from './client.js';

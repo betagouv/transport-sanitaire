@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 describe("le retour en haut de l'écran", () => {
-  it("dans l'iframe, demande à la page qui l'embarque d'y remonter", async () => {
+  it("dans l'iframe, demande à la page qui l'embarque d'y remonter, parce que Safari ne fait pas défiler une page d'une autre origine", async () => {
     const { parent, demandes } = pageParente();
     ScrollToTheTopService.scroll(document, { parent });
     await vi.waitFor(() =>

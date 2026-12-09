@@ -79,5 +79,8 @@ function documentNomme(issue: IssueId | null | undefined): string {
 }
 
 function lecture(support: Support, mapping: CerfaMapping<CerfaDto>) {
-  return SUPPORT.branch([support], CerfaDtoService.readingOf(mapping, support));
+  return SUPPORT.branch(
+    [support],
+    CerfaDtoService.readingRequiredByDocumentChoice(mapping, support),
+  );
 }

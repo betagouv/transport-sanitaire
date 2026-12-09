@@ -2,14 +2,14 @@ import { type Context, Reading, Reads } from "../questionnaire-engine/index.ts";
 import type { CerfaDto, CerfaMapping } from "./cerfa.types.ts";
 
 export class CerfaDtoService {
-  static readingOf<Value>(
+  static readingRequiredByDocumentChoice<Value>(
     mapping: CerfaMapping<CerfaDto>,
-    value: Value,
+    document: Value,
   ): Reading<Value> {
     const { fields, drawings } = mapping;
     const values = [...Object.values(fields), ...Object.values(drawings)];
     const reads = Reads.union(...values.map((entry) => entry.reads));
-    return new Reading(reads, () => value);
+    return new Reading(reads, () => document);
   }
 
   static from(mapping: CerfaMapping<CerfaDto>, context: Context): CerfaDto {

@@ -1,5 +1,5 @@
 import { unFait } from "../../../socle/index.ts";
-import { given } from "./communs.ts";
+import { given } from "./lectures-des-faits.ts";
 
 export const autonomieProfessionnel = unFait("fait_autonomie_professionnel")
   .ouiSi(given.question("Q1.1").answer().is("3_AVEC_UN_PROFESSIONNEL"))

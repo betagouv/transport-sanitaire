@@ -46,6 +46,11 @@ describe("une date impossible", () => {
     );
   });
 
+  it("garde une année à deux chiffres, que le navigateur donne en cours de saisie", () => {
+    expect(problemes({ jour: "0020-01-01" }, "jour")).toEqual([]);
+    expect(problemes({ jour: "0000-02-29" }, "jour")).toEqual([]);
+  });
+
   it("refuse la page, même par un appel direct au moteur", () => {
     const surLAgenda = Simulation.start(core);
 

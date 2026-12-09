@@ -87,6 +87,17 @@ describe("le pied de la fiche", () => {
       }),
     ).toHaveAttribute("href", "mailto:contact@transportsanitaire.beta.gouv.fr");
   });
+
+  it("laisse une espace entre le texte de l'avis et le courriel", async () => {
+    const { sheet } = await afficher(seed.answers);
+    render(sheet?.footer);
+
+    const courriel = screen.getByRole("link", {
+      name: "contact@transportsanitaire.beta.gouv.fr",
+    });
+
+    expect(courriel.previousSibling?.textContent).toMatch(/ $/);
+  });
 });
 
 describe("une ALD établie", () => {

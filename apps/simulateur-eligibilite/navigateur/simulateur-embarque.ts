@@ -8,20 +8,20 @@ import {
 import { TITRE_DE_L_IFRAME } from "./page-hote.ts";
 
 type Embarque = {
-  mesures: string[];
+  mesuresInterceptees: string[];
   simulateur: FrameLocator;
 };
 
 export const test = base.extend<Embarque>({
-  mesures: async ({ page }, use) => {
+  mesuresInterceptees: async ({ page }, use) => {
     const appels: string[] = [];
-    await page.route(MESURE_D_AUDIENCE, (route) => {
+    await page.route(MESURE_D_AUDIENCE_VERS_LA_VRAIE_INSTANCE, (route) => {
       appels.push(route.request().url());
       return route.fulfill({ status: 204, body: "" });
     });
     await use(appels);
   },
-  simulateur: async ({ page, mesures: _mesures }, use) => {
+  simulateur: async ({ page, mesuresInterceptees: _mesures }, use) => {
     await page.goto("/");
     await use(page.frameLocator(`iframe[title="${TITRE_DE_L_IFRAME}"]`));
   },
@@ -38,21 +38,25 @@ export async function jusquAuResultat(simulateur: FrameLocator) {
   const radio = (nom: RegExp) => simulateur.getByRole("radio", { name: nom });
   const case_ = (nom: RegExp) =>
     simulateur.getByRole("checkbox", { name: nom });
-  await choisir(radio(/^Vérifier une éligibilité(?! et prescrire)/));
-  await choisir(radio(/^Peut se déplacer seul/));
-  await choisir(case_(/^Aucune de ces situations/));
+  await choisirSousLeLibelleDSFR(
+    radio(/^Vérifier une éligibilité(?! et prescrire)/),
+  );
+  await choisirSousLeLibelleDSFR(radio(/^Peut se déplacer seul/));
+  await choisirSousLeLibelleDSFR(case_(/^Aucune de ces situations/));
   await suivant(simulateur);
-  await choisir(radio(/^Véhicule personnel/));
-  await choisir(radio(/^Entrée ou sortie d’hospitalisation/));
-  await choisir(radio(/^Entrée dans un établissement de santé/));
+  await choisirSousLeLibelleDSFR(radio(/^Véhicule personnel/));
+  await choisirSousLeLibelleDSFR(radio(/^Entrée ou sortie d’hospitalisation/));
+  await choisirSousLeLibelleDSFR(
+    radio(/^Entrée dans un établissement de santé/),
+  );
   await suivant(simulateur);
-  await choisir(case_(/^Non, aucune de ces situations/));
+  await choisirSousLeLibelleDSFR(case_(/^Non, aucune de ces situations/));
   await suivant(simulateur);
-  await choisir(case_(/^Non, aucun\./));
+  await choisirSousLeLibelleDSFR(case_(/^Non, aucun\./));
   await suivant(simulateur);
-  await choisir(radio(/^50 km ou moins/));
+  await choisirSousLeLibelleDSFR(radio(/^50 km ou moins/));
   await suivant(simulateur);
-  await choisir(radio(/^Son domicile/));
+  await choisirSousLeLibelleDSFR(radio(/^Son domicile/));
 }
 
 export async function defautsGraves(page: Page): Promise<string[]> {
@@ -62,9 +66,9 @@ export async function defautsGraves(page: Page): Promise<string[]> {
     .map(({ id, nodes }) => `${id} : ${nodes[0]?.target.join(" ")}`);
 }
 
-const MESURE_D_AUDIENCE = /stats\.beta\.gouv\.fr/;
+const MESURE_D_AUDIENCE_VERS_LA_VRAIE_INSTANCE = /stats\.beta\.gouv\.fr/;
 
-function choisir(reponse: Locator) {
+function choisirSousLeLibelleDSFR(reponse: Locator) {
   return reponse.check({ force: true });
 }
 

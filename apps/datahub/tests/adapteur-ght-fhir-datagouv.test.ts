@@ -80,7 +80,7 @@ describe("AdapterGhtFhirDatagouv", () => {
     expect(ght?.map((r) => r.finess_juridique)).toEqual(["2B0000020"]);
   });
 
-  it("déduplique un finess juridique vu dans plusieurs bundles (premier gagnant)", () => {
+  it("garde le bundle dont le nom vient en premier, quel que soit l'ordre du système de fichiers", () => {
     const dir = tmp();
     writeFileSync(
       join(dir, "a.json"),

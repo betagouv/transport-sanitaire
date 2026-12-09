@@ -77,7 +77,7 @@ describe("générer un cerfa", () => {
     expect(await markedStates(await template, pdf, "acc")).toEqual([]);
   });
 
-  it("marque ensemble plusieurs cases d'un même champ", async () => {
+  it("coche chaque widget d'un champ selon l'état qu'il sait rendre, sans que `PDFCheckBox.check()` ne choisisse le premier", async () => {
     const pdf = await generer({
       fields: { avec_lait: true, avec_citron: true },
       drawings: {},

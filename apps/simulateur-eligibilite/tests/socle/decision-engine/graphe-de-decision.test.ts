@@ -3,6 +3,7 @@ import { type Cible, Fait } from "../../../core/socle";
 import {
   DecisionGraph,
   type FaitValue,
+  isTest,
 } from "../../../core/socle/decision-engine/decision-graph/decision-graph.vo";
 import {
   PublicodesDecisionEngine,
@@ -84,6 +85,18 @@ describe("le graphe de décision", () => {
       "fait_vent",
       "fait_froid",
     ]);
+  });
+
+  it("range chaque nœud après ceux vers lesquels il mène", () => {
+    const { nodes } = new PublicodesGraphCompiler(REGLES).compile();
+
+    nodes.forEach((node, id) => {
+      if (!isTest(node)) return;
+      expect(
+        node.slice(1).every((target) => target < id),
+        `Le nœud ${id} mène à un nœud qui le suit.`,
+      ).toBe(true);
+    });
   });
 
   it("deux règles qui disent la même chose partagent leurs nœuds", () => {

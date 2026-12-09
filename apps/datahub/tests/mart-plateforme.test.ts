@@ -93,7 +93,7 @@ describe("MartPlateforme.calculer, forme annuelle", () => {
     identite: (cle) => ({ finess_juridique: cle }),
   });
 
-  it("garde le détail par véhicule de l'année et ajoute leur somme, rapportée à tout le remboursement de l'entité", () => {
+  it("garde le détail par véhicule de l'année et ajoute leur somme, rapportée à tout le remboursement de l'entité, avec les colonnes du mart détaillé", () => {
     const rows = mart.calculer([
       reference({ vehicule_canonique: "Ambulance", nb_trajets: 100 }),
       reference({ vehicule_canonique: "Assis", nb_trajets: 300 }),

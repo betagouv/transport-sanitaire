@@ -9,18 +9,20 @@ import { ReferentielLibelles } from "./journal/dimensions.mjs";
 import { JournalClient } from "./journal/journal-client.mjs";
 import { restitutionRoutes } from "./journal/restitution.routes.mjs";
 
+const NOMBRE_DE_PROXYS_DE_SCALINGO = 1;
+
 async function demarrer() {
   const url = process.env.DATABASE_URL || process.env.SCALINGO_POSTGRESQL_URL;
   if (!url)
     throw new Error("La base PostgreSQL du dashboard doit être configurée.");
-  const comptes = new Comptes(connexionPostgres(url));
+  const comptes = new Comptes(connexionPostgresAvecLesModesLibpq(url));
   await comptes.initialiser(
     process.env.DASHBOARD_OWNER_EMAIL,
     process.env.DASHBOARD_OWNER_PASSWORD_HASH,
   );
   const app = express();
   app.disable("x-powered-by");
-  app.set("trust proxy", 1);
+  app.set("trust proxy", NOMBRE_DE_PROXYS_DE_SCALINGO);
   monterRoutes(app, comptes);
   app.use(erreur);
   nettoyerRegulierement(comptes);
@@ -33,7 +35,7 @@ function monterRoutes(app, comptes) {
       "https://data.transportsanitaire.beta.gouv.fr",
   ).origin;
   app.use("/api/v1", accesRoutes(comptes, origin));
-  app.use("/api/v1/analytics/snapshots", express.json({ limit: "1mb" }));
+  monterCorpsDesGrandesSelectionsApresLaSession(app);
   app.use("/api/v1/analytics", express.json({ limit: "8kb" }));
   monterJournal(app);
   app.use("/api", (_req, res) =>
@@ -42,7 +44,10 @@ function monterRoutes(app, comptes) {
   app.get("/connexion", (_req, res) => res.redirect("/"));
   app.use(express.static(fileURLToPath(new URL("../dist/", import.meta.url))));
 }
-function connexionPostgres(url) {
+function monterCorpsDesGrandesSelectionsApresLaSession(app) {
+  app.use("/api/v1/analytics/snapshots", express.json({ limit: "1mb" }));
+}
+function connexionPostgresAvecLesModesLibpq(url) {
   const connexion = new URL(url);
   if (
     connexion.searchParams.has("sslmode") &&

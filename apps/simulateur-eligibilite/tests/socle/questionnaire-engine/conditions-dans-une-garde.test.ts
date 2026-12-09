@@ -115,7 +115,7 @@ describe("answer() dans une garde", () => {
     expect(posees(pages, { taille: "grand" })).toContain("sucre");
   });
 
-  it("refuse de lire une question posée après elle", () => {
+  it("refuse de lire une question posée après elle, même sous une condition fausse", () => {
     const pages = [page("commande", sucreSi(chaude), BOISSON)];
     expect(() => posees(pages, {})).toThrow(
       "Une garde de sucre lit boisson, qui ne se pose pas avant elle.",

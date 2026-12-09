@@ -8,7 +8,7 @@ const ETAPE = [
   "noms.constants",
   "index",
   "preconisation.service",
-  "communs",
+  "lectures-des-faits",
 ].map((fichier) => `${DOSSIER}/${fichier}.ts`);
 
 const sansPrefixe = (fait: string) => fait.replace(/^fait_/, "");
@@ -27,7 +27,7 @@ describe("le catalogue des faits", () => {
         .sort(),
       "Un fait se trouve par son nom : `fait_distance_plus_50` vit dans " +
         "`faits/distance-plus-50.fait.ts`. Un fichier sans fait n'a pas sa place " +
-        "ici : ce que plusieurs faits lisent va dans `faits/communs.ts`.",
+        "ici : ce que plusieurs faits lisent va dans `faits/lectures-des-faits.ts`.",
     ).toEqual(FAITS.map(fichierDe).sort());
   });
 
@@ -35,7 +35,7 @@ describe("le catalogue des faits", () => {
     expect(
       exportsDe(fichierDe(fait)),
       "Le fichier d'un fait n'exporte que sa déclaration, au nom du fait en " +
-        "camelCase. Ce qu'il est seul à lire reste privé. Ce que d'autres lisent va dans `communs.ts`.",
+        "camelCase. Ce qu'il est seul à lire reste privé. Ce que d'autres lisent va dans `lectures-des-faits.ts`.",
     ).toEqual([declarationDe(fait)]);
   });
 });

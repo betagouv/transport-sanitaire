@@ -110,6 +110,8 @@ export type IssueDeLaCaisse = IssuePrescripteur & {
   readonly whyTitles: { readonly single: string; readonly multiple: string };
 };
 
+type PreuveNonDemandee = null;
+
 export type ScenarioPrescripteur = {
   readonly id: string;
   readonly label?: string;
@@ -119,7 +121,9 @@ export type ScenarioPrescripteur = {
   readonly sourceKeys: readonly string[];
   readonly reason: string;
   readonly actions: readonly string[];
-  readonly params?: Readonly<Partial<Record<string, string | null>>>;
+  readonly params?: Readonly<
+    Partial<Record<string, string | PreuveNonDemandee>>
+  >;
   readonly inactive?: boolean;
   readonly codes?: readonly string[];
   readonly questions: readonly string[];

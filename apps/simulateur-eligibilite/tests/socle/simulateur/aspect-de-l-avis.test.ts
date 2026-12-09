@@ -18,7 +18,7 @@ describe("l'aspect de l'avis", () => {
     expect(declaration(`${LIEN}:active`, "background-color")).toBe("#db9cd6");
   });
 
-  it("garde un texte lisible au repos", () => {
+  it("garde un contraste lisible au repos, l'éditeur gardant ses couleurs au survol et à l'activation", () => {
     const texte = declaration(LIEN, "color");
     const fond = declaration(LIEN, "background-color");
 

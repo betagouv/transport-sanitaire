@@ -1,6 +1,6 @@
 import { JournalClient } from "./journal-client.mjs";
 
-async function verifier() {
+async function afficherLesEffectifsSansLeContenu() {
   const journal = new JournalClient(process.env.JOURNAL_READ_TOKEN);
   for await (const { entries, next } of journal.pages({ limit: 100 })) {
     const alive = entries.filter(({ event }) => event.type === "alive").length;
@@ -11,7 +11,7 @@ async function verifier() {
   }
 }
 
-verifier().catch((error) => {
+afficherLesEffectifsSansLeContenu().catch((error) => {
   process.stderr.write(`${error.message}\n`);
   process.exitCode = 1;
 });

@@ -4,7 +4,7 @@ import type { Chargement } from "./textes-de-l-editeur.types";
 export class TextesDeLEditeur {
   static #attente: Promise<Chargement> | undefined;
 
-  static catalogueDeLaSession(): Promise<Chargement> {
+  static memePromessePourTouteLaSessionSansJamaisRejeter(): Promise<Chargement> {
     TextesDeLEditeur.#attente ??= R2.catalogue().then(
       (catalogue) => ({ catalogue }),
       () => {

@@ -29,9 +29,9 @@ export class AdapterGhtFhirDatagouv implements Adapter {
     parJuridique: Map<string, GhtRattachementRow>,
   ): void {
     const orgs = this.#organizations(fichier);
-    const ght = orgs.find((o) => this.#identifiant(o, SUFFIXE_SYSTEME.ght));
+    const ght = orgs.find((o) => this.#identifiant(o, ORGANISATION_GHT));
     if (!ght) return;
-    const code = this.#identifiant(ght, SUFFIXE_SYSTEME.ght)!;
+    const code = this.#identifiant(ght, ORGANISATION_GHT)!;
     for (const org of orgs)
       this.#collectJuridique(org, code, ght.name ?? "", parJuridique);
   }
@@ -42,7 +42,7 @@ export class AdapterGhtFhirDatagouv implements Adapter {
     ghtLibelle: string,
     parJuridique: Map<string, GhtRattachementRow>,
   ): void {
-    const finess = this.#identifiant(org, SUFFIXE_SYSTEME.ej);
+    const finess = this.#identifiant(org, ENTITE_JURIDIQUE);
     if (!finess || !FINESS_VALIDE.test(finess) || parJuridique.has(finess))
       return;
     parJuridique.set(finess, {
@@ -70,7 +70,8 @@ export class AdapterGhtFhirDatagouv implements Adapter {
   }
 }
 
-const SUFFIXE_SYSTEME = { ght: ":ght", ej: ":ej" } as const;
+const ORGANISATION_GHT = ":ght";
+const ENTITE_JURIDIQUE = ":ej";
 const FINESS_VALIDE = /^(\d{2}|2[AB])\d{7}$/;
 
 interface Bundle {

@@ -1,4 +1,4 @@
-import { ecrans, modes } from "../../libelles.js";
+import { ecrans, modes } from "../../libelles-journal.js";
 
 export function trierLignes(rows, sort = []) {
   if (!sort.length) return rows;

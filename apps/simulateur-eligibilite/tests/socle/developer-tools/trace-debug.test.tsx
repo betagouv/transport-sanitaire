@@ -93,7 +93,7 @@ describe("traces de debug", () => {
     expect(screen.getByText("lait, sucre, aucun")).toBeInTheDocument();
   });
 
-  it("s'exportent en un fichier, pour la recette", async () => {
+  it("s'exportent en un fichier fabriqué dans le lien, sans quitter le navigateur", async () => {
     const user = await ouvrirLeSimulateur();
     await allerAuResultat(user);
 

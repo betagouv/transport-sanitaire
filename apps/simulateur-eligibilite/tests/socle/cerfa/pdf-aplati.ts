@@ -16,7 +16,9 @@ export async function drawnOn(
   const texts = document.context
     .enumerateIndirectObjects()
     .flatMap(([, object]) =>
-      object instanceof PDFRawStream ? textsOf(object) : [],
+      object instanceof PDFRawStream
+        ? textsEcritsEnWinAnsiHexadecimal(object)
+        : [],
     );
   return { fields: document.getForm().getFields().length, texts };
 }
@@ -33,7 +35,9 @@ export async function textsOn(
     page.doc.context.lookup(ref),
   );
   return [...contentsOf(page), ...drawn].flatMap((stream) =>
-    stream instanceof PDFRawStream ? textsOf(stream) : [],
+    stream instanceof PDFRawStream
+      ? textsEcritsEnWinAnsiHexadecimal(stream)
+      : [],
   );
 }
 
@@ -88,7 +92,9 @@ export async function textsIn(
     .filter(({ at }) => places.includes(at))
     .flatMap(({ object }) => {
       const stream = object && document.context.lookup(object);
-      return stream instanceof PDFRawStream ? textsOf(stream) : [];
+      return stream instanceof PDFRawStream
+        ? textsEcritsEnWinAnsiHexadecimal(stream)
+        : [];
     });
 }
 
@@ -100,7 +106,7 @@ function documentDejaRelu(pdf: Uint8Array): Promise<PDFDocument> {
   return known;
 }
 
-function textsOf(stream: PDFRawStream): string[] {
+function textsEcritsEnWinAnsiHexadecimal(stream: PDFRawStream): string[] {
   const content = new TextDecoder("latin1").decode(
     decodePDFRawStream(stream).decode(),
   );

@@ -1,5 +1,5 @@
 import { unFait } from "../../../socle/index.ts";
-import { given } from "./communs.ts";
+import { given } from "./lectures-des-faits.ts";
 import { PAS_ENCORE_ETABLI } from "./noms.constants.ts";
 
 export const exceptionArticle80Usld = unFait("fait_exception_article80_usld")

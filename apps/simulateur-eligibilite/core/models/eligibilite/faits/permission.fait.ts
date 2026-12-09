@@ -4,7 +4,7 @@ import {
   UN_SEJOUR_ECARTE,
   UN_SEJOUR_EN_HAD,
   UNE_SORTIE_VERS_LA_PRISON,
-} from "./communs.ts";
+} from "./lectures-des-faits.ts";
 
 export const permission = unFait("fait_permission")
   .applique(UNE_SORTIE_VERS_LA_PRISON)

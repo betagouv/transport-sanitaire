@@ -1,5 +1,5 @@
 import { unFait } from "../../../socle/index.ts";
-import { given, UN_SEJOUR_EN_ETABLISSEMENT } from "./communs.ts";
+import { given, UN_SEJOUR_EN_ETABLISSEMENT } from "./lectures-des-faits.ts";
 import { PAS_ENCORE_ETABLI } from "./noms.constants.ts";
 
 export const exceptionArticle80AdmissionSansSejour = unFait(

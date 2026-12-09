@@ -15,7 +15,7 @@ afterEach(() => {
 });
 
 describe("Csv.write / Csv.read", () => {
-  it("round-trip des valeurs avec virgules, guillemets et retours ligne", () => {
+  it("échappe virgules, guillemets et retours ligne selon RFC 4180, des libellés de GHT en contiennent", () => {
     const path = join(tmp(), "out.csv");
     const rows = [
       {

@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { afterLock, page, QuestionFactory } from "../../../core/socle";
 import { CerfaFactory } from "../../../front/socle";
@@ -47,6 +47,26 @@ describe("le texte à relire, sous la dernière page du complément", () => {
       `${TROP_LONG} 21 / 12 caractères`,
     );
     expect(bouton("Suivant")).toBeDisabled();
+  });
+
+  it("ne change sa phrase qu'en changeant de verdict, pas à chaque frappe", async () => {
+    const user = await jusquALaRelecture();
+    const champ = await screen.findByRole("textbox", CHAMP);
+    const phrase = () =>
+      within(champ.closest(".fr-input-group") as HTMLElement).getByRole(
+        "status",
+      ).textContent;
+    await waitFor(() => expect(phrase()).toBe(TIENT));
+
+    await user.type(champ, " et un nuage");
+    const deborde = phrase();
+    expect(deborde).toBe(TROP_LONG);
+    await user.type(champ, " encore");
+    expect(phrase()).toBe(deborde);
+
+    await user.clear(champ);
+    await user.type(champ, "thé");
+    expect(phrase()).toBe(TIENT);
   });
 
   it("raccourci, laisse passer, et le document se dit prêt", async () => {

@@ -58,6 +58,21 @@ describe("collecte d'un événement", () => {
     expect(journal.collisions.map((c) => c.event)).toEqual([autre]);
   });
 
+  it("répond 503 quand le journal ne peut pas garder l'événement", async () => {
+    class JournalEnPanne extends MemoryJournal {
+      override async append(): Promise<never> {
+        throw new Error("la base ne répond pas");
+      }
+    }
+    app = await demarrer(snapshotReferentiel, {
+      journal: new JournalEnPanne(),
+    });
+
+    const { status } = await collecter(simulationStarted);
+
+    expect(status).toBe(503);
+  });
+
   it("refuse un champ hors contrat, sans rien écrire", async () => {
     const journal = await collecteSur();
 

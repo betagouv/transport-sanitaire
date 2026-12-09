@@ -106,7 +106,7 @@ describe("le choix du modèle", () => {
     expect(chargements.nombre).toBe(1);
   });
 
-  it("attend le chargement du modèle choisi, puis l'ouvre", async () => {
+  it("attend le chargement du modèle choisi, sans laisser le précédent à l'écran", async () => {
     let arriver: (model: Model) => void = () => {};
     const { user } = monter(
       () =>

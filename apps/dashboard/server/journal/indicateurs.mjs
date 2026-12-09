@@ -1,5 +1,5 @@
 import { favorable, measures } from "../reference/calculs.mjs";
-import { jour } from "./cohorte.mjs";
+import { jourDeParis } from "./cohorte.mjs";
 
 const idsModes = [
   "VP/TC",
@@ -23,7 +23,9 @@ const codesIssues = [
 ];
 export function indicateurs(c, period = c.period) {
   const present = (at) =>
-    at != null && jour(at) >= period.from && jour(at) <= period.to;
+    at != null &&
+    jourDeParis(at) >= period.from &&
+    jourDeParis(at) <= period.to;
   const p1 = c.rows.filter((r) => present(r.p1At));
   const p0 = c.rows.filter((r) => present(r.started));
   const base = measures(c.data, {
