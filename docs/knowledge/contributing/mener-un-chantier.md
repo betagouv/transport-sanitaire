@@ -102,7 +102,7 @@ Il lit le ticket, le `CONTEXT.md` et le dossier `domain/` de l'app touchée.
 | Sa conclusion : le besoin est clair, ou il ne l'est pas | son compte rendu au chef d'orchestre |
 
 **Il démarre le ticket si personne ne l'a fait.** Lancé sans chef d'orchestre,
-il trouve le ticket à `To Do` : il le passe à `Reviewing dev` avant de lire le
+il trouve le ticket avant `Analyzing (dev)` : il l'y passe avant de lire le
 besoin.
 
 **Il signale lui-même un blocage.** Dès qu'il en écrit un, il ajoute les tags
@@ -229,34 +229,43 @@ Une étape se rejoue, le statut du ticket ne recule pas pour autant : voir
 Le ticket est une ligne de la base Notion `[BDD] Tasks`. Son état tient dans
 trois propriétés : `Status P&T`, `Tags` et `Owner`.
 
-**Le statut est un flux : un ticket ne recule pas.** `Status P&T` suit l'ordre
-des colonnes du tableau Notion :
+**Le statut est un flux : un ticket ne recule pas.** `Status P&T` suit cet
+ordre :
 
-`To Do` → `Reviewing dev` → `Doing Product` → `Ready To Dev` → `Doing Dev` → `Staging` → `Prod / Done`
+`To Do` → `Doing Product` → `Ready To Dev` → `Analyzing (dev)` → `Architecturing (dev)` → `Doing (dev)` → `Reviewing (dev)` → `Testing (dev)` → `Staging` → `Prod / Done`
 
-Ce qui arrête un ticket se dit par un tag, jamais par un retour à une colonne
-précédente. Un ticket déjà plus loin que le statut de la table garde le sien :
-lancé depuis `Ready To Dev`, il y reste pendant les étapes 1 et 2.
+Les trois premiers statuts sont à l'équipe produit. Un chantier commence à
+`Analyzing (dev)`, et chaque étape a ensuite le sien :
 
-| Moment | `Status P&T` | Tags |
+| Étape | `Status P&T` |
+|---|---|
+| 1. Le PM | `Analyzing (dev)` |
+| 2. L'architecte | `Architecturing (dev)` |
+| 3. Le dev | `Doing (dev)` |
+| 4. Le TL | `Reviewing (dev)` |
+| 5. Le testeur, et les étapes 4 et 5 en une passe sur le chemin court | `Testing (dev)` |
+| PR fusionnée | `Staging` |
+
+Ce qui arrête un ticket se dit par un tag, jamais par un retour à un statut
+précédent :
+
+| Ce qui arrête le ticket | `Status P&T` | Tags |
 |---|---|---|
-| Démarrage, puis étapes 1 et 2 en cours | `Reviewing dev` | `🧪 Analyse` |
-| Questions à l'équipe produit | `Doing Product` | `⏸️ En attente d'un retour` |
+| Questions à l'équipe produit | inchangé | `⏸️ En attente d'un retour` |
 | Blocage | inchangé | `🛑 Blocked` et `⏸️ En attente d'un retour` |
-| Arbitrage qui attend le porteur | inchangé | `⏸️ En attente d'un retour` |
-| Plan validé | `Ready To Dev` | aucun |
-| Étapes 3, 4 et 5 | `Doing Dev` | aucun |
-| PR fusionnée | `Staging` | aucun |
+| Arbitrage, ou plan à valider, qui attend le porteur | inchangé | `⏸️ En attente d'un retour` |
 
-- **Le démarrage** : le chef d'orchestre passe le ticket à `Reviewing dev` avant
-  de lancer l'étape 1. Le PM, lancé seul, le fait lui-même.
+- **Le chef d'orchestre passe le ticket au statut d'une étape avant de la
+  lancer.** Pour l'étape 1, le PM lancé seul le fait lui-même.
+- **Une étape rejouée ne change pas le statut.** Quand un verdict renvoie à
+  l'étape 3, le ticket reste à `Reviewing (dev)` ou à `Testing (dev)` : le
+  journal dit le tour.
+- **Une refacto préalable ne change pas le statut.** Le ticket reste à
+  `Doing (dev)` jusqu'à la relecture de sa propre PR.
 - **Un blocage** affecte aussi le ticket : le référent produit s'ajoute à
   `Owner`, sans retirer ceux qui y sont. Le PM le signale à l'étape 1, le chef
   d'orchestre aux autres étapes.
-- **Le blocage levé**, le chef d'orchestre retire les deux tags et l'étape
-  reprend.
-- Le statut ne distingue pas l'étape 1 de la 2, ni la 3 de la 4 et de la 5 : le
-  journal le dit.
+- **L'attente finie**, le chef d'orchestre retire les tags et l'étape reprend.
 - `Prod / Done` appartient à la livraison ([`livraisons.md`](livraisons.md)).
 
 ## La fin
