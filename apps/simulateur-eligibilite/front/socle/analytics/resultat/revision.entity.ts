@@ -16,12 +16,16 @@ export type ShownResult = {
   readonly codes: ResultCodes | NoCodes;
 };
 
+export type NotApplicableInJournal = null;
+
+export type MissingFactInJournal = null;
+
 export type ResultCodes = {
-  readonly issue: Issue | null;
-  readonly mode: Mode | null;
+  readonly issue: Issue | NotApplicableInJournal;
+  readonly mode: Mode | NotApplicableInJournal;
   readonly transportComposition: TransportComposition;
-  readonly reasonCodes: readonly string[] | null;
-  readonly support: Support | null;
+  readonly reasonCodes: readonly string[] | MissingFactInJournal;
+  readonly support: Support | NotApplicableInJournal;
 };
 
 type ReportedResult = ShownResult & {

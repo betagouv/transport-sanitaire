@@ -114,6 +114,5 @@ function reponsesDe(lues: LuesJusquIci): Reading<Partial<Entrees>> {
         given.question(lue).answer(),
       ]),
     ),
-    // `Object.fromEntries` perd les noms : chacun garde la réponse de sa question.
   ) as unknown as Reading<Partial<Entrees>>;
 }

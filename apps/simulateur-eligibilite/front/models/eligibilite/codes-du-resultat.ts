@@ -5,7 +5,13 @@ import {
 import type { ModeId } from "../../../core/models/eligibilite/cibles/noms.constants";
 import { given } from "../../../core/models/eligibilite/questions/reponses";
 import type { Cible } from "../../../core/socle";
-import type { Mode, ResultCodes, TransportComposition } from "../../socle";
+import type {
+  MissingFactInJournal,
+  Mode,
+  NotApplicableInJournal,
+  ResultCodes,
+  TransportComposition,
+} from "../../socle";
 
 export const CODES_DU_RESULTAT = given
   .all({
@@ -44,15 +50,21 @@ type Identiques<Regles, Journal> = [Regles] extends [Journal]
     : never
   : never;
 
-function modeDuJournal(mode: Identiques<ModeId, Mode> | null): Mode | null {
+function modeDuJournal(
+  mode: Identiques<ModeId, Mode> | NotApplicableInJournal,
+): Mode | NotApplicableInJournal {
   return mode;
 }
 
-function valeurDe<Value extends string>(cible: Cible<Value>): Value | null {
+function valeurDe<Value extends string>(
+  cible: Cible<Value>,
+): Value | NotApplicableInJournal {
   return cible.value ?? null;
 }
 
-function codesDe(raison: Cible<string>): readonly string[] | null {
+function codesDe(
+  raison: Cible<string>,
+): readonly string[] | MissingFactInJournal {
   if (raison.isInconnue()) return null;
   const code = raison.value ?? null;
   return code === null ? [] : [code];

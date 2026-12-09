@@ -234,8 +234,14 @@ describe("les questions que pose chaque seed", () => {
     (id, { answers }) => {
       const [avant, apres] = ATTENDU[id] ?? [[], []];
 
-      expect(avantLeVerrou(answers)).toEqual(avant);
-      expect(apresLeVerrou(answers)).toEqual(apres);
+      expect(
+        avantLeVerrou(answers),
+        "Une question qui apparaît ou disparaît ici change le parcours : elle se justifie par ce que montre le résultat.",
+      ).toEqual(avant);
+      expect(
+        apresLeVerrou(answers),
+        "Une question qui apparaît ou disparaît ici change le parcours : elle se justifie par ce que montre le résultat.",
+      ).toEqual(apres);
     },
   );
 });

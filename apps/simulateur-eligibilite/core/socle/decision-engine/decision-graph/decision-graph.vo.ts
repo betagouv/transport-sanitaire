@@ -1,8 +1,10 @@
-export type RuleValue = boolean | number | string | null | undefined;
+import type { MissingFact, NotApplicable } from "../absences.types.ts";
 
-export type FaitValue = boolean | undefined;
+export type RuleValue = boolean | number | string | NotApplicable | MissingFact;
 
-type Leaf = { readonly value?: Exclude<RuleValue, undefined> };
+export type FaitValue = boolean | MissingFact;
+
+type Leaf = { readonly value?: Exclude<RuleValue, MissingFact> };
 
 type Test = readonly [fait: number, oui: number, non: number, rien: number];
 

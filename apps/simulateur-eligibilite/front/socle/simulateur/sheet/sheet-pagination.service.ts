@@ -7,7 +7,16 @@ import type {
 } from "./print-layout.types";
 
 export class SheetPaginationService {
-  static readonly #FITS = 279 - 0.5;
+  static readonly #PAGE_HEIGHT_MM = 297;
+
+  static readonly #PAGE_MARGIN_MM = 9;
+
+  static readonly #ROUNDING_RESERVE_MM = 0.5;
+
+  static readonly #FITS =
+    SheetPaginationService.#PAGE_HEIGHT_MM -
+    2 * SheetPaginationService.#PAGE_MARGIN_MM -
+    SheetPaginationService.#ROUNDING_RESERVE_MM;
 
   static printLayoutOf(measures: SheetMeasures): PrintLayout {
     const { height, followUp } = measures;

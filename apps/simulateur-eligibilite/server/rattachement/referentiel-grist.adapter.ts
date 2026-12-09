@@ -2,6 +2,7 @@ import {
   enrichitLeReferentiel,
   normalise,
   type RattachementSaisi,
+  SERVICE_AUTRE,
 } from "../../shared/rattachement-saisi.vo.ts";
 import type {
   Etablissement,
@@ -165,5 +166,3 @@ const COL = {
 } as const;
 
 const ORIGINE_FORMULAIRE = "formulaire";
-
-const SERVICE_AUTRE = "Autre";

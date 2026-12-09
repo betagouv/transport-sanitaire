@@ -8,6 +8,8 @@ import {
 } from "./modules-d-adaptateur";
 
 const RACINES = ["core", "front", "server", "shared"];
+const modulesQuiMasquent = (paquet: string) =>
+  MODULES_D_ADAPTATEUR.filter((module) => module.paquets.includes(paquet));
 const estUnAdaptateur = (fichier: string) => /\.adapter(\.ts)?$/.test(fichier);
 const unAutreFichier = (cible: string) => /\.(?!tsx?$)\w+$/.test(cible);
 
@@ -83,9 +85,8 @@ describe("un module d'adaptateur", () => {
       sources(...RACINES)
         .filter(
           (f) =>
-            !MODULES_D_ADAPTATEUR.some(
-              (module) =>
-                module.paquets.includes(paquet) && estDansLeModule(module, f),
+            !modulesQuiMasquent(paquet).some((module) =>
+              estDansLeModule(module, f),
             ),
         )
         .filter((f) => paquetsDe(f).includes(paquet))

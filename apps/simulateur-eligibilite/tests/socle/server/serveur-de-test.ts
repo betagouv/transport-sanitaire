@@ -57,7 +57,7 @@ export async function postTo(
     headers: { "Content-Type": "application/json", ...headers },
     body: JSON.stringify(body),
   });
-  return { status: res.status, body: await corpsJson(res) };
+  return { status: res.status, body: await corpsJsonOuRien(res) };
 }
 
 export async function getFrom(
@@ -69,7 +69,7 @@ export async function getFrom(
   return { status: res.status, body: await res.json() };
 }
 
-async function corpsJson(res: Response) {
+async function corpsJsonOuRien(res: Response) {
   const texte = await res.text();
   return texte ? JSON.parse(texte) : undefined;
 }

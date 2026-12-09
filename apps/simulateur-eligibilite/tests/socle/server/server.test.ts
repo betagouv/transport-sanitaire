@@ -91,7 +91,6 @@ describe("POST /api/rattachement", () => {
   it("refuse une sélection incomplète", async () => {
     const { status, body } = await post("/api/rattachement", {
       etabId: "e_chu_grenoble",
-      // service manquant
     });
     expect(status).toBe(400);
     expect(body.error).toMatch(/incompl/);

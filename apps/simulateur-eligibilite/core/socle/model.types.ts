@@ -14,6 +14,10 @@ import type { Seed } from "./simulation/index.ts";
 
 export type Intent = "check" | "prescribe";
 
+type UnknownIntent = null;
+
+type NoComplement = null;
+
 export type AnyFaits = Readonly<Record<string, unknown>>;
 
 export type AnyDocuments = Readonly<Record<string, CerfaDto>>;
@@ -54,10 +58,10 @@ export type CoreModel<
     title: Reading<string>;
     pendingTitle?: Reading<string>;
     reading: Reading<CerfaReading>;
-    startLabel: Reading<string | null>;
+    startLabel: Reading<string | NoComplement>;
     measured?: Readonly<Record<string, string>>;
   };
-  intent?: Reading<Intent | null>;
+  intent?: Reading<Intent | UnknownIntent>;
   relevance?: Relevance;
 };
 

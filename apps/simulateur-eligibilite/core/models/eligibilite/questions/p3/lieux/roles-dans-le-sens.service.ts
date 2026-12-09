@@ -46,7 +46,6 @@ export class RolesDansLeSens {
         given.question(lue).answer(),
       ]),
     ),
-    // `Object.fromEntries` perd les noms : chacun garde la réponse de sa question.
   ) as unknown as Reading<Entrees>;
 
   static entreesDe(answers: GivenAnswers<ReadByObject>): Entrees {

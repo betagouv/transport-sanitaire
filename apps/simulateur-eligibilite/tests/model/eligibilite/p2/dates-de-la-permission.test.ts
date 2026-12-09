@@ -76,6 +76,11 @@ describe("finit avant son début", () => {
   });
 });
 
+const CHANGEMENT_D_HEURE = [
+  ["2026-10-24", "2026-10-25", "2_NON", false],
+  ["2026-03-27", "2026-03-30", "1_OUI", false],
+] as const;
+
 describe("la durée déclarée contredit les dates", () => {
   it.each([
     ["2026-11-04", "2026-11-06", "1_OUI", false],
@@ -83,8 +88,7 @@ describe("la durée déclarée contredit les dates", () => {
     ["2026-11-04", "2026-11-04", "2_NON", true],
     ["2026-11-04", "2026-11-05", "2_NON", true],
     ["2026-11-04", "2026-11-06", "2_NON", false],
-    ["2026-10-24", "2026-10-25", "2_NON", false],
-    ["2026-03-27", "2026-03-30", "1_OUI", false],
+    ...CHANGEMENT_D_HEURE,
   ] as const)("du %s au %s, %s : %s", (de, a, duree, attendu) => {
     expect(
       signale(DUREE_CONTREDITE, "Q2.8.duree_48h", declaree(de, a, duree)),

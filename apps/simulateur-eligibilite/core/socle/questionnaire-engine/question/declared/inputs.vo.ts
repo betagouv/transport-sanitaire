@@ -7,6 +7,7 @@ import {
   AskedDate,
   AskedNumber,
   AskedText,
+  type IsoDate,
 } from "../asked/inputs.vo.ts";
 import type { AnyQuestions } from "../question.types.ts";
 import { DeclaredQuestion } from "./question.vo.ts";
@@ -91,11 +92,11 @@ export class DeclaredDate<
     return this.own.kind;
   }
 
-  min(min: string): this {
+  min(min: IsoDate): this {
     return this.withOwn({ min });
   }
 
-  max(max: string): this {
+  max(max: IsoDate): this {
     return this.withOwn({ max });
   }
 
@@ -220,4 +221,4 @@ export type AddressOwn<Questions extends AnyQuestions, Cibles, Faits> = {
   abroadIf?(context: QuestionContext<Questions, Cibles, Faits>): boolean;
 };
 
-type DateBounds = { readonly min?: string; readonly max?: string };
+type DateBounds = { readonly min?: IsoDate; readonly max?: IsoDate };

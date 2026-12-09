@@ -48,13 +48,15 @@ function ajouterAuPiedDePage() {
 
 function basculer() {
   refus = !refus;
+  retenirAuDelaDeLaPageSiLeNavigateurLePermet();
+  abonnes.forEach(prevenir);
+}
+
+function retenirAuDelaDeLaPageSiLeNavigateurLePermet() {
   try {
     if (refus) localStorage.setItem(CLE, "1");
     else localStorage.removeItem(CLE);
-  } catch {
-    // Stockage indisponible : le choix vaut pour la page en cours.
-  }
-  abonnes.forEach(prevenir);
+  } catch {}
 }
 
 function prevenir(simulateur) {

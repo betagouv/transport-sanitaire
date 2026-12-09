@@ -8,6 +8,7 @@ import measures from './mesures.json';
 import {AccessManager} from './comptes.js';
 import {connexion} from './connexion.js';
 import {el,draw} from './rendu.js';
+const REQUETES_SIMULTANEES_MAX=4;
 const $=id=>document.getElementById(id);
 const pages={simulations:'Simulations',issues_documents:'Issues et documents',vehicles:'Véhicules',establishments:'Activité établissements',product_kpis:'Produit : KPIs',product_paths:'Produit : Parcours'};
 
@@ -183,7 +184,7 @@ async function reload(){
    let controls=localControls(cap,q,actualiserBloc);if(controls.children.length)header.append(controls);
    work.push(()=>run())
   }
-  async function drain(){while(work.length&&my===revision)await work.shift()()}await Promise.all(Array.from({length:4},drain))
+  async function drain(){while(work.length&&my===revision)await work.shift()()}await Promise.all(Array.from({length:REQUETES_SIMULTANEES_MAX},drain))
  }catch(e){if(my===revision)$('status').textContent='Impossible de charger la période. Utilisez Actualiser pour réessayer.'}
 }
 async function open(){

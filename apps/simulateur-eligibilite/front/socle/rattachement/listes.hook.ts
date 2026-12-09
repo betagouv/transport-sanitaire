@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { estAutre } from "../../../shared/rattachement-saisi.vo";
 import type {
   Etablissement,
   Referentiel,
@@ -39,10 +40,6 @@ export function useListes(referentiel: Referentiel, etabId: string): Listes {
   }, [referentiel, etabId]);
 
   return { ...tete, services, indisponible };
-}
-
-export function estAutre(libelle: string): boolean {
-  return libelle.trim().toLowerCase() === "autre";
 }
 
 type Tete = Pick<Listes, "etablissements" | "structures" | "fourreTout">;

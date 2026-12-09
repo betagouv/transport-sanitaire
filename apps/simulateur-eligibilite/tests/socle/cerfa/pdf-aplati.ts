@@ -12,7 +12,7 @@ import {
 export async function drawnOn(
   pdf: Uint8Array,
 ): Promise<{ fields: number; texts: string[] }> {
-  const document = await parsed(pdf);
+  const document = await documentDejaRelu(pdf);
   const texts = document.context
     .enumerateIndirectObjects()
     .flatMap(([, object]) =>
@@ -25,7 +25,7 @@ export async function textsOn(
   pdf: Uint8Array,
   number: number,
 ): Promise<string[]> {
-  const page = (await parsed(pdf)).getPage(number - 1);
+  const page = (await documentDejaRelu(pdf)).getPage(number - 1);
   const objects = page.node
     .Resources()
     ?.lookupMaybe(PDFName.of("XObject"), PDFDict);
@@ -43,7 +43,7 @@ export async function markedStates(
   field: string,
   page?: number,
 ): Promise<string[]> {
-  const boxes = (await parsed(template))
+  const boxes = (await documentDejaRelu(template))
     .getForm()
     .getField(field)
     .acroField.getWidgets()
@@ -59,7 +59,7 @@ export async function markedStates(
           drawn: `${normal.get(state)} à ${x},${y}`,
         }));
     });
-  const drawn = (await parsed(pdf))
+  const drawn = (await documentDejaRelu(pdf))
     .getPages()
     .filter((_, rank) => page === undefined || rank === page - 1)
     .flatMap(drawnObjects)
@@ -73,7 +73,7 @@ export async function textsIn(
   pdf: Uint8Array,
   field: string,
 ): Promise<string[]> {
-  const places = (await parsed(template))
+  const places = (await documentDejaRelu(template))
     .getForm()
     .getField(field)
     .acroField.getWidgets()
@@ -81,7 +81,7 @@ export async function textsIn(
       const { x, y } = widget.getRectangle();
       return `${x},${y}`;
     });
-  const document = await parsed(pdf);
+  const document = await documentDejaRelu(pdf);
   return document
     .getPages()
     .flatMap(drawnObjects)
@@ -92,11 +92,11 @@ export async function textsIn(
     });
 }
 
-const PARSED = new WeakMap<Uint8Array, Promise<PDFDocument>>();
+const DOCUMENTS_DEJA_RELUS = new WeakMap<Uint8Array, Promise<PDFDocument>>();
 
-function parsed(pdf: Uint8Array): Promise<PDFDocument> {
-  const known = PARSED.get(pdf) ?? PDFDocument.load(pdf);
-  PARSED.set(pdf, known);
+function documentDejaRelu(pdf: Uint8Array): Promise<PDFDocument> {
+  const known = DOCUMENTS_DEJA_RELUS.get(pdf) ?? PDFDocument.load(pdf);
+  DOCUMENTS_DEJA_RELUS.set(pdf, known);
   return known;
 }
 

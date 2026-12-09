@@ -5,7 +5,7 @@ import { racine, sources } from "./inspection-des-sources";
 
 const CATEGORIE = /^(utils?|helpers?|types|commun|acces|misc|divers)$/i;
 
-const FIXTURES = "tests/socle/fixtures";
+const FIXTURES_SANS_DOSSIER_DE_SOURCES = "tests/socle/fixtures";
 const SOURCES_DES_TESTS: Record<string, string[]> = {
   "tests/socle": ["front/socle", "core/socle", "server", "shared"],
   "tests/model": ["core/models", "front/models"],
@@ -37,7 +37,9 @@ describe("les dossiers de tests", () => {
   it("chaque dossier de tests a son dossier de sources", () => {
     const sansSource = Object.keys(SOURCES_DES_TESTS)
       .flatMap(dossiersSous)
-      .filter((dossier) => !dossier.startsWith(FIXTURES))
+      .filter(
+        (dossier) => !dossier.startsWith(FIXTURES_SANS_DOSSIER_DE_SOURCES),
+      )
       .filter((dossier) => sourcesDe(dossier).length === 0);
     expect(
       sansSource,

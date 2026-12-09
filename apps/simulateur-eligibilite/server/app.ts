@@ -13,7 +13,7 @@ export function creerApp(
   { dossierDist, writeLimits }: AppOptions = {},
 ): Express {
   const app = express();
-  app.use(express.json({ limit: "32kb" }));
+  app.use(express.json({ limit: TAILLE_MAX_D_UNE_ECRITURE }));
   interdireIndexation(app);
   new ApiGuard(writeLimits).mountOn(app);
 
@@ -35,6 +35,8 @@ export function creerApp(
 
   return app;
 }
+
+const TAILLE_MAX_D_UNE_ECRITURE = "32kb";
 
 function interdireIndexation(app: Express) {
   app.use((_req, res, next) => {

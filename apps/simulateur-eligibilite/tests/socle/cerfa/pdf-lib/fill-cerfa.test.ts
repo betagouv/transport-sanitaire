@@ -21,6 +21,9 @@ const SUR_DEUX_LIGNES =
 const SUR_TROIS_LIGNES =
   "EHPAD, Résidence Les Jardins du Lac, 125 avenue du Général de Gaulle, bâtiment B, 2e étage, 38120 Saint-Égrève";
 
+const WIDGET_NIR = { gauche: 19.5, bas: 346.5 };
+const MARGE_DU_TEXTE_DU_WIDGET_NIR = 2;
+
 const remplir = async (...args: Parameters<typeof FillTheFormService.fill>) => {
   const filled = await FillTheFormService.fill(...args);
   return { ...filled, read: await readBack(filled.pdf) };
@@ -203,10 +206,17 @@ describe("un texte trop long pour son cadre", () => {
       {
         text: "26501751160051",
         size: TEXT_SIZES.reduced,
-        at: { page: 1, x: 21.5, y: expect.any(Number), width: 197 },
+        at: {
+          page: 1,
+          x: WIDGET_NIR.gauche + MARGE_DU_TEXTE_DU_WIDGET_NIR,
+          y: expect.any(Number),
+          width: 197,
+        },
       },
     ]);
-    expect(overflows[0]?.at.y).toBeLessThan(344.5);
+    expect(overflows[0]?.at.y).toBeLessThan(
+      WIDGET_NIR.bas - MARGE_DU_TEXTE_DU_WIDGET_NIR,
+    );
   });
 
   it("descend sous la taille réduite plutôt que de sortir de la page", async () => {

@@ -64,16 +64,18 @@ export class AskedText extends AskedCommon {
   }
 }
 
+export type IsoDate = string;
+
 export type AskedDateData = AskedCommonData & {
   readonly kind: "date" | "datetime";
-  readonly min?: string;
-  readonly max?: string;
+  readonly min?: IsoDate;
+  readonly max?: IsoDate;
 };
 
 export class AskedDate extends AskedCommon {
   readonly kind: "date" | "datetime";
-  readonly min: string | undefined;
-  readonly max: string | undefined;
+  readonly min: IsoDate | undefined;
+  readonly max: IsoDate | undefined;
 
   constructor(data: AskedDateData) {
     super(data);

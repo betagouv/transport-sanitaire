@@ -17,11 +17,14 @@ const desTrajetsMensuelsAPoser = unS3141.and(
   given.question(Q2_8_5).answer().is("1_OUI"),
 );
 
+const JOURS_D_UN_MOIS = 31;
+const JOURS_D_UNE_SEMAINE = 7;
+
 function allersRetoursMensuelsAuPlus(
   semaines: number | Inconnu,
 ): number | Inconnu {
   if (semaines === undefined || semaines < 1) return undefined;
-  return Math.ceil(31 / (7 * semaines));
+  return Math.ceil(JOURS_D_UN_MOIS / (JOURS_D_UNE_SEMAINE * semaines));
 }
 
 const desTrajetsAuDelaDeLaFrequence = given

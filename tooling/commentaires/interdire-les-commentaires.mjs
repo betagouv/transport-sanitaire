@@ -61,7 +61,7 @@ function commentairesDe(fichier) {
       for (const c of ts.getLeadingCommentRanges(source, pos) ?? []) vus.add(c.pos + ":" + c.end);
       for (const c of ts.getTrailingCommentRanges(source, pos) ?? []) vus.add(c.pos + ":" + c.end);
     }
-    ts.forEachChild(noeud, visiter);
+    for (const enfant of noeud.getChildren(arbre)) visiter(enfant);
   };
   visiter(arbre);
   let n = 0;

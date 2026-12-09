@@ -77,7 +77,7 @@ type Context = {
 };
 
 function askPage(page: Page, context: Context, start: WalkProgress) {
-  const decided = start.complete;
+  const nothingPendingBefore = start.complete;
   let progress = start;
   const questions: AskedQuestion[] = [];
   for (const [index, declared] of page.questions.entries()) {
@@ -92,7 +92,7 @@ function askPage(page: Page, context: Context, start: WalkProgress) {
     });
     const question = askQuestion(declared, context, place);
     if (!question || !matters(declared, context, progress)) {
-      const ruledOut = decided && !question;
+      const ruledOut = nothingPendingBefore && !question;
       progress = progress.notAsked(declared.id, { ruledOut });
       continue;
     }

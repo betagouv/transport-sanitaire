@@ -198,8 +198,6 @@ describe("invariants métier", () => {
         ["front/socle/cerfa"],
         (cible) =>
           !cible.startsWith("front/socle/cerfa/") && cible !== DTO_DU_METIER,
-        // L'index décrit son module (ADR-0043) : il importe `Module`, et la
-        // classe du socle du métier pour dire qu'il en dépend.
       ).filter((franchi) => !DECRIT_LE_CERFA.includes(franchi)),
       "Remplir un cerfa ne dépend pas du simulateur : il reçoit ses données, " +
         "d'où qu'elles viennent, et ne connaît du métier que le type de ce " +

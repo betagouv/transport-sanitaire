@@ -66,21 +66,22 @@ function imagesPosees(pdf: PDFDocument) {
       .split(/\/\S+ Do/)
       .slice(0, -1)
       .map((avant) => {
-        const operateurs = [...avant.matchAll(CM)].map(([, ...n]) =>
-          n.map(Number),
-        );
-        const [x0, y0] = place(operateurs, [0, 0]);
-        const [x1, y1] = place(operateurs, [1, 1]);
+        const operateurs = [
+          ...avant.matchAll(PLACEMENT_D_IMAGE_SANS_ROTATION),
+        ].map(([, ...n]) => n.map(Number));
+        const [x0, y0] = placeDuDernierAuPremier(operateurs, [0, 0]);
+        const [x1, y1] = placeDuDernierAuPremier(operateurs, [1, 1]);
         return [x1 - x0, y1 - y0, x0, y0].map(dixieme);
       }),
   );
 }
 
-const CM = /(-?[\d.]+) 0 0 (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) cm/g;
+const PLACEMENT_D_IMAGE_SANS_ROTATION =
+  /(-?[\d.]+) 0 0 (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) cm/g;
 
 type Point = [x: number, y: number];
 
-function place(operateurs: number[][], point: Point): Point {
+function placeDuDernierAuPremier(operateurs: number[][], point: Point): Point {
   return operateurs.reduceRight<Point>(
     ([x, y], [a = 1, d = 1, e = 0, f = 0]) => [a * x + e, d * y + f],
     point,

@@ -8,6 +8,7 @@ const declaree = question.date(
 );
 
 const PREMIER_JOUR_AUTORISE = 14;
+const JOUR_DE_L_HOSPITALISATION = 1;
 
 const hospitalisation = given.question(Q2_8_1).answer().toDate();
 const debut = given.question(declaree).answer().toDate();
@@ -15,7 +16,7 @@ const debut = given.question(declaree).answer().toDate();
 const commenceAvantLHospitalisation = debut.isBefore(hospitalisation);
 
 const commenceAvantLeQuatorziemeJour = debut.isBefore(
-  hospitalisation.plusDays(PREMIER_JOUR_AUTORISE - 1),
+  hospitalisation.plusDays(PREMIER_JOUR_AUTORISE - JOUR_DE_L_HOSPITALISATION),
 );
 
 export const Q2_8_2 = declaree

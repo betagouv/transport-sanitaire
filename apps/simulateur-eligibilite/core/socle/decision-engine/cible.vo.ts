@@ -1,18 +1,20 @@
+import type { MissingFact, NotApplicable } from "./absences.types.ts";
+
 type Value = boolean | string;
 
 export type AnyCibles = Readonly<Record<string, Cible>>;
 
-type Undetermined = undefined;
-
 export class Cible<Of extends Value = Value> {
-  readonly value: Of | null | Undetermined;
+  readonly value: Of | NotApplicable | MissingFact;
 
-  private constructor(value: Of | null | Undetermined) {
+  private constructor(value: Of | NotApplicable | MissingFact) {
     this.value = value;
     Object.freeze(this);
   }
 
-  static of<Of extends Value>(value: Of | null | Undetermined): Cible<Of> {
+  static of<Of extends Value>(
+    value: Of | NotApplicable | MissingFact,
+  ): Cible<Of> {
     return new Cible(value);
   }
 
@@ -44,13 +46,13 @@ export class Cible<Of extends Value = Value> {
     return this.value === null;
   }
 
-  toJSON(): Of | null | Undetermined {
+  toJSON(): Of | NotApplicable | MissingFact {
     return this.value;
   }
 }
 
 export type CibleValues<Cibles> = {
   readonly [Nom in keyof Cibles]: Cibles[Nom] extends Cible<infer Of>
-    ? Of | null | Undetermined
+    ? Of | NotApplicable | MissingFact
     : never;
 };

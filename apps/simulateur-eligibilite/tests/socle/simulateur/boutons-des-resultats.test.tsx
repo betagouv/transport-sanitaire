@@ -82,7 +82,7 @@ describe("les boutons du premier résultat", () => {
 
 describe("le complément", () => {
   const { preconisation } = modeleDeTest.core;
-  const requalifiant = avec({
+  const modeleQuiRequalifierait = avec({
     core: {
       preconisation: {
         ...preconisation,
@@ -97,7 +97,7 @@ describe("le complément", () => {
   });
 
   it("ne requalifie pas le résultat : le second résultat garde la préconisation du verrou", async () => {
-    const user = await ouvrirLeSimulateur({ modele: requalifiant });
+    const user = await ouvrirLeSimulateur({ modele: modeleQuiRequalifierait });
     await allerAuResultat(user);
     await user.click(bouton(COMPLETER));
 

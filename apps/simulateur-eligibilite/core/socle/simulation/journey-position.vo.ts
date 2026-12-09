@@ -45,7 +45,7 @@ export class JourneyPosition {
   }
 
   openingIn(pages: StagePages, kept?: KeptDraft): PageOpening | Refused {
-    const reached = pages.reachable();
+    const reached = pages.reachableUpToFirstPending();
     const page = reached[this.step - 1];
     if (!page) return undefined;
     const draftOf = (on: Page) => (kept?.page === on ? kept.draft : undefined);

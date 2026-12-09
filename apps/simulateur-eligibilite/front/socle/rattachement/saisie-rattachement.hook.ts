@@ -1,11 +1,12 @@
 import { useState } from "react";
 import {
+  estAutre,
   type RattachementSaisi,
   saisieComplete,
 } from "../../../shared/rattachement-saisi.vo";
 import type { Referentiel } from "../../../shared/referentiel.port";
 import { ChoixService } from "./choix.service";
-import { estAutre, type Listes, useListes } from "./listes.hook";
+import { type Listes, useListes } from "./listes.hook";
 import type { Structure } from "./structures.service";
 
 type Champs = {

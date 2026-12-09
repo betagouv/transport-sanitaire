@@ -44,7 +44,7 @@ const DOCUMENTS = [
   },
 ] as const;
 
-const JAMAIS_REMPLIS = [
+const CHAMPS_SANS_SOURCE_FIABLE = [
   /\.beneficiaire_(nom_prenom|nir|naissance)$/,
   /\.organisme$/,
   /\.assure_/,
@@ -54,7 +54,7 @@ const JAMAIS_REMPLIS = [
 ];
 
 describe.each(DOCUMENTS)("la taille des champs du $support", (document) => {
-  it("chaque texte rempli se mesure sous son identifiant fermé", async () => {
+  it("chaque texte rempli se mesure sous son identifiant fermé, hors champs sans source fiable", async () => {
     const { sizes, unmeasured } = await typographieDe(document, {});
 
     const mesures = [...Object.keys(sizes), ...unmeasured];
@@ -64,7 +64,8 @@ describe.each(DOCUMENTS)("la taille des champs du $support", (document) => {
     const fermes: readonly string[] = TYPOGRAPHIC_FIELDS[document.support];
     for (const champ of mesures) {
       expect(fermes).toContain(champ);
-      for (const jamais of JAMAIS_REMPLIS) expect(champ).not.toMatch(jamais);
+      for (const sansSource of CHAMPS_SANS_SOURCE_FIABLE)
+        expect(champ).not.toMatch(sansSource);
     }
   });
 

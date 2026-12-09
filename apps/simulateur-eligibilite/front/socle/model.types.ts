@@ -16,12 +16,18 @@ import type {
   TransportComposition,
 } from "../../shared/analytics/analytics-event.constants";
 import type { TypographicFieldId } from "../../shared/analytics/typographic-fields.constants";
-import type { ResultCodes } from "./analytics";
+import type {
+  MissingFactInJournal,
+  NotApplicableInJournal,
+  ResultCodes,
+} from "./analytics";
 import type { Cerfa } from "./cerfa";
 
 export type {
   Intent,
+  MissingFactInJournal,
   Mode,
+  NotApplicableInJournal,
   ResultCodes,
   TransportComposition,
   TypographicFieldId,

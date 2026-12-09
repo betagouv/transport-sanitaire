@@ -54,7 +54,7 @@ export class StagePages {
     );
   }
 
-  reachable(): readonly Page[] {
+  reachableUpToFirstPending(): readonly Page[] {
     const first = this.list.findIndex((page) => this.isPending(page));
     return first === -1 ? this.list : this.list.slice(0, first + 1);
   }

@@ -7,8 +7,13 @@ export type RattachementSaisi = {
   etabLibre?: string;
 };
 
+export const SERVICE_AUTRE = "Autre";
+
 export const normalise = (s: string): string =>
   s.trim().replace(/\s+/g, " ").toLowerCase();
+
+export const estAutre = (libelle: string): boolean =>
+  normalise(libelle) === normalise(SERVICE_AUTRE);
 
 export function saisieComplete(saisie: RattachementSaisi): boolean {
   if (saisie.etabEstAutre) {

@@ -1,5 +1,7 @@
 import { TYPOGRAPHIC_FIELDS } from "../../../simulateur-eligibilite/shared/analytics/typographic-fields.constants.ts";
 
+const LECTURES_SIMULTANEES_MAX = 4;
+
 const intentions = {
   eligibilite_seule: { id: "eligibility", label: "Vérifier une éligibilité" },
   eligibilite_et_prescription: {
@@ -126,7 +128,10 @@ export class ReferentielLibelles {
       }
     };
     await Promise.all(
-      Array.from({ length: Math.min(4, manquantes.length) }, worker),
+      Array.from(
+        { length: Math.min(LECTURES_SIMULTANEES_MAX, manquantes.length) },
+        worker,
+      ),
     );
   }
   #lire(path, signal) {

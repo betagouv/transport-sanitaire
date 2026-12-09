@@ -18,14 +18,19 @@ afterEach(() => app.close());
 
 const evenement = simulationStarted;
 const suivi = new ConsentementDeTest("suivi");
+const DELAI_D_UNE_SEULE_NOUVELLE_TENTATIVE_EN_MS = 60_000;
 
 async function journalDuServeur(journal = new MemoryJournal()) {
   app = await demarrer(snapshotReferentiel, { journal });
-  (window as unknown as HappyDomWindow).happyDOM.setURL(app.base);
+  servirLaPageSurLOrigineDuServeur(app.base);
   return journal;
 }
 
 type HappyDomWindow = { happyDOM: { setURL: (url: string) => void } };
+
+function servirLaPageSurLOrigineDuServeur(base: string) {
+  (window as unknown as HappyDomWindow).happyDOM.setURL(base);
+}
 
 class JournalIndisponible extends MemoryJournal {
   #echecs: number;
@@ -66,7 +71,7 @@ async function serveurSature(refus: number, journal: MemoryJournal) {
     base,
     close: () => new Promise<void>((resolve) => srv.close(() => resolve())),
   };
-  (window as unknown as HappyDomWindow).happyDOM.setURL(base);
+  servirLaPageSurLOrigineDuServeur(base);
 }
 
 describe("envoi au journal des parcours", () => {
@@ -91,7 +96,9 @@ describe("envoi au journal des parcours", () => {
     const journal = await journalDuServeur();
     const horsContrat = { ...evenement, reponse: "domicile" } as AnalyticsEvent;
 
-    await new ServerJournal(suivi, { delays: [60_000] }).record(horsContrat);
+    await new ServerJournal(suivi, {
+      delays: [DELAI_D_UNE_SEULE_NOUVELLE_TENTATIVE_EN_MS],
+    }).record(horsContrat);
 
     expect(await journal.find("s-1:1")).toBeUndefined();
   });

@@ -15,7 +15,7 @@ export function isOnPath(): boolean {
   return dirs.includes(path.dirname(linkPath()));
 }
 
-export function linkLauncher(root: string): string | undefined {
+export function linkLauncher(root: string): string | EmplacementOccupe {
   const link = linkPath();
   const existing = fs.lstatSync(link, { throwIfNoEntry: false });
   if (existing && !existing.isSymbolicLink()) return undefined;
@@ -28,3 +28,5 @@ export function linkLauncher(root: string): string | undefined {
 }
 
 const LAUNCHER = "apps/cli/bin/tsp";
+
+type EmplacementOccupe = undefined;
