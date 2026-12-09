@@ -19,9 +19,10 @@ Ce qui tient à l'outil :
   n'écris rien dans le ticket.
 - **Le dossier des worktrees** est `.claude/worktrees/`. Tout ce que tu écris
   est dans ton worktree, jamais dans le checkout principal.
-- **Le corps de la PR** s'écrit dans un fichier, passé à `tsp pr --body-file`.
-  Il s'ouvre sur « Ce que la PR apporte », écrit pour un lecteur sans aucun
-  contexte (une dizaine de lignes au plus, voir « 3. Le dev »).
+- **Le corps de la PR** s'écrit dans un fichier, passé à `tsp pr --body-file`,
+  selon `docs/knowledge/contributing/ecrire-une-pr.md`.
+- **Les captures avant / après** se prennent par Playwright en headless, trois
+  séries au plus, et se déposent sur la branche `captures` : voir la même page.
 - **La CI** se suit avec `gh pr checks --watch`. Au retour d'un verdict, lis le
   commentaire avec `gh pr view --comments`.
 - **Ta réponse** au chef d'orchestre est le compte rendu de la page (« Chaque rôle
