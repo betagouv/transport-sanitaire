@@ -44,6 +44,16 @@ validation du plan.
 Un rôle ajoute ses sections à la fin du ticket. Il ne réécrit pas ce que
 l'équipe produit a écrit.
 
+**Chaque rôle finit par un compte rendu.** Quand il rend la main, il donne
+toujours :
+
+- l'adresse du ticket ;
+- l'adresse de la PR, si elle existe ;
+- un résumé clair : ce qui a été fait, les blocages, les questions ;
+- la prochaine étape.
+
+Le chef d'orchestre le fait aussi, pour le porteur, après chaque étape.
+
 ### 0. Le chef d'orchestre
 
 Il lance une étape, lit son livrable, puis lance la suivante. Il ne lit pas le
@@ -53,6 +63,7 @@ code. Il n'écrit ni code ni analyse.
 |---|---|
 | Le statut du ticket, changé à chaque étape | les propriétés `Status P&T`, `Tags` et `Owner` |
 | Le journal : une ligne par étape (date, rôle, résultat, lien) | la section « Journal » du ticket |
+| Le compte rendu de chaque étape, dès qu'elle rend la main | la conversation avec le porteur |
 | Les arbitrages en attente, chacun avec ses options et une recommandation | la conversation avec le porteur |
 | Les mesures | `tmp/mesures/`, voir [plus bas](#les-mesures) |
 | Le bilan : ce qui est livré, les écarts, ce qui reste, le coût | la section « Bilan » du ticket |
@@ -88,7 +99,7 @@ Il lit le ticket, le `CONTEXT.md` et le dossier `domain/` de l'app touchée.
 | Les blocages : le contexte, pourquoi c'est bloquant, une suggestion | « PM », sous « Questions et blocages », puis « Blocages » |
 | Le ticket démarré, si personne ne l'a fait | la propriété `Status P&T` |
 | Le blocage signalé, s'il en écrit un | les propriétés `Tags` et `Owner` |
-| Sa conclusion : le besoin est clair, ou il ne l'est pas | sa réponse au chef d'orchestre |
+| Sa conclusion : le besoin est clair, ou il ne l'est pas | son compte rendu au chef d'orchestre |
 
 **Il démarre le ticket si personne ne l'a fait.** Lancé sans chef d'orchestre,
 il trouve le ticket à `To Do` : il le passe à `Reviewing dev` avant de lire le

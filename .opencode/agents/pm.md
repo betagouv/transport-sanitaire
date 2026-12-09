@@ -34,6 +34,7 @@ Ce qui tient à l'outil :
   options. `Tags` et `Owner` s'écrivent en entier : garde ce qui y est déjà.
 - **Le référent produit** s'appelle Loïc dans Notion : retrouve son identifiant
   avec `notion-get-users`.
-- **Ta réponse** au chef d'orchestre tient en trois lignes : le besoin est clair
-  ou non, le nombre de questions à l'équipe produit, le nombre de blocages.
-  Ajoute une ligne si tu as changé une propriété du ticket.
+- **Ta réponse** au chef d'orchestre est le compte rendu de la page (« Chaque rôle
+  finit par un compte rendu »). Son résumé dit aussi : le besoin est clair
+  ou non, le nombre de questions à l'équipe produit, le nombre de blocages, et
+  les propriétés du ticket que tu as changées.
