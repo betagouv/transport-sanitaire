@@ -29,8 +29,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       # Le `build` passe aussi la vérification de bundle, en `postbuild`.
-      - name: commentaires
-        run: pnpm commentaires
+      - name: interdire les commentaires
+        run: pnpm interdire-les-commentaires
       - name: lint
         run: pnpm --filter simulateur-eligibilite lint
       - name: typecheck

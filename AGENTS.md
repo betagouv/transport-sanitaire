@@ -40,6 +40,7 @@ Avant de toucher à une app, lis son `README.md` et, si elle en a un, son `AGENT
 | `pnpm --filter <app> <script>` | lance une action d'une app, par exemple `pnpm --filter simulateur-eligibilite dev` |
 | `pnpm --filter <app> verifier` | vérifie une app : lint, typecheck, knip, tests, build, selon l'app |
 | `pnpm agents` | régénère les quatre `AGENTS.md` depuis leurs sources (ADR-0011) |
+| `pnpm interdire-les-commentaires` | refuse un fichier qui porte plus de commentaires que ce que `tooling/commentaires/base.json` tolère, soit aucun (QUAL-021) |
 | `pnpm audit` | audite les dépendances du lock unique |
 | `tsp` | prépare la machine, ouvre les outils, tire une branche, ouvre la PR : voir [`apps/cli`](apps/cli/README.md) |
 
@@ -114,7 +115,7 @@ Dossier : `docs/knowledge/adr`
 | QUAL-018 | Un fichier dit son rôle par son suffixe | `roles-par-suffixe.test.ts` |
 | QUAL-019 | Hors de React, une notion est une classe | aucune |
 | QUAL-020 | Pas de test d'absence | aucune |
-| QUAL-021 | Pas de commentaire dans le code | `pnpm commentaires` |
+| QUAL-021 | Pas de commentaire dans le code | `pnpm interdire-les-commentaires` |
 
 ### Les règles de commit
 
