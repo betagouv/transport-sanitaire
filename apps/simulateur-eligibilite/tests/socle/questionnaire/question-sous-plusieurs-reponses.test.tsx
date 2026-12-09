@@ -168,6 +168,40 @@ describe("une place qui ne vaut que sous une condition", () => {
 
     expect(declencheurDe(groupeDuLien())).toBe(ald());
   });
+
+  // Deux places qui deviennent effectives au même geste : l'ordre des coches
+  // départage, pas celui de la page (arbitrage du 23 novembre 2026, point 10).
+  const SOUS_UNE_MEME_CONDITION = page(
+    "situations",
+    GRAVE,
+    SITUATIONS,
+    LIEN.shownUnder("situations", "ald", {
+      while: given.question("grave").answer().is("oui"),
+    }).shownUnder("situations", "autre", {
+      while: given.question("grave").answer().is("oui"),
+    }),
+  );
+
+  it("devenues effectives ensemble, suivent l'ordre des coches", async () => {
+    const { user } = afficher([SOUS_UNE_MEME_CONDITION]);
+
+    await user.click(autre());
+    await user.click(ald());
+    await user.click(screen.getByLabelText("Grave"));
+
+    expect(groupesDuLien()).toHaveLength(1);
+    expect(declencheurDe(groupeDuLien())).toBe(autre());
+  });
+
+  it("devenues effectives ensemble, dans l'ordre inverse des coches", async () => {
+    const { user } = afficher([SOUS_UNE_MEME_CONDITION]);
+
+    await user.click(ald());
+    await user.click(autre());
+    await user.click(screen.getByLabelText("Grave"));
+
+    expect(declencheurDe(groupeDuLien())).toBe(ald());
+  });
 });
 
 describe("l'accessibilité d'un panneau", () => {

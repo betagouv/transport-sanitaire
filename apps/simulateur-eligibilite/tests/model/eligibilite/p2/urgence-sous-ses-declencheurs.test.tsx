@@ -2,6 +2,8 @@
 // premier de ses déclencheurs devenu effectif, la tranche de distance ou la
 // case de la ligne régulière, et y reste quand l'autre le devient. Retiré, il
 // la laisse passer sous l'autre, sa réponse gardée (NAV-PANNEAUX-20261116).
+// Devenus effectifs au même geste, le premier cliqué l'emporte (arbitrage du
+// 23 novembre 2026, point 10).
 //
 // La série la place sous la tranche, après la série et la finalité. Le CAMSP
 // ou le CMPP se coche sur une autre page : seul, l'urgence se pose à son rang
@@ -76,6 +78,20 @@ describe("l'urgence sous ses déclencheurs, sur la page du trajet", () => {
 
     await choisir(user, /^50 km ou moins/);
     await user.click(ligne());
+    await user.click(plusDe150());
+
+    expect(urgences()).toHaveLength(1);
+    expect(declencheurDeLUrgence()).toBe(ligne());
+  });
+
+  // La ligne seule ne l'ouvre pas : la distance la fait apparaître sous les
+  // deux à la fois. La ligne, cochée la première, l'emporte.
+  it("va sous la ligne cochée avant la distance", async () => {
+    const user = afficherLaPage("P2/trajet", CONSULTATION);
+    await page(DISTANCE);
+
+    await user.click(ligne());
+    expect(urgences()).toHaveLength(0);
     await user.click(plusDe150());
 
     expect(urgences()).toHaveLength(1);
