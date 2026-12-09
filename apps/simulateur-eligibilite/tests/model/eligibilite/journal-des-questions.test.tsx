@@ -1,15 +1,26 @@
 // Ce que le journal des parcours reçoit des pages du modèle de l'éditeur : l'id
 // de page qu'il nomme, et une précision qu'un brouillon révèle, exposée dans le
-// même affichage que sa question.
+// même affichage que sa question. Une question qui change de panneau n'est pas
+// exposée une seconde fois.
 
 import { describe, expect, it } from "vitest";
 import { journalDeTest } from "../../socle/analytics/envoi/journal-de-test";
-import { afficherLaPage, cocher, page, suivant } from "./formulaire-du-modele";
+import {
+  afficherLaPage,
+  choisir,
+  choisirDans,
+  cocher,
+  page,
+  suivant,
+} from "./formulaire-du-modele";
+import { SANS_SITUATION } from "./p2/reponses-de-la-permission";
 import { BRANCARD, CONSULTATION } from "./p2/reponses-des-contextes";
 
 const SITUATIONS = /^L’une de ces situations/;
 const SOINS = /^L’un de ces soins/;
 const INDICATION = /^Ce retour nécessite-t-il/;
+const DISTANCE = /^Quelle distance sépare/;
+const URGENCE = /^Ce transport est-il urgent/;
 
 describe("le journal des questions du modèle", () => {
   it("les deux pages des contextes portent le nom que leur donne l'éditeur", async () => {
@@ -42,6 +53,27 @@ describe("le journal des questions du modèle", () => {
     );
     expect(indication?.question_id).toBe("Q2.2.1.indication");
     expect(affichageDe(indication)).toBe(affichageDe(situations));
+  });
+
+  it("l'urgence qui passe d'un panneau à l'autre n'est exposée qu'une fois", async () => {
+    const { "Q2.3.1": _, "Q2.3.2": __, ...avantLeTrajet } = SANS_SITUATION;
+    const { analytics, envoyes } = journalDeTest();
+    const user = afficherLaPage(
+      "P2/trajet",
+      { ...avantLeTrajet, "Q2.1": "1_CONSULTATION" },
+      analytics,
+    );
+    await page(DISTANCE);
+    await choisir(user, /^Plus de 150 km/);
+    await cocher(user, /^Une partie/);
+    await choisirDans(user, URGENCE, /^Oui\.$/);
+
+    await choisir(user, /^50 km ou moins/);
+    await page(URGENCE);
+
+    expect(
+      expositions(envoyes).filter(([question]) => question === "Q2.3.4"),
+    ).toHaveLength(1);
   });
 });
 
