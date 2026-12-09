@@ -2,6 +2,10 @@
 // premier de ses déclencheurs devenu effectif, la tranche de distance ou la
 // case de la ligne régulière, et y reste quand l'autre le devient. Retiré, il
 // la laisse passer sous l'autre, sa réponse gardée (NAV-PANNEAUX-20261116).
+//
+// La série la place sous la tranche, après la série et la finalité. Le CAMSP
+// ou le CMPP se coche sur une autre page : seul, l'urgence se pose à son rang
+// (arbitrages du 23 novembre 2026, points 5 et 7).
 
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -14,16 +18,39 @@ import {
   page,
 } from "../formulaire-du-modele";
 import { SANS_SITUATION } from "./reponses-de-la-permission";
+import { BRANCARD } from "./reponses-des-contextes";
 
 const DISTANCE = /^Quelle distance sépare/;
 const URGENCE = /^Ce transport est-il urgent/;
+const SERIE = /^Pour le même traitement/;
+const FINALITE = /^Ce déplacement est-il nécessaire pour recevoir/;
 
 // Une consultation : au-delà de 150 km, la longue distance ouvre l'accord
 // préalable ; en avion ou en bateau de ligne, la ligne l'ouvre.
 const { "Q2.3.1": _, "Q2.3.2": __, ...AVANT_LE_TRAJET } = SANS_SITUATION;
 const CONSULTATION: Answers = { ...AVANT_LE_TRAJET, "Q2.1": "1_CONSULTATION" };
+// Un autre motif ne prouve aucun soin : au-delà de 150 km sans série, la
+// finalité se pose.
+const AUTRE_MOTIF: Answers = AVANT_LE_TRAJET;
 
+// Un suivi en CAMSP ou en CMPP, coché en Q2.2.1.b : aucun motif de la page
+// du trajet.
+const CAMSP: Answers = {
+  ...BRANCARD,
+  "Q2.1": "1_CONSULTATION",
+  "Q2.2.1": ["0_AUCUNE"],
+  "Q2.2.1.b": ["6_CAMSP"],
+};
+
+const plusDe50 = () => screen.getByRole("radio", { name: /^Plus de 50 km/ });
 const plusDe150 = () => screen.getByRole("radio", { name: "Plus de 150 km." });
+const groupe = (name: RegExp) => screen.getByRole("group", { name });
+const panneauDe = (element: Element) =>
+  element.closest(".socle-conditional-panel");
+const suit = (avant: Element, apres: Element) =>
+  avant.compareDocumentPosition(apres) & Node.DOCUMENT_POSITION_FOLLOWING;
+const ouiDeLUrgence = () =>
+  within(groupe(URGENCE)).getByRole("radio", { name: /^Oui\.$/ });
 const ligne = () => screen.getByRole("checkbox", { name: /^Une partie/ });
 const urgences = () => screen.queryAllByRole("group", { name: URGENCE });
 const declencheurDeLUrgence = () =>
@@ -65,10 +92,80 @@ describe("l'urgence sous ses déclencheurs, sur la page du trajet", () => {
     await choisir(user, /^50 km ou moins/);
 
     expect(declencheurDeLUrgence()).toBe(ligne());
-    expect(
-      within(screen.getByRole("group", { name: URGENCE })).getByRole("radio", {
-        name: /^Oui\.$/,
-      }),
-    ).toBeChecked();
+    expect(ouiDeLUrgence()).toBeChecked();
+  });
+});
+
+describe("l'urgence que porte la série", () => {
+  it("va sous la tranche après la série « Oui », et part avec « Non »", async () => {
+    const user = afficherLaPage("P2/trajet", CONSULTATION);
+    await page(DISTANCE);
+    await user.click(plusDe50());
+    expect(urgences()).toHaveLength(0);
+
+    await choisirDans(user, SERIE, /^Oui\.$/);
+    expect(urgences()).toHaveLength(1);
+    expect(declencheurDeLUrgence()).toBe(plusDe50());
+    expect(suit(groupe(SERIE), groupe(URGENCE))).toBeTruthy();
+
+    await choisirDans(user, SERIE, /^Non\.$/);
+    expect(urgences()).toHaveLength(0);
+  });
+
+  it("se range après la série et la finalité, au-delà de 150 km", async () => {
+    const user = afficherLaPage("P2/trajet", AUTRE_MOTIF);
+    await page(DISTANCE);
+    await user.click(plusDe150());
+    await choisirDans(user, SERIE, /^Non\.$/);
+    await choisirDans(user, FINALITE, /^Oui\.$/);
+
+    const [serie, finalite, urgence] = [
+      groupe(SERIE),
+      groupe(FINALITE),
+      groupe(URGENCE),
+    ];
+    expect(panneauDe(finalite)).toBe(panneauDe(serie));
+    expect(panneauDe(urgence)).toBe(panneauDe(serie));
+    expect(suit(serie, finalite)).toBeTruthy();
+    expect(suit(finalite, urgence)).toBeTruthy();
+  });
+
+  it("reste sous la ligne cochée avant la série", async () => {
+    const user = afficherLaPage("P2/trajet", CONSULTATION);
+    await page(DISTANCE);
+    await user.click(plusDe50());
+    await user.click(ligne());
+
+    await choisirDans(user, SERIE, /^Oui\.$/);
+
+    expect(urgences()).toHaveLength(1);
+    expect(declencheurDeLUrgence()).toBe(ligne());
+  });
+});
+
+describe("l'urgence du CAMSP ou du CMPP, coché sur une autre page", () => {
+  it("seul motif, se pose à son rang, une seule fois", async () => {
+    const user = afficherLaPage("P2/trajet", CAMSP);
+    await page(DISTANCE);
+
+    await choisir(user, /^50 km ou moins/);
+
+    expect(urgences()).toHaveLength(1);
+    expect(declencheurDeLUrgence()).toBeUndefined();
+  });
+
+  it("passe sous la tranche quand la série la porte aussi, sa réponse gardée", async () => {
+    const user = afficherLaPage("P2/trajet", CAMSP);
+    await page(DISTANCE);
+    await choisir(user, /^50 km ou moins/);
+    await choisirDans(user, URGENCE, /^Oui\.$/);
+
+    await user.click(plusDe50());
+    await choisirDans(user, SERIE, /^Oui\.$/);
+
+    expect(urgences()).toHaveLength(1);
+    expect(declencheurDeLUrgence()).toBe(plusDe50());
+    expect(ouiDeLUrgence()).toBeChecked();
+    expect(groupe(DISTANCE)).toBeInTheDocument();
   });
 });
