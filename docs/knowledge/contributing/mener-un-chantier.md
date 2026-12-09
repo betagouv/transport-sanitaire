@@ -171,19 +171,13 @@ cd <dossier des worktrees>/<sujet> && tsp branch <type>/<sujet>
 | Livrable | Où |
 |---|---|
 | Le code, ses tests, et les impacts que le plan demande d'écrire | une PR vers `main`, ouverte par `tsp pr` |
-| Ce que la PR apporte, pour un lecteur sans aucun contexte | le corps de la PR, sous « Ce que la PR apporte », en tête |
+| Le corps de la PR, lisible sans contexte et d'un coup d'œil | le corps de la PR, selon [`ecrire-une-pr.md`](ecrire-une-pr.md), « En bref » en tête |
+| Les captures avant / après, trois séries au plus, si l'écran change | le corps de la PR, sous « Avant / après » |
 | Le lien du ticket | le corps de la PR |
 | Les écarts au plan, chacun avec sa raison | le corps de la PR, sous « Écarts au plan » |
 | Ce qui mérite une relecture attentive | le corps de la PR, sous « À relire de près » |
 | Ce qui n'est pas fait, et comment valider | le corps de la PR |
 
-- **« Ce que la PR apporte » se lit sans aucun contexte.** Le lecteur ne connaît
-  ni le projet, ni le vocabulaire, ni le ticket. Il tient en quatre courts
-  paragraphes, une dizaine de lignes au plus : le contexte en une ou deux
-  phrases, ce qui manquait, ce que la PR change et ne change pas pour
-  l'utilisateur, pourquoi maintenant. Les identifiants (types d'événements,
-  noms de fichiers) y sont définis en clair ou absents : le détail est dans le
-  diff. Ce n'est pas la liste des commits ni le plan recopié.
 - Il rend la main quand la CI est verte, pas avant.
 - Une refacto préalable a sa propre PR. Elle passe par les étapes 3 et 4, sans
   l'étape 5.
@@ -209,6 +203,7 @@ couverture et le cahier de tests.
 | Chaque critère d'acceptation : satisfait, non satisfait, ou non vérifiable | un commentaire de PR |
 | Le verdict | le même commentaire |
 | Le cahier de tests, pour ce que seul le porteur peut voir | le fichier de la revue |
+| Les captures de la PR : présentes si l'écran change, fidèles à ce qu'il voit | un point « À corriger » sinon |
 
 Sur le chemin court, il mène la revue entière en une passe et poste un seul
 commentaire.

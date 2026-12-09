@@ -23,6 +23,10 @@ Ce qui tient à l'outil :
 - **Tu ne changes ni `Status P&T` ni `Tags`** : c'est le chef d'orchestre qui le
   fait.
 - **Le dossier des worktrees** est `.claude/worktrees/`.
+- **Le corps de la PR** s'écrit dans un fichier, passé à `tsp pr --body-file`,
+  selon `docs/knowledge/contributing/ecrire-une-pr.md`.
+- **Les captures avant / après** se prennent par Playwright en headless, trois
+  séries au plus, et se déposent sur la branche `captures` : voir la même page.
 - **Ta réponse** au chef d'orchestre est le compte rendu de la page (« Chaque rôle
   finit par un compte rendu »). Son résumé dit aussi, à l'étape 2 : l'effort,
   le nombre d'arbitrages ouverts, le nombre de questions à l'équipe produit. À
