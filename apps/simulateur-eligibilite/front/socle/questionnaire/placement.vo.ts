@@ -77,6 +77,16 @@ export class Placement {
     });
   }
 
+  /**
+   * Les questions qui s'affichent sous l'une des réponses de `parent`, dans
+   * l'ordre de la page. Seule une réponse sélectionnée a des questions.
+   */
+  underAnyAnswerOf(parent: string): readonly AskedQuestion[] {
+    return this.#questions.filter(
+      (question) => this.#placeOf(question)?.question === parent,
+    );
+  }
+
   /** Les questions qui s'affichent dans un panneau. */
   get nested(): readonly AskedQuestion[] {
     return this.#questions.filter((question) => this.#placeOf(question));
