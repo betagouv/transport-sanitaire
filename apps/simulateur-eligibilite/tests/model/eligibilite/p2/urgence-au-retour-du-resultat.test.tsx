@@ -59,6 +59,26 @@ describe("l'urgence au retour du résultat, sur la page du trajet", () => {
     expect(ouiDeLUrgence()).toBeChecked();
   });
 
+  // La ligne seule n'ouvre pas l'urgence : la distance les rend effectives
+  // ensemble, et la ligne, cochée la première, l'emporte (point 10).
+  it("reste sous la ligne cochée avant la distance, ouvertes ensemble", async () => {
+    const user = await ouvrirLeTrajet();
+    await user.click(ligne());
+    expect(urgences()).toHaveLength(0);
+    await user.click(plusDe150());
+    await choisirDans(user, SERIE, /^Non\.$/);
+    await choisirDans(user, TERRESTRE, /^Non$/);
+    await choisirDans(user, URGENCE, /^Oui\.$/);
+    expect(declencheurDeLUrgence()).toBe(ligne());
+
+    await allerEtRevenir(user);
+    await allerEtRevenir(user);
+
+    expect(urgences()).toHaveLength(1);
+    expect(declencheurDeLUrgence()).toBe(ligne());
+    expect(ouiDeLUrgence()).toBeChecked();
+  });
+
   it("reste sous la distance choisie avant la ligne", async () => {
     const user = await ouvrirLeTrajet();
     await user.click(plusDe150());
