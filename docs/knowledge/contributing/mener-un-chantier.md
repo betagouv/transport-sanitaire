@@ -10,7 +10,8 @@ personne : la marche est la même. Tout ce qu'un rôle écrit suit la section
 Deux interlocuteurs répondent aux rôles :
 
 - **le porteur** arbitre, valide le plan et fusionne ;
-- **l'équipe produit** répond aux questions sur le besoin.
+- **l'équipe produit** répond aux questions sur le besoin. Son **référent** lève
+  les blocages : un ticket bloqué lui est affecté.
 
 ## Les rôles
 
@@ -50,7 +51,7 @@ code. Il n'écrit ni code ni analyse.
 
 | Livrable | Où |
 |---|---|
-| Le statut du ticket, changé à chaque étape | les propriétés `Status P&T` et `Tags` |
+| Le statut du ticket, changé à chaque étape | les propriétés `Status P&T`, `Tags` et `Owner` |
 | Le journal : une ligne par étape (date, rôle, résultat, lien) | la section « Journal » du ticket |
 | Les arbitrages en attente, chacun avec ses options et une recommandation | la conversation avec le porteur |
 | Les mesures | `tmp/mesures/`, voir [plus bas](#les-mesures) |
@@ -68,8 +69,9 @@ Il les classe par `Priority`, puis par `Due Date`, puis par `Version simulateur`
 Il montre au porteur les cinq premiers : titre, `Effort` s'il est écrit,
 priorité, adresse. Il en lance un seulement quand le porteur l'a choisi.
 
-**Il est seul à changer le statut.** Un rôle écrit son livrable, le chef
-d'orchestre vérifie qu'il est là, puis change le statut.
+**Il change le statut, à deux gestes près.** Un rôle écrit son livrable, le chef
+d'orchestre vérifie qu'il est là, puis change le statut. Le PM en fait deux
+lui-même : démarrer le ticket si personne ne l'a fait, et signaler un blocage.
 
 **L'état vit dans le ticket.** Relancé à tout moment, le chef d'orchestre reprend
 d'après le statut et le journal.
@@ -84,7 +86,18 @@ Il lit le ticket, le `CONTEXT.md` et le dossier `domain/` de l'app touchée.
 | Les critères d'acceptation, une case par critère, s'ils manquent ou ne se testent pas | « PM », sous « Critères d'acceptation » |
 | Les questions à l'équipe produit | « PM », sous « Questions et blocages », puis « Questions de clarification » |
 | Les blocages : le contexte, pourquoi c'est bloquant, une suggestion | « PM », sous « Questions et blocages », puis « Blocages » |
+| Le ticket démarré, si personne ne l'a fait | la propriété `Status P&T` |
+| Le blocage signalé, s'il en écrit un | les propriétés `Tags` et `Owner` |
 | Sa conclusion : le besoin est clair, ou il ne l'est pas | sa réponse au chef d'orchestre |
+
+**Il démarre le ticket si personne ne l'a fait.** Lancé sans chef d'orchestre,
+il trouve le ticket à `To Do` : il le passe à `Reviewing dev` avant de lire le
+besoin.
+
+**Il signale lui-même un blocage.** Dès qu'il en écrit un, il ajoute les tags
+`🛑 Blocked` et `⏸️ En attente d'un retour`, et affecte le ticket au référent
+produit. Il ne touche pas à `Status P&T` : voir
+[« L'état du ticket »](#létat-du-ticket).
 
 **« Ce que le ticket apporte » se lit sans aucun contexte.** Le lecteur ne
 connaît ni le projet, ni le vocabulaire, ni les tickets voisins. Il tient en
@@ -188,9 +201,13 @@ commentaire.
 
 ## Les retours en arrière
 
+Une étape se rejoue, le statut du ticket ne recule pas pour autant : voir
+[« L'état du ticket »](#létat-du-ticket).
+
 | Ce qui arrive | Ce qu'on fait |
 |---|---|
 | Une question pour l'équipe produit, à l'étape 1 ou 2 | on attend la réponse, puis l'étape reprend |
+| Un blocage | on attend que le référent produit le lève, puis l'étape reprend |
 | Un arbitrage ouvert | on attend le porteur, quelle que soit la taille du ticket |
 | Un bloquant au verdict de l'étape 4 ou 5 | retour à l'étape 3, puis l'étape 4 se rejoue |
 | Un point « À corriger » au verdict | une ligne de plus dans la liste à cocher du ticket |
@@ -198,22 +215,37 @@ commentaire.
 
 ## L'état du ticket
 
-Le ticket est une ligne de la base Notion `[BDD] Tasks`. Son état tient dans deux
-propriétés : `Status P&T` et `Tags`.
+Le ticket est une ligne de la base Notion `[BDD] Tasks`. Son état tient dans
+trois propriétés : `Status P&T`, `Tags` et `Owner`.
 
-| Moment | `Status P&T` | Tag |
+**Le statut est un flux : un ticket ne recule pas.** `Status P&T` suit l'ordre
+des colonnes du tableau Notion :
+
+`To Do` → `Reviewing dev` → `Doing Product` → `Ready To Dev` → `Doing Dev` → `Staging` → `Prod / Done`
+
+Ce qui arrête un ticket se dit par un tag, jamais par un retour à une colonne
+précédente. Un ticket déjà plus loin que le statut de la table garde le sien :
+lancé depuis `Ready To Dev`, il y reste pendant les étapes 1 et 2.
+
+| Moment | `Status P&T` | Tags |
 |---|---|---|
-| Étapes 1 et 2 en cours | inchangé | `🧪 Analyse` |
+| Démarrage, puis étapes 1 et 2 en cours | `Reviewing dev` | `🧪 Analyse` |
 | Questions à l'équipe produit | `Doing Product` | `⏸️ En attente d'un retour` |
-| Blocage | inchangé | `🛑 Blocked` |
+| Blocage | inchangé | `🛑 Blocked` et `⏸️ En attente d'un retour` |
 | Arbitrage qui attend le porteur | inchangé | `⏸️ En attente d'un retour` |
 | Plan validé | `Ready To Dev` | aucun |
-| Étape 3 | `Doing Dev` | aucun |
-| Étapes 4 et 5 | `Reviewing dev` | aucun |
+| Étapes 3, 4 et 5 | `Doing Dev` | aucun |
 | PR fusionnée | `Staging` | aucun |
 
-- Le statut ne distingue pas l'étape 1 de la 2, ni la 4 de la 5 : le journal le
-  dit.
+- **Le démarrage** : le chef d'orchestre passe le ticket à `Reviewing dev` avant
+  de lancer l'étape 1. Le PM, lancé seul, le fait lui-même.
+- **Un blocage** affecte aussi le ticket : le référent produit s'ajoute à
+  `Owner`, sans retirer ceux qui y sont. Le PM le signale à l'étape 1, le chef
+  d'orchestre aux autres étapes.
+- **Le blocage levé**, le chef d'orchestre retire les deux tags et l'étape
+  reprend.
+- Le statut ne distingue pas l'étape 1 de la 2, ni la 3 de la 4 et de la 5 : le
+  journal le dit.
 - `Prod / Done` appartient à la livraison ([`livraisons.md`](livraisons.md)).
 
 ## La fin
