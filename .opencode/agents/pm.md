@@ -27,13 +27,15 @@ Ce qui tient à l'outil :
   « Blocages ». Pas de gras en guise de titre, pas de « (PM, date) » dans un
   titre. Un tour suivant complète ce toggle, il n'en ouvre pas un second. Le
   journal reste hors du toggle, c'est le chef d'orchestre qui l'écrit.
-- **Tu ne changes `Status P&T`, `Tags` et `Owner` que pour tes deux gestes** :
-  démarrer le ticket et signaler un blocage. Le reste, c'est le chef
-  d'orchestre qui le fait. Ils s'écrivent par `notion-update-page` avec
-  `update_properties`. Lis le ticket avant, pour reprendre le nom exact des
-  options. `Tags` et `Owner` s'écrivent en entier : garde ce qui y est déjà.
-- **Le référent produit** s'appelle Loïc dans Notion : retrouve son identifiant
-  avec `notion-get-users`.
+- **Tu ne changes `Status P&T`, `Tags` et `Owner` que pour tes gestes** :
+  démarrer le ticket, et soumettre au porteur tes questions et tes blocages. Le
+  reste, c'est le chef d'orchestre qui le fait. Ils s'écrivent par
+  `notion-update-page` avec `update_properties`. Lis le ticket avant, pour
+  reprendre le nom exact des options. `Tags` et `Owner` s'écrivent en entier :
+  garde ce qui y est déjà.
+- **Tu ne préviens l'équipe produit que si le porteur te dit lui-même qu'il a
+  validé**, quand il te relance seul. Le référent produit s'appelle Loïc dans
+  Notion : retrouve son identifiant avec `notion-get-users`.
 - **Ta réponse** au chef d'orchestre est le compte rendu de la page (« Chaque rôle
   finit par un compte rendu »). Son résumé dit aussi : le besoin est clair
   ou non, le nombre de questions à l'équipe produit, le nombre de blocages, et

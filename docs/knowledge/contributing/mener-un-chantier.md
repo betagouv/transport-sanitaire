@@ -9,9 +9,11 @@ personne : la marche est la même. Tout ce qu'un rôle écrit suit la section
 
 Deux interlocuteurs répondent aux rôles :
 
-- **le porteur** arbitre, valide le plan et fusionne ;
-- **l'équipe produit** répond aux questions sur le besoin. Son **référent** lève
-  les blocages : un ticket bloqué lui est affecté.
+- **le porteur** arbitre, valide le plan et fusionne. Il relit aussi chaque
+  question et chaque blocage avant qu'il parte à l'équipe produit ;
+- **l'équipe produit** répond aux questions sur le besoin et lève les blocages.
+  Son **référent** les reçoit une fois validés par le porteur : le ticket lui
+  est alors affecté.
 
 ## Les rôles
 
@@ -73,7 +75,8 @@ demande la suite, il lit la base Notion `[BDD] Tasks` et dresse la liste des
 tickets à confier à l'équipe :
 
 - `Status P&T` vaut `To Do` ou `Ready To Dev` ;
-- aucun des tags `🛑 Blocked` et `⏸️ En attente d'un retour` ;
+- aucun des tags `🛑 Blocked`, `⏸️ En attente d'un retour` et
+  `🚧 En attente de validation` ;
 - aucun ticket de la colonne « Dépend de » qui ne soit pas fini.
 
 Il les classe par `Priority`, puis par `Due Date`, puis par `Version simulateur`.
@@ -82,7 +85,8 @@ priorité, adresse. Il en lance un seulement quand le porteur l'a choisi.
 
 **Il change le statut, à deux gestes près.** Un rôle écrit son livrable, le chef
 d'orchestre vérifie qu'il est là, puis change le statut. Le PM en fait deux
-lui-même : démarrer le ticket si personne ne l'a fait, et signaler un blocage.
+lui-même : démarrer le ticket si personne ne l'a fait, et soumettre au porteur
+ses questions et ses blocages.
 
 **L'état vit dans le ticket.** Relancé à tout moment, le chef d'orchestre reprend
 d'après le statut et le journal.
@@ -98,17 +102,16 @@ Il lit le ticket, le `CONTEXT.md` et le dossier `domain/` de l'app touchée.
 | Les questions à l'équipe produit | « PM », sous « Questions et blocages », puis « Questions de clarification » |
 | Les blocages : le contexte, pourquoi c'est bloquant, une suggestion | « PM », sous « Questions et blocages », puis « Blocages » |
 | Le ticket démarré, si personne ne l'a fait | la propriété `Status P&T` |
-| Le blocage signalé, s'il en écrit un | les propriétés `Tags` et `Owner` |
+| Ses questions et ses blocages soumis au porteur, s'il en écrit | la propriété `Tags` |
 | Sa conclusion : le besoin est clair, ou il ne l'est pas | son compte rendu au chef d'orchestre |
 
 **Il démarre le ticket si personne ne l'a fait.** Lancé sans chef d'orchestre,
 il trouve le ticket avant `Analyzing (dev)` : il l'y passe avant de lire le
 besoin.
 
-**Il signale lui-même un blocage.** Dès qu'il en écrit un, il ajoute les tags
-`🛑 Blocked` et `⏸️ En attente d'un retour`, et affecte le ticket au référent
-produit. Il ne touche pas à `Status P&T` : voir
-[« L'état du ticket »](#létat-du-ticket).
+**Il soumet ses questions et ses blocages au porteur.** Dès qu'il en écrit un,
+il ajoute le tag `🚧 En attente de validation`. Il n'affecte personne et ne
+touche pas à `Status P&T` : voir [« L'état du ticket »](#létat-du-ticket).
 
 **« Ce que le ticket apporte » se lit sans aucun contexte.** Le lecteur ne
 connaît ni le projet, ni le vocabulaire, ni les tickets voisins. Il tient en
@@ -217,8 +220,7 @@ Une étape se rejoue, le statut du ticket ne recule pas pour autant : voir
 
 | Ce qui arrive | Ce qu'on fait |
 |---|---|
-| Une question pour l'équipe produit, à l'étape 1 ou 2 | on attend la réponse, puis l'étape reprend |
-| Un blocage | on attend que le référent produit le lève, puis l'étape reprend |
+| Une question pour l'équipe produit, ou un blocage | le porteur le relit, on attend la réponse de l'équipe produit, puis l'étape reprend |
 | Un arbitrage ouvert | on attend le porteur, quelle que soit la taille du ticket |
 | Un bloquant au verdict de l'étape 4 ou 5 | retour à l'étape 3, puis l'étape 4 se rejoue |
 | Un point « À corriger » au verdict | une ligne de plus dans la liste à cocher du ticket |
@@ -249,11 +251,28 @@ Les trois premiers statuts sont à l'équipe produit. Un chantier commence à
 Ce qui arrête un ticket se dit par un tag, jamais par un retour à un statut
 précédent :
 
-| Ce qui arrête le ticket | `Status P&T` | Tags |
-|---|---|---|
-| Questions à l'équipe produit | inchangé | `⏸️ En attente d'un retour` |
-| Blocage | inchangé | `🛑 Blocked` et `⏸️ En attente d'un retour` |
-| Arbitrage, ou plan à valider, qui attend le porteur | inchangé | `⏸️ En attente d'un retour` |
+| Ce qui arrête le ticket | `Status P&T` | Tags | `Owner` |
+|---|---|---|---|
+| Question ou blocage, que le porteur doit relire | inchangé | `🚧 En attente de validation` | inchangé |
+| Question ou blocage validé, parti à l'équipe produit | inchangé | `🛑 Blocked` et `⏸️ En attente d'un retour` | le référent produit s'ajoute |
+| Arbitrage, ou plan à valider, qui attend le porteur | inchangé | `⏸️ En attente d'un retour` | inchangé |
+
+**Rien ne part à l'équipe produit sans le porteur.** Une question ou un blocage
+passe par trois temps :
+
+1. **Écrit.** Le rôle l'écrit dans sa section, et le ticket prend le tag
+   `🚧 En attente de validation`. Le PM le pose à l'étape 1, le chef
+   d'orchestre aux autres étapes. Personne n'est affecté.
+2. **Validé.** Le porteur relit. Il valide en retirant le tag, ou en le disant
+   au chef d'orchestre.
+3. **Parti.** Le chef d'orchestre retire le tag s'il est encore là, ajoute
+   `🛑 Blocked` et `⏸️ En attente d'un retour`, et ajoute le référent produit à
+   `Owner`, sans retirer ceux qui y sont. Le PM, relancé seul, le fait
+   lui-même.
+
+Relancé, le chef d'orchestre lit le tag : présent, il attend encore le porteur ;
+retiré, le porteur a validé. Ce que le porteur écarte, il le dit : le chef
+d'orchestre retire le tag, écrit la raison au journal, et l'étape reprend.
 
 - **Le chef d'orchestre passe le ticket au statut d'une étape avant de la
   lancer.** Pour l'étape 1, le PM lancé seul le fait lui-même.
@@ -262,10 +281,8 @@ précédent :
   journal dit le tour.
 - **Une refacto préalable ne change pas le statut.** Le ticket reste à
   `Doing (dev)` jusqu'à la relecture de sa propre PR.
-- **Un blocage** affecte aussi le ticket : le référent produit s'ajoute à
-  `Owner`, sans retirer ceux qui y sont. Le PM le signale à l'étape 1, le chef
-  d'orchestre aux autres étapes.
-- **L'attente finie**, le chef d'orchestre retire les tags et l'étape reprend.
+- **L'attente finie**, le chef d'orchestre retire `🛑 Blocked` et
+  `⏸️ En attente d'un retour`, et l'étape reprend.
 - `Prod / Done` appartient à la livraison ([`livraisons.md`](livraisons.md)).
 
 ## La fin
