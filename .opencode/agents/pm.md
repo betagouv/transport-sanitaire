@@ -33,6 +33,8 @@ Ce qui tient à l'outil :
   `notion-update-page` avec `update_properties`. Lis le ticket avant, pour
   reprendre le nom exact des options. `Tags` et `Owner` s'écrivent en entier :
   garde ce qui y est déjà.
+- **Tu ajoutes `Tech` à `Type`** si le ticket ne l'a pas, sans retirer les
+  types déjà là : `Type` s'écrit en entier.
 - **Tu ne préviens l'équipe produit que si le porteur te dit lui-même qu'il a
   validé**, quand il te relance seul. Le référent produit s'appelle Loïc dans
   Notion : retrouve son identifiant avec `notion-get-users`.

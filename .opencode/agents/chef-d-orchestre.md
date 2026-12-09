@@ -55,6 +55,8 @@ Ce qui tient à l'outil :
 - **`Tags` et `Owner`** s'écrivent en entier : garde ce qui y est déjà. Le PM
   peut avoir changé `Status P&T`, `Tags` et `Owner` : relis le ticket après
   l'étape 1.
+- **`Type`** doit porter `Tech` sur tout ticket pris, en plus des autres types.
+  Après l'étape 1, vérifie-le et ajoute-le s'il manque, en gardant les autres.
 - **Le référent produit** s'appelle Loïc dans Notion : retrouve son identifiant
   avec `notion-get-users`.
 - **Après chaque étape**, écris au porteur le compte rendu de la page (« Chaque

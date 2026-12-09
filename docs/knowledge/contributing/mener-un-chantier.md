@@ -64,6 +64,7 @@ code. Il n'écrit ni code ni analyse.
 | Livrable | Où |
 |---|---|
 | Le statut du ticket, changé à chaque étape | les propriétés `Status P&T`, `Tags` et `Owner` |
+| Le type `Tech`, ajouté à ceux qu'il porte déjà | la propriété `Type` |
 | Le journal : une ligne par étape (date, rôle, résultat, lien) | la section « Journal » du ticket |
 | Le compte rendu de chaque étape, dès qu'elle rend la main | la conversation avec le porteur |
 | Les arbitrages en attente, chacun avec ses options et une recommandation | la conversation avec le porteur |
@@ -102,8 +103,13 @@ Il lit le ticket, le `CONTEXT.md` et le dossier `domain/` de l'app touchée.
 | Les questions à l'équipe produit | « PM », sous « Questions et blocages », puis « Questions de clarification » |
 | Les blocages : le contexte, pourquoi c'est bloquant, une suggestion | « PM », sous « Questions et blocages », puis « Blocages » |
 | Le ticket démarré, si personne ne l'a fait | la propriété `Status P&T` |
+| Le type `Tech`, s'il manque | la propriété `Type` |
 | Ses questions et ses blocages soumis au porteur, s'il en écrit | la propriété `Tags` |
 | Sa conclusion : le besoin est clair, ou il ne l'est pas | son compte rendu au chef d'orchestre |
+
+**Il marque le ticket `Tech`.** Tout ticket pris par un chantier porte le type
+`Tech`, en plus de ceux qu'il a déjà : il l'ajoute à `Type` sans retirer les
+autres. Le chef d'orchestre vérifie qu'il est là après l'étape 1.
 
 **Il démarre le ticket si personne ne l'a fait.** Lancé sans chef d'orchestre,
 il trouve le ticket avant `Analyzing (dev)` : il l'y passe avant de lire le
