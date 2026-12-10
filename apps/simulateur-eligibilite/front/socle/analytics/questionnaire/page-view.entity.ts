@@ -89,6 +89,12 @@ export class PageView {
     return screen ? { screen } : {};
   }
 
+  get navigation(): Pick<AnalyticsEvent, "screen" | "page_id"> {
+    const { screen } = this.place;
+    if (screen === "R2" || screen === "R3") return { screen };
+    return { ...this.place, page_id: this.pageId };
+  }
+
   about(question: string): AboutAQuestion {
     return {
       ...this.place,

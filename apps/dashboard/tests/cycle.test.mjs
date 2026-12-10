@@ -1,71 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { reduceLifecycle } from "../server/journal/cycle.mjs";
-
-const debut = Date.parse("2026-01-01T10:00:00.000Z");
-const at = (minutes) => new Date(debut + minutes * 60000).toISOString();
-const echeance = (minutes) => debut + minutes * 60000;
-
-function evenement(id, sequence, type, minutes, options = {}) {
-  const { simulation = "simulation", ...extra } = options;
-  return {
-    event_id: id,
-    simulation_id: simulation,
-    sequence,
-    type,
-    occurred_at: at(minutes),
-    version: "10.2.3",
-    ...extra,
-  };
-}
-
-function debutDeParcours({
-  simulation = "simulation",
-  intention = "eligibilite_et_prescription",
-} = {}) {
-  return [
-    evenement(`${simulation}:depart`, 1, "simulation_started", 0, {
-      simulation,
-      activity_origin: "user",
-    }),
-    evenement(`${simulation}:p1`, 2, "phase_entered", 0, {
-      simulation,
-      screen: "P1",
-      activity_origin: "user",
-    }),
-    evenement(`${simulation}:intention`, 3, "intent_selected", 0, {
-      simulation,
-      intent: intention,
-      activity_origin: "user",
-    }),
-    evenement(`${simulation}:question`, 4, "question_exposed", 0, {
-      simulation,
-      question_id: "Q1.1",
-      page_id: "P1/identite",
-      exposure_id: `${simulation}:v1:Q1.1`,
-      activity_origin: "user",
-    }),
-  ];
-}
-
-function geste(sequence, minutes, options = {}) {
-  return evenement(
-    `simulation:geste-${sequence}`,
-    sequence,
-    "navigation_clicked",
-    minutes,
-    {
-      screen: "P1",
-      page_id: "P1/identite",
-      activity_origin: "user",
-      ...options,
-    },
-  );
-}
-
-function temoinDeLoic() {
-  return [...debutDeParcours(), geste(5, 40)];
-}
+import {
+  at,
+  debutDeParcours,
+  echeance,
+  evenement,
+  geste,
+  temoinDeLoic,
+} from "./parcours-ecrits.mjs";
 
 test("le témoin de 10 h 40 garde la clôture de 10 h 30 reprise, puis compte un seul abandon", () => {
   const events = temoinDeLoic();
@@ -189,6 +132,35 @@ test("une nouvelle simulation après l'échéance garde la clôture d'inactivit�
       reason: "inactivity",
       lastActivity: echeance(20),
       resumedAt: null,
+      unfinished: true,
+    },
+  ]);
+});
+
+test("une clôture d'inactivité envoyée par le journal ne compte qu'une pause", () => {
+  const events = [
+    ...debutDeParcours(),
+    evenement("simulation:fermeture", 5, "simulation_closed", 30, {
+      closure_reason: "inactivity",
+      lifecycle_version: "10.2.3",
+    }),
+    geste(6, 40),
+  ];
+  const confirmee = reduceLifecycle(events, { now: at(35) }).rows[0];
+  assert.equal(confirmee.status, "abandoned");
+  assert.deepEqual(confirmee.closed, {
+    at: echeance(30),
+    reason: "inactivity",
+  });
+  assert.deepEqual(confirmee.history, []);
+  const reprise = reduceLifecycle(events, { now: at(45) }).rows[0];
+  assert.equal(reprise.status, "in_progress");
+  assert.deepEqual(reprise.history, [
+    {
+      at: echeance(30),
+      reason: "inactivity",
+      lastActivity: echeance(0),
+      resumedAt: echeance(40),
       unfinished: true,
     },
   ]);
