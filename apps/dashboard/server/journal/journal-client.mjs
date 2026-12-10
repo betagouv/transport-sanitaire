@@ -45,7 +45,12 @@ export class JournalClient {
       throw new Error(
         `Lecture du journal refusée ou indisponible (HTTP ${response.status}).`,
       );
-    const page = await response.json();
+    let page;
+    try {
+      page = await response.json();
+    } catch {
+      throw new Error("Format de page du journal inattendu.");
+    }
     if (!validPage(page))
       throw new Error("Format de page du journal inattendu.");
     return page;

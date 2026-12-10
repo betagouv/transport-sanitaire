@@ -1,4 +1,4 @@
-import { reduceLifecycle } from "../reference/cycle.mjs";
+import { reduceLifecycle } from "./cycle.mjs";
 
 const paris = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "Europe/Paris",
@@ -149,7 +149,7 @@ function selection(byId, period, filters) {
     if (!accepte(first, intent, filters, horsContrat)) continue;
     const dates = joursDuParcours(journal, period);
     if (!dates.length) continue;
-    const motif = motifExclusion(journal, first, horsContrat);
+    const motif = motifExclusionDuParcours(journal);
     if (motif) {
       selectionnee[motif]++;
       for (const date of dates) joursExclus.add(date);
@@ -188,7 +188,10 @@ function joursDuParcours(journal, period) {
     .map((e) => jourDeParis(e.occurred_at))
     .filter((date) => date >= period.from && date <= period.to);
 }
-function motifExclusion(journal, first, horsContrat) {
+export function motifExclusionDuParcours(journal) {
+  const first =
+    journal.find((e) => e.type === "simulation_started") ?? journal[0];
+  const horsContrat = journal.some((e) => e.contrat_incompatible);
   if (horsContrat) return "horsContrat";
   if (
     first.model_version &&
@@ -199,12 +202,16 @@ function motifExclusion(journal, first, horsContrat) {
 }
 function incomplet(journal, first) {
   const rangs = new Set(journal.map((e) => e.sequence));
+  let dernier = 0;
+  for (const rang of rangs) {
+    if (Number.isSafeInteger(rang) && rang > dernier) dernier = rang;
+  }
   return (
     !first.simulation_id ||
     typeof first.model_version !== "string" ||
     first.type !== "simulation_started" ||
     first.sequence !== 1 ||
-    rangs.size !== Math.max(...rangs)
+    rangs.size !== dernier
   );
 }
 function accepte(e, intent, f, horsContrat) {

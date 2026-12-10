@@ -27,10 +27,33 @@ font autorité et ne sont pas reprises ici.
   `target_reason_code` des versions 10.2.2 et 10.2.3 ; le journal complète les
   motifs observés.
 
-## apps/dashboard/server/reference/cycle.mjs
+## apps/dashboard/server/journal/cycle.mjs
 
+- Le cycle d'une simulation se calcule à la lecture du journal, R12 comprise :
+  ni l'API du journal ni le simulateur ne qualifient une simulation (ADR-0014).
+- Le seuil d'inactivité et son identifiant vivent dans `regle-r12.json`, à côté
+  du calcul : changer le seuil change l'identifiant de la règle, et le résultat
+  du calcul dit celle qu'il applique.
+- Une clôture d'inactivité s'écrit avant l'événement qui la reprend, datée de la
+  dernière activité réelle plus le seuil : l'historique garde la clôture
+  annulée, la dernière activité qui la précède et la reprise.
 - Ce module applique le contrat normatif REFERENTIEL/07, ANALYTICS : ni texte ni
   compteur médical.
+
+## apps/dashboard/server/recette/comparer-les-seuils.mjs
+
+- La comparaison rejoue le même journal au même arrêt avec les seuils de 10, 15
+  et 30 minutes, et ne sort que des agrégats : aucune ligne par simulation. La
+  date d'arrêt est obligatoire.
+- Chaque parcours passe la qualification du dashboard avant les trois calculs :
+  schéma lu, contrat, modèle qualifié et séquence complète. Un parcours écarté
+  est compté dans la couverture, jamais dans le dénominateur.
+- Une pause reprise ne compte que sous un seuil inférieur ou égal à sa durée :
+  c'est ce qui rend les trois seuils comparables.
+- Le recul part du premier parcours analysé, et la couverture du premier signe
+  observé : une journée sans simulation mais avec signe de vie reste couverte.
+- Les seuils comparés ne sont pas des règles déployées : `regle-r12.json` reste
+  la référence, et changer ce seuil de référence est un arbitrage produit.
 
 ## apps/datahub/src/01-extract/adapteurs/xlsx.ts
 

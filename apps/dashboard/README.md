@@ -13,6 +13,7 @@ restent côté serveur.
 | `pnpm --filter dashboard build` | construit l’interface dans `dist/` |
 | `pnpm --filter dashboard start` | sert l’interface et ses API sur `PORT` |
 | `pnpm --filter dashboard journal:verifier` | vérifie l’accès au journal en lisant une page depuis le serveur |
+| `pnpm --filter dashboard seuils:comparer --as-of <date ISO>` | compare les seuils d’inactivité de 10, 15 et 30 minutes sur le journal, sans sortie par simulation |
 | `pnpm --filter dashboard compte:empreinte` | prépare le premier compte à partir d’une entrée standard masquée |
 | `pnpm --filter dashboard test` | vérifie l’accès, la lecture et les calculs avec les témoins locaux |
 | `pnpm --filter dashboard verifier` | lance Biome, le contrôle des types, les tests et le build |
@@ -60,6 +61,17 @@ interrompue conserve le dernier jeu complet. La dernière page est rejouable.
 Le tableau de bord ignore les tests et sépare les environnements. PostgreSQL conserve les comptes et les sessions du dashboard. Attendre la fin de la première lecture
 pour recetter les données. Un échec du journal laisse la gestion des comptes
 accessible. Une seule instance web est prévue pour les périodes figées en mémoire.
+
+Le serveur calcule le cycle d’une simulation à la lecture du journal. Une
+simulation sans geste pendant 30 minutes se lit close, et le geste suivant
+annule cette clôture en la gardant dans l’historique. Le seuil et l’identifiant
+de la règle sont dans `server/journal/regle-r12.json`. Rien de cette
+interprétation ne sort du dashboard : ni l’API du journal ni le simulateur ne
+qualifient une simulation (ADR-0014). Le script `seuils:comparer` rejoue ce
+calcul aux seuils de 10, 15 et 30 minutes sur le journal, à une date d’arrêt
+obligatoire, et ne rend que des agrégats, sans ligne par simulation. Il garde
+les seuls parcours que le dashboard qualifie, et sépare le début de la
+couverture de celui des parcours analysés.
 
 Les six pages reprennent le catalogue de 67 mesures. Une mesure non raccordée
 ou sans couverture vérifiée est affichée comme indisponible. Les taux gardent
