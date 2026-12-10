@@ -13,6 +13,7 @@ restent côté serveur.
 | `pnpm --filter dashboard build` | construit l’interface dans `dist/` |
 | `pnpm --filter dashboard start` | sert l’interface et ses API sur `PORT` |
 | `pnpm --filter dashboard journal:verifier` | vérifie l’accès au journal en lisant une page depuis le serveur |
+| `pnpm --filter dashboard seuils:comparer` | compare les seuils d’inactivité de 10, 15 et 30 minutes sur le journal, sans sortie par simulation |
 | `pnpm --filter dashboard compte:empreinte` | prépare le premier compte à partir d’une entrée standard masquée |
 | `pnpm --filter dashboard test` | vérifie l’accès, la lecture et les calculs avec les témoins locaux |
 | `pnpm --filter dashboard verifier` | lance Biome, le contrôle des types, les tests et le build |
@@ -66,7 +67,9 @@ simulation sans geste pendant 30 minutes se lit close, et le geste suivant
 annule cette clôture en la gardant dans l’historique. Le seuil et l’identifiant
 de la règle sont dans `server/journal/regle-r12.json`. Rien de cette
 interprétation ne sort du dashboard : ni l’API du journal ni le simulateur ne
-qualifient une simulation (ADR-0014).
+qualifient une simulation (ADR-0014). Le script `seuils:comparer` rejoue ce
+calcul aux seuils de 10, 15 et 30 minutes sur le journal et ne rend que des
+agrégats, sans ligne par simulation.
 
 Les six pages reprennent le catalogue de 67 mesures. Une mesure non raccordée
 ou sans couverture vérifiée est affichée comme indisponible. Les taux gardent

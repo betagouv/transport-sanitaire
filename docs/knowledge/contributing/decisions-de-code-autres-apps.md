@@ -40,6 +40,15 @@ font autorité et ne sont pas reprises ici.
 - Ce module applique le contrat normatif REFERENTIEL/07, ANALYTICS : ni texte ni
   compteur médical.
 
+## apps/dashboard/server/recette/comparer-les-seuils.mjs
+
+- La comparaison rejoue le même journal au même arrêt avec les seuils de 10, 15
+  et 30 minutes, et ne sort que des agrégats : aucune ligne par simulation.
+- Une pause reprise ne compte que sous un seuil inférieur ou égal à sa durée :
+  c'est ce qui rend les trois seuils comparables.
+- Les seuils comparés ne sont pas des règles déployées : `regle-r12.json` reste
+  la référence, et changer ce seuil de référence est un arbitrage produit.
+
 ## apps/datahub/src/01-extract/adapteurs/xlsx.ts
 
 - Le build ESM de SheetJS ne câble pas `fs` : sans `set_fs` à l'import, toute
