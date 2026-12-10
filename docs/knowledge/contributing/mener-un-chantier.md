@@ -180,6 +180,7 @@ cd <dossier des worktrees>/<sujet> && tsp branch <type>/<sujet>
 | Le corps de la PR, lisible sans contexte et d'un coup d'œil | le corps de la PR, selon [`ecrire-une-pr.md`](ecrire-une-pr.md), « En bref » en tête |
 | Les captures avant / après, trois séries au plus, si l'écran change | le corps de la PR, sous « Avant / après » |
 | Le lien du ticket | le corps de la PR |
+| L'étiquette `incident-prod`, si le ticket corrige un problème vu en production (GIT-010) | la PR |
 | Les écarts au plan, chacun avec sa raison | le corps de la PR, sous « Écarts au plan » |
 | Ce qui mérite une relecture attentive | le corps de la PR, sous « À relire de près » |
 | Ce qui n'est pas fait, et comment valider | le corps de la PR |
