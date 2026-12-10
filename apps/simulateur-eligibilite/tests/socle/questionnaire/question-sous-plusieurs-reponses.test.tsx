@@ -163,8 +163,6 @@ describe("une place qui ne vaut que sous une condition", () => {
     expect(declencheurDe(groupeDuLien())).toBe(ald());
   });
 
-  // Deux places qui deviennent effectives au même geste : l'ordre des coches
-  // départage, pas celui de la page (arbitrage du 23 novembre 2026, point 10).
   const SOUS_UNE_MEME_CONDITION = page(
     "situations",
     GRAVE,

@@ -31,8 +31,6 @@ export type QuestionnaireOptions = {
   counted: boolean;
   closingOf?: ClosingOf;
   counterOf?: CounterOf;
-  // Les placements des pages validées, gardés au-delà du questionnaire : un
-  // retour depuis un résultat les retrouve.
   placements: RememberedPlacements;
 };
 

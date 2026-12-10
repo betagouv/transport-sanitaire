@@ -136,3 +136,19 @@ masquée par le DSFR ; on la rétablit.
 
 `a.` passe devant le soulignement et le fond que le DSFR donne aux liens. Le DSFR
 ajoute l'icône des liens externes ; le libellé suffit, on la retire.
+
+## `apps/simulateur-eligibilite/front/socle/questionnaire/placement.vo.ts`
+
+- Deux panneaux qui deviennent effectifs au même geste se rangent dans l'ordre où
+  leurs réponses ont été cochées : c'est l'arbitrage produit du 23 novembre 2026,
+  point 10 (la ligne régulière cochée avant « Plus de 150 km » place l'urgence
+  sous la ligne).
+- Après un rechargement, l'ordre suit la lecture de la page : on ne reconstruit
+  pas un faux historique des coches.
+
+## `apps/simulateur-eligibilite/front/socle/simulateur/completion.service.ts`
+
+- Rouvert depuis un résultat sans suite, le questionnaire annonce le nombre
+  d'étapes de ce résultat tant que les réponses y mènent : constat 5 de la
+  recette du 19 novembre 2026. Le constat 4 de la même recette demande que
+  l'urgence garde sa place au retour du résultat.
