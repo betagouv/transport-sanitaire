@@ -2,6 +2,13 @@
 
 > Statut : **décidé** · 2026-11-12
 
+> **Mise à jour 2026-12-10, l'interprétation quitte le simulateur.** Le réducteur
+> de l'éditeur n'est plus l'oracle des tests. Le journal remonte des données
+> brutes, et le serveur du dashboard les interprète, R12 comprise, en une seule
+> implémentation (ADR-0014, à la racine du dépôt). Les tests du simulateur
+> portent sur ce qu'il émet, ceux du dashboard sur des événements écrits
+> conformes au schéma.
+
 **Contexte.** Le dashboard analytics doit recalculer ses 62 blocs depuis des
 événements unitaires, conservés, dédoublonnés et reliés entre eux : une
 simulation de P0 à sa fin, un bouton affiché à son clic, un document à son
