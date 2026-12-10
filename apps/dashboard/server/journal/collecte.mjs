@@ -56,7 +56,7 @@ export class Collecte {
 
 const SCHEMAS_LUS = [4, 5];
 
-function lireEntree(entree) {
+export function lireEntree(entree) {
   const { event, received_at, schema_version } = entree;
   const date = { ...event, received_at };
   if (event.type === "alive") return date;
