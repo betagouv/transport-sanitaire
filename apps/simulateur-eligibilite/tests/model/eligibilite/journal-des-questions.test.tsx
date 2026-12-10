@@ -69,6 +69,31 @@ describe("le journal des questions du modèle", () => {
     expect(
       expositions(envoyes).filter(([question]) => question === "Q2.3.4"),
     ).toHaveLength(1);
+    expect(envoyes.some(({ question_id }) => question_id === "Q2.12")).toBe(
+      false,
+    );
+  });
+
+  it("une question sautée n'est pas exposée et l'urgence garde son identifiant propre", async () => {
+    const { "Q2.3.1": _, "Q2.3.2": __, ...avantLeTrajet } = SANS_SITUATION;
+    const { analytics, envoyes } = journalDeTest();
+    const user = afficherLaPage(
+      "P2/trajet",
+      { ...avantLeTrajet, "Q2.1": "1_CONSULTATION" },
+      analytics,
+    );
+    await page(DISTANCE);
+    await choisir(user, /^50 km ou moins/);
+    await cocher(user, /^Une partie/);
+    await page(URGENCE);
+
+    const questions = envoyes
+      .filter(({ type }) => type === "question_exposed")
+      .map(({ question_id }) => question_id);
+
+    expect(questions).not.toContain("Q2.3.3");
+    expect(questions).not.toContain("Q2.12");
+    expect(questions.filter((id) => id === "Q2.3.4")).toHaveLength(1);
   });
 });
 
