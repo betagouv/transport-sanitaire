@@ -59,6 +59,44 @@ export async function jusquAuResultat(simulateur: FrameLocator) {
   await choisirSousLeLibelleDSFR(radio(/^Son domicile/));
 }
 
+export async function jusquAuComplement(simulateur: FrameLocator) {
+  await simulateur
+    .getByRole("button", { name: "Compléter la prescription" })
+    .click();
+}
+
+export async function jusquAuSecondResultat(simulateur: FrameLocator) {
+  const champ = (nom: RegExp) => simulateur.getByRole("textbox", { name: nom });
+  await jusquAuComplement(simulateur);
+  await choisirSousLeLibelleDSFR(
+    simulateur.getByRole("radio", { name: /^Aller simple/ }),
+  );
+  await simulateur
+    .getByRole("spinbutton", { name: /^Combien d’allers simples/ })
+    .fill("1");
+  await suivant(simulateur);
+  await adresse(simulateur, "1 rue A");
+  await suivant(simulateur);
+  await champ(/^Nom de la structure/).fill("Hôpital de test");
+  await champ(/^Service concerné/).fill("Cardiologie");
+  await adresse(simulateur, "2 rue B");
+  await suivant(simulateur);
+  await choisirSousLeLibelleDSFR(
+    simulateur.getByRole("radio", { name: /^Non$/ }),
+  );
+  await choisirSousLeLibelleDSFR(
+    simulateur.getByRole("checkbox", { name: /^Non, aucun autre cas/ }),
+  );
+  await suivant(simulateur);
+}
+
+async function adresse(simulateur: FrameLocator, voie: string) {
+  const champ = (nom: RegExp) => simulateur.getByRole("textbox", { name: nom });
+  await champ(/^Numéro et voie/).fill(voie);
+  await champ(/^Code postal/).fill("75001");
+  await champ(/^Commune/).fill("Paris");
+}
+
 export async function defautsGraves(page: Page): Promise<string[]> {
   const { violations } = await new AxeBuilder({ page }).analyze();
   return violations

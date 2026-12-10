@@ -3,6 +3,7 @@ import {
   type Button,
   type ButtonTracking,
   type ResultCodes,
+  useGoBack,
   useResultScreen,
   useResultTracking,
 } from "../../analytics";
@@ -37,6 +38,7 @@ export function ResultatScreen({
   const trace = { title: "résultat", ...simulation.trace() };
   const context = simulation.resultContext(new Date());
   useResultScreen("R2", simulation);
+  const goBack = useGoBack(() => onChange(simulation.reopen()));
   return (
     <>
       <Content
@@ -44,7 +46,7 @@ export function ResultatScreen({
         step={{ title: model.result.title, part: parts.length }}
         startLabel={new CompletionService(model).labelIn(context)}
         actions={{
-          onReopen: () => onChange(simulation.reopen()),
+          onReopen: goBack,
           onLock: () => onChange(simulation.lock()),
           onRestart,
         }}

@@ -47,6 +47,7 @@ export class EventSequence {
     const closure = this.record({
       type: "simulation_closed",
       closure_reason: reason,
+      lifecycle_version: CONTRACT_VERSION,
     });
     this.#closed = true;
     return closure;

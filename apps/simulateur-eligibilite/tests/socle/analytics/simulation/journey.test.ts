@@ -65,6 +65,33 @@ describe("le parcours d'une simulation", () => {
     ]).toEqual([null, null, null]);
   });
 
+  it("un retour depuis une page du questionnaire dit son écran et sa page", () => {
+    const journey = new Journey({ seeded: false, provenance: PROVENANCE });
+    journey.openAPage(pageDeP2("P2/prestation", ["Q2.1"]));
+
+    const retour = journey.navigate();
+
+    expect(retour).toMatchObject({
+      type: "navigation_clicked",
+      screen: "P2",
+      page_id: "P2/prestation",
+      activity_origin: "user",
+    });
+  });
+
+  it("un retour depuis un résultat dit son écran, sans page de questionnaire", () => {
+    const journey = new Journey({ seeded: false, provenance: PROVENANCE });
+    journey.openAResultScreen("R3");
+
+    const retour = journey.navigate();
+
+    expect(retour).toMatchObject({
+      type: "navigation_clicked",
+      screen: "R3",
+      activity_origin: "user",
+    });
+  });
+
   it("une page validée qui reste dans sa phase ne la termine pas", () => {
     const journey = new Journey({ seeded: false, provenance: PROVENANCE });
     journey.openAPage(pageDeP2("P2/prestation", ["Q2.1"]));

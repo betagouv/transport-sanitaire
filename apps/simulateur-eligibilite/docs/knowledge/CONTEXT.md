@@ -148,9 +148,34 @@ prescription »). Son « complément » est celui d'une adresse.
 
 **Simulation**:
 Un passage complet dans le simulateur, fait en une fois, sur le modèle chargé à
-l'ouverture. Elle ne se partage pas et ne se reprend pas. « Faire une
-nouvelle simulation » la ferme au journal des parcours.
+l'ouverture. Elle ne se partage pas. Après un rechargement de la page, elle ne se
+reprend pas : une nouvelle simulation s'ouvre. « Faire une nouvelle simulation »
+la ferme au journal des parcours. Ce qu'elle garde, et ce qui survit à un
+rechargement : voir
+[`domain/perimetre-d-une-simulation.md`](domain/perimetre-d-une-simulation.md).
 _Chez l'éditeur_: « simulation ». Sa « révision » n'a pas d'équivalent chez nous.
+
+**Clôture**:
+La fin d'une simulation, datée au journal. « Faire une nouvelle simulation » en
+envoie une, de motif `new_simulation`, avec `lifecycle_version`, la version du
+contrat de cycle émise. Une clôture d'inactivité ne s'envoie pas : elle se calcule
+à la lecture du journal.
+_Chez l'éditeur_: « clôture », « clôture qualifiée ».
+
+**Inactivité**:
+Trente minutes sans geste du prescripteur. La règle R12 du contrat fait lire une
+clôture, datée de la dernière activité plus trente minutes : à vingt-neuf minutes,
+la simulation est encore en cours. L'app n'envoie aucun événement d'inactivité. Le
+lecteur d'aujourd'hui ne calcule cette clôture qu'à la lecture, une fois, et ne
+garde pas les reprises.
+_Chez l'éditeur_: « clôture provisoire après 30 minutes » (règle R12).
+
+**Reprise**:
+Le geste réel du prescripteur qui annule une clôture d'inactivité. L'app n'envoie
+pas d'événement de reprise : le geste qui suit la clôture la dit, et le clic sur
+« Précédent » en est un. Garder la clôture annulée dans un historique, et dater la
+reprise, viendra avec le correctif du lecteur.
+_Chez l'éditeur_: « reprise », « simulation reprise ».
 
 **Lecture**:
 Ce qu'on tire des réponses, des faits ou des cibles :

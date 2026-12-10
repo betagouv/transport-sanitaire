@@ -6,6 +6,7 @@ import type {
   Validated,
 } from "../../../core/socle/questionnaire-engine";
 
+import { useGoBack } from "../analytics";
 import { QuestionFields } from "./QuestionFields";
 import type {
   QuestionnaireOptions,
@@ -179,12 +180,13 @@ function NavigationButtons({
 }
 
 function BackButton({ questionnaire }: { questionnaire: QuestionnaireScreen }) {
+  const goBack = useGoBack(questionnaire.back);
   return (
     <button
       type="button"
       className="fr-btn fr-btn--secondary"
       disabled={questionnaire.closing?.frozen}
-      onClick={questionnaire.back}
+      onClick={goBack}
     >
       Précédent
     </button>
