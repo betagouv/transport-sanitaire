@@ -157,21 +157,24 @@ _Chez l'éditeur_: « simulation ». Sa « révision » n'a pas d'équivalent ch
 
 **Clôture**:
 La fin d'une simulation, datée au journal. « Faire une nouvelle simulation » en
-envoie une, de motif `new_simulation`, avec la version de la règle du cycle. Une
-clôture d'inactivité se calcule à la lecture du journal, sans événement.
+envoie une, de motif `new_simulation`, avec `lifecycle_version`, la version du
+contrat de cycle émise. Une clôture d'inactivité ne s'envoie pas : elle se calcule
+à la lecture du journal.
 _Chez l'éditeur_: « clôture », « clôture qualifiée ».
 
 **Inactivité**:
-Trente minutes sans geste du prescripteur. Le dashboard ferme la simulation à la
-lecture du journal, datée de la dernière activité plus trente minutes. À vingt-neuf
-minutes, elle est encore en cours. L'app n'envoie aucun événement d'inactivité.
+Trente minutes sans geste du prescripteur. La règle R12 du contrat fait lire une
+clôture, datée de la dernière activité plus trente minutes : à vingt-neuf minutes,
+la simulation est encore en cours. L'app n'envoie aucun événement d'inactivité. Le
+lecteur d'aujourd'hui ne calcule cette clôture qu'à la lecture, une fois, et ne
+garde pas les reprises.
 _Chez l'éditeur_: « clôture provisoire après 30 minutes » (règle R12).
 
 **Reprise**:
-Le geste réel du prescripteur qui annule une clôture d'inactivité. La clôture
-annulée reste dans l'historique lu, et une nouvelle inactivité referme la
-simulation. L'app n'envoie pas d'événement de reprise : le geste qui suit la
-clôture la dit.
+Le geste réel du prescripteur qui annule une clôture d'inactivité. L'app n'envoie
+pas d'événement de reprise : le geste qui suit la clôture la dit, et le clic sur
+« Précédent » en est un. Garder la clôture annulée dans un historique, et dater la
+reprise, viendra avec le correctif du lecteur.
 _Chez l'éditeur_: « reprise », « simulation reprise ».
 
 **Lecture**:

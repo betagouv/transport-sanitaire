@@ -12,8 +12,14 @@ import {
   radio,
 } from "./questionnaire";
 
-const duType = (envoyes: AnalyticsEvent[], type: AnalyticsEvent["type"]) =>
-  envoyes.filter((envoye) => envoye.type === type);
+const clics = (envoyes: AnalyticsEvent[]) =>
+  envoyes
+    .filter(({ type }) => type === "navigation_clicked")
+    .map(({ screen, page_id, activity_origin }) => ({
+      screen,
+      page: page_id ?? null,
+      origine: activity_origin,
+    }));
 
 async function ouvrirAvecUnJournal() {
   const { analytics, envoyes } = journalDeTest();
@@ -30,34 +36,30 @@ describe("le journal des navigations", () => {
 
     await user.click(bouton("Précédent"));
 
-    expect(duType(envoyes, "navigation_clicked")).toEqual([
-      expect.objectContaining({
-        screen: "P1",
-        page_id: "accompagnements",
-        activity_origin: "user",
-      }),
+    expect(clics(envoyes)).toEqual([
+      { screen: "P1", page: "accompagnements", origine: "user" },
     ]);
   });
 
-  it("« Précédent » sur le premier résultat dit son écran", async () => {
+  it("« Précédent » sur le premier résultat dit son écran, sans page", async () => {
     const { user, envoyes } = await ouvrirAvecUnJournal();
     await allerAuResultat(user);
 
     await user.click(bouton("Précédent"));
 
-    expect(duType(envoyes, "navigation_clicked")).toContainEqual(
-      expect.objectContaining({ screen: "R2", activity_origin: "user" }),
-    );
+    expect(clics(envoyes)).toEqual([
+      { screen: "R2", page: null, origine: "user" },
+    ]);
   });
 
-  it("« Précédent » sur le document dit son écran", async () => {
+  it("« Précédent » sur le document dit son écran, sans page", async () => {
     const { user, envoyes } = await ouvrirAvecUnJournal();
     await allerAuCerfa(user);
 
     await user.click(bouton("Précédent"));
 
-    expect(duType(envoyes, "navigation_clicked")).toContainEqual(
-      expect.objectContaining({ screen: "R3", activity_origin: "user" }),
-    );
+    expect(clics(envoyes)).toEqual([
+      { screen: "R3", page: null, origine: "user" },
+    ]);
   });
 });

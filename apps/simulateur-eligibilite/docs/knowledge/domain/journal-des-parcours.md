@@ -222,27 +222,28 @@ mesurer.
 
 La fermeture part sous le numéro qui suit le dernier événement, et plus rien ne
 part ensuite sous cette simulation, `navigation_clicked` compris. La suivante
-repart à 1. `lifecycle_version` dit la règle du cycle qui lira le journal,
-`10.2.3`.
+repart à 1. `lifecycle_version` porte la version du contrat de cycle émise,
+`10.2.3` : c'est la version des événements, pas la règle que le lecteur applique.
 
 **Le seul motif envoyé est `new_simulation`.** Le contrat connaît aussi
 `inactivity` et `explicit_end` : l'app ne les envoie pas.
 
-- **Inactivité.** Le dashboard ferme une simulation sans geste du prescripteur
-  depuis 30 minutes, à la lecture du journal, sous sa règle `R12/2` : la clôture
-  est datée de la dernière activité plus 30 minutes. À 29 minutes, la simulation
-  est encore en cours.
-- **Reprise.** Un geste réel du prescripteur à l'échéance ou après annule la
-  clôture d'inactivité : elle reste dans l'historique lu, et une nouvelle
-  inactivité referme la simulation. L'app n'envoie pas `simulation_resumed` : la
-  reprise se lit sur le premier geste qui suit la clôture. Ni un événement
-  `background`, ni un rejeu, ni un événement ancien reçu tard ne rouvrent une
-  simulation.
+- **Inactivité.** Elle ne s'envoie pas. La règle R12 du contrat fait lire une
+  clôture à la lecture du journal, datée de la dernière activité plus 30 minutes :
+  à 29 minutes, la simulation est encore en cours.
+- **Reprise.** Un geste réel du prescripteur après cette clôture l'annule. L'app
+  n'envoie pas `simulation_resumed` : le geste qui suit la clôture la dit, et le
+  clic sur « Précédent » en est un. Ni un événement `background`, ni un rejeu, ni
+  un événement ancien reçu tard ne rouvrent une simulation.
 - **Onglet fermé.** Il n'envoie rien : la simulation reste en cours jusqu'aux
   30 minutes.
 - **Fin de parcours.** L'affichage du R2 en parcours court, ou du R3 en parcours
   long, ne clôt pas : le succès se compte sans clôture, et les boutons, l'avis et
   les corrections qui suivent restent mesurés.
+
+**Le lecteur d'aujourd'hui ne calcule la clôture d'inactivité qu'à la lecture,
+une fois**, et ne garde pas la clôture annulée par une reprise. Son historique des
+reprises, et la date de la reprise, viendront avec son correctif.
 
 **Un rechargement de la page du CMS ouvre une nouvelle simulation** et laisse
 l'ancienne sans fin. Le contrat n'a pas de champ pour le dire. Reprendre la
