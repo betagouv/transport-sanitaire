@@ -1,7 +1,11 @@
-import { grouperParcours, jourDeParis } from "../journal/cohorte.mjs";
+import {
+  grouperParcours,
+  jourDeParis,
+  motifExclusionDuParcours,
+} from "../journal/cohorte.mjs";
+import { lireEntree } from "../journal/collecte.mjs";
 import { reduceLifecycle } from "../journal/cycle.mjs";
 import { JournalClient } from "../journal/journal-client.mjs";
-import { validateAnalyticsEvent } from "../reference/contrat-analytics.mjs";
 
 const ENVIRONNEMENT = "simulateur-transports-sanitaires-production";
 const HEURE_EN_MS = 3600000;
@@ -28,10 +32,9 @@ export function comparerLesSeuils(entrees, { asOf } = {}) {
     as_of: instant,
     recul: mesurerLeRecul(evenements, at),
     couverture: {
-      ...mesurerLaCouverture(lu.signes, evenements, at),
-      parcours_incomplets: lu.parcoursIncomplets,
-      evenements_hors_contrat: lu.horsContrat,
-      parcours_non_qualifies: reference.length - qualifies.length,
+      ...mesurerLaCouverture(lu.signes, lu.debutObserve, at),
+      ...lu.exclusions,
+      parcours_indetermines: reference.length - qualifies.length,
     },
     pauses_reprises: compterLesPauses(qualifies),
     seuils: SEUILS.map((seuil) => agreger(calculs.get(seuil), seuil)),
@@ -42,34 +45,48 @@ function lireLeJournal(entrees, at) {
   const vus = new Set();
   const evenements = [];
   const signes = [];
-  let horsContrat = 0;
+  let debutObserve = null;
   for (const entree of entrees) {
     if (entree.environment !== ENVIRONNEMENT) continue;
-    const evenement = { ...entree.event };
-    if (typeof entree.received_at === "string") {
-      evenement.received_at = entree.received_at;
-    }
+    const evenement = lireEntree(entree);
     if (!dansLaFenetre(evenement, at) || vus.has(evenement.event_id)) continue;
     vus.add(evenement.event_id);
+    if (evenement.is_test === true) continue;
+    debutObserve = plusTot(debutObserve, Date.parse(evenement.occurred_at));
     if (evenement.type === "alive") {
       signes.push(evenement);
       continue;
     }
-    if (evenement.is_test === true) continue;
-    try {
-      evenements.push(validateAnalyticsEvent(evenement));
-    } catch {
-      horsContrat++;
-    }
+    evenements.push(evenement);
   }
-  const groupes = grouperParcours(evenements);
-  const parcours = [...groupes.values()].filter(parcoursExploitable);
   return {
     signes,
-    parcours,
-    parcoursIncomplets: groupes.size - parcours.length,
-    horsContrat,
+    debutObserve,
+    ...qualifierLesParcours(grouperParcours(evenements)),
   };
+}
+
+function qualifierLesParcours(groupes) {
+  const parcours = [];
+  const exclusions = {
+    parcours_hors_contrat: 0,
+    parcours_incomplets: 0,
+    parcours_de_modele_non_qualifie: 0,
+  };
+  for (const journal of groupes.values()) {
+    const motif = motifExclusionDuParcours(journal);
+    if (motif === null) parcours.push(journal);
+    else exclusions[cleDeMotif(motif)] += 1;
+  }
+  return { parcours, exclusions };
+}
+
+function cleDeMotif(motif) {
+  return {
+    horsContrat: "parcours_hors_contrat",
+    nonQualifies: "parcours_de_modele_non_qualifie",
+    exclus: "parcours_incomplets",
+  }[motif];
 }
 
 function dansLaFenetre(evenement, at) {
@@ -79,22 +96,23 @@ function dansLaFenetre(evenement, at) {
   return !Number.isFinite(reception) || reception <= at;
 }
 
-function parcoursExploitable(journal) {
-  if (journal.some(({ sequence }) => !Number.isSafeInteger(sequence))) {
-    return false;
-  }
-  const rangs = new Set(journal.map(({ sequence }) => sequence));
-  if (rangs.size !== journal.length) return false;
-  const depart = journal.find(({ sequence }) => sequence === 1);
-  return (
-    depart?.type === "simulation_started" && rangs.size === Math.max(...rangs)
-  );
+function plusTot(connu, instant) {
+  if (!Number.isFinite(instant)) return connu;
+  if (connu === null || instant < connu) return instant;
+  return connu;
 }
 
-function mesurerLeRecul(evenements, at) {
-  const instants = evenements.map(({ occurred_at }) => Date.parse(occurred_at));
-  const debut = instants.length ? Math.min(...instants) : null;
-  if (debut === null || !Number.isFinite(debut)) {
+function premierInstant(evenements) {
+  let premier = null;
+  for (const evenement of evenements) {
+    premier = plusTot(premier, Date.parse(evenement.occurred_at));
+  }
+  return premier;
+}
+
+export function mesurerLeRecul(evenements, at) {
+  const debut = premierInstant(evenements);
+  if (debut === null) {
     return { debut: null, fin: new Date(at).toISOString(), jours: 0 };
   }
   return {
@@ -110,10 +128,8 @@ function joursEntre(debut, fin) {
   return Math.round((dernier - premier) / 86400000) + 1;
 }
 
-function mesurerLaCouverture(signes, evenements, at) {
-  const instants = evenements.map(({ occurred_at }) => Date.parse(occurred_at));
-  const debut = instants.length ? Math.min(...instants) : null;
-  if (debut === null || !Number.isFinite(debut)) {
+function mesurerLaCouverture(signes, debut, at) {
+  if (debut === null) {
     return { heures_attendues: 0, heures_signalees: 0, jours_sans_signal: [] };
   }
   const signalees = new Set(
@@ -215,10 +231,9 @@ async function principale() {
 
 function lireAsOf(args) {
   const index = args.indexOf("--as-of");
-  if (index === -1) return new Date().toISOString();
-  const valeur = args[index + 1];
+  const valeur = index === -1 ? undefined : args[index + 1];
   if (!valeur || !Number.isFinite(Date.parse(valeur))) {
-    throw Error("--as-of attend une date ISO 8601.");
+    throw Error("--as-of est requis, avec une date ISO 8601.");
   }
   return new Date(Date.parse(valeur)).toISOString();
 }
