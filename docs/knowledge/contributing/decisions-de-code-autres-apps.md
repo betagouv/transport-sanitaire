@@ -27,8 +27,16 @@ font autorité et ne sont pas reprises ici.
   `target_reason_code` des versions 10.2.2 et 10.2.3 ; le journal complète les
   motifs observés.
 
-## apps/dashboard/server/reference/cycle.mjs
+## apps/dashboard/server/journal/cycle.mjs
 
+- Le cycle d'une simulation se calcule à la lecture du journal, R12 comprise :
+  ni l'API du journal ni le simulateur ne qualifient une simulation (ADR-0014).
+- Le seuil d'inactivité et son identifiant vivent dans `regle-r12.json`, à côté
+  du calcul : changer le seuil change l'identifiant de la règle, et le résultat
+  du calcul dit celle qu'il applique.
+- Une clôture d'inactivité s'écrit avant l'événement qui la reprend, datée de la
+  dernière activité réelle plus le seuil : l'historique garde la clôture
+  annulée, la dernière activité qui la précède et la reprise.
 - Ce module applique le contrat normatif REFERENTIEL/07, ANALYTICS : ni texte ni
   compteur médical.
 
