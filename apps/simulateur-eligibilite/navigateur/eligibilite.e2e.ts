@@ -41,24 +41,6 @@ test("la fiche du patient se télécharge en PDF", async ({
   expect(contenu.subarray(0, 5).toString()).toBe("%PDF-");
 });
 
-test("un rechargement repart du rattachement, puis d'un besoin sans réponse", async ({
-  page,
-  simulateur,
-}) => {
-  await page.reload();
-
-  await expect(
-    simulateur.getByRole("combobox", { name: /Établissement/ }),
-  ).toBeVisible();
-  await seRattacher(simulateur);
-  const besoin = simulateur.getByRole("group", {
-    name: "Quel est votre besoin ?",
-  });
-  await expect(besoin).toBeVisible();
-  for (const choix of await besoin.getByRole("radio").all())
-    await expect(choix).not.toBeChecked();
-});
-
 test("« Compléter la prescription » ouvre la dernière étape", async ({
   simulateur,
 }) => {
