@@ -18,6 +18,7 @@ import { StartAQuestionnaire } from "./questionnaire/start-a-questionnaire.useca
 import { DisplayAResult } from "./resultat/display-a-result.usecase";
 import { ReachAnAldResult } from "./resultat/reach-an-ald-result.usecase";
 import { CloseASimulation } from "./simulation/close-a-simulation.usecase";
+import { GoBack } from "./simulation/go-back.usecase";
 import { SelectAnIntent } from "./simulation/select-an-intent.usecase";
 import {
   type Build,
@@ -35,6 +36,7 @@ export function analyticsUseCases(
     startASimulation: new StartASimulation(journal, build),
     selectAnIntent: new SelectAnIntent(journal),
     closeASimulation: new CloseASimulation(journal),
+    goBack: new GoBack(journal),
     startAQuestionnaire: new StartAQuestionnaire(audience),
     openAPage: new OpenAPage(journal),
     revealQuestions: new RevealQuestions(journal),

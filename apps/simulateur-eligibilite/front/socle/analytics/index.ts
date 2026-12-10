@@ -49,6 +49,7 @@ export type {
   ResultCodes,
 } from "./resultat/revision.entity";
 export {
+  useGoBack,
   useNewSimulation,
   useRecordTheJourney,
 } from "./simulation/journey.hook";

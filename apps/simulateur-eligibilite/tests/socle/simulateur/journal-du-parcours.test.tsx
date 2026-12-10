@@ -162,11 +162,19 @@ describe("le journal des parcours sur P0", () => {
     expect(fermeture).toMatchObject({
       type: "simulation_closed",
       closure_reason: "new_simulation",
+      lifecycle_version: "10.2.3",
       simulation_id: premiere[0]?.simulation_id,
       sequence: premiere.length + 1,
       activity_origin: "user",
     });
     expect(debut?.type).toBe("simulation_started");
+    expect(
+      envoyes
+        .slice(premiere.length + 1)
+        .filter(
+          ({ simulation_id }) => simulation_id === premiere[0]?.simulation_id,
+        ),
+    ).toEqual([]);
   });
 
   it("chaque événement dit le contrat, le modèle ouvert, le build et son origine", async () => {

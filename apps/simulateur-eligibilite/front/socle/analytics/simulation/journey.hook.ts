@@ -5,6 +5,7 @@ import { RattachementSessionService } from "../../rattachement";
 import {
   type OpenedJourney,
   useAnalyticsUseCases,
+  useJourney,
 } from "../use-cases-in-the-tree.hook";
 import type { Journey } from "./journey.entity";
 
@@ -41,5 +42,15 @@ export function useNewSimulation(
     if (useCases && journey.current)
       useCases.closeASimulation.execute(journey.current, "new_simulation");
     onNewSimulation();
+  };
+}
+
+export function useGoBack(onGoBack: () => void): () => void {
+  const useCases = useAnalyticsUseCases();
+  const journeyOf = useJourney();
+  return () => {
+    const journey = journeyOf();
+    if (useCases && journey) useCases.goBack.execute(journey);
+    onGoBack();
   };
 }

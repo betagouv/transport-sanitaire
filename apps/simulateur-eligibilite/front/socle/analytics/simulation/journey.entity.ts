@@ -60,6 +60,15 @@ export class Journey {
     return this.#events.close(reason);
   }
 
+  navigate(): AnalyticsEvent | NothingToRecord {
+    const view = this.#view;
+    if (!view) return null;
+    return this.#events.record({
+      type: "navigation_clicked",
+      ...view.navigation,
+    });
+  }
+
   selectIntent(intent: AnalyticsIntent): AnalyticsEvent | NothingToRecord {
     if (this.#intentSelected) return null;
     this.#intentSelected = true;
