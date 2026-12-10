@@ -1,4 +1,4 @@
-import { reduceLifecycle } from "../reference/cycle.mjs";
+import { reduceLifecycle } from "./cycle.mjs";
 
 const paris = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "Europe/Paris",

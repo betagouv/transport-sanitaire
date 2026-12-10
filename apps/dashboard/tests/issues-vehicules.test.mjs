@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { reduceLifecycle } from "../server/journal/cycle.mjs";
 import {
   projectionIssuesVehicules,
   referencesIssuesVehicules,
 } from "../server/journal/issues-vehicules.mjs";
-import { reduceLifecycle } from "../server/reference/cycle.mjs";
 
 const asOf = "2026-11-20T12:00:00Z";
 const period = { from: "2026-11-18", to: "2026-11-19" };

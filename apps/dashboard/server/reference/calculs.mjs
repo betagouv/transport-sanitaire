@@ -1,4 +1,5 @@
-import {reduceLifecycle, simulationCards} from './cycle.mjs';
+import {simulationCards} from '../journal/cartes-de-simulation.mjs';
+import {reduceLifecycle} from '../journal/cycle.mjs';
 
 export const favorable = new Set(['ISSUE_PMT','ISSUE_S3141','ISSUE_DAP_SANS_URGENCE','ISSUE_DAP_URGENCE_ATTESTEE']);
 const actions = new Set(['patient_sheet_print', 'patient_sheet_download']);
