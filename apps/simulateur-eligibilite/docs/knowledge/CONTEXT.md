@@ -148,9 +148,36 @@ prescription »). Son « complément » est celui d'une adresse.
 
 **Simulation**:
 Un passage complet dans le simulateur, fait en une fois, sur le modèle chargé à
-l'ouverture. Elle ne se partage pas et ne se reprend pas. « Faire une
-nouvelle simulation » la ferme au journal des parcours.
+l'ouverture. Elle ne se partage pas. Après un rechargement de la page, elle ne se
+reprend pas : une nouvelle simulation s'ouvre. « Faire une nouvelle simulation »
+la ferme au journal des parcours. Ce qu'elle garde, et ce qui survit à un
+rechargement : voir
+[`domain/perimetre-d-une-simulation.md`](domain/perimetre-d-une-simulation.md).
 _Chez l'éditeur_: « simulation ». Sa « révision » n'a pas d'équivalent chez nous.
+
+**Clôture**:
+La fin d'une simulation, datée au journal. « Faire une nouvelle simulation » en
+envoie une, de motif `new_simulation`, avec `lifecycle_version`, la version du
+contrat de cycle émise. Une clôture d'inactivité ne s'envoie pas : elle se calcule
+à la lecture du journal.
+_Chez l'éditeur_: « clôture », « clôture qualifiée ».
+
+**Inactivité**:
+Trente minutes sans geste du prescripteur. La règle `R12/2` du lecteur du
+dashboard fait lire une clôture, datée de la dernière activité plus trente
+minutes : à vingt-neuf minutes, la simulation est encore en cours. L'app n'envoie
+aucun événement d'inactivité. Le seuil et l'identifiant de la règle sont décrits
+dans le
+[`README du dashboard`](../../../dashboard/README.md#journal-filtres-et-recette).
+_Chez l'éditeur_: « clôture provisoire après 30 minutes » (règle R12).
+
+**Reprise**:
+Le geste réel du prescripteur qui annule une clôture d'inactivité. L'app n'envoie
+pas d'événement de reprise : le geste qui suit la clôture la dit, et le clic sur
+« Précédent » en est un. Le lecteur du dashboard, à la règle `R12/2`, garde la
+clôture annulée dans son historique et date la reprise : voir le
+[`README du dashboard`](../../../dashboard/README.md#journal-filtres-et-recette).
+_Chez l'éditeur_: « reprise », « simulation reprise ».
 
 **Lecture**:
 Ce qu'on tire des réponses, des faits ou des cibles :

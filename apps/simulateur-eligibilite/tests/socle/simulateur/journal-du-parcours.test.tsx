@@ -128,6 +128,24 @@ describe("le journal des parcours sur P0", () => {
     expect(debuts[1]?.sequence).toBe(1);
   });
 
+  it("une nouvelle simulation garde l'établissement et le service, sans repasser par le rattachement", async () => {
+    const { analytics, envoyes } = journalDeTest();
+    const user = await ouvrirLeSimulateur({
+      analytics,
+      modele: venuPourUneBoisson,
+    });
+    await allerAuResultat(user);
+
+    await user.click(bouton("Faire une nouvelle simulation"));
+    await question(BOISSON);
+
+    const debuts = envoyes.filter((e) => e.type === "simulation_started");
+    expect(debuts[1]).toMatchObject({
+      establishment_id: "e_chu_grenoble",
+      service_id: "s_grenoble_cardio",
+    });
+  });
+
   it("une nouvelle simulation ferme la précédente, à la suite de ses numéros", async () => {
     const { analytics, envoyes } = journalDeTest();
     const user = await ouvrirLeSimulateur({
@@ -144,11 +162,19 @@ describe("le journal des parcours sur P0", () => {
     expect(fermeture).toMatchObject({
       type: "simulation_closed",
       closure_reason: "new_simulation",
+      lifecycle_version: "10.2.3",
       simulation_id: premiere[0]?.simulation_id,
       sequence: premiere.length + 1,
       activity_origin: "user",
     });
     expect(debut?.type).toBe("simulation_started");
+    expect(
+      envoyes
+        .slice(premiere.length + 1)
+        .filter(
+          ({ simulation_id }) => simulation_id === premiere[0]?.simulation_id,
+        ),
+    ).toEqual([]);
   });
 
   it("chaque événement dit le contrat, le modèle ouvert, le build et son origine", async () => {

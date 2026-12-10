@@ -94,6 +94,7 @@ les écrit à côté de l'événement, hors du contrat.
 | `question_validated` | la page est validée, pour chaque question affichée | idem |
 | `question_hidden` | une question disparaît de l'affichage de sa page | idem |
 | `page_validated` | la page est validée, une fois, après ses questions et avant la fin de sa phase | `screen`, `page_id` |
+| `navigation_clicked` | le clic sur « Précédent » | `screen`, et `page_id` en questionnaire |
 | `phase_completed` | la première validation qui quitte la phase | `screen` |
 
 - Un **affichage de page** naît quand le simulateur ouvre une page (un bouton, un
@@ -115,6 +116,9 @@ les écrit à côté de l'événement, hors du contrat.
 - `phase_entered` et `phase_completed` partent une fois par simulation et par
   phase. Une correction qu'une alerte ouvre reste dans la même simulation, et
   une validation qu'elle fait tomber ne se dit pas.
+- Le clic sur « **Précédent** » part en `navigation_clicked`, avec l'écran et la
+  page qu'il quitte. Depuis R2 ou R3, il ne porte pas de `page_id`. C'est le
+  geste qui peut n'exposer aucune question, par exemple un retour sur R2.
 
 ## Le premier résultat
 
@@ -214,11 +218,34 @@ mesurer.
 
 | Événement | Quand | Champs propres |
 |---|---|---|
-| `simulation_closed` | « Faire une nouvelle simulation » | `closure_reason = new_simulation` |
+| `simulation_closed` | « Faire une nouvelle simulation » | `closure_reason = new_simulation`, `lifecycle_version` |
 
 La fermeture part sous le numéro qui suit le dernier événement, et plus rien ne
-part ensuite sous cette simulation. La suivante repart à 1. Le contrat connaît
-aussi `inactivity` et `explicit_end`, que l'app n'envoie pas encore.
+part ensuite sous cette simulation, `navigation_clicked` compris. La suivante
+repart à 1. `lifecycle_version` porte la version du contrat de cycle émise,
+`10.2.3` : c'est la version des événements, pas la règle que le lecteur applique.
+
+**Le seul motif envoyé est `new_simulation`.** Le contrat connaît aussi
+`inactivity` et `explicit_end` : l'app ne les envoie pas.
+
+- **Inactivité.** Elle ne s'envoie pas. La règle R12 du contrat fait lire une
+  clôture à la lecture du journal, datée de la dernière activité plus 30 minutes :
+  à 29 minutes, la simulation est encore en cours.
+- **Reprise.** Un geste réel du prescripteur après cette clôture l'annule. L'app
+  n'envoie pas `simulation_resumed` : le geste qui suit la clôture la dit, et le
+  clic sur « Précédent » en est un. Ni un événement `background`, ni un rejeu, ni
+  un événement ancien reçu tard ne rouvrent une simulation.
+- **Onglet fermé.** Il n'envoie rien : la simulation reste en cours jusqu'aux
+  30 minutes.
+- **Fin de parcours.** L'affichage du R2 en parcours court, ou du R3 en parcours
+  long, ne clôt pas : le succès se compte sans clôture, et les boutons, l'avis et
+  les corrections qui suivent restent mesurés.
+
+**Le lecteur du dashboard calcule la clôture d'inactivité et sa reprise**, avec la
+règle `R12/2` : une clôture annulée par un geste reste dans l'historique de la
+simulation, avec la dernière activité qui la précède et la date de la reprise. Le
+journal n'en porte rien de plus. Le seuil et son identifiant sont décrits dans le
+[`README du dashboard`](../../../../dashboard/README.md#journal-filtres-et-recette).
 
 **Un rechargement de la page du CMS ouvre une nouvelle simulation** et laisse
 l'ancienne sans fin. Le contrat n'a pas de champ pour le dire. Reprendre la

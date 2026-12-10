@@ -112,6 +112,70 @@ describe("le texte médical, en fin de P3 d'une DAP", () => {
   });
 });
 
+describe("le texte médical, quand sa source change après le second résultat", () => {
+  const DAP = [
+    "issue-dap-sans-urgence",
+    "Compléter la demande d’accord préalable",
+  ] as const;
+  const DISTANCE = { name: /^Justification médicale du lieu de soins éloigné/ };
+
+  it("réécrit par le prescripteur, reste tel quel jusqu'au document exporté", async () => {
+    const user = await jusquAuTexteMedical(...DAP);
+    const champ = screen.getByRole("textbox", CHAMP);
+    await compteurDe(champ);
+    await user.clear(champ);
+    await user.type(champ, "Texte réécrit.");
+    await user.click(screen.getByRole("button", TERMINER));
+
+    await changerLaJustification(user, "Centre expert de Lyon");
+
+    expect(screen.getByRole("textbox", CHAMP)).toHaveValue("Texte réécrit.");
+    const { texts } = await drawnOn(await documentExporte(user));
+    expect(texts).toContain("Texte réécrit.");
+    expect(texts.join(" ")).not.toContain("Centre expert de Lyon");
+  });
+
+  it("encore composé, se recompose de la nouvelle source jusqu'au document exporté", async () => {
+    const user = await jusquAuTexteMedical(...DAP);
+    await compteurDe(screen.getByRole("textbox", CHAMP));
+    await user.click(screen.getByRole("button", TERMINER));
+
+    await changerLaJustification(user, "Centre expert de Lyon");
+
+    const { texts } = await drawnOn(await documentExporte(user));
+    expect(texts.join(" ")).toContain("Centre expert de Lyon");
+  });
+
+  async function changerLaJustification(user: User, texte: string) {
+    await user.click(await screen.findByRole("button", { name: "Précédent" }));
+    while (!screen.queryByRole("textbox", DISTANCE))
+      await user.click(screen.getByRole("button", { name: "Précédent" }));
+    const justification = screen.getByRole("textbox", DISTANCE);
+    await user.clear(justification);
+    await user.type(justification, texte);
+    await completerP3(
+      user,
+      () => screen.queryByRole("textbox", CHAMP) !== null,
+    );
+    await compteurDe(screen.getByRole("textbox", CHAMP));
+  }
+});
+
+async function documentExporte(user: User): Promise<Uint8Array> {
+  await user.click(screen.getByRole("button", TERMINER));
+  const telecharger = await screen.findByRole("button", {
+    name: "Télécharger",
+  });
+  await waitFor(() => expect(telecharger).toBeEnabled());
+  await user.click(telecharger);
+  await waitFor(() => expect(ecoute.telechargements).toHaveLength(1));
+  const pdf = await ecoute.telechargements[0]?.contenu();
+  if (!pdf) throw new Error("Aucun téléchargement.");
+  return pdf;
+}
+
+type User = Awaited<ReturnType<typeof jusquAuTexteMedical>>;
+
 async function jusquAuTexteMedical(
   id = "issue-pmt",
   completer = "Compléter la prescription",

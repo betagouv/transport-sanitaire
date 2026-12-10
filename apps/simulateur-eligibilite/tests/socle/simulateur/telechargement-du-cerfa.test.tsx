@@ -113,6 +113,21 @@ describe("le cerfa", () => {
     expect((await drawnOn(await pdf.contenu())).texts).toContain("2026-10-15");
   });
 
+  it("porte la saisie du complément corrigée après lui, jamais l'ancienne", async () => {
+    const user = await ouvrirLeSimulateurAuVraiPdf();
+    await allerAuCerfa(user);
+    await user.click(bouton("Précédent"));
+    const saisie = screen.getByRole("spinbutton", QUANTITE);
+    await user.clear(saisie);
+    await user.type(saisie, "3");
+    await user.click(bouton("Terminer"));
+
+    const { texts } = await drawnOn(await (await telecharger(user)).contenu());
+
+    expect(texts).toContain("3");
+    expect(texts).not.toContain("2");
+  });
+
   it("s'ouvre sur son PDF prêt : le texte, les deux actions, sans attente", async () => {
     const user = await ouvrirLeSimulateurAuVraiPdf();
     await allerAuCerfa(user);
