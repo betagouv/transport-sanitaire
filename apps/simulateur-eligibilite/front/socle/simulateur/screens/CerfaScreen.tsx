@@ -6,6 +6,7 @@ import {
   type ButtonTracking,
   type DocumentTracking,
   useDocumentTracking,
+  useGoBack,
   useResultScreen,
 } from "../../analytics";
 import {
@@ -41,7 +42,7 @@ export function CerfaScreen({
   const titleRef = useRef<HTMLHeadingElement>(null);
   const [ready, setReady] = useState(() => arrivesReady(prepared, simulation));
   useResultScreen("R3", simulation);
-  const edits = editsOf(simulation, onChange, () => titleRef.current?.focus());
+  const goBack = useGoBack(() => onChange(simulation.reopen()));
   return (
     <CerfaFrame
       title={(ready ? title : (pendingTitle ?? title)).in(context)}
@@ -56,9 +57,9 @@ export function CerfaScreen({
         context={context}
         text={<Resultat reading={reading} />}
         input={{ reading, completedAt }}
-        actions={{ onReopen: () => onChange(simulation.reopen()), onRestart }}
+        actions={{ onReopen: goBack, onRestart }}
         feedback={feedbackOf(model, context)}
-        edits={edits}
+        edits={editsOf(simulation, onChange, () => titleRef.current?.focus())}
         prepared={prepared}
         onPrepared={setReady}
       />
