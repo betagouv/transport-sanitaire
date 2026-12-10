@@ -128,6 +128,24 @@ describe("le journal des parcours sur P0", () => {
     expect(debuts[1]?.sequence).toBe(1);
   });
 
+  it("une nouvelle simulation garde l'établissement et le service, sans repasser par le rattachement", async () => {
+    const { analytics, envoyes } = journalDeTest();
+    const user = await ouvrirLeSimulateur({
+      analytics,
+      modele: venuPourUneBoisson,
+    });
+    await allerAuResultat(user);
+
+    await user.click(bouton("Faire une nouvelle simulation"));
+    await question(BOISSON);
+
+    const debuts = envoyes.filter((e) => e.type === "simulation_started");
+    expect(debuts[1]).toMatchObject({
+      establishment_id: "e_chu_grenoble",
+      service_id: "s_grenoble_cardio",
+    });
+  });
+
   it("une nouvelle simulation ferme la précédente, à la suite de ses numéros", async () => {
     const { analytics, envoyes } = journalDeTest();
     const user = await ouvrirLeSimulateur({
