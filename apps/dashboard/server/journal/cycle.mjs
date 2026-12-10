@@ -139,8 +139,11 @@ function archiver(s, resumedAt) {
 }
 
 function clore(s, e, t) {
-  if (s.closed?.reason === "inactivity") archiver(s, null);
-  s.closed = { at: t, reason: e.closure_reason || "explicit_end" };
+  const reason = e.closure_reason || "explicit_end";
+  if (s.closed?.reason === "inactivity" && reason !== "inactivity") {
+    archiver(s, null);
+  }
+  s.closed = { at: t, reason };
 }
 
 function suivreLeParcours(s, e, t) {
