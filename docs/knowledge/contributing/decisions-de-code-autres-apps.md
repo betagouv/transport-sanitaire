@@ -43,9 +43,15 @@ font autorité et ne sont pas reprises ici.
 ## apps/dashboard/server/recette/comparer-les-seuils.mjs
 
 - La comparaison rejoue le même journal au même arrêt avec les seuils de 10, 15
-  et 30 minutes, et ne sort que des agrégats : aucune ligne par simulation.
+  et 30 minutes, et ne sort que des agrégats : aucune ligne par simulation. La
+  date d'arrêt est obligatoire.
+- Chaque parcours passe la qualification du dashboard avant les trois calculs :
+  schéma lu, contrat, modèle qualifié et séquence complète. Un parcours écarté
+  est compté dans la couverture, jamais dans le dénominateur.
 - Une pause reprise ne compte que sous un seuil inférieur ou égal à sa durée :
   c'est ce qui rend les trois seuils comparables.
+- Le recul part du premier parcours analysé, et la couverture du premier signe
+  observé : une journée sans simulation mais avec signe de vie reste couverte.
 - Les seuils comparés ne sont pas des règles déployées : `regle-r12.json` reste
   la référence, et changer ce seuil de référence est un arbitrage produit.
 

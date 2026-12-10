@@ -52,3 +52,16 @@ test("interrompt la lecture si le serveur renvoie un curseur déjà lu", async (
   );
   await assert.rejects(Array.fromAsync(client.pages()), /répété/);
 });
+
+test("ne restitue pas le corps d’une page illisible", async () => {
+  const marqueur = "marqueur-fictif-de-page";
+  const client = new JournalClient(
+    "test",
+    () => new Response(`<${marqueur}>`, { status: 200 }),
+  );
+  await assert.rejects(Array.fromAsync(client.pages()), (erreur) => {
+    assert.equal(erreur.message, "Format de page du journal inattendu.");
+    assert.equal(erreur.message.includes(marqueur), false);
+    return true;
+  });
+});
