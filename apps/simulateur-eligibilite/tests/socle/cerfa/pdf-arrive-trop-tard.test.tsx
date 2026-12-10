@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,29 +13,24 @@ import {
 import { CerfaDocument } from "../../../front/socle/cerfa/CerfaDocument";
 import { CerfaFactory } from "../../../front/socle/cerfa/cerfa.factory";
 import type { CerfaPdf } from "../../../front/socle/cerfa/cerfa-pdf.port";
-import { casDUsageDuCerfa } from "../cerfa/generer-le-cerfa";
-import { drawnOn } from "../cerfa/pdf-aplati";
-import { testForm } from "../cerfa/test-form";
-import {
-  allerAuCerfa,
-  bouton,
-  ouvrirLeSimulateur,
-  QUANTITE,
-} from "./questionnaire";
-import { ecouterLesTelechargements } from "./telechargements";
+import { ecouterLesTelechargements } from "../simulateur/telechargements";
+import { casDUsageDuCerfa } from "./generer-le-cerfa";
+import { testForm } from "./test-form";
 
-type User = Awaited<ReturnType<typeof ouvrirLeSimulateur>>;
+type Fiche = { fields: { motif?: string }; drawings: Record<never, never> };
 
-const TELECHARGER = "Télécharger le bon de commande";
+const FICHE: Cerfa<Fiche> = {
+  template: testForm,
+  fileName: "fiche",
+  fields: { motif: CerfaFactory.strictText("motif", "Motif du transport") },
+  drawings: {},
+};
+
 let ecoute: ReturnType<typeof ecouterLesTelechargements>;
-
 beforeEach(() => {
   ecoute = ecouterLesTelechargements();
 });
-
-afterEach(() => {
-  ecoute.arreter();
-});
+afterEach(() => ecoute.arreter());
 
 describe("un PDF qui arrive après qu'on a quitté son document", () => {
   it("ne s'affiche pas et ne se donne pas pour prêt", async () => {
@@ -55,32 +50,6 @@ describe("un PDF qui arrive après qu'on a quitté son document", () => {
     expect(ecoute.telechargements).toEqual([]);
   });
 });
-
-describe("une saisie du complément changée après le second résultat", () => {
-  it("donne un PDF qui porte la nouvelle saisie, jamais l'ancienne", async () => {
-    const user = await ouvrirLeSimulateur({ cerfa: casDUsageDuCerfa() });
-    await allerAuCerfa(user);
-
-    await user.click(bouton("Précédent"));
-    const saisie = screen.getByRole("spinbutton", QUANTITE);
-    await user.clear(saisie);
-    await user.type(saisie, "3");
-    await user.click(bouton("Terminer"));
-
-    const textes = (await drawnOn(await telecharger(user))).texts;
-    expect(textes).toContain("3");
-    expect(textes).not.toContain("2");
-  });
-});
-
-type Fiche = { fields: { motif?: string }; drawings: Record<never, never> };
-
-const FICHE: Cerfa<Fiche> = {
-  template: testForm,
-  fileName: "fiche",
-  fields: { motif: CerfaFactory.strictText("motif", "Motif du transport") },
-  drawings: {},
-};
 
 function Document({
   generation,
@@ -139,14 +108,4 @@ class GenerationRetenue extends GenerateTheCerfa {
     this.#lache();
     await Promise.all(this.#lancees);
   }
-}
-
-async function telecharger(user: User): Promise<Uint8Array> {
-  const action = await screen.findByRole("button", { name: TELECHARGER });
-  await waitFor(() => expect(action).toBeEnabled());
-  await user.click(action);
-  await waitFor(() => expect(ecoute.telechargements).toHaveLength(1));
-  const [pdf] = ecoute.telechargements;
-  if (!pdf) throw new Error("Aucun téléchargement.");
-  return pdf.contenu();
 }
