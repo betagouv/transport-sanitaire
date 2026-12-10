@@ -4,6 +4,26 @@ Ce qui change d'une version à l'autre. Le titre renvoie à la release GitHub ;
 chaque ligne renvoie à son commit et commence par un verbe, comme le sujet du
 commit lui-même.
 
+## [0.3.4](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.3.4), 10 décembre 2026
+
+Depuis la 0.3.3, le tableau de bord lit le nouveau format du journal des parcours, qu'écrit la version 1.5.0 du simulateur.
+
+### TL;DR
+
+- Les événements au nouveau format sont comptés au lieu d'être écartés comme incompatibles.
+
+### 🐛 Corrections
+
+- [8d8e50d](https://github.com/betagouv/transport-sanitaire/commit/8d8e50d) : lit les entrées du journal au schéma 5, à côté du schéma 4, et leur garde leur rang.
+
+### ♻️ Sous le capot
+
+- [a449ac0](https://github.com/betagouv/transport-sanitaire/commit/a449ac0) : retire les commentaires du code et en interdit de nouveaux, sans changer ce que montre le tableau de bord.
+
+### ✅ Tests
+
+- [029e1f8](https://github.com/betagouv/transport-sanitaire/commit/029e1f8) : nomme les tests par leur sujet plutôt que par un numéro de version.
+
 ## [0.3.3](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.3.3), 4 décembre 2026
 
 Depuis la 0.3.2, les tableaux d’activité présentent les établissements et services dans l’ordre du staging, y compris lorsqu’une simulation est reçue en retard.
