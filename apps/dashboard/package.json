@@ -13,6 +13,7 @@
     "start": "node server/serveur.mjs",
     "test": "node --test tests/*.test.mjs",
     "journal:verifier": "node server/journal/verifier.mjs",
+    "seuils:comparer": "node server/recette/comparer-les-seuils.mjs",
     "compte:empreinte": "node server/acces/preparer-proprietaire.mjs"
   },
   "engines": {
