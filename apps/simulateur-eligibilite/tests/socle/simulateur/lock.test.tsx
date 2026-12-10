@@ -2,6 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   ACCOMPAGNEMENTS,
+  allerAuCerfa,
   allerAuResultat,
   BOISSON,
   bouton,
@@ -150,6 +151,17 @@ describe("après le verrou", () => {
 
     await question(BOISSON);
     expect(radio("Un thé")).not.toBeChecked();
+  });
+
+  it("une nouvelle simulation depuis le second résultat repart d'un parcours vierge", async () => {
+    const user = await ouvrirLeSimulateur();
+    await allerAuCerfa(user);
+
+    await user.click(bouton("Faire une nouvelle simulation"));
+
+    await question(BOISSON);
+    expect(radio("Un thé")).not.toBeChecked();
+    expect(sansBouton("Imprimer le bon de commande")).toBe(true);
   });
 });
 
