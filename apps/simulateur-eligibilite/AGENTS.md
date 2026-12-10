@@ -98,6 +98,7 @@ Dossier : `docs/knowledge/adr`
 - `docs/knowledge/domain/journal-des-parcours.md` : Le journal des parcours
 - `docs/knowledge/domain/livrable-de-l-editeur.md` : Le livrable de l'éditeur
 - `docs/knowledge/domain/mesure-d-audience.md` : La mesure d'audience et le journal des parcours
+- `docs/knowledge/domain/perimetre-d-une-simulation.md` : Le périmètre d'une simulation
 - `docs/knowledge/domain/rattachement.md` : Le rattachement à un établissement et un service
 - `../../docs/knowledge/CONTEXT.md` : Le dépôt : vocabulaire
 - `../../docs/knowledge/contributing/decisions-de-code-autres-apps.md` : Décisions de code : datahub, cli, dashboard, tooling

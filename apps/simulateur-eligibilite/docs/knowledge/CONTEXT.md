@@ -149,7 +149,9 @@ prescription »). Son « complément » est celui d'une adresse.
 **Simulation**:
 Un passage complet dans le simulateur, fait en une fois, sur le modèle chargé à
 l'ouverture. Elle ne se partage pas et ne se reprend pas. « Faire une
-nouvelle simulation » la ferme au journal des parcours.
+nouvelle simulation » la ferme au journal des parcours. Ce qu'elle garde, et ce
+qui survit à un rechargement : voir
+[`domain/perimetre-d-une-simulation.md`](domain/perimetre-d-une-simulation.md).
 _Chez l'éditeur_: « simulation ». Sa « révision » n'a pas d'équivalent chez nous.
 
 **Lecture**:
