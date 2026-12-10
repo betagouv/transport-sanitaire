@@ -1,10 +1,10 @@
 # Les règles de commit
 
-> Les 7 règles `GIT-*`. Les conventions du dépôt sont dans
+> Les 8 règles `GIT-*`. Les conventions du dépôt sont dans
 > [`travailler-dans-le-depot.md`](travailler-dans-le-depot.md), les règles de code dans
 > [`regles-de-code.md`](regles-de-code.md).
 
-**7 règles**, mêmes conventions que les `QUAL-*`. Cite l'identifiant plutôt que de
+**8 règles**, mêmes conventions que les `QUAL-*`. Cite l'identifiant plutôt que de
 reformuler la règle.
 
 | Id | Règle | Garde |
@@ -18,11 +18,12 @@ reformuler la règle.
 | GIT-007 | Aucune métadonnée d'IA | hook `commit-msg` |
 | GIT-008 | Relire le diff et le message avant de commiter sur `datahub` | aucune |
 | GIT-009 | Toujours passer par une branche, fusionnée par PR vers `main` | hook `pre-commit`, rulesets GitHub |
+| GIT-010 | Étiqueter `incident-prod` la PR qui corrige un problème vu en production | aucune |
 
 GIT-003 et GIT-007 sont gardées par [`.githooks/commit-msg`](../../../.githooks/commit-msg),
 GIT-009 par [`.githooks/pre-commit`](../../../.githooks/pre-commit). Le `prepare`
 du `package.json` racine les installe à chaque `pnpm install`, en pointant
-`core.hooksPath` sur `.githooks/`. Les quatre autres règles sont du jugement, et
+`core.hooksPath` sur `.githooks/`. Les cinq autres règles sont du jugement, et
 restent à la relecture.
 
 ---
@@ -243,3 +244,36 @@ Le hook ne garde que le poste. Un ruleset GitHub garde le distant :
 | Branche | Ce que le ruleset refuse |
 |---|---|
 | `main` | un push sans PR, une PR dont un job de la CI n'est pas vert, le push forcé, la suppression |
+
+---
+
+### GIT-010 - Étiqueter `incident-prod` la PR qui corrige un problème vu en production
+
+> Raison : sans l'étiquette, rien ne distingue une correction faite avant la
+> livraison d'une correction d'un problème que les utilisateurs ont rencontré.
+> La part des livraisons qui cassent la production et le temps qu'il faut pour
+> la rétablir ne se mesurent plus.
+
+Le problème a été vu en production : par un utilisateur, en recette de
+production ou par la surveillance. Un défaut trouvé en préprod, ou en revue,
+n'est pas un incident : sa PR n'a pas l'étiquette.
+
+La PR cite le ticket Notion du problème, comme toute PR. La date de création du
+ticket dit quand le problème a été vu ; la livraison qui emmène la PR en
+production dit quand il est réparé. Le correctif urgent suit GIT-009 et porte
+aussi l'étiquette.
+
+**Exemples**
+
+```bash
+# ✅ OK : le problème a été vu en production, la PR porte l'étiquette
+tsp pr
+gh pr edit --add-label incident-prod
+```
+
+```bash
+# ❌ KO : le problème a été vu en préprod, la PR n'a pas à porter l'étiquette
+gh pr edit --add-label incident-prod
+```
+
+*Aucune garde.* Savoir où le problème a été vu est du jugement.
