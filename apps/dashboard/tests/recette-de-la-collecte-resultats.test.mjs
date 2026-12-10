@@ -19,8 +19,8 @@ import {
   valeurs,
 } from "./recette-de-la-collecte.fixtures.mjs";
 
-function journalDesRevisions() {
-  return evenements("revisions", [
+function lignesAvantInvalidation() {
+  return [
     demarrage(0),
     p1(1),
     intention(2, "eligibilite_et_prescription"),
@@ -30,6 +30,16 @@ function journalDesRevisions() {
       document_revision: "drA",
       document_id: "docA",
     }),
+  ];
+}
+
+function journalAvantInvalidation() {
+  return evenements("revisions", lignesAvantInvalidation());
+}
+
+function journalDesRevisions() {
+  return evenements("revisions", [
+    ...lignesAvantInvalidation(),
     [5, "result_invalidated", { revision: "A" }],
     resultat(6, { revision: "B" }),
     [
@@ -46,11 +56,17 @@ function journalDesRevisions() {
 }
 
 test("cas 5 : un document A ne complète pas un R2 révision B, et l'échec ne devient pas document", () => {
+  const avant = reduceLifecycle(journalAvantInvalidation(), {
+    now: at(5),
+  }).rows[0];
   const cycle = reduceLifecycle(journalDesRevisions(), { now: asOf });
   const [row] = cycle.rows;
   const cards = simulationCards(cycle);
   const carte = (id) => cards.cards.find((candidate) => candidate.id === id);
 
+  assert.equal(avant.currentR2.revision, "A");
+  assert.equal(avant.currentR3.document, "docA");
+  assert.equal(avant.documentRevision, "drA");
   assert.equal(row.firstR2, Date.parse(at(3)));
   assert.equal(row.currentR2.revision, "B");
   assert.equal(row.currentR3, null);
@@ -144,23 +160,39 @@ function journalDesTailles() {
   ]);
 }
 
+function classeK10(k10, id) {
+  return k10.data.items.find((item) => item.id === id);
+}
+
+function champK11(k11, fieldId) {
+  return k11.data.rows.find((row) =>
+    row.dimensions.some((dimension) => dimension.id === fieldId),
+  );
+}
+
 test("cas 8 : un document à 9 et 7,5 pt se classe entre 7 et 8, avec deux lignes champ", () => {
   const lue = cohorte(journalDesTailles(), juin);
   const k10 = typographie(lue, { block_id: "K10" });
   const k11 = typographie(lue, { block_id: "K11" });
 
   assert.deepEqual(
-    k10.data.items.map((item) => item.count.value),
-    [0, 0, 1, 0],
+    ["count", "share"].map((cle) => classeK10(k10, "gte_7_lt_8")[cle].value),
+    [1, 100],
   );
-  assert.equal(k10.data.items[2].share.value, 100);
+  assert.equal(
+    classeK10(k10, "gte_8_lt_9").count.value +
+      classeK10(k10, "gte_9").count.value +
+      classeK10(k10, "lt_7").count.value,
+    0,
+  );
   assert.equal(k11.data.row_count, 2);
   assert.deepEqual(
-    k11.data.rows.map((row) => valeurs(row, ["font_size_pt", "count"])),
-    [
-      [9, 1],
-      [7.5, 1],
-    ],
+    valeurs(champK11(k11, "S3138g.organisme"), ["font_size_pt", "count"]),
+    [9, 1],
+  );
+  assert.deepEqual(
+    valeurs(champK11(k11, "S3138g.nombre"), ["font_size_pt", "count"]),
+    [7.5, 1],
   );
 });
 
@@ -190,12 +222,26 @@ function a09(lue, parService) {
   });
 }
 
+function ligneService(rows, serviceId) {
+  return rows.find((row) =>
+    row.dimensions.some((dimension) => dimension.id === serviceId),
+  );
+}
+
+function verifierService(rows, serviceId, attendu) {
+  assert.deepEqual(
+    valeurs(ligneService(rows, serviceId), ["doc", "can", "rate"]),
+    attendu,
+  );
+}
+
 test("cas 9 : deux services à 1 sur 1 et 0 sur 9 se regroupent à 1 sur 10", () => {
   const lue = cohorte(journalDesServices(), juin);
   const groupe = a09(lue);
   const parService = a09(lue, true);
   const filtre = cohorte(journalDesServices(), juin, {
-    service_ids: ["service-x"],
+    service_ids: [],
+    service_keys: [JSON.stringify(["hopital", "service-x"])],
   });
   const filtreMasque = a09(filtre);
 
@@ -205,12 +251,8 @@ test("cas 9 : deux services à 1 sur 1 et 0 sur 9 se regroupent à 1 sur 10", ()
     [1, 10, 10],
   );
   assert.equal(parService.data.rows.length, 2);
-  assert.deepEqual(
-    parService.data.rows
-      .map((row) => valeurs(row, ["rate"])[0])
-      .sort((a, b) => a - b),
-    [0, 100],
-  );
+  verifierService(parService.data.rows, "service-x", [1, 1, 100]);
+  verifierService(parService.data.rows, "service-y", [0, 9, 0]);
   assert.equal(filtreMasque.data.rows.length, 1);
   assert.deepEqual(
     valeurs(filtreMasque.data.rows[0], ["doc", "can", "rate"]),

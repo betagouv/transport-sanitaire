@@ -50,6 +50,10 @@ function journalJuinJuillet() {
   ]);
 }
 
+function compteEtablissements(lue, id) {
+  return cellule(etablissements(lue, { block_id: id }).data, "count").value;
+}
+
 test("cas 2 : P0 en juin compte pour les établissements, P1 en juillet pour les cartes", () => {
   const events = journalJuinJuillet();
   const deJuin = cohorte(events, juin);
@@ -57,18 +61,10 @@ test("cas 2 : P0 en juin compte pour les établissements, P1 en juillet pour les
   const valeursJuin = indicateurs(deJuin).values;
   const valeursJuillet = indicateurs(deJuillet).values;
 
-  assert.equal(
-    cellule(etablissements(deJuin, { block_id: "A01" }).data, "count").value,
-    1,
-  );
-  assert.equal(
-    cellule(etablissements(deJuin, { block_id: "A02" }).data, "count").value,
-    1,
-  );
-  assert.equal(
-    cellule(etablissements(deJuillet, { block_id: "A01" }).data, "count").value,
-    0,
-  );
+  assert.equal(compteEtablissements(deJuin, "A01"), 1);
+  assert.equal(compteEtablissements(deJuin, "A02"), 1);
+  assert.equal(compteEtablissements(deJuillet, "A01"), 0);
+  assert.equal(compteEtablissements(deJuillet, "A02"), 0);
   assert.equal(valeursJuin.S01.metrics[0].cell.value, 0);
   assert.equal(valeursJuin.S03.metrics[0].cell.value, 0);
   assert.equal(valeursJuillet.S01.metrics[0].cell.value, 1);
@@ -83,30 +79,37 @@ test("cas 2 : P0 en juin compte pour les établissements, P1 en juillet pour les
   );
 });
 
-test("cas 4 : la dernière page affichée reste en cours à 29 minutes, abandonnée à 30", () => {
-  const events = evenements("arret", [
+function exposition(minutes, page, question) {
+  return [
+    minutes,
+    "question_exposed",
+    {
+      screen: "P1",
+      page_id: page,
+      question_id: question,
+      exposure_id: `arret:${question}`,
+    },
+  ];
+}
+
+function journalArret() {
+  return evenements("arret", [
     demarrage(0),
     p1(1),
     intention(2),
-    [
-      3,
-      "question_exposed",
-      {
-        screen: "P1",
-        page_id: "P1/transport",
-        question_id: "Q1.1",
-        exposure_id: "arret:Q1.1",
-      },
-    ],
+    exposition(2.5, "P1/autonomie", "Q1.0"),
+    exposition(3, "P1/transport", "Q1.1"),
     [
       4,
       "phase_boundary_displayed",
       { screen: "P1", boundary: "last", page_id: "P1/transport" },
     ],
   ]);
+}
 
-  const avant = reduceLifecycle(events, { now: at(32) }).rows[0];
-  const apres = reduceLifecycle(events, { now: at(33) }).rows[0];
+test("cas 4 : la dernière page affichée reste en cours à 29 minutes, abandonnée à 30", () => {
+  const avant = reduceLifecycle(journalArret(), { now: at(32) }).rows[0];
+  const apres = reduceLifecycle(journalArret(), { now: at(33) }).rows[0];
 
   assert.equal(avant.status, "in_progress");
   assert.equal(avant.p09Page, null);
