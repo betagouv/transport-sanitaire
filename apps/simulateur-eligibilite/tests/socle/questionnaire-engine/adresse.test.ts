@@ -1,6 +1,3 @@
-// Une adresse : un objet valeur. Elle lit une réponse en JSON, se modifie
-// champ par champ sans changer, et se garde en JSON.
-
 import { describe, expect, it } from "vitest";
 import { Address } from "../../../core/socle/questionnaire-engine";
 

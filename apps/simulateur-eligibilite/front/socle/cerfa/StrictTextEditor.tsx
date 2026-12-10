@@ -1,16 +1,3 @@
-// L'éditeur d'un texte strict qui ne tient pas sur le cerfa :
-// tout le texte, au-dessus de l'aperçu, avec son compteur « caractères saisis
-// / maximum ». Trop long, ou vide quand il est requis, le compteur passe en
-// rouge, l'erreur s'affiche et « Valider » attend. Rien ne tronque la saisie,
-// pas même un collage (spec médicale § 8). Un texte sur une ligne se saisit
-// aussi dans une zone de texte, comme chez l'éditeur : son retour à la ligne
-// s'y voit, et s'y corrige.
-//
-// Chaque frappe remonte le brouillon : qui affiche l'éditeur le garde. La
-// mesure est celle du PDF ; tant qu'elle se charge, le maximum est celui de la
-// génération. Le passage de « déborde » à « tient », et retour, s'annonce une
-// fois, pas à chaque frappe. Rien de la saisie ne part au journal.
-
 import { useId } from "react";
 import type { Strict, StrictMeasure } from "./cerfa.types";
 import { StrictVerdict } from "./strict-verdict.vo";
@@ -18,7 +5,6 @@ import { StrictVerdict } from "./strict-verdict.vo";
 type Props = {
   readonly strict: Strict;
   readonly text: string;
-  /** La mesure du texte saisi. */
   readonly measured: StrictMeasure;
   readonly onEdit: (text: string) => void;
   readonly onValidate: () => void;
@@ -42,9 +28,6 @@ export function StrictTextEditor({ onValidate, ...cell }: Props) {
   );
 }
 
-// ---- implémentation ----
-
-// Le champ, son libellé, et ce qu'en dit la mesure, qui le décrit.
 function Cell({ strict, text, measured, onEdit }: Omit<Props, "onValidate">) {
   const id = useId();
   const [counter, error] = [`${id}-compteur`, `${id}-erreur`];
@@ -68,8 +51,6 @@ function Cell({ strict, text, measured, onEdit }: Omit<Props, "onValidate">) {
   );
 }
 
-// Ce que dit la mesure sous le champ : le compteur, rouge quand le texte ne
-// se valide pas, l'erreur, et l'annonce du passage d'un état à l'autre.
 function MeasureOf({
   strict,
   text,

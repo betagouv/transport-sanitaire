@@ -1,12 +1,3 @@
-// Les consignes d'une fiche patient positive : le modus du catalogue,
-// lu en introduction et en étapes numérotées. Une fonction pure, sans React.
-//
-// Le catalogue écrit le modus en texte à balisage léger : `<br>` pour les
-// lignes, `**N. Titre**` pour une étape, « • » pour une puce, `[motif_Administratif]`
-// et `[badges]` pour ce que la trace complète. Ce fichier lit ce balisage ; il
-// n'y met aucun mot. Le gras et les liens du texte courant restent en place
-// (`segments-du-texte.service.ts`).
-
 import { BlocsDeConsigne } from "./blocs-de-consigne.service.ts";
 import type { AucunTexte, IssuePositive } from "./catalogue.types.ts";
 import type {
@@ -16,20 +7,12 @@ import type {
 } from "./consignes-du-modus.types.ts";
 
 export class ConsignesDuModus {
-  /** Le modus du libellé de mode, ou rien si le catalogue n'en a pas. */
   static modus(issue: IssuePositive, libelle: string): string | AucunTexte {
     return issue.modus.find(
       ({ mode, alsoFor }) => mode === libelle || alsoFor.includes(libelle),
     )?.text;
   }
 
-  /**
-   * Les consignes de ce modus. Sans motif administratif, la clause « au titre
-   * de … » est retirée de la phrase : rien n'est écrit à la place. Sans badge,
-   * la puce des besoins particuliers n'apparaît pas. Le repère `[INTRO]` des
-   * modus d'accord préalable devient le titre de l'introduction, puis son
-   * sous-titre en paragraphes, une seule fois avant la première étape.
-   */
   static de(
     modus: string,
     motif: string | undefined,
@@ -56,8 +39,6 @@ export class ConsignesDuModus {
   }
 }
 
-// ---- implémentation ----
-
 type EtapeEnCours = Omit<Etape, "blocs"> & { lignes: string[] };
 
 const INTRO = "[INTRO]";
@@ -66,15 +47,11 @@ const CLAUSE_DU_MOTIF = ` au titre de ${MOTIF}`;
 
 function avecLeMotif(modus: string, motif: string | undefined): string {
   if (motif === undefined) return modus.replaceAll(CLAUSE_DU_MOTIF, "");
-  // Le catalogue écrit « au titre de [motif] » et les motifs commencent par
-  // « un » : la fiche de l'éditeur élide, « au titre d’un transport ».
   const elision = /^[aeiouyéèh]/i.test(motif);
   const elide = elision ? modus.replaceAll(`de ${MOTIF}`, `d’${motif}`) : modus;
   return elide.replaceAll(MOTIF, motif);
 }
 
-// Les lignes avant la première étape, jointes ; le repère `[INTRO]` prend le
-// titre de l'introduction, et son sous-titre fait le complément.
 function introductionDe(
   lignes: readonly string[],
   intro: Introduction | undefined,
@@ -92,8 +69,6 @@ function introductionDe(
   };
 }
 
-// Le catalogue ferme parfois le gras après un saut de ligne
-// (`**2. Comment être remboursé ?<br>**`). Le saut sort du gras.
 function sansGrasSurPlusieursLignes(texte: string): string {
   return texte
     .split("**")
@@ -105,7 +80,6 @@ function sansGrasSurPlusieursLignes(texte: string): string {
     .join("");
 }
 
-// `**1. Dès votre rendez-vous fixé**` : le numéro, puis le titre.
 function titreDEtape(ligne: string): Pick<Etape, "numero" | "titre"> | null {
   const trouve = /^\*\*(\d+)\.\s*(.+)\*\*$/.exec(ligne.trim());
   if (!trouve) return null;

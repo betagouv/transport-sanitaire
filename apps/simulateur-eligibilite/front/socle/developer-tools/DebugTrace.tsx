@@ -1,12 +1,3 @@
-// La trace de debug du simulateur : la page affichée, les pages parcourues, les
-// questions validées et les réponses. Sous le questionnaire, elle ajoute les
-// questions de la page, répondues ou non, et le brouillon de la page. Sous un
-// résultat, les faits et les cibles de la préconisation. Elle s'exporte en un
-// fichier, pour la recette.
-//
-// C'est un developer tool : en local seulement (`unlock.service.ts`).
-// Le simulateur ne l'importe pas : `App` la lui passe.
-
 import { Cible } from "../../../core/socle/decision-engine";
 import type { Validated } from "../../../core/socle/questionnaire-engine";
 import { SHA_COMMIT, VERSION_APP } from "../deployed-version";
@@ -35,14 +26,8 @@ export function DebugTrace(props: DebugTraceProps) {
   );
 }
 
-// ---- implémentation ----
-
-// Ce qu'une cible indéfinie vaut à l'écran et dans l'export. JSON n'a pas de
-// valeur pour elle, et `null` veut déjà dire « sans objet ».
 const UNDEFINED = "indéfinie";
 
-// Le fichier se fabrique dans le lien : rien ne quitte le navigateur. Il dit
-// aussi quel code tournait, pour rapprocher une trace d'un déploiement.
 function ExportLink({ trace }: { trace: DebugTraceProps }) {
   const { pages, cibles, ...rest } = trace;
   const content = {
@@ -73,9 +58,6 @@ function withUndefinedNamed(cibles: Readonly<Record<string, unknown>>) {
   );
 }
 
-// La page affichée, toujours nommée : son identifiant sous le questionnaire, le
-// titre de l'écran sous un résultat. Puis chacune de ses questions affichées,
-// avec ce qu'en dit le brouillon, même sans réponse.
 function ShownPage({ title, currentPage, questions, draft }: DebugTraceProps) {
   return (
     <>
@@ -113,8 +95,6 @@ function PageList({
   );
 }
 
-// Chaque question validée : sa réponse, et ce qui s'y proposait. C'est ce qui
-// distingue une réponse possible refusée d'une réponse possible jamais montrée.
 function ValidatedList({ validated }: { validated: Validated }) {
   const entries = Object.entries(validated);
   return (
@@ -161,8 +141,6 @@ function ValueList({
   );
 }
 
-// Une valeur telle qu'elle est écrite dans le code, ou ce qui se dit quand il
-// n'y en a pas.
 function Reading({ value, absent }: { value: unknown; absent: string }) {
   if (value === undefined)
     return (

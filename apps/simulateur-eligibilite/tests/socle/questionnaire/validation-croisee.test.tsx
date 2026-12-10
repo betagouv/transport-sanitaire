@@ -3,11 +3,6 @@ import { describe, expect, it } from "vitest";
 import { page, QuestionFactory, ReadingFactory } from "../../../core/socle";
 import { afficher } from "./afficher";
 
-// Une réponse peut en contredire une autre. La question qui vient en dernier
-// déclare ses incohérences, un message chacune. « Suivant » reste actif : le
-// message vient au clic, et la page reste avec ses saisies (SQ-28). Ici, deux
-// réponses de la même page. Les pages sont écrites ici.
-
 type Questions = {
   debut: string;
   fin: string;
@@ -24,7 +19,6 @@ const FERME_LE_DIMANCHE = "Le magasin est fermé le dimanche.";
 
 const DEBUT = question.datetime("debut", "Début du créneau");
 
-// 2026-10-18 tombe un dimanche.
 const FIN = question
   .datetime("fin", "Fin du créneau")
   .inconsistentWhen(

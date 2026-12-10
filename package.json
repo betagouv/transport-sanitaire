@@ -9,7 +9,8 @@
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",
     "agents": "sh tooling/agents/generer.sh",
-    "verifier": "pnpm --recursive --workspace-concurrency=1 run verifier",
+    "interdire-les-commentaires": "node tooling/commentaires/interdire-les-commentaires.mjs",
+    "verifier": "pnpm interdire-les-commentaires && pnpm --recursive --workspace-concurrency=1 run verifier",
     "build": "pnpm --filter \"${DEPLOY_APP:-simulateur-eligibilite}\" run build",
     "start": "pnpm --filter \"${DEPLOY_APP:-simulateur-eligibilite}\" run start"
   }

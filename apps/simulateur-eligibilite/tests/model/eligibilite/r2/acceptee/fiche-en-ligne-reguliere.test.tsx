@@ -1,15 +1,3 @@
-// La fiche patient d'une demande d'accord préalable dont une partie du trajet
-// se fait en avion ou en bateau de ligne régulière. Les seeds suivent la
-// projection de l'éditeur (`projection-positive.mjs`, v10.2.1) :
-// - `issue-dap-avion-ou-bateau` et `issue-dap-avion-ou-bateau-urgence-attestee`,
-//   sans partie terrestre : titres et modus de la ligne régulière, ni cartes ni
-//   étapes (TS1014-J04), aucun badge terrestre, la ligne dite comme mode avant
-//   la raison (R03) ;
-// - `issue-dap-trajet-mixte`, avec une partie terrestre : les titres de la
-//   ligne régulière, sans cartes, la partie terrestre en texte après la
-//   raison, puis ses étapes à part, sans badge (R01, `rendu-resultats.mjs`).
-// Les textes sont ceux du catalogue, recopiés ici.
-
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { R2 } from "../../../../../core/models/eligibilite/r2/r2.service";
@@ -20,8 +8,6 @@ import { lectureDe, type Reponses } from "../../p2/reponses-de-la-permission";
 
 await R2.catalogue();
 
-// Affiche la feuille du résultat de la seed dans la liseuse, et donne le titre
-// de la page.
 const afficher = async (id: string) => {
   const seed = SEEDS.find((candidate) => candidate.id === id);
   if (!seed) throw new Error(`Seed inconnue : ${id}`);
@@ -43,7 +29,6 @@ const MODE_EN_LIGNE_REGULIERE =
 const BESOINS = "Besoins particuliers à signaler lors de la réservation";
 const RAISON = /^Votre déplacement est lié à une séance de dialyse/;
 
-// Vrai si `avant` précède `apres` dans la fiche.
 const precede = (avant: Element, apres: Element) =>
   Boolean(
     avant.compareDocumentPosition(apres) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -55,7 +40,6 @@ const CARTES = [
   "Ambulance",
 ];
 
-// Les titres des cartes de mode que montre la fiche.
 const cartes = () =>
   fiche()
     .queryAllByRole("heading", { level: 3 })
@@ -83,7 +67,6 @@ describe("la fiche de la seed issue-dap-avion-ou-bateau (sans urgence attestée)
     expect(cartes()).toEqual([]);
   });
 
-  // Le modus de la ligne régulière n'est plus que l'introduction (v10.1.4).
   it("donne le modus de la ligne régulière : l'introduction, sans étape", async () => {
     await afficher(SANS_URGENCE);
     expect(

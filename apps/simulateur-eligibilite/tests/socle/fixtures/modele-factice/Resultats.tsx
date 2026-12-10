@@ -1,14 +1,9 @@
-// Les deux résultats du modèle factice : la commande, puis la commande
-// complétée.
-
 import type { ValueOf } from "../../../../core/socle";
 import type { FirstResult, ResultatProps } from "../../../../front/socle";
 import { given } from "./questionnaire";
 
-/** Le premier résultat ne lit que la commande. */
 export const LA_COMMANDE = given.all({ commande: given.cible("commande") });
 
-/** Le second lit la commande et la quantité. */
 export const LA_QUANTITE = given.all({
   commande: given.cible("commande"),
   quantite: given

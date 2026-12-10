@@ -1,12 +1,3 @@
-// Q2.10 : la convocation, après la permission, pour la catégorie, et sur la
-// même page, pour l'appareillage, l'agrément du fournisseur (Q2.10.a) et
-// l'appareillage concerné (Q2.10.b). Son fait vit sous `faits/`.
-//
-// Q2.10 se pose quand Q2.2.1.b signale une convocation (réponse possible 13),
-// le seul endroit où elle se découvre (QST-COLLECTE-UNIQUE). Sans elle,
-// Q2.10 ne se pose pas : la convocation proposée et écartée en Q2.2.1.b vaut
-// déjà « non ».
-
 import { given, question } from "../../question.ts";
 import { Q2_2_1_B } from "./q2-2-1.question.ts";
 
@@ -36,7 +27,6 @@ export const Q2_10 = question
   })
   .appliesWhen(uneConvocationAnnoncee);
 
-// Q2.10 dit un appareillage : Q2.10.a et Q2.10.b se posent ensemble.
 const unAppareillage = given.question(Q2_10).answer().is("6_APPAREILLAGE");
 
 export const Q2_10_A = question
@@ -44,8 +34,6 @@ export const Q2_10_A = question
     "Q2.10.a",
     "Le fournisseur est-il agréé pour cet appareillage ?",
   )
-  // Pour la réponse possible 6 de Q2.10. Chaque réponse finit par un point
-  // (TS1016-08).
   .possibleAnswers({
     "1_OUI": "Oui.",
     "2_NON": "Non.",
@@ -57,7 +45,6 @@ export const Q2_10_A = question
 
 export const Q2_10_B = question
   .singleChoice("Q2.10.b", "Sélectionnez l’appareillage concerné")
-  // Pour la réponse possible 6 de Q2.10.
   .possibleAnswers({
     "1_PROTHESE_OCULAIRE_FACIALE": "Prothèse oculaire ou faciale.",
     "2_PODO_ORTHESE": "Podo-orthèse.",

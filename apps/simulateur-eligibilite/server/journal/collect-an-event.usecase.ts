@@ -1,15 +1,3 @@
-// Collecter un événement : le garder s'il est nouveau, ignorer un renvoi
-// identique, et mettre à part un autre événement qui reprend le même
-// `event_id` (ANA-1015 : deux contenus sous la même identité ne se fusionnent
-// pas). Un document n'a qu'une taille de champs : sa mesure rejouée sous un
-// autre `event_id` est ignorée, une mesure contradictoire mise à part
-// (ANA22-03). Un événement dont l'établissement n'est pas au référentiel, ou
-// dont le service n'est pas sous son établissement, va en quarantaine
-// (ANA22-01). Les autres gardent le nom que le référentiel donne à leur
-// établissement et à leur service : il reste lisible quand le référentiel les
-// retire. La collecte ne connaît le stockage et le référentiel que par leurs
-// ports.
-
 import type { AnalyticsEvent } from "../../shared/analytics/analytics-event.types.ts";
 import type { Journal, QuarantineReason } from "./journal.port.ts";
 import {
@@ -21,10 +9,6 @@ import type { KnownRattachements } from "./known-rattachements.port.ts";
 
 export type Collected = "added" | "duplicate" | "collision" | "quarantined";
 
-/**
- * Ce que le référentiel dit du rattachement d'un événement : les noms qu'il lui
- * donne, et ce qu'il n'en connaît pas.
- */
 type Rattachement = { names: RattachementNames; outside?: QuarantineReason };
 
 export class CollectAnEvent {
@@ -69,7 +53,6 @@ export class CollectAnEvent {
     return "collision";
   }
 
-  // Le contrat garantit qu'un service vient avec son établissement.
   async #rattachementOf(event: AnalyticsEvent): Promise<Rattachement> {
     const { establishment_id, service_id } = event;
     if (!establishment_id) return { names: {} };
@@ -92,7 +75,6 @@ export class CollectAnEvent {
     return { names: { establishment, service } };
   }
 
-  // La mesure déjà reçue du document que cet événement mesure.
   #measureOfItsDocument({ type, simulation_id, document_id }: AnalyticsEvent) {
     if (type !== "document_typography_measured" || !document_id)
       return undefined;

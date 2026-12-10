@@ -3,11 +3,6 @@ import { describe, expect, it } from "vitest";
 import { page, QuestionFactory, ReadingFactory } from "../../../core/socle";
 import { afficher } from "./afficher";
 
-// Une précision qui dépend d'un champ déjà dans un panneau le suit dans ce même
-// panneau : pas de second fond ni de retrait de plus. L'ordre du DOM, donc
-// celui de la touche Tab, suit le champ qui l'ouvre. Des réponses
-// indépendantes ouvrent chacune leur panneau. Les pages sont écrites ici.
-
 type Questions = {
   lieu: "domicile" | "structure";
   nom: string;

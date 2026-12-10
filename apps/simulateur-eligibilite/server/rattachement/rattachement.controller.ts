@@ -1,6 +1,3 @@
-// Les routes du rattachement, montées sous `/api` : lire le référentiel, et
-// y enregistrer une saisie libre.
-
 import express, { type Request, type Response, type Router } from "express";
 import {
   enrichitLeReferentiel,
@@ -25,12 +22,6 @@ export function rattachementRoutes(referentiel: Referentiel): Router {
   return router;
 }
 
-// ---- implémentation ----
-
-// Enregistre dans le référentiel la saisie libre : le service saisi sous
-// « Autre », ou l'établissement saisi et son service. Donne leurs ids, que le
-// front range pour le parcours. Il attend la réponse avant d'ouvrir le
-// simulateur, et entre sans ids si elle échoue.
 function rattacher(referentiel: Referentiel) {
   return async (req: Request, res: Response) => {
     const saisie = (req.body ?? {}) as RattachementSaisi;
@@ -47,10 +38,8 @@ function rattacher(referentiel: Referentiel) {
   };
 }
 
-/** La saisie est recevable : rien à lui reprocher. */
 type Recevable = undefined;
 
-// Ce qui rend la saisie irrecevable, s'il y a quelque chose.
 function refusDe(saisie: RattachementSaisi): string | Recevable {
   if (!saisieComplete(saisie)) return "sélection de rattachement incomplète";
   if (!nomsDansLaLimite(saisie)) return "nom saisi trop long";
@@ -60,7 +49,6 @@ function refusDe(saisie: RattachementSaisi): string | Recevable {
   return undefined;
 }
 
-// Les services d'un établissement : l'établissement est obligatoire en query.
 function servicesDe(referentiel: Referentiel) {
   return async (req: Request, res: Response) => {
     const etabId = String(req.query.etabId ?? "");
@@ -72,7 +60,6 @@ function servicesDe(referentiel: Referentiel) {
   };
 }
 
-// Enrobe un handler async pour router les rejets vers une réponse d'erreur.
 function handle(handler: (req: Request, res: Response) => Promise<void>) {
   return (req: Request, res: Response) => {
     handler(req, res).catch((err: unknown) => {

@@ -1,14 +1,5 @@
-// fait_motif_camsp : soin CAMSP ou CMPP qualifié.
-//
-// Le second bloc de Q2.2.1 le dit, coché ou écarté (Q2.2.1.b) : c'est le seul
-// endroit où il se découvre (QST-COLLECTE-UNIQUE). Son libellé couvre
-// la séance en ville organisée dans le parcours de l'enfant
-// (QST-RACCORDEMENTS-001).
-//
-// Il suit `CONTRAT_REPONSES_FAITS.json`.
-
 import { unFait } from "../../../socle/index.ts";
-import { given } from "./communs.ts";
+import { given } from "./lectures-des-faits.ts";
 
 export const motifCamsp = unFait("fait_motif_camsp")
   .ouiSi(given.question("Q2.2.1.b").answer().checked("6_CAMSP"))

@@ -1,11 +1,3 @@
-// La PMT : ce que dit la prescription médicale de transport (S3138g, Cerfa
-// 11574*07). Où chaque entrée s'écrit dans le gabarit est dans
-// `front/models/eligibilite/r3/s3138g/`.
-//
-// Elle assemble les rubriques que les cerfa partagent (`rubriques/`) et porte
-// la seule qui lui est propre : la pension militaire. La précision de
-// l'urgence est un dessin de son cerfa : le gabarit n'a pas de champ pour elle.
-
 import type { CerfaMapping } from "../../../socle/index.ts";
 import { given } from "../questions/reponses.ts";
 import { ACCIDENT } from "./rubriques/accident.rubrique.ts";
@@ -30,7 +22,6 @@ const PENSION: Rubrique<Pension> = {
   pension_militaire_non: pension.isNon(),
 };
 
-// Le DTO de la PMT, rubrique par rubrique.
 export const VERS_LA_PMT: CerfaMapping<DtoS3138g> = {
   fields: {
     ...ACCIDENT,

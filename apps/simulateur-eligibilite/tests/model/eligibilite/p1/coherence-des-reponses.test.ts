@@ -1,12 +1,3 @@
-// La cohérence des réponses de P1, et le retour en P1 : `tests/audit_final_a.mjs`
-// du paquet, et `validateAnswers` et `reconcileAfterP1`, qui servent d'oracle.
-//
-// L'éditeur refuse une réponse incohérente sur sa page, avant « Suivant ». Le
-// socle le fait déjà : une incompatibilité (`incompatiblePossibleAnswers`), un
-// blocage (`blocks`), ou une question qui ne se pose pas (`appliesWhen`,
-// `offeredWhen`). Les contradictions des pages encore à poser (permission,
-// implantation, pays, dates…) arrivent avec leurs questions.
-
 import { describe, expect, it } from "vitest";
 import { model } from "../../../../core/models/eligibilite";
 import { decisionEngine } from "../../../../core/models/eligibilite/cibles/evaluation";
@@ -36,7 +27,6 @@ const q12 = pages
   .find(({ id }) => id === "Q1.2");
 const CRITERES = Object.keys(Q1_2.labels) as Critere[];
 
-// Le masque de l'éditeur : le bit n donne le critère n + 1 du catalogue.
 const criteresDu = (masque: number) =>
   CRITERES.filter((_, rang) => masque & (1 << rang));
 const numeros = (criteres: readonly Critere[]) =>
@@ -47,7 +37,6 @@ const modeAttendu = (criteres: readonly Critere[]) => {
   return ids.includes(6) ? "TPMR" : "TAP";
 };
 
-// Les faits que Q1.1 à Q1.4 établissent.
 const FAITS_DE_P1 = [
   "fait_autonomie_professionnel",
   "fait_accompagnant",
@@ -89,8 +78,6 @@ describe("les 2 048 combinaisons de Q1.2", () => {
     ).toBe(true);
   });
 
-  // Le mode ne lit que les faits des critères : il s'évalue une fois par
-  // jeu de faits, comme l'éditeur évalue ses faits fermés.
   it("donnent le mode de l'éditeur à chaque combinaison acceptée", () => {
     const modes = new Map<string, string | null | undefined>();
     const ecarts = acceptees.filter((masque) => {
@@ -100,7 +87,6 @@ describe("les 2 048 combinaisons de Q1.2", () => {
         "Q1.2": { answer: criteres },
         "Q1.3": { answer: ["7_AUCUNE"] },
       });
-      // Les règles ne donnent le mode qu'une fois P1 complète.
       const faits = CATALOGUE_DES_FAITS.read(validated, {
         fait_p1_complete: Fait.oui("P1 complète."),
       });

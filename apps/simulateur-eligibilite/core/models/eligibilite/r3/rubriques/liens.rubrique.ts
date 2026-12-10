@@ -1,14 +1,9 @@
-// Les liens du transport : avec une ALD exonérante, avec un accident du
-// travail ou une maladie professionnelle (AT/MP). La date de l'AT/MP vient de
-// Q3.6.1, qui ne se pose que si P2 a établi le lien.
-
 import { given } from "../../questions/reponses.ts";
 import type { Rubrique } from "./rubrique.types.ts";
 
 export type Liens = {
   readonly lien_ald: boolean;
   readonly lien_atmp: boolean;
-  /** `AAAA-MM-JJ`. */
   readonly lien_atmp_date?: string;
 };
 

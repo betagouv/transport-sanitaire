@@ -1,6 +1,3 @@
-// Le chargement à la demande des pièces de `pdf-lib` : un raté ne condamne pas
-// les générations suivantes.
-
 import { describe, expect, it, vi } from "vitest";
 import { PdfLibCerfaAdapter } from "../../../../front/socle/cerfa/pdf-lib/pdf-lib-cerfa.adapter";
 

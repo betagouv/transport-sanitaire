@@ -1,10 +1,3 @@
-// `answer()` dans une garde : les questions posées avant elle. Sur sa page,
-// telles que saisies, si elles se posent ; sur les pages d'avant, validées.
-// Une incohérence lit aussi sa propre question, et se déclare sur la plus
-// tardive de celles qu'elle lit, ses réponses à revoir comprises. Une cible se
-// lit sur les faits de l'endroit, ou sous une hypothèse. Les pages sont écrites
-// ici.
-
 import { describe, expect, it } from "vitest";
 import {
   Cible,
@@ -32,7 +25,6 @@ type Cibles = { readonly cible_sucre: Cible<boolean> };
 
 const given = new ReadingFactory<Questions, Faits, Cibles>();
 
-// Le sucre se propose pour une boisson chaude, une fois qu'on sait l'heure.
 const question = new QuestionFactory<Questions, Faits, Cibles>({
   faits: new FaitCatalogue<Faits>(
     ["chaude", "matin"],
@@ -68,7 +60,6 @@ const BOISSON = question
 const sucreSi = (condition: Condition) =>
   question.checkbox("sucre", "Du sucre ?", "Oui").appliesWhen(condition);
 
-// Les questions posées sur ces pages, toutes pages confondues.
 function posees(pages: readonly unknown[], answers: Answers): string[] {
   const lue = new Questionnaire(pages as Page[]).readWith(answers);
   return lue
@@ -124,7 +115,7 @@ describe("answer() dans une garde", () => {
     expect(posees(pages, { taille: "grand" })).toContain("sucre");
   });
 
-  it("refuse de lire une question posée après elle", () => {
+  it("refuse de lire une question posée après elle, même sous une condition fausse", () => {
     const pages = [page("commande", sucreSi(chaude), BOISSON)];
     expect(() => posees(pages, {})).toThrow(
       "Une garde de sucre lit boisson, qui ne se pose pas avant elle.",

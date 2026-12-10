@@ -1,18 +1,3 @@
-// Q2.3.4 : l'urgence, quand la garde de l'éditeur le dit
-// (`cible_question_urgence_a_afficher`), sur les faits des questions posées
-// avant elle. Elle a deux places : la page du trajet, puis celle de la branche.
-// Une condition que la branche établit (le dispositif maternité)
-// la pose là, si le trajet ne l'a pas posée. L'éditeur nomme Q2.12 cette
-// reprise de Q2.3 sur la page de branche (`CONTRAT_SAISIES_ET_PAGES.md`).
-//
-// Elle s'affiche dans le panneau du premier de ses déclencheurs devenu
-// effectif (NAV-PANNEAUX-20261116) : une réponse qui contribue à sa garde,
-// tant que le motif d'accord préalable qu'elle ouvre tient. La tranche de
-// distance porte la longue distance et la série, la case de la ligne régulière
-// l'avion ou le bateau, l'éloignement et le motif de Q2.14 le dispositif
-// maternité. Le CAMSP ou le CMPP vient de Q2.2.1, sur une autre page : seul ce
-// motif, l'urgence se pose à son rang.
-
 import { given, question } from "../../question.ts";
 import { Q2_3_1 } from "./q2-3-1.question.ts";
 import { Q2_3_2 } from "./q2-3-2.question.ts";
@@ -40,9 +25,6 @@ export const Q2_3_4 = question
   .shownUnder(Q2_14_ELOIGNEMENT, "2_COMMUNE_DESIGNEE_PAR_L_ARS", maternite)
   .shownUnder(Q2_14_MOTIF, "2_HEBERGEMENT_ENGAGEMENT", maternite);
 
-// ---- implémentation ----
-
-// Une place qui ne vaut que tant que ce motif d'accord préalable tient.
 function motif(cible: Parameters<typeof given.cible>[0]) {
   return { while: given.cible(cible).isOui() };
 }

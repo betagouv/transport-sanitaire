@@ -1,18 +1,5 @@
-// fait_finalite_soins_longue_distance : déplacement nécessaire pour recevoir des
-// soins ou passer un examen approprié.
-//
-// Une preuve du même trajet l'établit : un soin ou un examen en Q2.1 (1 à 5),
-// une entrée, une sortie ou une admission en HAD (Q2.1.g), un soin lié à l'ALD
-// (Q1.3.b), ou une seule séance en Q1.3. Un psychologue, un transfert ou
-// « Autre motif » ne prouvent rien : Q2.3.1.finalite le dit, quand les règles
-// la demandent. Elle ne se pose pas après une preuve : sa réponse ne la
-// contredit jamais.
-//
-// Il suit `CONTRAT_REPONSES_FAITS.json` et `finalite-longue-distance.mjs`
-// (QST-FINALITE-LONGUE-DISTANCE).
-
 import { unFait } from "../../../socle/index.ts";
-import { given } from "./communs.ts";
+import { given } from "./lectures-des-faits.ts";
 
 const SOINS = given.question("Q1.3").answer();
 const FINALITE = given.question("Q2.3.1.finalite").answer();

@@ -1,19 +1,3 @@
-// Mart « taux par plateforme » : pour chaque plateforme et chaque année, une ligne par
-// véhicule plus une ligne « Tous transports », pour comparer les plateformes entre elles.
-// Hors Article 80, au grain établissement (finess juridique).
-//
-// Deux taux, qui ne répondent pas à la même question :
-//   taux_national       = trajets de la plateforme / tout le remboursement national
-//                         → ce que pèse la plateforme ;
-//   taux_etablissements = trajets de la plateforme / remboursement des seuls
-//                         établissements où elle déclare des trajets
-//                         → le recours là où elle est présente.
-// La distribution (`ratio_q1`, `ratio_mediane`, `ratio_q3`) est celle du ratio établissement
-// par établissement : elle dit si le taux vient de quelques gros ou d'un usage répandu.
-//
-// Un trajet sans finess juridique n'est rattachable à aucun établissement : il sort du
-// numérateur et se compte à part, dans `nb_plateforme_sans_finess`.
-
 import { join } from "node:path";
 import type { TrajetReconcilieRow } from "../contrats.ts";
 import { Csv } from "../csv.ts";
@@ -35,7 +19,6 @@ export class MartTauxPlateforme {
     );
   }
 
-  /** Le calcul pur (sans écriture), pour le test comme pour `execute`. */
   calculer(trajets: TrajetReconcilieRow[]): Row[] {
     const coupes = this.#annees.flatMap((annee) =>
       [...VEHICULES, TOUS_TRANSPORTS].map((vehicule) => ({ annee, vehicule })),
@@ -113,14 +96,10 @@ export class MartTauxPlateforme {
   }
 }
 
-// ---- implémentation ----
-
 type Row = Record<string, string | number>;
 
-/** Une ligne du mart : les deux colonnes de tri y sont des chaînes. */
 type Ligne = Row & { plateforme: string; annee: string };
 
-/** Une tranche du mart : une année, et un véhicule ou leur somme. */
 interface Coupe {
   annee: string;
   vehicule: string;
@@ -136,13 +115,13 @@ function dansLaCoupe(t: TrajetReconcilieRow, coupe: Coupe): boolean {
 }
 
 interface Plateforme {
-  sansFiness: number; // trajets sans finess juridique, hors du numérateur
-  parFiness: Map<string, number>; // finess juridique → trajets de la plateforme
+  sansFiness: number;
+  parFiness: Map<string, number>;
 }
 
 interface Accu {
-  national: number; // tout le remboursement de l'année
-  reference: Map<string, number>; // finess juridique → remboursement
+  national: number;
+  reference: Map<string, number>;
   plateformes: Map<string, Plateforme>;
 }
 
@@ -162,8 +141,6 @@ function arrondir(valeur: number): number {
   return Number(valeur.toFixed(4));
 }
 
-// Quantile par interpolation linéaire entre les deux rangs voisins, la définition usuelle
-// des tableurs. Vide s'il n'y a aucune valeur.
 function quantile(valeurs: number[], p: number): number | "" {
   if (valeurs.length === 0) return "";
   const tri = [...valeurs].sort((a, b) => a - b);

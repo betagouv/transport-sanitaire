@@ -1,4 +1,3 @@
-// Choisit une période dans le fuseau du dashboard et applique les deux dates ensemble.
 import {chevron as filterChevron} from './filtres.js';
 import {datePresets, rangeForPreset} from './periode.js';
 export function periodeDuDashboard(area, form, apply) {
@@ -44,7 +43,6 @@ area.addEventListener('toggle',event=>{
   positionDraftMonths();
   drawCalendar();
 },true);
-
 
  area.addEventListener('click', event=>{const b=event.target.closest('button');
  if(b?.dataset.datePreset){

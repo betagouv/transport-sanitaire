@@ -1,10 +1,3 @@
-// Les panneaux des précisions de Q1.3 (UI-CHAMPS-CONDITIONNELS-20261110,
-// TS1018-11) : chaque case qui ouvre une précision la range dans un panneau
-// juste sous elle, hors de son libellé, et la liste reprend après lui.
-// Décochée, elle efface sa précision (NAV-SOUS-QUESTIONS-20261112). Leur
-// aspect, en clair, en sombre et sur mobile, se compare à l'écran à l'aperçu de
-// l'éditeur.
-
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
@@ -87,8 +80,6 @@ describe("les panneaux de Q1.3", () => {
   );
 });
 
-// ---- implémentation ----
-
 const ALD = /^Le patient est en Affection Longue Durée/;
 const DIALYSE = /^Ce déplacement concerne une séance de dialyse/;
 const TIERS =
@@ -99,7 +90,6 @@ const DATE = /^À quelle date cet accident a-t-il eu lieu/;
 const LIEN_DIRECT = /^Soin ou examen directement lié/;
 const HEMODIALYSE = /^Oui\./;
 
-// Une précision : un groupe de choix, ou le champ de la date.
 const precisionDe = (precision: RegExp) =>
   precision === DATE ? screen.findByLabelText(DATE) : page(precision);
 
@@ -109,7 +99,6 @@ const surQ13 = async () => {
   return user;
 };
 
-// La carte d'une case : son groupe, hors duquel vient le panneau.
 const carteDe = (cas: RegExp) =>
   screen.getByRole("checkbox", { name: cas }).closest(".fr-checkbox-group");
 

@@ -1,17 +1,11 @@
-// Le tableau des seeds : une seed par ligne. Ce qu'elle pose, ce qu'elle attend,
-// ce que la préconisation en dit, et un bouton pour l'ouvrir.
-
 import type { Seed, SeedEvaluation } from "../../../core/socle/simulation";
 
 export type SeedRow = {
   seed: Seed;
   evaluation: SeedEvaluation;
-  /** Ses réponses mènent-elles à un résultat, plutôt qu'à une page ? */
   opensOnResultat: boolean;
 };
 
-// Le titre de section est la légende du tableau. Le DSFR la rend visible
-// (`.fr-table caption`) et annulerait un `fr-sr-only`.
 export function SeedsTable({
   section,
   rows,
@@ -45,8 +39,6 @@ export function SeedsTable({
     </section>
   );
 }
-
-// ---- implémentation ----
 
 function Row({
   seed,
@@ -95,8 +87,6 @@ function TableHead() {
   );
 }
 
-// Ce qui désigne la seed : son libellé, ce qu'elle raconte, et l'identifiant par
-// lequel les tests la nomment.
 function SeedIdentity({ seed }: { seed: Seed }) {
   return (
     <th scope="row" style={{ maxWidth: "22rem" }}>
@@ -148,7 +138,6 @@ function Status({ evaluation }: Pick<SeedRow, "evaluation">) {
   );
 }
 
-// Une cible indéfinie se dit : ce n'est pas une valeur, et pas une décision.
 function shown(cible: unknown): string {
   return cible === undefined ? "indéfinie" : String(cible);
 }

@@ -1,7 +1,3 @@
-// Un choix multiple, en cases à cocher : chaque option est une carte bordée,
-// comme un bouton radio. Une option peut être exclusive, et deux options
-// peuvent s'exclure l'une l'autre.
-
 import { type ChangeEvent, useState } from "react";
 import { type Choice, ChoiceFieldset, type Message } from "./ChoiceFieldset";
 
@@ -12,21 +8,14 @@ type Props = {
   label: string;
   hint?: string;
   options: readonly Option[];
-  /** La cocher décoche les autres, et inversement. Rendue en dernier. */
   exclusiveOption?: Option;
-  /**
-   * Les options qui s'excluent deux à deux. Cocher l'une décoche l'autre, et
-   * l'explication s'affiche jusqu'au geste suivant.
-   */
   incompatibleOptions?: ReadonlyArray<{
     values: readonly [string, string];
     explanation: string;
   }>;
   values: readonly string[];
   onChange: (values: readonly string[]) => void;
-  /** Un message par ligne, sous le groupe. */
   errors?: readonly string[];
-  /** Met le libellé en avant, quand le champ est la question de la page. */
   lead?: boolean;
 };
 
@@ -50,15 +39,10 @@ export function CheckboxField(props: Props) {
   );
 }
 
-// ---- implémentation ----
-
 type Toggled = { values: readonly string[]; explanation?: string };
 
-/** Rien à afficher sous les cases. */
 type NoMessage = undefined;
 
-// Les erreurs passent devant l'explication : ce sont elles qui retiennent la
-// page.
 function message(
   errors: readonly string[] = [],
   explanation?: string,
@@ -86,8 +70,6 @@ function checkboxes(
   }));
 }
 
-// Cocher l'option exclusive décoche tout le reste, cocher une autre option la
-// décoche. Cocher une option décoche aussi celles qui ne vont pas avec elle.
 function afterToggle(props: Props, value: string, checked: boolean): Toggled {
   const exclusive = props.exclusiveOption?.value;
   if (!checked) return { values: props.values.filter((v) => v !== value) };

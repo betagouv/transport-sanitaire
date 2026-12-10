@@ -1,7 +1,3 @@
-// La lecture du modus du catalogue : introduction, étapes numérotées, puces,
-// motif administratif et badges. Des modus écrits à la main, avec les
-// particularités de ceux de l'éditeur.
-
 import { describe, expect, it } from "vitest";
 import { ConsignesDuModus } from "../../../../../core/models/eligibilite/r2/textes/consignes-du-modus.service";
 import { SegmentsDuTexte } from "../../../../../core/models/eligibilite/r2/textes/segments-du-texte.service";

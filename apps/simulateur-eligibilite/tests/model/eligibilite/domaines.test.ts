@@ -1,17 +1,6 @@
-// Les domaines du modèle de l'éditeur, dans l'ordre du parcours : P1 dit le
-// mode, P2 l'éligibilité, R2 son résultat, P3 complète le cerfa,
-// R3 le récapitule. La racine du
-// modèle les assemble. Les déclarations sont lues par toutes les parties, et
-// les faits par leurs gardes.
-//
-// Comme dans `tests/architecture.test.ts`, chaque règle donne son pourquoi
-// dans son message d'échec.
-
 import { describe, expect, it } from "vitest";
 import { franchissements } from "../../inspection-des-sources";
 
-// Les parties sont au métier. Un résultat est dans les deux : ce qu'il dit
-// (ses lectures, ses textes, ses valeurs) au métier, son rendu à l'écran.
 const METIER = "core/models/eligibilite";
 const ECRAN = "front/models/eligibilite";
 const P1 = `${METIER}/questions/p1`;
@@ -20,13 +9,8 @@ const R2 = [`${METIER}/r2`, `${ECRAN}/r2`];
 const P3 = `${METIER}/questions/p3`;
 const R3 = [`${METIER}/r3`, `${ECRAN}/r3`];
 const FAITS = `${METIER}/faits`;
-// L'évaluation des faits impose la complétude de P1 et de P2 : elle lit leurs
-// pages. Les faits eux-mêmes ne lisent aucune partie.
 const EVALUATION_DES_FAITS = `${FAITS}/preconisation.service.ts`;
 const RUBRIQUES = R3.map((dossier) => `${dossier}/rubriques`);
-// Chaque cerfa rempli a deux pieds : ses valeurs au métier (un fichier), ses
-// endroits à l'écran (un dossier). Un fichier se désigne sans son extension,
-// que l'écran n'écrit pas dans ses imports.
 const CERFA_DE_R3 = ["s3141", "s3138g", "s3139h"].map((cerfa) => ({
   valeurs: `${METIER}/r3/${cerfa}`,
   endroits: `${ECRAN}/r3/${cerfa}`,
@@ -35,21 +19,14 @@ const TOUS_LES_CERFA_DE_R3 = CERFA_DE_R3.flatMap((cerfa) => [
   cerfa.valeurs,
   cerfa.endroits,
 ]);
-// Un cas de R2 : ses issues, ce qu'elles lisent (au métier), leur page (à
-// l'écran).
 const CAS_DE_R2 = ["acceptee", "refusee", "orientee"].map((cas) => [
   `${METIER}/r2/${cas}`,
   `${ECRAN}/r2/layouts/${cas}`,
 ]);
 const DOSSIERS_DES_CAS = CAS_DE_R2.flat();
-// Ce que les cas partagent : les textes au métier, les composants à l'écran.
 const BLOCS_DE_R2 = [`${METIER}/r2/textes`, `${ECRAN}/r2/components`];
-// La racine de R2 au métier assemble ses cas et ses textes en un `ResultatR2` :
-// son service les assemble, ses types disent ce qu'il porte.
 const RACINE_DE_R2 = [`${METIER}/r2/r2.service`, `${METIER}/r2/r2.types`];
 
-// Un dossier contient ce qui commence par son chemin suivi d'un « / ». Un
-// fichier ne contient que lui, avec ou sans son extension.
 const dans =
   (...chemins: string[]) =>
   (cible: string) =>

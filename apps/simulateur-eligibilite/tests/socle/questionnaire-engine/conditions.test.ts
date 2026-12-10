@@ -1,8 +1,3 @@
-// Les conditions du socle : une valeur qui sait ce qu'elle lit. Dans un fait,
-// `answer()` lit la réponse validée. Une date illisible donne « non » à toute
-// comparaison. Leur lecture dans une garde a ses propres tests
-// (`conditions-dans-une-garde.test.ts`).
-
 import { describe, expect, it } from "vitest";
 import type { Cible, Fait } from "../../../core/socle";
 import { page, QuestionFactory, ReadingFactory } from "../../../core/socle";
@@ -30,7 +25,6 @@ const chaude = given.question("boisson").answer().isOneOf("the", "cafe");
 const grand = given.question("taille").answer().is("grand");
 const livree = given.question("livraison").answer().toDate();
 
-// La lecture d'un fait sur ces pages : les questions validées, le 27 octobre.
 function lecture(pages: readonly Page[], answers: Answers): Context {
   const { validated } = new Questionnaire(pages).readWith(answers);
   return {

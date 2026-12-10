@@ -1,9 +1,3 @@
-// Le bon de commande du modèle de démonstration : comment la commande se
-// traduit en DTO (`bon-de-commande.types.ts`). Où chaque entrée va dans le
-// gabarit est dans `front/models/fake/bon-de-commande.ts`.
-//
-// Les instructions sont suivies de la remarque.
-
 import type { CerfaMapping, GivenAnswer } from "../../../socle/index.ts";
 import { given } from "../questions/reponses.ts";
 import type { Questions } from "../questions/reponses.types.ts";
@@ -33,8 +27,6 @@ export const VERS_LE_BON_DE_COMMANDE: CerfaMapping<BonDeCommande> = {
   drawings: { au_nom_de: reponse("nom").compute(({ value }) => value) },
 };
 
-// ---- implémentation ----
-
 const LIEUX: Record<Questions["lieu"], string> = {
   salle: "en salle",
   terrasse: "en terrasse",
@@ -47,7 +39,6 @@ const RETRAITS: Record<Questions["retrait"], string> = {
   livraison: "en livraison",
 };
 
-/** Les trois réponses ne sont pas toutes données. */
 type Incomplet = undefined;
 
 function reponse<Id extends keyof Questions & string>(id: Id) {
@@ -60,7 +51,6 @@ type Service = {
   >;
 };
 
-// Le lieu, le retrait et le jour, une fois tous trois donnés, puis la remarque.
 function instructionsDe(service: Service): string | Incomplet {
   const { lieu, retrait, jour, remarque } = service;
   if (!lieu.hasAnswer() || !retrait.hasAnswer() || !jour.hasAnswer())
@@ -69,7 +59,6 @@ function instructionsDe(service: Service): string | Incomplet {
   return remarque.hasAnswer() ? `${servie}. ${remarque.value}` : servie;
 }
 
-// Un jour `AAAA-MM-JJ`, écrit à la française : « 14/10/2026 ».
 function enFrancais(jour: string): string {
   const [annee, mois, date] = jour.split("-");
   return `${date}/${mois}/${annee}`;

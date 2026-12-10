@@ -1,7 +1,3 @@
-// Le scénario du résultat du prescripteur que choisit une trace. Les seeds
-// donnent les traces de l'oracle ; les autres traces sont écrites à la main,
-// avec les seuls faits et cibles qu'une condition des règles lit.
-
 import { describe, expect, it } from "vitest";
 import { R2 } from "../../../../../core/models/eligibilite/r2/r2.service";
 import type { Trace } from "../../../../../core/models/eligibilite/r2/r2.types";
@@ -51,15 +47,12 @@ describe("les scénarios des seeds", () => {
     ).toEqual(["controle"]);
   });
 
-  // L'oracle a une ALD de base inconnue ; la seed a un transfert du Centre 15.
-  // Nous vérifions donc le scénario `centre15`, et l'ALD plus bas.
   it("prend le scénario du Centre 15 pour la seed de la caisse", () => {
     expect(ids("ISSUE_CAISSE", traceDeLaSeed("issue-caisse"))).toEqual([
       "centre15",
     ]);
   });
 
-  // R31 (v10.2.1) : le scénario n'a pas de codes, sa raison le choisit.
   it("prend le circuit à confirmer pour l'étranger sans motif d'accord préalable", () => {
     expect(ids("ISSUE_CAISSE", traceDeLaSeed("issue-caisse-etranger"))).toEqual(
       ["etranger-circuit"],
@@ -141,8 +134,6 @@ describe("le contexte prouvé choisit le scénario le plus précis", () => {
   });
 });
 
-// `cible_couverture_inconnue_decisive` ouvre le point de la permission dès
-// qu'un de ses deux faits reste inconnu, l'autre valant « non ».
 describe("la permission d'un adulte dont la facturation n'est pas confirmée", () => {
   it("prend le scénario du cadre financier inconnu", () => {
     const { trace: lue } = R2.of(
@@ -157,7 +148,6 @@ describe("la permission d'un adulte dont la facturation n'est pas confirmée", (
   });
 });
 
-// Chaque point, avec ce que la condition des règles lit.
 const POINTS: readonly [scenario: string, trace: Trace][] = [
   ["appareillage", trace({ cible_convocation_inconnue_decisive: true })],
   [

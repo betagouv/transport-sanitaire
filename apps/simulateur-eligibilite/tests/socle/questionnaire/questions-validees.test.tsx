@@ -4,11 +4,6 @@ import { page, QuestionFactory, ReadingFactory } from "../../../core/socle";
 import { Questionnaire } from "../../../core/socle/questionnaire-engine";
 import { afficher } from "./afficher";
 
-// Le questionnaire relève ce qui est validé : chaque question qui a eu sa
-// réponse, ce qui s'y proposait, et ce qui y a été répondu. Une case non cochée
-// ne se lit pas de la même façon selon qu'elle a été proposée ou non : le
-// modèle en a besoin pour dire « non » plutôt que « on ne sait pas ».
-
 type Questions = {
   regime: "tout" | "vegetarien";
   allergies: readonly ("gluten" | "arachide")[];
@@ -32,7 +27,6 @@ const REGIME = page(
     .optional(),
   question
     .text("proteines", "Quelles protéines ?")
-    // Sur la même page : la question lit celle qui la précède.
     .appliesWhen(regime.is("vegetarien")),
 );
 

@@ -1,9 +1,4 @@
 // @vitest-environment node
-//
-// La configuration est lue depuis un environnement passé en paramètre. Ces tests
-// décrivent donc des déploiements possibles, sans rien simuler. En production,
-// une variable manquante ou mal formée arrête le démarrage. Sinon le serveur
-// servirait un référentiel factice.
 
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -105,6 +100,12 @@ describe("variables mal formées", () => {
   it("refuse une URL de doc Grist qui n'en est pas une", () => {
     expect(() => lireConfiguration({ GRIST_DOC_URL: "grist.example" })).toThrow(
       /GRIST_DOC_URL/,
+    );
+  });
+
+  it("refuse un jeton de lecture du journal de moins de 32 caractères", () => {
+    expect(() => lireConfiguration({ JOURNAL_READ_TOKEN: "court" })).toThrow(
+      /JOURNAL_READ_TOKEN/,
     );
   });
 

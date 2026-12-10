@@ -1,15 +1,3 @@
-// Mart « répartition » : combien d'établissements dans chaque tranche de ratio. Il répond à
-// « le recours aux plateformes est-il répandu, ou porté par quelques établissements ? ».
-// Par année, pour toutes les plateformes réunies puis pour chacune. Hors Article 80, tous
-// transports confondus, au grain établissement.
-//
-// Dérivé du rollup annuel et de son détail par plateforme, dont il ne lit que la ligne
-// « Tous transports » : il classe donc exactement leurs ratios.
-//
-// Un établissement sans aucun trajet plateforme n'est compté que sur la ligne
-// « Toutes plateformes ». Le détail d'une plateforme ne liste que ses établissements : pour
-// elle, « aucun trajet » n'est pas une tranche.
-
 import { join } from "node:path";
 import { Csv } from "../csv.ts";
 import { Paths } from "../paths.ts";
@@ -37,7 +25,6 @@ export class MartRepartition {
     );
   }
 
-  /** Le calcul pur (sans I/O), pour le test comme pour `execute`. */
   calculer(annee: string, rollup: Ligne[], parPlateforme: Ligne[]): Row[] {
     const groupes = new Map<string, Map<string, Tranche>>();
     for (const r of tousTransports(rollup))
@@ -54,11 +41,8 @@ export class MartRepartition {
   }
 }
 
-// ---- implémentation ----
-
 type Row = Record<string, string | number>;
 
-/** Ligne d'un rollup relue depuis son CSV : toutes les valeurs y sont des chaînes. */
 type Ligne = Record<string, string>;
 
 interface Tranche {
@@ -69,8 +53,6 @@ interface Tranche {
 
 const TOUTES_PLATEFORMES = "Toutes plateformes";
 
-// Tranches de ratio, par plafond exclu. Le numéro en tête de libellé les garde dans l'ordre
-// quand un tableur les trie.
 const AUCUN = "0. Aucun trajet plateforme";
 const PLAFONDS = [
   { plafond: 0.01, libelle: "1. Moins de 1 %" },
@@ -93,7 +75,6 @@ function tousTransports(lignes: Ligne[]): Ligne[] {
   return lignes.filter((r) => r.vehicule === TOUS_TRANSPORTS);
 }
 
-/** `undefined` pour une entité sans aucun volume dans l'année : elle n'a pas de ratio à classer. */
 function tranche(nbPlateforme: number, nbCnam: number): string | undefined {
   if (nbPlateforme === 0) return nbCnam > 0 ? AUCUN : undefined;
   if (nbCnam === 0) return SANS_REMBOURSEMENT;
@@ -119,8 +100,6 @@ function compter(
   t.nb_cnam += nbCnam;
 }
 
-// Toutes les tranches sortent, même vides : un graphique garde ainsi le même axe d'une
-// plateforme à l'autre.
 function tranchesVides(): Map<string, Tranche> {
   return new Map(
     LIBELLES.map((l) => [

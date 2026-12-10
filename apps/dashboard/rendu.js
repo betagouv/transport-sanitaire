@@ -1,6 +1,6 @@
 import {colors,format} from './client.js';
 import {lignesDuTableau, tableaux} from './presentation.js';
-import {modes, intentions, ecrans, actions} from './libelles.js';
+import {modes, intentions, ecrans, actions} from './libelles-journal.js';
 export function el(tag,text,cls){const node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(cls)node.className=cls;return node}
 export function table(head,rows,onSort,sort){
  const wrapper=el('div',undefined,'review-table'),t=el('table'),h=el('thead'),tr=el('tr'),body=el('tbody');

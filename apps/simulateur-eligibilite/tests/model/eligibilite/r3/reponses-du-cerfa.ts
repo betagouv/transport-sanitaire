@@ -1,6 +1,3 @@
-// Les réponses et les données que partagent les tests des cerfa de R3 : des
-// parcours complets, P3 comprise, lus comme le socle les lit au résultat.
-
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { PDFDict, PDFDocument } from "pdf-lib";
@@ -52,7 +49,6 @@ export const EHPAD = {
   city: "Lyon",
 };
 
-// P3 d'une dialyse, du domicile au centre, répondue en entier.
 const P3_DE_LA_DIALYSE: Reponses = {
   "Q3.1.1": 1,
   "Q3.1.2": "1_ALLER",
@@ -64,39 +60,32 @@ const P3_DE_LA_DIALYSE: Reponses = {
   "Q3.7": ["7_AUCUN"],
 };
 
-// Une PMT pour une dialyse.
 export const PMT: Reponses = {
   ...reponsesDe("issue-pmt"),
   ...P3_DE_LA_DIALYSE,
 };
 
-// Une DAP pour une dialyse à plus de 150 km, qui en demande la justification.
 export const DAP: Reponses = {
   ...reponsesDe("issue-dap-sans-urgence"),
   ...P3_DE_LA_DIALYSE,
   "Q3.4.distance": "Seul centre équipé pour cette dialyse",
 };
 
-// Une demande d'examen d'un transport à l'étranger, P3 de la dialyse.
 export const ETRANGER: Reponses = {
   ...reponsesDe("issue-dap-etranger-a-examiner"),
   ...P3_DE_LA_DIALYSE,
 };
 
-// Une DAP pour une dialyse en avion ou bateau de ligne régulière, sans partie
-// terrestre (Q2.3.2.terrestre « Non »).
 export const EN_LIGNE_REGULIERE: Reponses = {
   ...reponsesDe("issue-dap-avion-ou-bateau"),
   ...P3_DE_LA_DIALYSE,
 };
 
-// La même, avec une partie terrestre (« Oui ») : le trajet est mixte.
 export const TRAJET_MIXTE: Reponses = {
   ...reponsesDe("issue-dap-trajet-mixte"),
   ...P3_DE_LA_DIALYSE,
 };
 
-// Plusieurs permissions, en aller-retour : de l'établissement au domicile.
 export const PERMISSIONS: Reponses = {
   ...PLUSIEURS_PERMISSIONS,
   "Q3.1.2": "3_ALLER_RETOUR_EQUIVALENT",
@@ -107,14 +96,12 @@ export const PERMISSIONS: Reponses = {
   "Q3.3.adresse": DOMICILE,
 };
 
-// Ce que Q3.8 recueille de la maternité.
 export const Q38: Reponses = {
   "Q3.8.maternite.nom": "Maternité du Parc",
   "Q3.8.maternite.adresse": EHPAD,
   "Q3.8.niveau": "2_TYPE_IIA",
 };
 
-// Un examen de l'Engagement maternité, du domicile à la maternité, sans Q3.8.
 export const EXAMEN_DE_MATERNITE: Reponses = {
   ...MATERNITE_ETABLIE,
   "Q2.3.4": "2_NON",
@@ -128,8 +115,6 @@ export const EXAMEN_DE_MATERNITE: Reponses = {
   "Q3.4.a": "2_NON",
 };
 
-// Une consultation signalant l'hébergement de la maternité, celui du
-// dispositif : il n'est ni le départ ni l'arrivée. Sans Q3.8.
 export const HEBERGEMENT_DE_MATERNITE: Reponses = {
   ...MATERNITE_PAR_Q221,
   "Q2.14.eloignement": ["1_PLUS_DE_QUARANTE_CINQ_MINUTES"],
@@ -145,8 +130,6 @@ export const HEBERGEMENT_DE_MATERNITE: Reponses = {
   "Q3.4.a": "2_NON",
 };
 
-// Un HTNM coché en Q2.2.1, hors du dispositif : P2 en fait l'arrivée de
-// l'aller, le départ du retour.
 export const HTNM_HORS_DISPOSITIF: Reponses = {
   ...HEBERGEMENT_DE_MATERNITE,
   "Q2.2.1": ["5_HTNM"],
@@ -154,7 +137,6 @@ export const HTNM_HORS_DISPOSITIF: Reponses = {
   "Q2.3.2": false,
 };
 
-/** L'hébergement du dispositif, choisi en P3 comme ce lieu du trajet. */
 export function lieuHtnm(lieu: "Q3.2" | "Q3.3"): Reponses {
   return {
     ...HEBERGEMENT_DE_MATERNITE,
@@ -164,10 +146,6 @@ export function lieuHtnm(lieu: "Q3.2" | "Q3.3"): Reponses {
   } as Reponses;
 }
 
-/**
- * Ce que le socle passe au cerfa : la lecture des questions validées, avec les
- * cibles et les faits que les règles calculent, sauf ceux que le test choisit.
- */
 export function donnees(
   reponses: Reponses,
   choisies: ValeursDesCibles = {},
@@ -191,7 +169,6 @@ export function donnees(
   });
 }
 
-/** Chaque cellule de la rubrique, calculée sur ces données. */
 export function cellules<Cellules>(
   rubrique: Rubrique<Cellules>,
   reponses: Reponses,
@@ -206,7 +183,6 @@ export function cellules<Cellules>(
   ) as Cellules;
 }
 
-/** Le gabarit d'un support, lu sur le disque une fois. */
 export function gabarit(support: string): Promise<Uint8Array> {
   const lu =
     GABARITS.get(support) ??
@@ -217,7 +193,6 @@ export function gabarit(support: string): Promise<Uint8Array> {
   return lu;
 }
 
-/** L'abscisse arrondie de chaque case du champ, par état d'export. */
 export async function abscisses(
   support: string,
   champ: string,
@@ -236,11 +211,6 @@ export async function abscisses(
   );
 }
 
-/**
- * Le cerfa généré depuis son gabarit lu sur le disque : le navigateur de test
- * ne sert pas les assets de l'app. Les mêmes données donnent le même PDF : il
- * n'est généré qu'une fois, et les tests qui le relisent le partagent.
- */
 export function genere(
   cerfa: Cerfa<CerfaDto>,
   support: string,
@@ -251,8 +221,6 @@ export function genere(
   GENERES.set(cle, connu);
   return connu;
 }
-
-// ---- implémentation ----
 
 const GABARITS = new Map<string, Promise<Uint8Array>>();
 const GENERES = new Map<string, Promise<Uint8Array>>();
@@ -267,14 +235,12 @@ async function generation(
   return new Uint8Array(await pdf.arrayBuffer());
 }
 
-// Les réponses de P0 à P2 de la seed `id`.
 function reponsesDe(id: string): Reponses {
   const seed = SEEDS.find((candidate) => candidate.id === id);
   if (!seed) throw new Error(`Seed inconnue : ${id}`);
   return seed.answers as Reponses;
 }
 
-// Toutes les pages du parcours, comme le socle les lit au résultat.
 const PAGES = [
   ...Questionnaire.pagesOf(model.questionnaire),
   ...model.complement.pages,

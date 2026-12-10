@@ -1,23 +1,16 @@
-// Dit où la déclaration d'un module s'écarte du code (ADR-0043) : un composant
-// ou une dépendance déclarés à tort, ou que le code a et que la classe tait.
-
 import type { Module } from "../shared/module.vo.ts";
 import { contient, type Sources } from "./module-sources.ts";
 
-/** Un module déclaré, et le dossier où son `index.ts` le déclare. */
 export type Declare = { dossier: string; module: Module };
 
 export type Classe = new () => Module;
 
-/** Ce qu'il faut pour juger un module : tous les modules, et les sources. */
 export type Terrain = {
-  /** Les dossiers qui ont un `index.ts`, déclarés ou non. */
   dossiers: string[];
   declares: Map<Classe, Declare>;
   sources: Sources;
 };
 
-/** Les modules directement sous ce dossier : aucun autre module entre eux. */
 export function sousModulesDe(dossier: string, dossiers: string[]): string[] {
   const dessous = dossiers.filter(
     (autre) => autre !== dossier && contient(dossier, autre),
@@ -27,7 +20,6 @@ export function sousModulesDe(dossier: string, dossiers: string[]): string[] {
   );
 }
 
-/** Chaque écart entre ce que ce module déclare et ce que le code fait. */
 export function ecartsDe(declare: Declare, terrain: Terrain): string[] {
   const sousModules = sousModulesDe(declare.dossier, terrain.dossiers);
   const propres = terrain.sources
@@ -40,8 +32,6 @@ export function ecartsDe(declare: Declare, terrain: Terrain): string[] {
     ...ecartsDesNotions(declare, sousModules, propres, terrain),
   ];
 }
-
-// ---- implémentation ----
 
 function ecartsDesSousModules(
   { module }: Declare,
@@ -98,11 +88,6 @@ function ecartsDesVoisins(declare: Declare, terrain: Terrain): string[] {
   ];
 }
 
-/**
- * Les modules voisins dont celui-ci dépend : ce que ses fichiers importent
- * hors de lui. Un import au fond d'un module compte pour le module le plus
- * haut qui le contient sans contenir celui-ci.
- */
 function voisinsImportes(
   declare: Declare,
   { declares, sources }: Terrain,
@@ -114,8 +99,6 @@ function voisinsImportes(
         !contient(dossier, declare.dossier) &&
         !contient(declare.dossier, dossier),
     );
-  // Sans l'index : il importe la classe du voisin pour le nommer dans `uses`,
-  // ce qui ne prouve pas que le module en dépend.
   const fichiers = sources
     .fichiersDe(declare.dossier)
     .filter((fichier) => fichier !== `${declare.dossier}/index.ts`);
@@ -162,11 +145,6 @@ function ecartsDesNotions(
   ];
 }
 
-/**
- * Les notions propres du module qui dépendent d'un de ses sous-modules : un
- * fichier à lui, hors de son index, qui exporte une classe et importe ce
- * sous-module.
- */
 function notionsAttendues(
   declare: Declare,
   sousModules: string[],

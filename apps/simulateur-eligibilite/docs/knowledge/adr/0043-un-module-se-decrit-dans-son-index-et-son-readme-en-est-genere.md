@@ -2,6 +2,8 @@
 
 > Statut : **décidé** · 2026-12-02
 
+> **Mise à jour 2026-12-09, plus d'en-tête.** QUAL-001 est retirée avec les commentaires (ADR-0013 de la racine) : la classe `Module` ne tient plus lieu d'en-tête, elle reste la source du README.
+
 **Contexte.** Rien ne disait à quoi sert un module, ni comment ses sous-modules
 s'articulent, sinon l'en-tête en commentaire de son `index.ts` (QUAL-001). Un
 README écrit à la main, ou tenu par un agent, se périme sans que rien ne casse.

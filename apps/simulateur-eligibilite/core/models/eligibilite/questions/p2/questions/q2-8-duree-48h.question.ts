@@ -1,9 +1,3 @@
-// Q2.8.duree_48h : la permission dure-t-elle au plus 48 heures ? Les dates
-// seules ne le disent pas : la réponse en est la preuve
-// (DATES-SEULES-20261104). Elle n'est refusée que si les dates la contredisent
-// à coup sûr, comptées en jours de Paris, changements d'heure compris. Du 4 au
-// 6 novembre, ni Oui ni Non ne se refuse.
-
 import { given, question } from "../../question.ts";
 import { unMineurDeVingtAns } from "../conditions/permission.condition.ts";
 import { Q2_8_2 } from "./q2-8-2.question.ts";
@@ -36,13 +30,8 @@ export const Q2_8_DUREE_48H = declaree
     "Cette durée ne correspond pas aux dates de la permission.",
   );
 
-// ---- implémentation ----
-
 const QUARANTE_HUIT_HEURES = 48 * 3_600_000;
 
-// La réponse contredit les dates : même partie au dernier instant du début et
-// rentrée au premier de la fin, la permission dure plus de 48 heures ; même
-// partie au premier instant et rentrée au dernier, elle en dure moins.
 function contredit(
   debut: string | undefined,
   fin: string | undefined,
@@ -60,7 +49,6 @@ function contredit(
   return false;
 }
 
-// Une date réelle du calendrier, écrite `AAAA-MM-JJ`.
 function estUnJour(saisie: string | undefined): saisie is string {
   return (
     saisie !== undefined &&
@@ -75,8 +63,6 @@ function lendemain(jour: string): string {
   return suivant.toISOString().slice(0, 10);
 }
 
-// L'instant de minuit à Paris, ce jour. Paris change d'heure à 1 h UTC : à
-// 0 h UTC, son décalage est encore celui de minuit.
 function minuitAParis(jour: string): number {
   const zeroHeureUtc = Date.parse(`${jour}T00:00:00Z`);
   const heureAParis = Number(

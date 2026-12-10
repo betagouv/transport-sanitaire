@@ -1,7 +1,3 @@
-// La page du trajet de P3 (Q3.1) : les transports de ce document, posés selon
-// le support figé au verrou. `CATALOGUE_COMPLET_QUESTIONS.md` Q3.1 et TS1001-03
-// du paquet de l'éditeur.
-
 import { describe, expect, it } from "vitest";
 import { model } from "../../../../core/models/eligibilite";
 import type { Cibles } from "../../../../core/models/eligibilite/cibles/noms.constants";
@@ -22,7 +18,6 @@ type Reponses = Answers<Questions>;
 
 const pages = model.complement.pages;
 const [PAGE] = pages;
-// Les pages des lieux suivent : seule celle du trajet se juge ici.
 const DU_TRAJET = pages.slice(0, 1);
 
 const avecLeSupport = (support: Cibles["cible_support_id"]["value"]) =>
@@ -62,7 +57,6 @@ describe("ce que la page du trajet pose (Q3.1)", () => {
     },
   );
 
-  // Q2.8.5 ne dit aucun sens : il se demande, puis le nombre mensuel.
   it("pour le S3141 de plusieurs permissions, le sens et le nombre mensuel", () => {
     expect(posees("S3141", PLUSIEURS_PERMISSIONS).map(({ id }) => id)).toEqual([
       "Q3.1.2",
@@ -74,7 +68,6 @@ describe("ce que la page du trajet pose (Q3.1)", () => {
     expect(posees("S3141", MINEUR).map(({ id }) => id)).toEqual(["Q3.1.2"]);
   });
 
-  // Un sens qualifié avant R2 ne se redemande pas.
   it("un sens choisi en Q2.13.sens ne se redemande pas : seul le nombre", () => {
     const retour: Reponses = { "Q2.13.sens": "2_RETOUR" };
     expect(posees("S3138g", retour).map(({ id }) => id)).toEqual(["Q3.1.1"]);
@@ -230,7 +223,6 @@ describe("les sens que les rôles de P2 permettent (Q3.1.2)", () => {
 });
 
 describe("le nombre mensuel du S3141 (Q3.1.3)", () => {
-  // Une permission toutes les deux semaines : trois au plus dans un mois.
   const mensuel = (reponses: Reponses = {}) =>
     question("Q3.1.3", "S3141", { ...PLUSIEURS_PERMISSIONS, ...reponses });
 
@@ -278,7 +270,6 @@ describe("le nombre mensuel du S3141 (Q3.1.3)", () => {
 });
 
 describe("Q3.1 ne requalifie pas P2", () => {
-  // Une série de dialyses à plus de 50 km, que deux documents se partagent.
   const SERIE: Reponses = {
     ...SEEDS.find(({ id }) => id === "issue-pmt")?.answers,
     "Q2.3.1": "2_PLUS_DE_CINQUANTE_KM",

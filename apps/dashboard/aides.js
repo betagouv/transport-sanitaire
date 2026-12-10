@@ -1,8 +1,7 @@
-// Relie les fiches du dashboard aux agrégats du bloc affiché et à ses filtres.
 import {metricHelp, patientSheetHelp, tableHelp, modeDistributionHelp, retentionHelp,
   intentionsHelp, establishmentOutcomeHelp, fontSizeHelp, funnelHelp, helpMarkup} from './fiches-indicateurs.js';
 import {cartesSimulations, lignesDuTableau, tableaux} from './presentation.js';
-import {intentions, modes, actions, ecrans} from './libelles.js';
+import {intentions, modes, actions, ecrans} from './libelles-journal.js';
 
 const titres = {
   V07:'Répartition globale des modes de transport par type de page de résultat',

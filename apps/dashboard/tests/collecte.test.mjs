@@ -1,4 +1,3 @@
-// Deux lectures successives peuvent recevoir à nouveau la fin du journal.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { construire } from "../server/journal/cohorte.mjs";

@@ -1,8 +1,3 @@
-// Les constructeurs des questions : la sorte et les réponses possibles viennent
-// du constructeur et du catalogue, puis chaque réglage s'écrit sur sa ligne.
-// Les conditions lisent un seul objet, et les faits qu'elles y lisent sont ceux
-// des questions validées avant elles.
-
 import { describe, expect, it } from "vitest";
 import {
   Fait,

@@ -1,16 +1,3 @@
-// Étape 3 — reconcile : pose les clés qui rendent les sources jointables et comparables.
-//
-// Deux responsabilités :
-//  1. Dimension établissements — un finess juridique regroupe plusieurs sites ; on retient
-//     l'identité du site au plus gros volume (`score`) comme libellé représentatif.
-//  2. Trajets réconciliés — aligne le finess de chaque trajet sur le **référentiel**, qui
-//     fait autorité : le finess juridique retenu est celui que le référentiel associe au site
-//     géographique (et non celui déclaré par la source, qui peut diverger — cf.
-//     spec/points-attention-metier.md). On rattache aussi chaque trajet à son GHT.
-//
-// Le référentiel finess → GHT vient de `build/extract/ght.csv` (source `referentiel-ght`,
-// open data data.gouv `etablissements-de-sante-par-ght`, bundles versionnés dans `ref/ght/`).
-
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type {
@@ -34,8 +21,6 @@ export class Reconcile {
       libelleToGht: this.#libelleToGht(),
     });
   }
-
-  // --- Dimension établissements (un libellé représentatif par finess juridique) ---
 
   #writeDimension(etablissements: EtablissementRow[]): void {
     const representatifs = this.#representatifs(etablissements);
@@ -73,8 +58,6 @@ export class Reconcile {
     };
   }
 
-  // --- Trajets réconciliés (finess alignés sur le référentiel + rattachement GHT) ---
-
   #writeTrajets(autorites: Autorites): void {
     const trajets = this.#readTrajets().map((t) => this.#aligner(t, autorites));
     const reagreges = this.#reagreger(trajets);
@@ -88,13 +71,6 @@ export class Reconcile {
     );
   }
 
-  // Deux replis successifs pour une ligne dont la source ne donne qu'un libellé libre, tous
-  // deux appuyés sur des mappings manuels commités et relus par le porteur :
-  //  1. `ref/plateforme-finess-mapping.csv` — le libellé désigne un **établissement**, on lui
-  //     rend son finess juridique, qui donne le GHT par ricochet ;
-  //  2. `ref/plateforme-ght-mapping.csv` — le libellé désigne un **GHT**, il n'y a pas de
-  //     finess à trouver. C'est un repli, plus la clé principale.
-  // Le finess prime toujours : il est plus fin, et il porte le rattachement au GHT.
   #aligner(t: TrajetRow, autorites: Autorites): TrajetReconcilieRow {
     const juridique = this.#juridique(t, autorites);
     const ght_code =
@@ -107,15 +83,18 @@ export class Reconcile {
     const geo = t.finess_geographique;
     return (
       (this.#usable(geo) && autorites.geoToJuridique.get(geo)) ||
-      this.#juridiqueDeclare(t.finess_juridique, autorites) ||
+      this.#juridiqueQuandLeCodeDeclareEstUnSite(
+        t.finess_juridique,
+        autorites,
+      ) ||
       this.#chercherParLibelle(t.ght_libelle, autorites.libelleToFiness)
     );
   }
 
-  // Une source peut intervertir ses deux colonnes finess. Quand le code déclaré juridique
-  // n'est en fait qu'un site du référentiel, on lui rend son entité juridique. Sans risque
-  // de confusion : aucun code du référentiel n'est à la fois juridique et site d'un autre.
-  #juridiqueDeclare(declare: string, autorites: Autorites): string {
+  #juridiqueQuandLeCodeDeclareEstUnSite(
+    declare: string,
+    autorites: Autorites,
+  ): string {
     if (!this.#usable(declare)) return declare;
     return autorites.geoToJuridique.get(declare) ?? declare;
   }
@@ -129,13 +108,10 @@ export class Reconcile {
     return table.get(this.#normaliserLibelle(libelle)) ?? "";
   }
 
-  // Le libellé de la plateforme porte des notes entre parenthèses (non versionnées) ; la clé
-  // de rapprochement est le libellé nettoyé, tel que stocké dans le mapping manuel.
   #normaliserLibelle(libelle: string): string {
     return libelle.split("(")[0]!.trim();
   }
 
-  // L'alignement peut faire coïncider des lignes jusque-là distinctes : on re-somme.
   #reagreger(rows: TrajetReconcilieRow[]): TrajetReconcilieRow[] {
     const parCle = new Map<string, TrajetReconcilieRow>();
     for (const row of rows) {
@@ -160,8 +136,6 @@ export class Reconcile {
     ].join("|");
   }
 
-  // --- Tables d'autorité ---
-
   #geoToJuridique(rows: EtablissementRow[]): Map<string, string> {
     const map = new Map<string, string>();
     for (const r of rows)
@@ -170,9 +144,6 @@ export class Reconcile {
     return map;
   }
 
-  // finess juridique → GHT : l'open data (build/extract/ght.csv) complété par des overrides
-  // manuels (ref/finess-ght-manuel.csv) pour les entités hors référentiel — ex. l'AP-HP,
-  // absente des 135 GHT mais dont le référentiel porte les trajets sous un finess juridique.
   #juridiqueToGht(): Map<string, string> {
     const map = new Map<string, string>();
     const openData = join(Paths.EXTRACT, "ght.csv");
@@ -191,8 +162,6 @@ export class Reconcile {
     return map;
   }
 
-  // Mapping manuel « libellé libre » → finess juridique, pour les libellés qui désignent un
-  // établissement et non un GHT (relu par le porteur).
   #libelleToFiness(): Map<string, string> {
     return this.#mappingManuel(
       "plateforme-finess-mapping.csv",
@@ -200,7 +169,6 @@ export class Reconcile {
     );
   }
 
-  // Mapping manuel « libellé libre de la plateforme au niveau GHT » → GHT (relu par le porteur).
   #libelleToGht(): Map<string, string> {
     return this.#mappingManuel("plateforme-ght-mapping.csv", "ght_code");
   }
@@ -211,8 +179,6 @@ export class Reconcile {
     const rows = Csv.read(path).filter((r) => r.libelle && r[colonne]);
     return new Map(rows.map((r) => [r.libelle!, r[colonne]!]));
   }
-
-  // --- Lecture ---
 
   #readEtablissements(): EtablissementRow[] {
     const path = join(Paths.EXTRACT, "etablissements.csv");
@@ -240,11 +206,8 @@ export class Reconcile {
 
 if (import.meta.url === `file://${process.argv[1]}`) new Reconcile().execute();
 
-// ---- implémentation ----
-
 type Row = Record<string, string | number>;
 
-/** Les tables d'autorité que `reconcile` applique à chaque trajet. */
 interface Autorites {
   geoToJuridique: Map<string, string>;
   juridiqueToGht: Map<string, string>;

@@ -1,11 +1,3 @@
-// Un groupe de cases ou de boutons radio, au balisage du DSFR. Chaque option
-// est une carte bordée : la variante « riche » du DSFR pour un bouton radio,
-// la même carte, écrite ici, pour une case à cocher.
-//
-// Il est écrit ici, et non avec le composant du DSFR : celui-ci range tout le
-// contenu d'une option dans son libellé. Or l'aide d'une option se rend juste
-// sous elle, et un bouton n'a pas sa place dans un libellé.
-
 import { type ComponentProps, Fragment, type ReactNode } from "react";
 import { type Help, PossibleAnswerHelp } from "./PossibleAnswerHelp";
 import "./checkbox-card.css";
@@ -14,24 +6,12 @@ import "./choice-fieldset.css";
 export type Choice = {
   value: string;
   label: string;
-  /** Ce que l'option veut dire, rendu sous son libellé. */
   description?: string;
-  /** Une aide dépliable, rendue sous l'option. */
   help?: Help;
-  /**
-   * Ce qui s'affiche juste sous l'option, après son aide : les questions
-   * qu'elle fait apparaître, dans leur panneau (`ConditionalPanel`). Hors du
-   * libellé, chacune garde son propre groupe.
-   */
   below?: ReactNode;
-  /** Ce que la case ou le bouton reçoit : son état, et ce qu'un clic fait. */
   input: ComponentProps<"input">;
 };
 
-/**
- * Ce qui s'affiche sous le groupe : des erreurs, ou une simple explication.
- * Une ligne par texte.
- */
 export type Message = {
   state: "error" | "info";
   texts: readonly string[];
@@ -44,11 +24,7 @@ type Props = {
   hint?: string;
   choices: readonly Choice[];
   message?: Message;
-  /** Met la légende en avant, quand le champ est la question de la page. */
   lead?: boolean;
-  /**
-   * Les libellés des options en gras ; leur description reste grise, dessous.
-   */
   boldLabels?: boolean;
 };
 
@@ -82,8 +58,6 @@ export function ChoiceFieldset(props: Props) {
   );
 }
 
-// ---- implémentation ----
-
 function Legend({ id, legend, hint, lead }: Props) {
   return (
     <legend
@@ -96,9 +70,6 @@ function Legend({ id, legend, hint, lead }: Props) {
   );
 }
 
-// Une option, son aide, puis ce qui s'affiche dessous. L'aide est sœur de
-// l'option, pas son enfant : le DSFR espace les options d'après leur rang dans
-// le groupe.
 function ChoiceInput({
   id,
   type,
@@ -131,7 +102,6 @@ function ChoiceInput({
 
 const CARD = { radio: "fr-radio-rich", checkbox: "socle-checkbox-card" };
 
-// Une ligne par saut de ligne du texte.
 function Lines({ text }: { text: string }) {
   return text.split("\n").map((line, index) => (
     <Fragment key={line}>

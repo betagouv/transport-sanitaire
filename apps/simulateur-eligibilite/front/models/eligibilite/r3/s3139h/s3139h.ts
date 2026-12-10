@@ -1,30 +1,3 @@
-// La DAP côté écran : où chaque entrée de son DTO va dans le gabarit de la
-// demande d'accord préalable (S3139h, Cerfa 11575*08). Elle sert aussi à la
-// demande d'examen d'un transport à l'étranger. Ce que vaut chaque entrée est
-// dans `core/models/eligibilite/r3/s3139h.ts`.
-//
-// Elle a trois volets, pages 2, 3 et 4, que chaque champ natif porte ensemble.
-// Le texte médical et le centre de référence n'ont de champ que sur la page 2,
-// le volet médical.
-//
-// Les noms des champs et leurs états d'export sont ceux du gabarit
-// (`MAPPING_ACROFORM_GABARITS.json`). Une case partagée par des cellules qui
-// peuvent se cocher ensemble est dessinée (`drawnBox`). Chaque case suit son
-// libellé imprimé, et deux champs les inversent :
-//
-// | Champ | État | Libellé imprimé à côté de la case |
-// |---|---|---|
-// | `rap acc` | `Oui` / `non` | « non » / « oui » de l'accident causé par un tiers |
-// | `sit` | `non` / `ald` | « ALD exonérante » / « ALD non exonérante » |
-//
-// Ce qu'elle laisse vide :
-//
-// | Cellules | Pourquoi |
-// |---|---|
-// | bénéficiaire hors son adresse, organisme, assuré, prescripteur, structure | aucune source fiable |
-// | `acc`, `ac ad`, `motif`, `date avis`, `date avis ad` | à la caisse, pages 2 et 3 |
-// | `raison soc`, `adresse`, `num ident`, `fait à`, `date fait` | au transporteur, page 4 |
-
 import type { DtoS3139h } from "../../../../../core/models/eligibilite/r3/s3139h.types";
 import {
   type Cerfa,
@@ -44,7 +17,6 @@ import {
 
 const { box, date, drawnBox, strictText, text } = CerfaFactory;
 
-/** La DAP, où chaque entrée de son DTO s'écrit. */
 export const S3139H: Cerfa<DtoS3139h> = {
   template: templateAt(gabarit),
   fileName: "demande-d-accord-prealable",
@@ -97,15 +69,12 @@ export const S3139H: Cerfa<DtoS3139h> = {
       LIBELLE_DU_TEXTE_MEDICAL,
       TEXTE_MEDICAL_RELU,
     ),
-    // Le widget n'a pas d'état d'export valide : sa marque est dessinée.
     centre_rare: drawnBox("malrare", "Oui"),
     exoneration_oui: box("ETM", "Oui"),
     exoneration_non: box("ETM", "NON"),
     date_prescription: date("date id"),
   },
   drawings: {},
-  // Les identifiants de `champs-typographiques.json` (ANA22-03) : les deux
-  // parties d'une extrémité sont son adresse native.
   typographicIds: {
     beneficiaire_adresse: "S3139h.beneficiaire_adresse",
     tiers_date: "S3139h.tiers_date",

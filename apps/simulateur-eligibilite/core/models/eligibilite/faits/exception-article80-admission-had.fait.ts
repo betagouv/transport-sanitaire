@@ -1,17 +1,5 @@
-// fait_exception_article80_admission_had : retour à domicile pour admission en
-// HAD.
-//
-// Q2.13.admission_had l'établit sans Q2.6 : le séjour en établissement, le
-// retour au domicile pour commencer la HAD et le départ de cet établissement
-// sont alors acquis (v10.2.3, réutilisation 01). Sinon la réponse possible 10
-// de Q2.6 le dit, une fois Q2.6 validée : cochée, elle l'établit ; proposée et
-// écartée, elle vaut « non ». Sans l'une ni l'autre, il reste absent.
-//
-// Il suit `CORRECTIF_FAITS_SANS_REPONSE.md`, qui prime sur
-// `CONTRAT_REPONSES_FAITS.json`.
-
 import { unFait } from "../../../socle/index.ts";
-import { given } from "./communs.ts";
+import { given } from "./lectures-des-faits.ts";
 import { PAS_ENCORE_ETABLI } from "./noms.constants.ts";
 
 export const exceptionArticle80AdmissionHad = unFait(

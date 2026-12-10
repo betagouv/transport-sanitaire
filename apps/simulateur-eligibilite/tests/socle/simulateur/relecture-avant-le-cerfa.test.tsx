@@ -1,10 +1,4 @@
-// Un texte strict que le cerfa dit à relire s'affiche sous les questions de la
-// dernière page du complément, une fois celles-ci répondues : tout le texte,
-// modifiable, une phrase à la fois et son compteur. Trop long, ou pas encore
-// mesuré, « Suivant » attend ; une mesure ratée se dit, et se retente. Ce que le prescripteur saisit reste son texte, même vide, au retour
-// du document. Une dernière page à choix unique n'avance pas d'elle-même.
-
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { afterLock, page, QuestionFactory } from "../../../core/socle";
 import { CerfaFactory } from "../../../front/socle";
@@ -53,6 +47,26 @@ describe("le texte à relire, sous la dernière page du complément", () => {
       `${TROP_LONG} 21 / 12 caractères`,
     );
     expect(bouton("Suivant")).toBeDisabled();
+  });
+
+  it("ne change sa phrase qu'en changeant de verdict, pas à chaque frappe", async () => {
+    const user = await jusquALaRelecture();
+    const champ = await screen.findByRole("textbox", CHAMP);
+    const phrase = () =>
+      within(champ.closest(".fr-input-group") as HTMLElement).getByRole(
+        "status",
+      ).textContent;
+    await waitFor(() => expect(phrase()).toBe(TIENT));
+
+    await user.type(champ, " et un nuage");
+    const deborde = phrase();
+    expect(deborde).toBe(TROP_LONG);
+    await user.type(champ, " encore");
+    expect(phrase()).toBe(deborde);
+
+    await user.clear(champ);
+    await user.type(champ, "thé");
+    expect(phrase()).toBe(TIENT);
   });
 
   it("raccourci, laisse passer, et le document se dit prêt", async () => {
@@ -163,12 +177,8 @@ describe("une dernière page à choix unique", () => {
   });
 });
 
-// ---- implémentation ----
-
 const { strictText } = CerfaFactory;
 
-// Un gabarit que la mesure charge aussitôt, et que la génération attend
-// jusqu'à `lache()`.
 function retenuApresLaMesure() {
   let lache: () => void = () => {};
   const retenu = new Promise<void>((resolve) => {
@@ -187,8 +197,6 @@ type Gabarit = NonNullable<
   (typeof modeleDeTest.cerfa.places)["bon-de-commande"]
 >["template"];
 
-// Le complément du modèle de test, ou un autre, dont le bon fait relire la
-// commande. `charge` dit comment son gabarit se charge.
 function aRelire(
   complement = modeleDeTest.core.complement,
   charge: (reel: Gabarit) => ReturnType<Gabarit> = (reel) => reel(),
@@ -215,7 +223,6 @@ function aRelire(
   } as Model;
 }
 
-// Un complément d'une seule page, à choix unique.
 const question = new QuestionFactory<
   { service: "salle" | "terrasse" },
   Record<never, never>,
@@ -235,8 +242,6 @@ const SERVICE = afterLock({
   ],
 }) as never;
 
-// Le complément ouvert, sa question répondue : douze caractères tiennent.
-// `mesurer` dit comment la mesure se charge.
 async function jusquALaRelecture(
   mesurer?: Parameters<typeof casDUsageDuCerfaFactice>[1],
   charge?: Parameters<typeof aRelire>[1],

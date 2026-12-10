@@ -1,10 +1,3 @@
-// Chargement et validation de mapping.json — le seul endroit qui lie des fichiers réels
-// (et l'identité de leurs fournisseurs) à un rôle et à un format. Ce fichier n'est PAS
-// versionné ; mapping.example.json en est le gabarit neutre.
-//
-// C'est aussi d'ici que vient le **nom d'affichage** d'une plateforme, porté jusqu'aux
-// marts par la colonne `plateforme`. Il n'a donc pas à exister dans le code versionné.
-
 import { readFileSync } from "node:fs";
 import { dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -62,14 +55,11 @@ export class Mapping {
     labels.add(e.label);
   }
 
-  // Un référentiel n'est pas une plateforme : sa colonne reste vide. Une plateforme qui
-  // n'a pas déclaré de nom retombe sur son label, qui vaut mieux que rien.
   static #plateforme(e: Partial<MappingEntry>): string {
     if (e.role !== "plateforme") return "";
     return e.plateforme?.trim() || e.label!;
   }
 
-  // Seule une plateforme figure dans une cible : un référentiel, lui, y est toujours.
   static #cibles(e: Partial<MappingEntry>, i: number): string[] {
     const cibles: unknown = e.cibles ?? [];
     const valides =
@@ -89,8 +79,6 @@ export class Mapping {
     return join(dirname(fileURLToPath(import.meta.url)), "..");
   }
 }
-
-// ---- implémentation ----
 
 const ROLES: readonly Role[] = [
   "plateforme",

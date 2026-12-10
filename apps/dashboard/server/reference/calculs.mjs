@@ -1,5 +1,3 @@
-// Entrée privée issue d'une lecture du journal au watermark du snapshot.
-// Ne publier que les cellules agrégées. Le journal ne traverse pas l'API dashboard.
 import {reduceLifecycle, simulationCards} from './cycle.mjs';
 
 export const favorable = new Set(['ISSUE_PMT','ISSUE_S3141','ISSUE_DAP_SANS_URGENCE','ISSUE_DAP_URGENCE_ATTESTEE']);
@@ -8,7 +6,6 @@ const dateParis = new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris',year:
 export function measures(events,{asOf,from,to,includeTests=false,coverage,accept=()=>true}) {
   if (!coverage || typeof coverage.cycle !== 'boolean' || typeof coverage.sheet !== 'boolean') throw Error('Couverture explicite requise');
   const stamp = Date.parse(asOf);
-  // Lire aussi les événements postérieurs à la fin de cohorte, jusqu'au snapshot.
   const visible = events.filter(e=>Date.parse(e.occurred_at)<=stamp && (!e.received_at || Date.parse(e.received_at)<=stamp) && (includeTests || !e.is_test));
   const lifecycle = reduceLifecycle(visible,{now:asOf,includeTests});
   const rows=lifecycle.rows.filter(s => s.p1At!==null && dateParis.format(s.p1At)>=from && dateParis.format(s.p1At)<=to && accept(s));

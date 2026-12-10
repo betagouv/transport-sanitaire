@@ -1,5 +1,4 @@
-// Identifie la première action observée sur l’historique puis compte les retours sur intervalles complets.
-import { construire, jour } from "./cohorte.mjs";
+import { construire, jourDeParis } from "./cohorte.mjs";
 import { nombre, nommer, ratio } from "./etablissements-mesures.mjs";
 import { bornes, numeroIntervalle } from "./etablissements-series.mjs";
 
@@ -55,9 +54,9 @@ function historique(source, p, f) {
     min = Math.min(min, at);
     max = Math.max(max, at);
   }
-  if (!Number.isFinite(min) || jour(min) > p.to) return null;
-  const debut = jour(min),
-    fin = [jour(max), p.to].sort()[0];
+  if (!Number.isFinite(min) || jourDeParis(min) > p.to) return null;
+  const debut = jourDeParis(min),
+    fin = [jourDeParis(max), p.to].sort()[0];
   const historique = construire(source, { from: debut, to: fin }, f);
   if (!historique.available) return null;
   const rows = historique.rows.flatMap((row) => {
@@ -76,7 +75,7 @@ function parSite(obs, key, p, grain) {
   const result = [];
   for (const rs of groupes.values()) {
     const dates = rs
-      .map((r) => jour(r.row.started))
+      .map((r) => jourDeParis(r.row.started))
       .filter((d) => d <= p.to)
       .sort();
     if (!dates.length || dates[0] < p.from) continue;

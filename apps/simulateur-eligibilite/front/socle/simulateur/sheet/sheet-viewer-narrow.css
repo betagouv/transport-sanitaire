@@ -1,10 +1,3 @@
-/* La visionneuse sur un écran plus étroit que la feuille (SheetViewer.tsx), à
-   part de sheet-viewer.css. Ses règles ne valent que dans `.socle-viewer` : la
-   copie que la mesure pose hors d'elle garde l'A4. */
-
-/* Entre l'écran étroit et 900 px, l'A4 ne tient plus dans le cadre gris : elle
-   garde sa largeur et défile dans le cadre, comme dans les gabarits. Le bas de
-   l'hôte laisse voir l'ombre de la feuille au-dessus de la barre de défilement. */
 @media screen and (max-width: 56.25em) {
   .socle-viewer {
     padding: 1.5rem 1rem;

@@ -1,11 +1,3 @@
-// Des réponses aux faits : ce que les règles de l'éditeur reçoivent.
-//
-// Q0.1 dit un besoin, pas un fait. Le catalogue des faits déclare chacun dans
-// son fichier (`faits/`). La décision y impose la complétude :
-// P1 et P2 sont complètes quand toutes leurs questions posées ont leur réponse.
-// Un retour pénitentiaire hors du circuit de prescription ne complète
-// pas P2.
-
 import {
   Fait,
   type GivenAnswers,
@@ -20,26 +12,17 @@ import type { Questions } from "../questions/reponses.types.ts";
 import { CATALOGUE_DES_FAITS } from "./index.ts";
 import { type Faits, PAS_ENCORE_ETABLI } from "./noms.constants.ts";
 
-// Les parties dont la décision impose la complétude. Une question qui ne
-// compte pas ne s'y pose pas : elle n'attend pas sa réponse.
 const P1_SEULE = new Questionnaire<Questions>(P1.pages);
 const P1_ET_P2 = new Questionnaire<Questions>([...P1.pages, ...P2.pages]);
 
 export class FaitsDesReponses {
-  /** Les faits qu'impose la décision, que le catalogue ne calcule pas. */
   static readonly IMPOSES = ["fait_p1_complete", "fait_p2_complete"] as const;
 
-  /**
-   * Ce que lit chaque fait. La complétude lit ses parties : leurs questions, et
-   * ce que lisent leurs gardes. Hors du circuit, P2 lit Q2.2.1.indication, une
-   * de ses questions.
-   */
   static readonly LECTURES = CATALOGUE_DES_FAITS.readsWith({
     fait_p1_complete: P1_SEULE.reads,
     fait_p2_complete: P1_ET_P2.reads,
   });
 
-  /** Les faits de ces réponses, complétude comprise. */
   static de(
     answers: GivenAnswers<Questions>,
     validated: ValidatedAnswers<Questions>,
@@ -51,13 +34,10 @@ export class FaitsDesReponses {
     });
   }
 
-  /** Les faits de ces questions validées, sauf ceux qu'impose la décision. */
   static sansLaDecision(validated: ValidatedAnswers<Questions>): Faits {
     return CATALOGUE_DES_FAITS.read(validated);
   }
 }
-
-// ---- implémentation ----
 
 function p1Complete(
   answers: GivenAnswers<Questions>,
@@ -68,8 +48,6 @@ function p1Complete(
     : Fait.non("Une question de P1 attend sa réponse.");
 }
 
-// Jamais « non » : une P2 incomplète ne dit pas que la décision est fausse.
-// Hors du circuit de prescription, les règles ne concluent pas (point 34).
 function p2Complete(
   answers: GivenAnswers<Questions>,
   validated: ValidatedAnswers<Questions>,
@@ -81,7 +59,6 @@ function p2Complete(
     : Fait.inconnu(PAS_ENCORE_ETABLI);
 }
 
-// Ces parties, filtrées par la pertinence quand le modèle en a une.
 function avec(
   parties: Questionnaire<Questions>,
   relevance?: Relevance,

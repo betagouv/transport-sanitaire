@@ -1,18 +1,5 @@
-// Client REST Grist minimal, dédié à la **publication** des marts pour la dataviz.
-//
-// Conventions API identiques à celles du simulateur (server/rattachement/
-// referentiel-grist.adapter.ts) : base = `…/api/docs/<docId>`, auth `Bearer <clé>`.
-//
-// Ce module ne fait que ce dont un mart a besoin : garantir la table et ses
-// colonnes, puis **remplacer** intégralement son contenu (vider + réinsérer). Un
-// mart est un snapshot régénéré à chaque ETL : le remplacement évite les lignes
-// périmées et rend la publication idempotente. Personne n'édite ces tables à la
-// main : les charts et vues Grist référencent la table et les valeurs, pas les
-// rowId. Les pages restent là où Grist les crée, à la racine du document.
-
 export type GristType = "Text" | "Int" | "Numeric";
 
-/** Descripteur d'une colonne : son id Grist et son type (pilote la coercition). */
 export type ColumnSpec = { id: string; type: GristType };
 
 export class GristDoc {
@@ -24,7 +11,6 @@ export class GristDoc {
     this.#apiKey = apiKey;
   }
 
-  /** Crée la table si absente ; ajoute les colonnes manquantes si elle existe déjà. */
   async ensureTable(table: string, columns: ColumnSpec[]): Promise<void> {
     const tables = await this.#get<{ tables?: { id: string }[] }>("/tables");
     const existe = (tables.tables ?? []).some((t) => t.id === table);
@@ -46,8 +32,7 @@ export class GristDoc {
     }
   }
 
-  /** Vide la table puis réinsère toutes les lignes (par lots). */
-  async replaceAll(
+  async replaceAllDroppingRowIds(
     table: string,
     rows: Record<string, unknown>[],
   ): Promise<void> {
@@ -92,14 +77,11 @@ export class GristDoc {
   }
 }
 
-/** Coerce une valeur CSV (toujours string) vers le type Grist attendu. Vide → null. */
 export function coerce(value: string, type: GristType): string | number | null {
   if (type === "Text") return value;
   if (value.trim() === "") return null;
   return Number(value);
 }
-
-// ---- implémentation ----
 
 type GristRecord = { id: number };
 

@@ -1,16 +1,3 @@
-// Mart « synthèse » : la couverture en un coup d'œil. Pour chaque année, chaque grain
-// (établissement ou GHT) et chaque classe de taille, combien d'entités existent, combien
-// ont des trajets remboursés, combien ont des trajets plateforme, et ce qu'elles pèsent.
-//
-// Dérivé des rollups annuels, dont il ne lit que la ligne « Tous transports » : il compte
-// donc exactement les entités que les rollups listent, et ses volumes sont les leurs.
-//
-// Deux dénominateurs coexistent, et le mart les donne côte à côte :
-//   nb_entites            — toutes les entités connues ;
-//   nb_avec_remboursement — celles qui ont au moins un trajet remboursé dans l'année.
-// De même pour le ratio : `ratio` rapporte les trajets plateforme à tout le remboursement
-// de la ligne, `ratio_couvert` au remboursement des seules entités couvertes.
-
 import { join } from "node:path";
 import { Csv } from "../csv.ts";
 import { Paths } from "../paths.ts";
@@ -39,7 +26,6 @@ export class MartSynthese {
     );
   }
 
-  /** Le calcul pur (sans I/O), pour le test comme pour `execute`. */
   calculer(annee: string, grain: string, rollup: Ligne[]): Row[] {
     const groupes = new Map(
       [
@@ -61,19 +47,12 @@ export class MartSynthese {
   }
 }
 
-// ---- implémentation ----
-
 type Row = Record<string, string | number>;
 
-/** Ligne d'un rollup relue depuis son CSV : toutes les valeurs y sont des chaînes. */
 type Ligne = Record<string, string>;
 
 const GRAINS = ["juridique", "ght"];
 
-// Classes de taille, par nombre de trajets remboursés dans l'année. Le numéro en tête de
-// libellé les garde dans l'ordre quand un tableur les trie. Les seuils sont ronds et
-// suivent la distribution : la dernière classe réunit environ 4 % des établissements et
-// 70 % du remboursement.
 const TAILLES = [
   { plancher: 50_000, libelle: "4. 50 000 trajets et plus" },
   { plancher: 10_000, libelle: "3. 10 000 à 49 999 trajets" },
@@ -93,7 +72,7 @@ interface Groupe {
   nb_avec_remboursement: number;
   nb_avec_plateforme: number;
   nb_cnam: number;
-  nb_cnam_couvert: number; // remboursement des entités qui ont des trajets plateforme
+  nb_cnam_couvert: number;
   nb_plateforme: number;
 }
 

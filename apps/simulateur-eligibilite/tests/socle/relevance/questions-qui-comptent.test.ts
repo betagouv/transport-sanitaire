@@ -1,11 +1,3 @@
-// Le filtrage par le graphe : une question ne se pose que si sa réponse change
-// ce que montre le résultat, ou la garde d'une question qui reste, peut encore
-// se poser et compte elle-même.
-//
-// Ici, le résultat ne montre que la taille. La distance n'en change que les
-// réponses possibles, et la taille ne se pose que pour une entrée en
-// établissement, qui ne se demande que pour un séjour.
-
 import { describe, expect, it } from "vitest";
 import {
   type Cible,
@@ -31,7 +23,6 @@ describe("les questions qui comptent", () => {
   });
 
   it("saute la distance quand la taille ne peut plus se poser", () => {
-    // Pour une consultation, l'entrée ne se pose pas, donc la taille non plus.
     expect(posees({ motif: "consultation" })).toEqual(["motif"]);
   });
 
@@ -42,8 +33,6 @@ describe("les questions qui comptent", () => {
     expect(posees(reponses, pages)).toEqual(["motif", "remarque"]);
   });
 
-  // La distance n'a sa première place que pour une consultation : pour un
-  // séjour, elle se pose à sa place suivante (ARCH-007), si la taille la suit.
   it("juge une place suivante à son propre rang", () => {
     const premiere = page("distance", DISTANCE.appliesWhen(CONSULTATION));
     const suivante = page("encore", DISTANCE.unlessAskedBefore());
@@ -67,8 +56,6 @@ describe("les questions qui comptent", () => {
   });
 });
 
-// Une question masquée par le graphe garde ses gardes : elle n'est pas devenue
-// inapplicable, et sa réponse reste (NAV-SOUS-QUESTIONS-20261113).
 describe("une question que le graphe masque", () => {
   const SEJOUR = {
     motif: "sejour",
@@ -107,8 +94,6 @@ describe("une question que le graphe masque", () => {
     expect(brouillon).toEqual({ motif: "consultation", distance: "loin" });
   });
 });
-
-// ---- implémentation ----
 
 type Questions = {
   motif: "consultation" | "sejour";
@@ -154,7 +139,6 @@ const REMARQUE = question
   .singleChoice("remarque", "Une remarque ?")
   .possibleAnswers({ oui: "Oui", non: "Non" });
 
-// Une question par page : chacune se valide avant la suivante.
 const PAGE_DU_MOTIF = page("motif", MOTIF);
 const PAGES: readonly AnyPage[] = [
   PAGE_DU_MOTIF,
@@ -163,7 +147,6 @@ const PAGES: readonly AnyPage[] = [
   page("taille", TAILLE),
 ];
 
-// Les questions posées, vu ces réponses.
 function posees(
   reponses: Partial<Questions>,
   pages: readonly AnyPage[] = PAGES,
@@ -174,7 +157,6 @@ function posees(
     .flatMap((each) => read.questionsOn(each).map(({ id }) => id));
 }
 
-// Ces réponses, lues avec la pertinence : le résultat ne montre que la taille.
 function lire(reponses: Partial<Questions>, pages: readonly AnyPage[] = PAGES) {
   const relevance = new Relevance({
     graph: new PublicodesGraphCompiler({ rien: { titre: "Rien" } }).compile(),

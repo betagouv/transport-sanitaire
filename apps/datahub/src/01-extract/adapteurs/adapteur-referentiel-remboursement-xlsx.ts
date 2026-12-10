@@ -1,12 +1,3 @@
-// Format « référentiel de remboursement national » (xlsx à double en-tête).
-//
-// Structure (publique, non identifiante) :
-//  - ligne 0 : libellés de période fusionnés du type « …JJ/AA-JJ/AA » (une par année) ;
-//  - ligne 1 : colonnes d'identité (finess, nom, ville, département, catégorie) puis, par
-//    période, les véhicules répétés ;
-//  - données à partir de la ligne 2.
-// Ce référentiel ne couvre que le **hors Article 80** (enveloppe posée en dur ici).
-
 import type { EtablissementRow, TrajetRow } from "../../contrats.ts";
 import type {
   Adapter,
@@ -141,13 +132,11 @@ export class AdapterReferentielRemboursementXlsx implements Adapter {
   }
 }
 
-// ---- implémentation ----
-
-const LIGNE_PERIODES = 0; // en-tête haut : libellés de période fusionnés
-const LIGNE_COLONNES = 1; // en-tête bas : identité + véhicules répétés par période
+const LIGNE_PERIODES = 0;
+const LIGNE_COLONNES = 1;
 const PREMIERE_LIGNE_DONNEES = 2;
-const SIECLE = 2000; // les périodes notent l'année de fin sur 2 chiffres (« 24 » → 2024)
-const PERIODE_ANNEE = /\d{2}\/\d{2}-\d{2}\/(\d{2})/; // capture ces 2 chiffres
+const SIECLE = 2000;
+const PERIODE_ANNEE = /\d{2}\/\d{2}-\d{2}\/(\d{2})/;
 
 const VEHICULE: Record<string, VehiculeCanonique> = {
   Ambulance: "Ambulance",

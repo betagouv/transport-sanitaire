@@ -4,9 +4,6 @@ import { FlattenTheFormService } from "../../../../front/socle/cerfa/pdf-lib/fla
 import { drawnOn, markedStates } from "../pdf-aplati";
 import { testForm, withoutOffAppearance } from "../test-form";
 
-// Le cerfa de sortie est aplati : ses valeurs sont dessinées sur la page, et il
-// n'y reste aucun champ à corriger dans un lecteur.
-
 describe("flattenCerfa", () => {
   it("ne laisse aucun champ, et garde chaque valeur écrite", async () => {
     const filled = await FillTheFormService.fill(await testForm(), [
@@ -22,7 +19,7 @@ describe("flattenCerfa", () => {
     });
   });
 
-  it("dessine une case cochée de l'apparence de son gabarit, même sans état « Off »", async () => {
+  it("dessine une case cochée de l'apparence du gabarit, sans que pdf-lib ne redessine la case", async () => {
     const template = await withoutOffAppearance(await testForm(), "acc");
     const filled = await FillTheFormService.fill(template, [
       { field: "acc", checked: "sucre" },

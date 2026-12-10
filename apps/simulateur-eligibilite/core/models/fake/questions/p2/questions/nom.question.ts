@@ -1,5 +1,3 @@
-// Le nom : une question facultative.
-
 import { question } from "../../question.ts";
 
 export const NOM = question

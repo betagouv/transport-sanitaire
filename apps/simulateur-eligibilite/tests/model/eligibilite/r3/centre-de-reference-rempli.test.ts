@@ -1,10 +1,3 @@
-// Le centre de référence sur la PMT et la DAP remplies (N4-01 et N4-02 de la
-// recette de l'éditeur, `Recette_documents_N4.json`) : entre Oui et Non à
-// Q3.4.a, seule sa case change, sur le seul volet médical. Le reste du
-// document ne bouge pas. Ce que vaut la case se teste avec sa rubrique
-// (`s3138g-rempli.test.ts`, `s3139h-rempli.test.ts`), son absence du S3141
-// avec la page du soin (`soin-et-urgence.test.ts`).
-
 import { describe, expect, it } from "vitest";
 import { CerfaDtoService } from "../../../../core/socle/cerfa";
 import type { BoundCerfa } from "../../../../front/socle/cerfa";
@@ -19,8 +12,6 @@ import {
   type Reponses,
 } from "./reponses-du-cerfa";
 
-// Un support : son parcours, sa case du centre et l'état qui la coche, ses
-// volets et son volet médical.
 type Support = {
   readonly nom: string;
   readonly cerfa: BoundCerfa;
@@ -87,9 +78,6 @@ describe("le centre de référence, entre Oui et Non (N4-01, N4-02)", () => {
   );
 });
 
-// ---- implémentation ----
-
-// Ce que le socle passe au cerfa, avec cette réponse à Q3.4.a.
 function dto(cerfa: BoundCerfa, reponses: Reponses, centre: Centre) {
   return CerfaDtoService.from(
     cerfa.mapping,
@@ -97,7 +85,6 @@ function dto(cerfa: BoundCerfa, reponses: Reponses, centre: Centre) {
   );
 }
 
-// Le support rempli avec cette réponse à Q3.4.a.
 function rempli(
   { nom, cerfa, reponses }: Support,
   centre: Centre,
@@ -105,7 +92,6 @@ function rempli(
   return genere(cerfa.cerfa, nom, dto(cerfa, reponses, centre));
 }
 
-// Les cellules qui ne valent pas la même chose dans les deux.
 function differentes(
   a: Readonly<Record<string, unknown>>,
   b: Readonly<Record<string, unknown>>,

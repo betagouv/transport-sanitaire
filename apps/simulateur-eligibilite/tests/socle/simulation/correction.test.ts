@@ -1,7 +1,3 @@
-// Corriger une réponse d'avant depuis une alerte (ADR-0041), sans écran : les
-// réponses que l'incohérence invite à revoir, la page qu'un lien rouvre, et où
-// « Suivant » reprend. Les pages sont écrites ici.
-
 import { describe, expect, it } from "vitest";
 import {
   page,
@@ -30,7 +26,6 @@ const given = new ReadingFactory<Questions>();
 const MESSAGE = "Une dialyse ne se fait pas à l'hôpital ici.";
 const REVOIR = { label: "Revoir le soin", question: "soin" };
 
-// Le lieu contredit la dialyse : son alerte invite à revoir le soin.
 const LIEU = question
   .singleChoice("lieu", "Où ?")
   .possibleAnswers({ hopital: "À l'hôpital", domicile: "À domicile" })
@@ -52,7 +47,6 @@ const PAGES = [
       .singleChoice("soin", "Quel soin ?")
       .possibleAnswers({ dialyse: "Une dialyse", rien: "Rien" }),
   ),
-  // Ne se pose que sans dialyse : la changer la rend nécessaire.
   page(
     "frequence",
     question
@@ -91,7 +85,6 @@ const core: SimulationModel = {
 const DIALYSE = { soin: "dialyse", motif: "consultation" };
 const A_L_HOPITAL: Answers = { lieu: "hopital" };
 
-// Sur le lieu, l'alerte affichée par ce brouillon.
 const surLeLieu = () => Simulation.resume(core, DIALYSE);
 const alerteDu = (simulation: Simulation, draft: Answers = {}) =>
   simulation.questionsOn(simulation.page, draft)[0];
@@ -161,7 +154,6 @@ describe("« Suivant » pendant une correction", () => {
 
     expect(precisee?.page.id).toBe("frequence");
     expect(precisee?.correcting).toBe(true);
-    // Le rang de l'origine reste celui du début de la correction.
     expect(precisee?.position).toEqual({ step: 2, returnTo: 3 });
 
     const revenue = precisee?.validate({ frequence: "ponctuelle" });

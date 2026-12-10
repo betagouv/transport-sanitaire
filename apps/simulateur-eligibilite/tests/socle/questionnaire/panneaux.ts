@@ -1,10 +1,3 @@
-// Ce que les tests des panneaux partagent : retrouver la réponse sous laquelle
-// une question s'affiche.
-
-/**
- * Le champ de la réponse qui ouvre le panneau où s'affiche cet élément : le
- * premier qui précède le panneau. Hors panneau : rien.
- */
 export function declencheurDe(element: Element): Element | undefined {
   const panneau = element.closest(".socle-conditional-panel");
   for (

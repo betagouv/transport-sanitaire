@@ -1,8 +1,3 @@
-// Chaque situation ne se découvre qu'à un endroit (QST-COLLECTE-UNIQUE) : Q2.1
-// ne dit que le motif général, les situations particulières se cochent en
-// Q2.2.1 et Q2.2.1.b, quel que soit ce motif. Seule l'entrée en établissement
-// (Q2.1.g) retire le séjour, sans rappel (TS1012-01).
-
 import { describe, expect, it } from "vitest";
 import type { Questions } from "../../../../core/models/eligibilite/questions/reponses.types";
 import {
@@ -70,8 +65,6 @@ describe("une seule place par situation", () => {
     expect(faits(entree).fait_transfert_article80.value).toBeUndefined();
   });
 
-  // Choisir l'autre motif ne nie rien : seul un bloc validé, où la case est
-  // proposée et non cochée, donne « non ».
   it("l'autre motif laisse absentes les situations de Q2.2.1 et Q2.2.1.b", () => {
     const { "Q2.2.1": _, "Q2.2.1.b": __, ...sansBlocs } = avec("14_AUTRE");
     expect(

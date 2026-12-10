@@ -1,15 +1,8 @@
-// L'inventaire des panneaux de l'éditeur (`12_INVENTAIRE_PANNEAUX_10_2_1.md`,
-// v10.2.1), ligne à ligne, rapporté aux questions du modèle. Une ligne
-// conditionnelle s'affiche sous les réponses qu'elle nomme ; une ligne autonome
-// ou composée, à son rang. Aucune question du modèle, ni aucune de ses places,
-// n'est hors de l'inventaire, sauf celles que la table EN_PLUS dit.
-
 import { describe, expect, it } from "vitest";
 import { COMPLEMENT } from "../../../core/models/eligibilite/questions/p3/partie-3.constants";
 import { PARTS } from "../../../core/models/eligibilite/questions/questionnaire.constants";
 import type { ShownUnder } from "../../../core/socle/questionnaire-engine";
 
-/** Une ligne de l'inventaire, dans le modèle. */
 type Ligne =
   | { readonly autonome: readonly string[] }
   | { readonly sous: readonly string[]; readonly questions: readonly string[] }
@@ -21,7 +14,6 @@ const HORS_P2 = { absente: "ne se pose pas" };
 const LIEU = (q: "Q3.2" | "Q3.3", categorie: string) =>
   `${q}.categorie:${categorie}`;
 
-// Les 63 lignes de l'inventaire, dans son ordre.
 const INVENTAIRE: Readonly<Record<string, Ligne>> = {
   "Q0.1": { autonome: ["Q0.1"] },
   "Q1.1": { autonome: ["Q1.1"] },
@@ -50,7 +42,6 @@ const INVENTAIRE: Readonly<Record<string, Ligne>> = {
     ],
     questions: ["Q2.3.3"],
   },
-  // Le CAMSP ou le CMPP se coche sur une autre page : pas de place.
   "Q2.3.4": {
     sous: [
       "Q2.3.1:2_PLUS_DE_CINQUANTE_KM",
@@ -136,9 +127,7 @@ const INVENTAIRE: Readonly<Record<string, Ligne>> = {
   ...lieu("Q3.3"),
 };
 
-// Ce que le modèle pose en plus de l'inventaire.
 const EN_PLUS: Readonly<Record<string, Ligne>> = {
-  // La précision du départ d'une admission en HAD (v10.2.3, réutilisation 01).
   "départ de l'admission en HAD": { autonome: ["Q2.13.admission_had"] },
   "côté de l'USLD ou de l'EHPAD": {
     sous: [LIEU("Q3.3", "2_STRUCTURE_DE_SOINS"), LIEU("Q3.3", "3_AUTRE_LIEU")],
@@ -190,8 +179,6 @@ describe("l'inventaire des panneaux", () => {
   });
 });
 
-// ---- implémentation ----
-
 type PageDeclaree = {
   readonly questions: readonly {
     readonly id: string;
@@ -199,7 +186,6 @@ type PageDeclaree = {
   }[];
 };
 
-// Les places déclarées de chaque question du modèle, `question:réponse`.
 const MODELE = new Map<string, readonly string[]>(
   [...PARTS, COMPLEMENT]
     .flatMap(({ pages }): readonly PageDeclaree[] => pages)
@@ -229,8 +215,6 @@ function questionsDe(ligne: Ligne): readonly string[] {
   return [];
 }
 
-// Un lieu : son nom et son service sous la structure de soins ; sa nature, sa
-// précision et son nom sous un autre lieu. L'adresse reste hors du panneau.
 function lieu(q: "Q3.2" | "Q3.3"): Record<string, Ligne> {
   return {
     [`${q}.structure`]: {

@@ -1,8 +1,3 @@
-// Format « plateforme au niveau établissement » (CSV UTF-16 tabulé).
-//
-// Colonnes fixes (cf. constantes) ; les colonnes finess varient d'un fichier à l'autre →
-// passées en options du mapping : { colFinessJuridique: number, colFinessGeographique: number }.
-
 import type { TrajetRow } from "../../contrats.ts";
 import { Csv } from "../../csv.ts";
 import type {
@@ -45,7 +40,7 @@ export class AdapterPlateformeFinessTsv implements Adapter {
     if (cells.length < NB_COLONNES_MIN) return null;
     const juridique = cells[this.#colJuridique] ?? "";
     const geographique = cells[this.#colGeographique] ?? "";
-    if (!juridique && !geographique) return null; // ligne d'agrégat sans finess
+    if (!juridique && !geographique) return null;
     const nb = Number(cells[COL_NB_TRAJETS]);
     if (!Number.isFinite(nb) || nb <= 0) return null;
     return this.#build(cells, juridique, geographique, nb);
@@ -98,16 +93,11 @@ export class AdapterPlateformeFinessTsv implements Adapter {
   }
 }
 
-// ---- implémentation ----
-
-// Index (0-based) des colonnes fixes de ce format.
 const COL_ENVELOPPE = 2;
 const COL_ANNEE = 3;
 const COL_VEHICULE = 4;
 const COL_NB_TRAJETS = 5;
-// Une ligne exploitable porte toutes les colonnes ci-dessus (la dernière est l'index 5).
 const NB_COLONNES_MIN = 6;
-// Sentinelle : un finess géographique valant « 0 » signifie « non renseigné ».
 const FINESS_GEOGRAPHIQUE_ABSENT = "0";
 
 const VEHICULE: Record<string, VehiculeCanonique> = {

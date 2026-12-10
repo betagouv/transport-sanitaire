@@ -1,11 +1,3 @@
-// Remplit un formulaire PDF (AcroForm) à partir d'entrées.
-//
-// Ce fichier ne fait que l'écriture. Ce qu'il faut écrire se décide d'après le
-// DTO du cerfa (`generate-the-cerfa.usecase.ts`).
-//
-// Il n'importe rien de `node:*` : le PDF se génère dans le navigateur, et les
-// données du patient ne quittent pas le poste.
-
 import { PDFDocument, type PDFFont, StandardFonts } from "pdf-lib";
 import type {
   FieldEntry,
@@ -25,21 +17,6 @@ import {
 } from "./write-a-text.service";
 
 export class FillTheFormService {
-  /**
-   * Écrit `entries` dans le formulaire `template` et rend le PDF résultant.
-   *
-   * Un champ qui porte un widget sur plusieurs volets s'écrit une seule fois, et
-   * les volets restent cohérents par construction.
-   *
-   * Un texte n'est jamais coupé, et ne bloque jamais le PDF. Il s'écrit à
-   * la taille visée, puis réduite, puis rapetissé à la ligne jusqu'au plancher.
-   * Au-delà, il laisse le champ vide et se dessine sous son cadre, à la plus
-   * grande taille jusqu'au plancher où il en reste près (`overflow.service.ts`) ;
-   * sinon il rapetisse sous le plancher : illisible plutôt que sur la ligne
-   * suivante du formulaire. Plus long que le nombre de caractères du champ, il
-   * laisse toujours le champ vide. Un texte strict, lui, s'écrit à sa taille ou
-   * en partie (`strict-text.service.ts`).
-   */
   static async fill(
     template: PdfBytes,
     entries: readonly FieldEntry[],
@@ -58,8 +35,6 @@ export class FillTheFormService {
   }
 }
 
-// ---- implémentation ----
-
 type Written = Omit<Filled, "pdf">;
 
 function isBox(entry: FieldEntry): entry is Box {
@@ -70,7 +45,6 @@ function isText(entry: FieldEntry): entry is Text {
   return "text" in entry;
 }
 
-// Un texte destiné à un champ de `singleLineFields` s'aplatit sur une ligne.
 function oneLineIn(singleLineFields: readonly string[]) {
   return (entry: Text): Text =>
     singleLineFields.includes(entry.field)
@@ -78,8 +52,6 @@ function oneLineIn(singleLineFields: readonly string[]) {
       : entry;
 }
 
-// Une date ISO destinée à un champ de `dateFields` s'écrit selon ses cases : un
-// champ sans limite en a dix.
 function asDateIn(document: PDFDocument, dateFields: readonly string[]) {
   return (entry: Text): Text => {
     if (!dateFields.includes(entry.field)) return entry;
@@ -89,9 +61,6 @@ function asDateIn(document: PDFDocument, dateFields: readonly string[]) {
   };
 }
 
-// Un gabarit déclare sa police (`/Cour 10 Tf`, par exemple). Mais `showValues`
-// redessine tout champ écrit dans la police par défaut de `pdf-lib`,
-// Helvetica. Le texte se mesure donc dans cette police-là.
 async function writeTexts(
   document: PDFDocument,
   texts: readonly Text[],
@@ -114,8 +83,6 @@ async function writeTexts(
   };
 }
 
-// Un texte, réduit à ce que `font` sait écrire. Un texte strict s'y réduit
-// lui-même : son maximum se compte sur le texte tel qu'il est saisi.
 function writeOne(
   document: PDFDocument,
   font: PDFFont,
@@ -134,13 +101,10 @@ function writeOne(
   return { overflows: [], size, ...(fits ? {} : { maximum }) };
 }
 
-// Sans cet appel, les valeurs sont dans le PDF mais ne s'affichent pas dans les
-// lecteurs qui ne régénèrent pas les apparences.
 function showValues(document: PDFDocument): void {
   document.getForm().updateFieldAppearances();
 }
 
-/** Les champs `singleLineFields` n'affichent qu'une ligne, on aplatit. */
 function flatten(text: string): string {
   return text
     .replace(/\s*\n+\s*/g, " - ")

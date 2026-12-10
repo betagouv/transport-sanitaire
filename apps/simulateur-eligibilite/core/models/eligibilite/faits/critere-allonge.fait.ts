@@ -1,12 +1,5 @@
-// fait_critere_allonge : position allongée ou demi-assise.
-//
-// Le critère 7 de Q1.2 est coché, ou non. Sans professionnel, Q1.2 ne se
-// pose pas : il vaut « non ».
-//
-// Il suit `CONTRAT_REPONSES_FAITS.json`.
-
 import { unFait } from "../../../socle/index.ts";
-import { given } from "./communs.ts";
+import { given } from "./lectures-des-faits.ts";
 
 export const critereAllonge = unFait("fait_critere_allonge")
   .ouiSi(given.question("Q1.2").answer().checked("7_ALLONGE"))

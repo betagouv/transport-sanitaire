@@ -1,21 +1,14 @@
-// Le catalogue des seeds du modèle de démonstration.
-//
-// Chaque seed ouvre le questionnaire sur une page à montrer, ou sur un
-// résultat. L'écran des seeds l'affiche, et le test de conformité la rejoue.
-
 import type { Seed } from "../../socle/index.ts";
 import type { Cibles } from "./cibles/noms.types.ts";
 import { Jour } from "./jour.service.ts";
 import type { Questions } from "./questions/reponses.types.ts";
 
-// Une commande qui passe le premier résultat, pour ouvrir le complément.
 const CAFE_SUCRE = {
   boisson: "cafe",
   accompagnements: ["sucre"],
   service: ["rien"],
 } as const;
 
-// La même, la première page du complément remplie.
 const DEUX_TASSES = {
   ...CAFE_SUCRE,
   quantite: 2,
@@ -24,7 +17,6 @@ const DEUX_TASSES = {
   couvercle: false,
 } as const;
 
-// La facture part en France, à une adresse connue.
 const FACTURE = {
   ...DEUX_TASSES,
   facturation: "france",
@@ -36,7 +28,6 @@ const FACTURE = {
   },
 } as const;
 
-// Le reçu part ailleurs, puis le créneau est valable : la page du retrait suit.
 const AVANT_LE_RETRAIT = {
   ...FACTURE,
   expedition: {
@@ -48,8 +39,6 @@ const AVANT_LE_RETRAIT = {
   fin: "2026-10-12T10:00",
 } as const;
 
-// Tout le complément est passé. Le jour reste dans ses bornes : demain, quel
-// que soit le jour où la seed est rejouée.
 const COMPLETE = {
   ...AVANT_LE_RETRAIT,
   accompagnements: ["lait", "sucre"],
@@ -211,7 +200,6 @@ export const SEEDS: readonly Seed<Questions, Cibles>[] = [
     description:
       "Passe le verrou et s'arrête sur la première page du complément : la commande et le service, rappelés au-dessus du champ, puis le nombre de tasses, le lieu du service, le nom et le ticket de caisse, une case seule qui répond « non » décochée, puis le couvercle, une case seule sans titre.",
     answers: { ...CAFE_SUCRE, retrait: "sur-place" },
-    // Sans lait, la mise en garde est décidée, citron connu ou non.
     expected: { commande: "café, sucre", lait_tourne: false },
   },
   {

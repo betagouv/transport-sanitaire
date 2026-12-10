@@ -1,9 +1,3 @@
-// La page du second résultat, de haut en bas (C03 du contrat d'intégration) :
-// le stepper, titré du document ; le texte ; « Précédent » et « Faire une
-// nouvelle simulation » ; « Imprimer » et « Télécharger » ; l'aperçu du
-// document, qui est le PDF même que les deux actions portent. Le modèle peut
-// tenir la place de l'aperçu.
-
 import { resolveObjectURL } from "node:buffer";
 import { screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -88,8 +82,6 @@ describe("la page du second résultat", () => {
   });
 });
 
-// ---- implémentation ----
-
 async function allerAuCerfa(user: User) {
   await allerAuResultat(user);
   await user.click(bouton("Compléter la commande"));
@@ -98,20 +90,16 @@ async function allerAuCerfa(user: User) {
   await screen.findByText(TEXTE);
 }
 
-// L'aperçu, une fois le PDF généré.
 function apercu() {
   return screen.findByTitle("Aperçu du document");
 }
 
-// Le PDF derrière l'aperçu. Le navigateur de test ne l'affiche pas : on relit
-// le blob derrière son URL, par Node, qui l'a créée.
 async function contenuDe(element: HTMLElement) {
   const blob = resolveObjectURL(element.getAttribute("data") ?? "");
   if (!blob) throw new Error("Aucun PDF derrière l'aperçu.");
   return new Uint8Array(await blob.arrayBuffer());
 }
 
-// Chaque élément précède le suivant dans la page.
 function dansLOrdre(elements: readonly Element[]): boolean {
   return elements.every((element, index) => {
     const avant = elements[index - 1];
@@ -121,7 +109,6 @@ function dansLOrdre(elements: readonly Element[]): boolean {
   });
 }
 
-// Le modèle de test, qui tient la place de l'aperçu.
 function sansApercu(): Model {
   return {
     ...modeleDeTest,

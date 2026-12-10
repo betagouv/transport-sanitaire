@@ -1,6 +1,3 @@
-// Ce que les tests d'une capacité du questionnaire partagent : afficher des pages
-// écrites dans le test, sans passer par l'application ni par un modèle.
-
 import { render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
@@ -21,12 +18,6 @@ import { QuestionnaireForm } from "../../../front/socle/questionnaire/Questionna
 
 type ApresVerrou = { lockedAnswers?: Answers; cibles?: AnyCibles };
 
-/**
- * Affiche ces pages. `reponses` donne ce que le questionnaire a validé, une
- * fois fini. `apresVerrou` les affiche comme après le verrou : sur des réponses
- * acquises et des cibles figées. `recommencements` compte les nouvelles
- * simulations demandées.
- */
 export function afficher(pages: readonly Page[], apresVerrou?: ApresVerrou) {
   let validees: Answers | undefined;
   let recommencements = 0;
@@ -59,11 +50,8 @@ export function afficher(pages: readonly Page[], apresVerrou?: ApresVerrou) {
   };
 }
 
-// ---- implémentation ----
-
 const PARTIE = { id: "partie", title: "Partie" };
 
-// Un modèle sans préconisation : ces pages, avant ou après le verrou.
 function modeleDe(
   pages: readonly Page[],
   apresVerrou?: ApresVerrou,
@@ -81,7 +69,6 @@ function modeleDe(
   };
 }
 
-// Le formulaire garde la simulation ; finir ne l'enlève pas de l'écran.
 function Formulaire({
   core,
   depart,

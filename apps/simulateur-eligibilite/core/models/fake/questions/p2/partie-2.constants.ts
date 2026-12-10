@@ -1,6 +1,3 @@
-// Le complément de la commande, après le verrou : il complète, il ne décide
-// plus. Ses pages, dans l'ordre, faites de ses questions (`questions/`).
-
 import { afterLock, page } from "../../../../socle/index.ts";
 import { ADRESSE } from "./questions/adresse.question.ts";
 import { COUVERCLE } from "./questions/couvercle.question.ts";
@@ -16,7 +13,6 @@ import { REMARQUE } from "./questions/remarque.question.ts";
 import { RETRAIT } from "./questions/retrait.question.ts";
 import { TICKET } from "./questions/ticket.question.ts";
 
-/** Posée après le verrou : elle complète, elle ne décide plus. */
 export const COMPLEMENT = afterLock({
   id: "complement",
   title: "Compléter la commande",

@@ -1,12 +1,3 @@
-// Une révision du premier résultat (docs/knowledge/CONTEXT.md, « Révision ») :
-// `r1`, `r2`… dans une simulation. Elle naît à l'affichage d'un R2, et tombe
-// quand une modification de P1 ou de P2 la rend caduque. Ce qu'elle dit au
-// journal ne vient que des sorties calculées : son issue et son
-// support toujours, sans quoi elle ne naît pas (contrat v10.2.2). Les
-// documents qui en viennent portent son support, sa composition du transport
-// et son mode (ANA22-04), puis la taille de leurs textes imprimés (ANA22-03),
-// sous leur version et la révision du document (R13).
-
 import type {
   Issue,
   Mode,
@@ -20,44 +11,33 @@ import type {
   Typography,
 } from "../document/document-version.entity";
 
-/** Ce que le prescripteur a vu au premier résultat. */
 export type ShownResult = {
-  /** Le bouton qui verrouille est posé. */
   readonly canComplete: boolean;
-  /** Les codes que le modèle déclare. Aucun : le modèle n'en déclare pas. */
   readonly codes: ResultCodes | NoCodes;
 };
 
-/**
- * Ce que le premier résultat donne au journal, des sorties calculées
- * seulement. `null` : la cible n'a pas de valeur. Sans issue ou sans support,
- * le premier résultat ne part pas ; sans mode, le champ ne part pas. Une
- * liste de codes vide part : les règles n'en ont donné aucun. Sans liste, il
- * leur manquait un fait. La composition du transport part toujours, et le mode
- * terrestre seulement quand elle en a un (ANA22-04).
- */
+export type NotApplicableInJournal = null;
+
+export type MissingFactInJournal = null;
+
 export type ResultCodes = {
-  readonly issue: Issue | null;
-  readonly mode: Mode | null;
+  readonly issue: Issue | NotApplicableInJournal;
+  readonly mode: Mode | NotApplicableInJournal;
   readonly transportComposition: TransportComposition;
-  readonly reasonCodes: readonly string[] | null;
-  readonly support: Support | null;
+  readonly reasonCodes: readonly string[] | MissingFactInJournal;
+  readonly support: Support | NotApplicableInJournal;
 };
 
-/** Un premier résultat dont les règles ont donné l'issue et le support. */
 type ReportedResult = ShownResult & {
   readonly codes: ResultCodes & { issue: Issue; support: Support };
 };
 
-/** Ce que l'app lance sur le document : l'impression ou le téléchargement. */
 export type DocumentRequest = "print" | "download";
 
-/** Ce que l'app fait du document : le lancer, ou remettre son PDF. */
 export type DocumentGesture =
   | `document_${DocumentRequest}_requested`
   | "document_download_succeeded";
 
-/** Le modèle ne déclare pas les codes de son premier résultat. */
 type NoCodes = null;
 
 type ResultEvent = Pick<
@@ -98,22 +78,18 @@ export class Revision {
     this.id = `r${rank}`;
   }
 
-  /** Vrai si le journal peut recevoir ce R2 : son issue et son support. */
   static canReport(shown: ShownResult): shown is ReportedResult {
     return shown.codes?.issue != null && shown.codes.support !== null;
   }
 
-  /** La première révision, née du R2 affiché. */
   static first(shown: ReportedResult): Revision {
     return new Revision(1, shown);
   }
 
-  /** La révision qui la suit, quand elle est tombée, née du R2 affiché. */
   next(shown: ReportedResult): Revision {
     return new Revision(this.#rank + 1, shown);
   }
 
-  /** Son affichage, avec ce que le prescripteur a vu. */
   displayed(): ResultEvent {
     const shown = this.#shown;
     return {
@@ -125,20 +101,14 @@ export class Revision {
     };
   }
 
-  /** Son document R3 n'a de support que celui d'un cerfa (ANA22-04). */
   get hasADocument(): boolean {
     return isDocumentSupport(this.#shown.codes.support);
   }
 
-  /** Sa chute, depuis la phase dont une page l'a rendue caduque. */
   invalidated(screen: AnalyticsEvent["screen"]): ResultEvent {
     return { type: "result_invalidated", screen, revision: this.id };
   }
 
-  /**
-   * Son document invalidé par une page de P3 : la révision du document qu'on
-   * attend désormais (R13).
-   */
   documentInvalidated(expected: string): DocumentEvent {
     return {
       type: "document_invalidated",
@@ -148,7 +118,6 @@ export class Revision {
     };
   }
 
-  /** Une version de son document, affichée. */
   documentDisplayed(document: ShownDocument): DocumentEvent {
     const codes = this.#shown.codes;
     return {
@@ -163,12 +132,6 @@ export class Revision {
     };
   }
 
-  /**
-   * La taille des textes imprimés d'une version de son document, sous les
-   * identifiants fermés de son support : les champs remplis sont attendus,
-   * ceux dont la taille s'est lue sont mesurés. Sans support de
-   * document, elle ne part pas : ses identifiants n'auraient pas de préfixe.
-   */
   typographyMeasured(
     document: ShownDocument,
     { sizes, unmeasured }: Typography,
@@ -192,10 +155,6 @@ export class Revision {
     ];
   }
 
-  /**
-   * L'impression ou le téléchargement de son document lancés, ou son PDF remis
-   * au navigateur : des gestes de l'app, pas des clics (ANA22-02).
-   */
   aboutItsDocument(
     type: DocumentGesture,
     document: ShownDocument,
@@ -209,7 +168,6 @@ export class Revision {
     };
   }
 
-  /** Une génération ratée de son document. */
   documentFailed(): DocumentEvent {
     return {
       type: "document_generation_failed",
@@ -220,9 +178,6 @@ export class Revision {
   }
 }
 
-// ---- implémentation ----
-
-// Un code sans valeur ne part pas : le contrat lit son absence « inconnu ».
 function fieldsOf(
   codes: ReportedResult["codes"],
 ): Omit<ResultEvent, "type" | "screen" | "revision" | "can_complete"> {

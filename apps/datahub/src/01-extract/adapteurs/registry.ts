@@ -1,6 +1,3 @@
-// Registre des adaptateurs de format, indexés par la clé `format` du mapping.
-// Ajouter un format = écrire une classe d'adaptateur et l'enregistrer ici.
-
 import type { FormatRegistry } from "../../types.ts";
 import { AdapterGhtFhirDatagouv } from "./adapteur-ght-fhir-datagouv.ts";
 import { AdapterPlateformeFinessTsv } from "./adapteur-plateforme-finess-tsv.ts";

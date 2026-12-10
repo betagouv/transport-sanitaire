@@ -1,6 +1,3 @@
-// Ce que montre un PDF aplati : les champs qui y restent, les textes dessinés,
-// page par page ou à la place d'un champ du gabarit, et les cases marquées.
-
 import {
   decodePDFRawStream,
   PDFArray,
@@ -12,31 +9,25 @@ import {
   PDFRawStream,
 } from "pdf-lib";
 
-/**
- * Ce qu'un PDF aplati montre : le nombre de champs qui y restent, et les textes
- * dessinés, dans l'ordre où le fichier les range.
- */
 export async function drawnOn(
   pdf: Uint8Array,
 ): Promise<{ fields: number; texts: string[] }> {
-  const document = await parsed(pdf);
+  const document = await documentDejaRelu(pdf);
   const texts = document.context
     .enumerateIndirectObjects()
     .flatMap(([, object]) =>
-      object instanceof PDFRawStream ? textsOf(object) : [],
+      object instanceof PDFRawStream
+        ? textsEcritsEnWinAnsiHexadecimal(object)
+        : [],
     );
   return { fields: document.getForm().getFields().length, texts };
 }
 
-/**
- * Les textes dessinés sur la page `number`, comptée depuis 1 : ceux des champs
- * aplatis et ceux dessinés hors champ.
- */
 export async function textsOn(
   pdf: Uint8Array,
   number: number,
 ): Promise<string[]> {
-  const page = (await parsed(pdf)).getPage(number - 1);
+  const page = (await documentDejaRelu(pdf)).getPage(number - 1);
   const objects = page.node
     .Resources()
     ?.lookupMaybe(PDFName.of("XObject"), PDFDict);
@@ -44,22 +35,19 @@ export async function textsOn(
     page.doc.context.lookup(ref),
   );
   return [...contentsOf(page), ...drawn].flatMap((stream) =>
-    stream instanceof PDFRawStream ? textsOf(stream) : [],
+    stream instanceof PDFRawStream
+      ? textsEcritsEnWinAnsiHexadecimal(stream)
+      : [],
   );
 }
 
-/**
- * Les états de la case `field` dont l'apparence cochée est dessinée à sa place
- * sur le PDF aplati, sans doublon. Sur la seule page `page`, comptée depuis 1,
- * si elle est donnée.
- */
 export async function markedStates(
   template: Uint8Array,
   pdf: Uint8Array,
   field: string,
   page?: number,
 ): Promise<string[]> {
-  const boxes = (await parsed(template))
+  const boxes = (await documentDejaRelu(template))
     .getForm()
     .getField(field)
     .acroField.getWidgets()
@@ -75,7 +63,7 @@ export async function markedStates(
           drawn: `${normal.get(state)} à ${x},${y}`,
         }));
     });
-  const drawn = (await parsed(pdf))
+  const drawn = (await documentDejaRelu(pdf))
     .getPages()
     .filter((_, rank) => page === undefined || rank === page - 1)
     .flatMap(drawnObjects)
@@ -84,16 +72,12 @@ export async function markedStates(
   return [...new Set(states.map(({ state }) => state))];
 }
 
-/**
- * Les textes que le PDF aplati dessine à la place du champ texte `field` du
- * gabarit, widget après widget. Un même texte dessiné ailleurs n'y compte pas.
- */
 export async function textsIn(
   template: Uint8Array,
   pdf: Uint8Array,
   field: string,
 ): Promise<string[]> {
-  const places = (await parsed(template))
+  const places = (await documentDejaRelu(template))
     .getForm()
     .getField(field)
     .acroField.getWidgets()
@@ -101,32 +85,28 @@ export async function textsIn(
       const { x, y } = widget.getRectangle();
       return `${x},${y}`;
     });
-  const document = await parsed(pdf);
+  const document = await documentDejaRelu(pdf);
   return document
     .getPages()
     .flatMap(drawnObjects)
     .filter(({ at }) => places.includes(at))
     .flatMap(({ object }) => {
       const stream = object && document.context.lookup(object);
-      return stream instanceof PDFRawStream ? textsOf(stream) : [];
+      return stream instanceof PDFRawStream
+        ? textsEcritsEnWinAnsiHexadecimal(stream)
+        : [];
     });
 }
 
-// ---- implémentation ----
+const DOCUMENTS_DEJA_RELUS = new WeakMap<Uint8Array, Promise<PDFDocument>>();
 
-// Relire un PDF coûte : les mêmes octets ne se relisent qu'une fois. Rien ici
-// ne modifie le document relu.
-const PARSED = new WeakMap<Uint8Array, Promise<PDFDocument>>();
-
-function parsed(pdf: Uint8Array): Promise<PDFDocument> {
-  const known = PARSED.get(pdf) ?? PDFDocument.load(pdf);
-  PARSED.set(pdf, known);
+function documentDejaRelu(pdf: Uint8Array): Promise<PDFDocument> {
+  const known = DOCUMENTS_DEJA_RELUS.get(pdf) ?? PDFDocument.load(pdf);
+  DOCUMENTS_DEJA_RELUS.set(pdf, known);
   return known;
 }
 
-// Les textes qu'un flux dessine. `pdf-lib` les écrit en hexadécimal, encodés
-// en WinAnsi, qui ne diffère pas de Latin-1 pour les lettres accentuées.
-function textsOf(stream: PDFRawStream): string[] {
+function textsEcritsEnWinAnsiHexadecimal(stream: PDFRawStream): string[] {
   const content = new TextDecoder("latin1").decode(
     decodePDFRawStream(stream).decode(),
   );
@@ -137,8 +117,6 @@ function textsOf(stream: PDFRawStream): string[] {
   );
 }
 
-// Les objets qu'une page dessine, et où : `12 0 R` à « 20,210 ». L'aplatissement
-// de `pdf-lib` glisse une rotation entre le placement et le dessin.
 function drawnObjects(page: PDFPage): { object?: PDFObject; at: string }[] {
   const objects = page.node
     .Resources()
@@ -156,7 +134,6 @@ function drawnObjects(page: PDFPage): { object?: PDFObject; at: string }[] {
   });
 }
 
-// Les flux de contenu de la page.
 function contentsOf(page: PDFPage): PDFRawStream[] {
   const contents = page.node.Contents();
   const refs = contents instanceof PDFArray ? contents.asArray() : [contents];

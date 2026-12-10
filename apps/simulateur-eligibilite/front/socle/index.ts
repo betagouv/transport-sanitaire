@@ -40,8 +40,6 @@ export class ScreenSocleModule extends Module {
   readonly uses = [{ module: SocleModule, to: "lit le modèle du métier" }];
 }
 
-// L'écran des seeds et son tableau ne sont pas réexportés ici : ils sont
-// chargés à la demande, et les réexporter les ramènerait dans le chunk d'entrée.
 export {
   type AnalyticsUseCases,
   analyticsUseCases,
@@ -68,7 +66,9 @@ export type {
   AldIndicator,
   Feedback,
   FirstResult,
+  MissingFactInJournal,
   Mode,
+  NotApplicableInJournal,
   ResultatProps,
   ResultCodes,
   Sheet,

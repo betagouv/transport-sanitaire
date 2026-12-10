@@ -1,8 +1,3 @@
-// L'admission en HAD que le trajet établit déjà (v10.2.3, réutilisation 01) :
-// un séjour en établissement, le retour au domicile pour commencer la HAD, et
-// le départ de cet établissement. Q2.13.admission_had demande ce seul départ :
-// « Oui » établit l'exception sans Q2.5 ni Q2.6, « Non » ne déduit rien.
-
 import { describe, expect, it } from "vitest";
 import { model as metier } from "../../../../core/models/eligibilite";
 import type { Faits } from "../../../../core/models/eligibilite/faits/noms.constants";
@@ -37,8 +32,6 @@ const cibles = (reponses: Reponses) =>
     ]),
   );
 
-// Un patient hospitalisé en établissement, hors permission, qui rentre au
-// domicile pour commencer une HAD : seul le départ manque.
 const ADMISSION: Reponses = {
   "Q0.1": "1_VERIFIER",
   "Q1.1": "3_AVEC_UN_PROFESSIONNEL",
@@ -61,8 +54,6 @@ const DEPART_ECARTE: Reponses = {
   ...ADMISSION,
   "Q2.13.admission_had": "2_NON",
 };
-// Le même dossier, qualifié en entier par Q2.5 et la réponse possible 10 de
-// Q2.6.
 const QUALIFIE: Reponses = {
   ...DEPART_ECARTE,
   "Q2.5": "2_AUTRE_DEPLACEMENT",

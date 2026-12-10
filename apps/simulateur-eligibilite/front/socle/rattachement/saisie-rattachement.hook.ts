@@ -1,47 +1,34 @@
-// L'état du formulaire de rattachement : les champs saisis, et ce qu'on en
-// déduit d'après les listes du référentiel.
-
 import { useState } from "react";
 import {
+  estAutre,
   type RattachementSaisi,
   saisieComplete,
 } from "../../../shared/rattachement-saisi.vo";
 import type { Referentiel } from "../../../shared/referentiel.port";
 import { ChoixService } from "./choix.service";
-import { estAutre, type Listes, useListes } from "./listes.hook";
+import { type Listes, useListes } from "./listes.hook";
 import type { Structure } from "./structures.service";
 
 type Champs = {
-  // La valeur choisie dans la première liste (voir `choix.ts`).
   choix: string;
   serviceId: string;
   serviceLibre: string;
   etabLibre: string;
 };
 
-// Ce qu'on déduit des champs : le rattachement tel qu'il partira à `onValide`,
-// et ce que l'écran doit montrer.
 export type Derivation = {
   saisie: RattachementSaisi;
   valide: boolean;
-  // Un établissement du référentiel est choisi : la liste de ses services suit.
   etabChoisi: boolean;
-  // Le service « Autre » d'un établissement : le nom du vrai service suit.
   serviceEstAutre: boolean;
-  // « Autre établissement » : son nom et celui du service suivent.
   etabEstAutre: boolean;
-  // La sélection suffit : le simulateur s'ouvre sans bouton. Faux pour une
-  // saisie libre, dont on ne sait pas quand elle est finie.
   entreeImmediate: boolean;
-  // La structure choisie, `null` pour un établissement.
   structure: Structure | null;
 };
 
 export type SaisieRattachement = Derivation &
   Listes & {
     champs: Champs;
-    // Modifie un champ, et donne ce qu'on déduit de la saisie ainsi modifiée :
-    // le formulaire entre dès la sélection, sans attendre le rendu suivant.
     modifier: (champ: keyof Champs, valeur: string) => Derivation;
   };
 
@@ -66,15 +53,11 @@ export function useSaisieRattachement(
   };
 }
 
-// ---- implémentation ----
-
 function etabChoisiDans(choix: string): string {
   const decode = ChoixService.decoderChoix(choix);
   return decode?.type === "etablissement" ? decode.etabId : "";
 }
 
-// Sans référentiel, la saisie est vide mais valide : le prescripteur entre
-// quand même, et son parcours part sans établissement ni service.
 function deriver(champs: Champs, listes: Listes): Derivation {
   if (listes.indisponible) return { ...AUCUNE, valide: true };
   const choix = ChoixService.decoderChoix(champs.choix);
@@ -90,8 +73,6 @@ function deriver(champs: Champs, listes: Listes): Derivation {
   }
 }
 
-// Un établissement du référentiel : son service, puis le nom du vrai service
-// sous « Autre ».
 function deriverService(
   etabId: string,
   champs: Champs,
@@ -117,8 +98,6 @@ function deriverService(
   };
 }
 
-// Une structure : un service du fourre-tout, qui suffit. Son « Autre » n'est
-// pas une saisie libre : il ouvre le simulateur comme les autres.
 function deriverStructure(serviceId: string, listes: Listes): Derivation {
   const service = listes.structures.find((s) => s.id === serviceId);
   if (!service || !listes.fourreTout) return AUCUNE;
@@ -131,7 +110,6 @@ function deriverStructure(serviceId: string, listes: Listes): Derivation {
   };
 }
 
-// Un établissement absent de la liste : son nom et celui du service, sans id.
 function deriverEtablissementSaisi(champs: Champs): Derivation {
   const saisie: RattachementSaisi = {
     etabId: "",
@@ -147,8 +125,6 @@ function deriverEtablissementSaisi(champs: Champs): Derivation {
   };
 }
 
-// Changer un champ efface ce qui en dépend : tout le reste quand le premier
-// choix change, `serviceLibre` quand le service change.
 function avecDependantsEffaces(champs: Champs, modifie: keyof Champs): Champs {
   const dependants = DEPENDANTS[modifie];
   if (!dependants) return champs;

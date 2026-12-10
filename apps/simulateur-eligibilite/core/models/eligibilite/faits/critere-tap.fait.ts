@@ -1,12 +1,5 @@
-// fait_critere_tap : autre critère de transport assis professionnel.
-//
-// L'un des critères 1 à 5 de Q1.2 est coché, ou aucun. Sans professionnel,
-// Q1.2 ne se pose pas : il vaut « non ».
-//
-// Il suit `CONTRAT_REPONSES_FAITS.json`.
-
 import { unFait } from "../../../socle/index.ts";
-import { given } from "./communs.ts";
+import { given } from "./lectures-des-faits.ts";
 
 export const critereTap = unFait("fait_critere_tap")
   .ouiSi(

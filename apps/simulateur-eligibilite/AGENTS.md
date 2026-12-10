@@ -87,6 +87,12 @@ Dossier : `docs/knowledge/adr`
 ## À lire
 
 - `docs/knowledge/CONTEXT.md` : Simulateur d'éligibilité : domaine
+- `docs/knowledge/contributing/decisions-de-code-core-socle.md` : Décisions de code — `core/socle`
+- `docs/knowledge/contributing/decisions-de-code-front-socle.md` : Décisions de code du front, socle
+- `docs/knowledge/contributing/decisions-de-code-models.md` : Décisions de code — modèles du simulateur
+- `docs/knowledge/contributing/decisions-de-code-reste-simulateur.md` : Décisions de code — reste du simulateur
+- `docs/knowledge/contributing/decisions-de-code-tests-model.md` : Décisions de code — tests du modèle
+- `docs/knowledge/contributing/decisions-de-code-tests-socle.md` : Décisions de code — tests du socle et navigateur
 - `docs/knowledge/contributing/integrer-une-version-du-modele.md` : Intégrer une version du modèle
 - `docs/knowledge/contributing/regles-d-architecture.md` : Les règles d'architecture du simulateur
 - `docs/knowledge/domain/journal-des-parcours.md` : Le journal des parcours
@@ -94,6 +100,7 @@ Dossier : `docs/knowledge/adr`
 - `docs/knowledge/domain/mesure-d-audience.md` : La mesure d'audience et le journal des parcours
 - `docs/knowledge/domain/rattachement.md` : Le rattachement à un établissement et un service
 - `../../docs/knowledge/CONTEXT.md` : Le dépôt : vocabulaire
+- `../../docs/knowledge/contributing/decisions-de-code-autres-apps.md` : Décisions de code : datahub, cli, dashboard, tooling
 - `../../docs/knowledge/contributing/ecrire-une-decision.md` : Écrire une décision
 - `../../docs/knowledge/contributing/ecrire-une-pr.md` : Écrire le corps d'une PR
 - `../../docs/knowledge/contributing/ecrire-une-regle.md` : Écrire une règle de contribution

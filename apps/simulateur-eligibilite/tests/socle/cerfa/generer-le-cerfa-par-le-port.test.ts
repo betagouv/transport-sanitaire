@@ -7,9 +7,6 @@ import { GenerateTheCerfa } from "../../../front/socle/cerfa/generate-the-cerfa.
 
 const { text, strictText, box, drawnBox } = CerfaFactory;
 
-// Le cas d'usage ne sait du PDF que son port : un faux port dit ce qu'il lui
-// demande, dans quel ordre, et la règle de l'aperçu qu'il garde pour lui.
-
 type Fiche = {
   fields: { nom?: string; motif?: string; ald?: boolean; acc?: boolean };
   drawings: Record<never, never>;

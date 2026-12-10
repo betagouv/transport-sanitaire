@@ -1,13 +1,3 @@
-// Génère un cerfa : son DTO traduit dans les noms du gabarit, le formulaire
-// rempli puis aplati par le PDF (`cerfa-pdf.port.ts`).
-//
-// Le cerfa ne sait pas d'où viennent ses données : il reçoit son DTO, que le
-// simulateur calcule (`cerfa-dto.service.ts`), et qu'une autre source pourrait
-// calculer.
-//
-// Ce fichier garde la règle du cerfa : l'ordre des opérations, ce qui fait d'un
-// PDF un aperçu, sa marque. Le PDF, lui, exécute : il ne décide de rien.
-
 import type { CerfaDto } from "../../../core/socle/cerfa";
 import type {
   BoxBinding,
@@ -31,20 +21,12 @@ import { StrictEntriesService } from "./strict-entries.service";
 import { TEXT_SIZES } from "./text-sizes.constants";
 import { TypographyService } from "./typography.service";
 
-/**
- * Le cerfa généré, les textes stricts qui en débordent, et la taille de ses
- * textes imprimés. Un texte strict qui déborde fait du PDF un aperçu.
- */
 export type GeneratedCerfa = {
   readonly pdf: Blob;
   readonly overflowing: readonly Overflowing[];
   readonly typography: Typography;
 };
 
-/**
- * Un texte strict qui déborde : son entrée du DTO, le nom de sa
- * rubrique, le texte, et le maximum de son compteur.
- */
 export type Overflowing = {
   readonly entry: string;
   readonly label: string;
@@ -53,7 +35,6 @@ export type Overflowing = {
 };
 
 export class GenerateTheCerfa {
-  /** La marque de chaque page d'un aperçu. */
   static readonly PREVIEW_MARK = "Aperçu – texte à valider";
 
   readonly #pdf: CerfaPdf;
@@ -62,11 +43,6 @@ export class GenerateTheCerfa {
     this.#pdf = pdf;
   }
 
-  /**
-   * Génère le cerfa rempli d'après `dto`, aplati, prêt à télécharger. Il n'est
-   * qu'un aperçu, marqué sur chaque page, si un texte strict en déborde, ou si
-   * `preview` le demande : un texte s'y réécrit encore.
-   */
   async execute<Dto extends CerfaDto>(
     cerfa: Cerfa<Dto>,
     dto: Dto,
@@ -98,8 +74,6 @@ export class GenerateTheCerfa {
     });
   }
 
-  // Le PDF rempli, sans champ, avec ses marques et ses dessins. Un texte strict
-  // qui déborde, ou l'aperçu demandé : il porte la marque de l'aperçu.
   #flatten(
     filled: Filled,
     { marks, drawings }: { marks: Mark[]; drawings: DrawnTexts },
@@ -116,12 +90,8 @@ export class GenerateTheCerfa {
   }
 }
 
-/** Les textes dessinés, un par position, avec la clé de leur entrée. */
 type DrawnTexts = readonly (readonly [string, Drawing])[];
 
-// ---- implémentation ----
-
-// Le PDF aplati, ce qui en déborde, et la taille de ses textes imprimés.
 function generatedOf<Dto extends CerfaDto>({
   cerfa,
   entries,
@@ -138,8 +108,6 @@ function generatedOf<Dto extends CerfaDto>({
   flattened: Flattened;
 }): GeneratedCerfa {
   return {
-    // `pdf` est une vue typée trop large pour `BlobPart` : on la repasse telle
-    // quelle.
     pdf: new Blob([pdf as BlobPart], { type: "application/pdf" }),
     overflowing,
     typography: TypographyService.of({
@@ -153,10 +121,6 @@ function generatedOf<Dto extends CerfaDto>({
 
 type Binding = TextBinding | StrictTextBinding | BoxBinding;
 
-/**
- * Traduit ce que le DTO demande au PDF dans les noms du gabarit. Une entrée
- * absente, vide ou fausse laisse sa place vide.
- */
 function instructionsOf<Dto extends CerfaDto>(cerfa: Cerfa<Dto>, dto: Dto) {
   const bound = Object.entries(
     cerfa.fields as Readonly<Record<string, Binding>>,
@@ -182,9 +146,6 @@ function instructionsOf<Dto extends CerfaDto>(cerfa: Cerfa<Dto>, dto: Dto) {
   };
 }
 
-// Les textes à dessiner, un par position, avec la clé de leur entrée : un
-// texte se répète sur chaque volet qui le porte. Un texte strict s'y dessine
-// à sa taille, ou son plus long début qui tient : il déborde.
 function drawingsOf<Dto extends CerfaDto>(
   cerfa: Cerfa<Dto>,
   dto: Dto,
@@ -205,7 +166,6 @@ function drawingsOf<Dto extends CerfaDto>(
   return { drawings, overflowing };
 }
 
-// Un texte dessiné à chacune de ses positions.
 function drawn(
   key: string,
   { positions, singleLine }: DrawingBinding,
@@ -215,7 +175,6 @@ function drawn(
   return positions.map((at) => [key, { text, at, size, singleLine }]);
 }
 
-// Chaque texte écrit dans un champ : la clé de son entrée, et le nom du champ.
 function textsOf<Dto extends CerfaDto>(
   cerfa: Cerfa<Dto>,
   entries: readonly FieldEntry[],
@@ -232,7 +191,6 @@ function textsOf<Dto extends CerfaDto>(
   );
 }
 
-// Retrouve, d'un champ strict qui déborde, l'entrée du DTO qui l'écrit.
 function overflowingOf(
   bound: readonly (readonly [string, Binding])[],
   dto: CerfaDto,
@@ -257,8 +215,6 @@ function isGiven<Reading>(value: Reading | undefined): value is Reading {
   return value !== undefined && value !== "" && value !== false;
 }
 
-// Traduit une entrée du DTO en valeur à écrire dans un champ. Une case
-// dessinée n'en donne aucune : elle part dans les marques.
 function entryOf(
   binding: Binding,
   value: string | boolean | undefined,

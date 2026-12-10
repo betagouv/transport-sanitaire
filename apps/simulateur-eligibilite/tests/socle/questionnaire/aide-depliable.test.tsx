@@ -3,9 +3,6 @@ import { describe, expect, it } from "vitest";
 import { page, QuestionFactory } from "../../../core/socle";
 import { afficher } from "./afficher";
 
-// Une réponse possible peut porter une aide : un lien, juste sous elle, qui
-// déplie une liste. La déplier n'est pas répondre. Les pages sont écrites ici.
-
 type Questions = {
   age: "oui" | "non";
   situations: readonly ("hospitalise" | "autre" | "aucune")[];
@@ -42,7 +39,6 @@ const SITUATIONS = page(
 
 const aide = () =>
   screen.getByRole("button", { name: "Voir les situations concernées" });
-// Ce que l'aide liste, une fois dépliée. Repliée, elle ne liste rien.
 const liste = () =>
   within(
     document.getElementById(aide().getAttribute("aria-controls") ?? "") ??

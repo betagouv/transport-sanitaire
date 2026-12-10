@@ -1,10 +1,3 @@
-// La conformité des modèles livrés : ce que le socle suppose de n'importe quel
-// modèle, sans connaître ses questions. Chaque dossier de `front/models/` y
-// passe, le modèle de démonstration compris.
-//
-// Le contrat `Model` est vérifié à la compilation. Ce fichier vérifie ce que les
-// types ne disent pas. Chaque règle donne son pourquoi dans son message d'échec.
-
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -26,7 +19,6 @@ import { racine } from "../inspection-des-sources";
 
 const MODELES: Record<string, Model> = { eligibilite, fake };
 
-// Les seeds se chargent avant les tests : un `describe` ne porte pas d'attente.
 const SEEDS = Object.fromEntries(
   await Promise.all(
     Object.entries(MODELES).map(
@@ -131,7 +123,6 @@ describe.each(Object.entries(MODELES))("le modèle %s", (nom, model) => {
       ).toEqual([]);
     });
 
-    // Le questionnaire se lit sans cibles, le complément avec celles du verrou.
     it("posent des questions qui passent en JSON, et s'y relisent à l'identique", () => {
       const posees = seeds.flatMap((seed) => {
         const { cibles } = new EstablishAPreconisation(model.core).execute(

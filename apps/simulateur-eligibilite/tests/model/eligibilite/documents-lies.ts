@@ -1,6 +1,3 @@
-// Les trois documents de R3 tels que le socle les remplit : le cerfa de
-// l'écran, lié aux valeurs du métier pour le même support.
-
 import { R3 } from "../../../core/models/eligibilite/r3/r3.service";
 import { ENDROITS } from "../../../front/models/eligibilite/r3/documents";
 

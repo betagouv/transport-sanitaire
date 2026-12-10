@@ -1,6 +1,3 @@
-// Les textes qu'un prescripteur réécrit sur le cerfa : la simulation les garde
-// d'une transition à l'autre, et une nouvelle simulation repart sans.
-
 import { describe, expect, it } from "vitest";
 import { Simulation, TextEdits } from "../../../core/socle/simulation";
 import { modeleDeTest } from "../modele-de-test";
@@ -8,7 +5,6 @@ import { modeleDeTest } from "../modele-de-test";
 const core = modeleDeTest.core;
 const JOUR = new Date("2026-11-17");
 
-// Le cerfa du modèle de test, atteint par ses réponses.
 const surLeCerfa = () =>
   Simulation.resume(
     core,

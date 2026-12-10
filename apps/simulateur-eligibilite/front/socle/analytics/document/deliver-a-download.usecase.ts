@@ -1,6 +1,3 @@
-// Remettre au navigateur le PDF du document R3 dont l'app a lancé le
-// téléchargement. Le journal reçoit la réussite, avec le document remis.
-
 import type { Journal } from "../envoi/journal.port";
 import type { Journey } from "../simulation/journey.entity";
 

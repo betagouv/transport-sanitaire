@@ -1,34 +1,18 @@
-// Le compteur d'une question dont la réponse s'écrit telle quelle dans un texte
-// strict du cerfa (T06, R04) : « saisis / maximum caractères », mesuré
-// sur le cerfa, et le message de sa règle quand elle n'y tient pas : la page
-// attend alors que le texte tienne.
-//
-// Sans cerfa, ou tant que la mesure se charge, pas de compteur.
-
 import type { CerfaDto } from "../../../core/socle/cerfa";
 import type { Cerfa } from "./cerfa.types";
 import { useMeasure } from "./measure.hook";
 import { StrictEntriesService } from "./strict-entries.service";
 import { StrictVerdict } from "./strict-verdict.vo";
 
-/** Ce que dit le compteur sous le champ. */
 type TextCounter = {
-  /** « 12 / 54 caractères ». */
   readonly text: string;
-  /** Le message de la règle, quand le texte ne tient pas. */
   readonly error?: string;
 };
 
-/** La question n'a pas de compteur, ou sa mesure se charge encore. */
 type NoCounter = undefined;
 
-/** Le compteur de cette question pour ce texte. */
 type CounterOf = (question: string, text: string) => TextCounter | NoCounter;
 
-/**
- * Les compteurs des questions de `measured`, chacune vers son entrée du DTO,
- * sur `cerfa`.
- */
 export function useTextCounters(
   cerfa: Cerfa<CerfaDto> | null,
   measured: Readonly<Record<string, string>>,

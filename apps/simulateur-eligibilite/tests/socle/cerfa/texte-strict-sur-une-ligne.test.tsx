@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -13,11 +13,6 @@ import { drawnOn } from "./pdf-aplati";
 import { testForm } from "./test-form";
 
 const { at, strictDrawing } = CerfaFactory;
-
-// Un texte strict dessiné tient sur une ligne de sa place (T06, R04) : un
-// retour à la ligne, ou un texte trop large, ne tient pas. Il se réécrit comme
-// un texte de champ, avec les mots de sa règle, et un texte requis ne se valide
-// pas vide.
 
 type Fiche = {
   fields: Record<never, never>;
@@ -81,6 +76,30 @@ describe("un texte strict dessiné", () => {
     expect(screen.getByRole("button", VALIDER)).toBeDisabled();
   });
 
+  it("ne change sa phrase qu'en changeant de verdict, pas à chaque frappe", async () => {
+    const user = userEvent.setup();
+    render(<Ecran note={"Dialyse\nen centre"} />);
+    const champ = await screen.findByRole("textbox", CHAMP);
+    const phrase = () =>
+      within(champ.closest(".fr-input-group") as HTMLElement).getByRole(
+        "status",
+      ).textContent;
+
+    await user.clear(champ);
+    await user.type(champ, "Dialyse en centre pendant une dialyse longue");
+    const deborde = phrase();
+    await user.type(champ, " encore");
+    expect(phrase()).toBe(deborde);
+
+    await user.clear(champ);
+    await user.type(champ, "Dialyse");
+
+    await waitFor(
+      () => expect(phrase()).toBe("Le texte tient sur le document."),
+      { timeout: 5000 },
+    );
+  });
+
   it("remis sur une ligne, se valide et se dessine", async () => {
     const user = userEvent.setup();
     render(<Ecran note={"Dialyse\nen centre"} />);
@@ -101,15 +120,12 @@ describe("un texte strict dessiné", () => {
   });
 });
 
-// ---- implémentation ----
-
 async function genere() {
   const bouton = await screen.findByRole("button", TELECHARGER);
   await waitFor(() => expect(bouton).toBeEnabled());
   return bouton;
 }
 
-// L'écran, qui remet chaque texte validé à sa place dessinée.
 function Ecran({ note }: { note: string }) {
   const [edits, setEdits] = useState(TextEdits.none());
   const [cas] = useState(casDUsageDuCerfa);

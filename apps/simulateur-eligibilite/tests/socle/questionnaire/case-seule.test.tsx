@@ -4,9 +4,6 @@ import { page, QuestionFactory, ReadingFactory } from "../../../core/socle";
 import { Questionnaire } from "../../../core/socle/questionnaire-engine";
 import { afficher } from "./afficher";
 
-// Une case seule : décochée sur une page validée, elle répond « non ». Les
-// pages sont écrites ici.
-
 type Questions = {
   distance: "courte" | "longue";
   avion: boolean;

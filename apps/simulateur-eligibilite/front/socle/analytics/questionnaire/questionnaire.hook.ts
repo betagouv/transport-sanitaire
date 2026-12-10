@@ -1,11 +1,3 @@
-// Ce que le questionnaire signale à la mesure d'audience et au journal : son
-// début au montage, chaque page ouverte et les questions qui y apparaissent,
-// chaque saisie, chaque page validée, sa fin, et son départ quand l'onglet se
-// ferme. Ce qui part ou non est décidé par `QuestionnaireRun` et `Journey`.
-//
-// Le rattachement se lit ici, en session : il ne transite pas par le
-// questionnaire, qui ignore qui prescrit.
-
 import { type RefObject, useEffect, useRef } from "react";
 import type { Simulation } from "../../../../core/socle/simulation";
 import { RattachementSessionService } from "../../rattachement";
@@ -19,17 +11,12 @@ import type { OpenedPage } from "./page-view.entity";
 import type { QuestionnaireRun } from "./questionnaire-run.entity";
 
 export type TrackingOptions = {
-  /** La simulation sur la page affichée. */
   simulation: Simulation;
-  /** Les questions affichées, brouillon compris. */
   questions: readonly string[];
-  /** Le questionnaire est-il compté par la mesure d'audience ? */
   counted: boolean;
-  /** Le questionnaire a déjà des réponses : il reprend. */
   resumed: boolean;
 };
 
-/** Les gestes du questionnaire. Une validation reçoit la simulation qu'elle ouvre. */
 export type QuestionnaireTracking = {
   answered: (question: string) => void;
   stepPassed: (next: Simulation) => void;
@@ -71,21 +58,17 @@ export function useQuestionnaireTracking(
   };
 }
 
-// ---- implémentation ----
-
 type Gesture = (
   useCases: AnalyticsUseCases,
   run: QuestionnaireRun,
   journey: Journey,
 ) => void;
 
-// Le passage du questionnaire, ouvert au montage, une fois.
 function useQuestionnaireRun(
   useCases: AnalyticsUseCases | null,
   { simulation, counted, resumed }: TrackingOptions,
 ): RefObject<QuestionnaireRun | null> {
   const run = useRef<QuestionnaireRun | null>(null);
-  // Une ref donne la page fraîche au gestionnaire, sans redéclarer l'écouteur.
   const current = useRef(rankOf(simulation));
   current.current = rankOf(simulation);
   // biome-ignore lint/correctness/useExhaustiveDependencies: un passage par montage
@@ -105,9 +88,6 @@ function useQuestionnaireRun(
   return run;
 }
 
-// Un affichage naît d'une autre simulation, jamais d'un rendu. Une saisie qui
-// change les questions de la page les montre dans le même affichage. La ref
-// garde la simulation ouverte si React rejoue l'effet (StrictMode).
 function usePageViews(
   useCases: AnalyticsUseCases | null,
   journeyOf: () => Journey | null,
@@ -129,7 +109,6 @@ function usePageViews(
   }, [simulation, shown]);
 }
 
-// Le rang de la page affichée, à partir de 1.
 function rankOf(simulation: Simulation): number {
   return simulation.pages().indexOf(simulation.page) + 1;
 }
@@ -142,7 +121,6 @@ function openedPage(
   return { id: simulation.page.id, part, first, last, questions };
 }
 
-// La page validée. Une validation qui change d'étape n'ouvre aucune page.
 function validationOf(
   simulation: Simulation,
   questions: readonly string[],

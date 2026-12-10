@@ -2,9 +2,6 @@ import { describe, expect, it } from "vitest";
 import { Cible, Fait } from "../../../core/socle";
 import { PublicodesDecisionEngine } from "../../../core/socle/decision-engine/publicodes-decision-engine.adapter";
 
-// Le moteur de décision, sur des règles écrites ici : il ne connaît celles
-// d'aucun modèle.
-
 type Faits = {
   fait_pluie: Fait;
   fait_vent: Fait;
@@ -112,8 +109,6 @@ describe("le moteur de décision publicodes", () => {
   });
 });
 
-// Un fait a trois états : vrai, faux, ou absent. Absent, il n'est pas envoyé
-// aux règles, et ne vaut jamais « non ».
 describe("un fait absent", () => {
   it("laisse inconnue la cible qui en dépend", () => {
     expect(

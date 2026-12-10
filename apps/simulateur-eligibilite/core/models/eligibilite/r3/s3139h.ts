@@ -1,12 +1,3 @@
-// La DAP : ce que dit la demande d'accord préalable (S3139h, Cerfa 11575*08).
-// Elle sert aussi à la demande d'examen d'un transport à l'étranger. Où chaque
-// entrée s'écrit dans le gabarit est dans `front/models/eligibilite/r3/s3139h/`.
-//
-// Elle reprend les rubriques de la PMT (`rubriques/`), sauf ses motifs : la
-// DAP a les siens, et la situation d'un transport par avion ou bateau. Son
-// mode et ses liens sont ceux de la PMT, sauf quand le trajet n'est que la
-// ligne régulière : ils restent alors vides.
-
 import type { CerfaMapping } from "../../../socle/index.ts";
 import { ACCIDENT } from "./rubriques/accident.rubrique.ts";
 import { AVION_OU_BATEAU } from "./rubriques/avion-ou-bateau.rubrique.ts";
@@ -23,7 +14,6 @@ import { TRAJET } from "./rubriques/trajet.rubrique.ts";
 import { URGENCE } from "./rubriques/urgence.rubrique.ts";
 import type { DtoS3139h } from "./s3139h.types.ts";
 
-// Le DTO de la DAP, rubrique par rubrique.
 export const VERS_LA_DAP: CerfaMapping<DtoS3139h> = {
   fields: {
     ...ACCIDENT,

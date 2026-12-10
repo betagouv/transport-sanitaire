@@ -43,7 +43,11 @@ export {
 } from "./questionnaire/questionnaire.hook";
 export { useAldResultReached } from "./resultat/ald-pathway.hook";
 export { useResultTracking } from "./resultat/result.hook";
-export type { ResultCodes } from "./resultat/revision.entity";
+export type {
+  MissingFactInJournal,
+  NotApplicableInJournal,
+  ResultCodes,
+} from "./resultat/revision.entity";
 export {
   useNewSimulation,
   useRecordTheJourney,

@@ -1,7 +1,3 @@
-// Le catalogue des faits : la liste des faits du modèle. Il refuse un doublon,
-// un oubli et un fait hors du modèle, calcule chaque fait à sa première
-// lecture, et arrête net un fait qui se lit lui-même.
-
 import { describe, expect, it } from "vitest";
 import {
   Fait,
@@ -20,7 +16,6 @@ const given = new ReadingFactory<Questions, Faits>();
 
 let calculs: string[] = [];
 
-// Le fait, qui note chacun de ses calculs.
 const compte = <Nom extends keyof Faits>(fait: FaitDeclare<Nom, Fait>) =>
   unFait(fait.nom).vaut(
     fait.reading.compute((valeur) => {

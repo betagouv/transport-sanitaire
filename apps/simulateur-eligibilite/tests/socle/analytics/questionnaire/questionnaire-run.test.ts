@@ -1,7 +1,3 @@
-// Ce qu'un passage dans le questionnaire compte, et ce qu'il tait : le début
-// d'un questionnaire qui reprend, l'abandon d'un questionnaire fini, tout le
-// questionnaire du cerfa.
-
 import { describe, expect, it } from "vitest";
 import {
   QuestionnaireRun,

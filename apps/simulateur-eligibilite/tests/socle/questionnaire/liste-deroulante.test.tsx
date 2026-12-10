@@ -3,9 +3,6 @@ import { describe, expect, it } from "vitest";
 import { page, QuestionFactory } from "../../../core/socle";
 import { afficher } from "./afficher";
 
-// Un choix unique peut s'afficher en liste déroulante. Les pages sont écrites
-// ici.
-
 type Questions = { lieu: "domicile" | "etablissement" };
 
 const question = new QuestionFactory<Questions>();

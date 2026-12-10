@@ -1,7 +1,4 @@
 // @vitest-environment node
-//
-// Un Grist qui ne répond pas : l'appel rend la main à son délai maximal, au
-// lieu de laisser pendre la requête du simulateur.
 
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -14,7 +11,6 @@ afterEach(() => {
   muet.close();
 });
 
-// Un serveur qui accepte la connexion et ne répond jamais.
 async function gristMuet(): Promise<string> {
   muet = createServer(() => {});
   await new Promise<void>((resolve) => muet.listen(0, resolve));

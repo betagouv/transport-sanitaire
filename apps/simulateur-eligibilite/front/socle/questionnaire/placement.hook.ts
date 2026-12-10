@@ -1,8 +1,3 @@
-// Le placement de la page ouverte, gardé pour le retour sur une page validée
-// (`placement.vo.ts`). Ce qui est gardé vit hors du questionnaire
-// (`remembered-placements.entity.ts`) : un résultat le démonte, et
-// « Précédent » le remonte.
-
 import { useState } from "react";
 import type {
   Answers,
@@ -11,17 +6,11 @@ import type {
 import type { Placement } from "./placement.vo";
 import type { RememberedPlacements } from "./remembered-placements.entity";
 
-/** La page ouverte, et ce qu'elle affiche. */
 type OpenedPage = {
   readonly page: { readonly id: string };
   readonly questions: readonly AskedQuestion[];
 };
 
-/**
- * Le placement de la page ouverte. `remember` le garde pour un retour sur la
- * page : à appeler quand elle se valide. « Précédent » l'abandonne, avec le
- * brouillon.
- */
 export function usePlacement(
   { page: { id: page }, questions }: OpenedPage,
   draft: Answers,

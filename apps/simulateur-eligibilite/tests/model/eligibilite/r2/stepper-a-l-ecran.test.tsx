@@ -1,8 +1,3 @@
-// Le stepper et le titre du résultat du modèle de l'éditeur, comme à l'écran :
-// le vrai simulateur, ouvert sur une seed. Chaque partie titre son stepper ; P0
-// et P1 annoncent la suivante, P2 et P3 rien. Le titre de R2 est vert pour les
-// issues avec fiche et complétion, noir ailleurs.
-
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -17,8 +12,6 @@ import {
 } from "../../../socle/simulateur/questionnaire";
 import { PATIENT_SEUL } from "../p2/reponses-de-la-permission";
 
-// Le catalogue des textes est chargé une fois : la première fiche n'attend
-// pas ses 900 ko.
 await R2.catalogue();
 
 beforeEach(() => RattachementSessionService.ranger(null));
@@ -81,9 +74,6 @@ describe("le stepper des parties du modèle de l'éditeur", () => {
   });
 });
 
-// Rouvert depuis un résultat sans suite, le questionnaire garde le nombre
-// d'étapes que ce résultat a annoncé, tant que les réponses validées y mènent
-// encore (recette du 19 novembre 2026, constat 5).
 describe("le stepper au retour du résultat", () => {
   it.each(["issue-etablissement", "issue-caisse"])(
     "%s : trois étapes, comme le résultat",
@@ -119,8 +109,6 @@ describe("le stepper au retour du résultat", () => {
     ).toBeInTheDocument();
   });
 
-  // Le transfert devenu un autre déplacement mène à la prescription : la
-  // page rouverte garde trois étapes, le résultat d'après en annonce quatre.
   it("issue-caisse : retrouve quatre étapes jusqu'à la prescription", async () => {
     await ouvrirLaSeed("issue-caisse");
     const user = userEvent.setup();
@@ -140,9 +128,6 @@ describe("le stepper au retour du résultat", () => {
     expect(etapeDuStepper()).toBe("Étape 3 sur 4");
   });
 
-  // Le parcours de la recette : un séjour en établissement sans permission,
-  // un transfert définitif, aucune exception. Sans hospitalisation en cours,
-  // le même trajet mène à la prescription.
   it("séjour, transfert définitif : retrouve quatre étapes jusqu'à la prescription", async () => {
     await ouvrirSur(SEJOUR_TRANSFERT_DEFINITIF);
     expect(etapeDuStepper()).toBe("Étape 3 sur 3");
@@ -156,7 +141,6 @@ describe("le stepper au retour du résultat", () => {
 
     await user.click(screen.getByRole("checkbox", { name: situations }));
     await user.click(screen.getByRole("button", { name: "Suivant" }));
-    // Les soins dépendaient des situations : leur réponse est à redonner.
     await user.click(
       await screen.findByRole("checkbox", { name: /^Non, aucun\.$/ }),
     );
@@ -188,21 +172,16 @@ describe("la couleur du titre de R2", () => {
   });
 });
 
-// ---- implémentation ----
-
-// Ouvre le simulateur sur ces réponses, par une seed écrite pour le test.
 async function ouvrirSur(answers: Seed["answers"]) {
   const seed = { id: "test", label: "Seed du test", description: "", answers };
   await ouvrir(seed, [seed]);
   await screen.findByRole("heading", { level: 1 });
 }
 
-// Ouvre une seed du catalogue, et attend son résultat.
 async function ouvrirLaSeed(id: string) {
   const seed = SEEDS.find((candidate) => candidate.id === id);
   if (!seed) throw new Error(`Seed inconnue : ${id}`);
   await ouvrir(seed, [seed]);
-  // Le `h1` vient avec le résultat, une fois ses textes chargés.
   await screen.findByRole("heading", { level: 1 });
 }
 
@@ -220,9 +199,6 @@ async function ouvrir(
   );
 }
 
-// Le patient de la recette du 19 novembre : avec un professionnel et de
-// l'oxygène, en séjour dans un établissement sans permission, à 50 km ou
-// moins sans ligne régulière, transféré définitivement, sans exception.
 const SEJOUR_TRANSFERT_DEFINITIF: Seed["answers"] = {
   "Q0.1": "1_VERIFIER",
   "Q1.1": "3_AVEC_UN_PROFESSIONNEL",
@@ -239,7 +215,6 @@ const SEJOUR_TRANSFERT_DEFINITIF: Seed["answers"] = {
   "Q2.6": ["11_AUCUNE"],
 };
 
-// Valide les pages qui restent, jusqu'au résultat qui offre la prescription.
 async function jusquALaPrescription(user: ReturnType<typeof userEvent.setup>) {
   const prescription = { name: "Compléter la prescription" };
   const avancer = /^(Suivant|Voir le résultat)$/;
@@ -265,7 +240,6 @@ function etapeDuStepper() {
   return document.querySelector(".fr-stepper__state")?.textContent;
 }
 
-// Les réponses de P0 et P1 seules : la seed s'ouvre sur la première page de P2.
 function sansP2(reponses: Seed["answers"]): Seed["answers"] {
   return Object.fromEntries(
     Object.entries(reponses).filter(([id]) => !id.startsWith("Q2.")),

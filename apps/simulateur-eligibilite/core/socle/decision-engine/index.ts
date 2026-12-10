@@ -21,9 +21,6 @@ export class DecisionEngineModule extends Module {
   ];
 }
 
-// L'adaptateur qui calcule les cibles (`publicodes-decision-engine.adapter.ts`)
-// reste une porte à part : il importe publicodes, qui ne doit entrer que dans
-// le chunk d'un modèle.
 export { type AnyCibles, Cible, type CibleValues } from "./cible.vo.ts";
 export type { DecisionEngine } from "./decision-engine.port.ts";
 export { DecisionDiagram } from "./decision-graph/decision-diagram.service.ts";

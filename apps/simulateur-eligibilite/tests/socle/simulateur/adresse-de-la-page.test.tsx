@@ -21,12 +21,6 @@ import {
   radio,
 } from "./questionnaire";
 
-// L'adresse de la page suit la position de la simulation (ADR-0041) : un rang,
-// rien de ses réponses. Le bouton Retour du navigateur y revient, une adresse
-// refusée revient à la page ouverte, et un rechargement recommence. La mesure
-// d'audience n'en voit rien : pas d'évènement de plus. Testé par la vraie
-// application, sur le questionnaire factice.
-
 let mesure: ReturnType<typeof audienceDeTest>;
 const evenements = () => nomsEtValeurs(mesure.mesures);
 const adresse = () => window.location.hash;
@@ -35,7 +29,6 @@ beforeEach(() => {
   mesure = audienceDeTest();
 });
 
-// Le thé choisi : la page des accompagnements, au rang 2.
 async function choisirUnThe() {
   const user = await ouvrirLeSimulateur({ analytics: mesure.analytics });
   await question(BOISSON);
@@ -59,9 +52,6 @@ describe("l'adresse de la page", () => {
   it("revient en arrière, puis en avant, par les boutons du navigateur", async () => {
     await choisirUnThe();
 
-    // L'adresse s'écrit dans un effet, et `popstate` puis `hashchange` suivent
-    // un même geste : la page peut se remonter, ou l'adresse s'écrire, un
-    // instant après qu'on l'a trouvée. On la relit jusqu'à ce qu'elle tienne.
     window.history.back();
     await waitFor(() =>
       expect(screen.getByRole("group", BOISSON)).toBeInTheDocument(),
@@ -129,8 +119,6 @@ describe("une correction", () => {
   });
 });
 
-// ---- implémentation ----
-
 type Questions = {
   livraison: "domicile" | "relais";
   mode: "carte" | "especes";
@@ -140,8 +128,6 @@ type Questions = {
 const nouvelle = new QuestionFactory<Questions>();
 const given = new ReadingFactory<Questions>();
 
-// Le modèle de test, sur un questionnaire dont la deuxième page peut
-// contredire la première.
 const AVEC_UNE_ALERTE: Model = {
   ...modeleDeTest,
   core: {

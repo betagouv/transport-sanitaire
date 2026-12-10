@@ -1,7 +1,3 @@
-// Tests du mart par plateforme (sans mock, sans I/O) : on appelle `calculer()` sur des
-// trajets synthétiques et on vérifie qu'une cellule partagée rend à chaque plateforme son
-// volume, que le dénominateur est répété, et que la forme annuelle somme les véhicules.
-
 import { describe, expect, it } from "vitest";
 import { MartPlateforme } from "../src/04-marts/mart-plateforme.ts";
 import { TOUS_TRANSPORTS } from "../src/04-marts/vehicules.ts";
@@ -97,7 +93,7 @@ describe("MartPlateforme.calculer, forme annuelle", () => {
     identite: (cle) => ({ finess_juridique: cle }),
   });
 
-  it("garde le détail par véhicule de l'année et ajoute leur somme, rapportée à tout le remboursement de l'entité", () => {
+  it("garde le détail par véhicule de l'année et ajoute leur somme, rapportée à tout le remboursement de l'entité, avec les colonnes du mart détaillé", () => {
     const rows = mart.calculer([
       reference({ vehicule_canonique: "Ambulance", nb_trajets: 100 }),
       reference({ vehicule_canonique: "Assis", nb_trajets: 300 }),

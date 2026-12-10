@@ -1,9 +1,3 @@
-// Une date qui n'est pas au calendrier, comme le 31 février, est une erreur de
-// la saisie elle-même : la page ne se valide pas, même par un appel direct au
-// moteur (NAV-SOUS-QUESTIONS-20261113, SQ-27). À l'écran, le navigateur garde
-// une telle date pour lui : `DateField` la signale par `badInput`, ce que
-// jsdom ne simule pas. Les pages sont écrites ici.
-
 import { describe, expect, it } from "vitest";
 import { page, QuestionFactory } from "../../../core/socle";
 import type { SimulationModel } from "../../../core/socle/model.types";
@@ -52,6 +46,11 @@ describe("une date impossible", () => {
     );
   });
 
+  it("garde une année à deux chiffres, que le navigateur donne en cours de saisie", () => {
+    expect(problemes({ jour: "0020-01-01" }, "jour")).toEqual([]);
+    expect(problemes({ jour: "0000-02-29" }, "jour")).toEqual([]);
+  });
+
   it("refuse la page, même par un appel direct au moteur", () => {
     const surLAgenda = Simulation.start(core);
 
@@ -63,8 +62,6 @@ describe("une date impossible", () => {
     ).toThrow(PageRefusal);
   });
 });
-
-// ---- implémentation ----
 
 const INVALIDE = { kind: "invalid date" };
 

@@ -1,9 +1,3 @@
-// La pagination de la feuille à remettre, décidée sur ses hauteurs mesurées en
-// papier (`measure-on-paper.service.ts`) : une A4 si elle tient, sinon deux, la seconde
-// ouverte au bloc de suivi. Sur deux pages, les dessins des cartes grandissent
-// dans la place que la première laisse libre. Des fonctions pures, en
-// millimètres : l'impression lit la mise en page, le PDF en tire ses pages.
-
 import type {
   MeasuredIllustration,
   NotPrinting,
@@ -13,10 +7,16 @@ import type {
 } from "./print-layout.types";
 
 export class SheetPaginationService {
-  // La hauteur utile d'une A4 aux marges des gabarits, 297 − 2 × 9 mm, moins un
-  // demi-millimètre de réserve contre les arrondis, comme le composant de
-  // l'éditeur (§9.2).
-  static readonly #FITS = 279 - 0.5;
+  static readonly #PAGE_HEIGHT_MM = 297;
+
+  static readonly #PAGE_MARGIN_MM = 9;
+
+  static readonly #ROUNDING_RESERVE_MM = 0.5;
+
+  static readonly #FITS =
+    SheetPaginationService.#PAGE_HEIGHT_MM -
+    2 * SheetPaginationService.#PAGE_MARGIN_MM -
+    SheetPaginationService.#ROUNDING_RESERVE_MM;
 
   static printLayoutOf(measures: SheetMeasures): PrintLayout {
     const { height, followUp } = measures;
@@ -36,12 +36,6 @@ export class SheetPaginationService {
     };
   }
 
-  /**
-   * Les pages du PDF, coupées où l'impression coupe : sur deux pages, au bloc de
-   * suivi, mesuré sur la feuille à cette mise en page. Ce qui reste plus haut
-   * qu'une page se coupe en tranches d'une page utile, comme une feuille en
-   * anomalie.
-   */
   static pageSlicesOf(
     layout: PrintLayout,
     paper: { height: number; followUpTop: number | undefined },
@@ -56,11 +50,6 @@ export class SheetPaginationService {
     );
   }
 
-  /**
-   * Ce que la feuille porte pour l'imprimer, et que le CSS lit : `data-paper`
-   * la passe en papier, `data-print-layout` dit les sauts, et la variable la
-   * hauteur des zones de dessin.
-   */
   static paperAttributes(layout: PrintLayout | NotPrinting) {
     if (layout === null) return {};
     return {
@@ -71,10 +60,6 @@ export class SheetPaginationService {
     };
   }
 
-  // La zone grandit de toute la place libre, mais pas au-delà de la hauteur où
-  // le plus étroit des dessins touche les bords : passé ce point, à 90 % de la
-  // largeur comme de la hauteur (§8), aucun dessin ne grandirait plus. Elle ne
-  // rapetisse jamais, et se tient au dixième de millimètre en dessous.
   static #grownZone(
     illustrations: readonly MeasuredIllustration[],
     free: number,
@@ -89,7 +74,6 @@ export class SheetPaginationService {
     return Math.floor(Math.min(base + free, useful) * 10) / 10;
   }
 
-  // Des tranches d'une page utile, de `top` à `bottom`.
   static #pagesBetween(top: number, bottom: number): PageSlice[] {
     const slices: PageSlice[] = [];
     for (

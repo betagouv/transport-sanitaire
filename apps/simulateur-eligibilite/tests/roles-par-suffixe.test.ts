@@ -1,7 +1,3 @@
-// Le rôle d'un fichier se lit à son suffixe (QUAL-018), rendu exécutable. Comme
-// dans `architecture.test.ts`, chaque règle donne son pourquoi dans son message
-// d'échec.
-
 import { existsSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import ts from "typescript";
@@ -10,18 +6,13 @@ import {
   estSansRole,
   exporteAutreChoseQueDesConstantes,
 } from "./fichiers-sans-role";
-import { exportsQuiNeSontPasDesConditions } from "./inspection-des-conditions";
+import { exportsDontLeTypageNEstPasUneCondition } from "./inspection-des-conditions";
 import { astDe, racine, sources } from "./inspection-des-sources";
 
-// La règle vaut pour tout le simulateur.
 const GARDES = ["core", "front", "server", "shared"];
 
-// Un composant React (`.tsx`) n'a pas de suffixe de rôle : QUAL-018 ne vaut pas
-// pour lui.
 const estUnComposant = (fichier: string) => fichier.endsWith(".tsx");
 
-// Un fichier qui assemble les classes d'une racine ne porte pas un rôle : il les
-// branche, comme un `index.ts` les réexporte.
 const ASSEMBLEURS = ["index.ts", "container.ts"];
 const ASSEMBLEURS_DU_SERVEUR = ["server/app.ts", "server/server.ts"];
 
@@ -166,14 +157,17 @@ describe("un fichier dit son rôle par son suffixe", () => {
   it("une condition n'exporte que des conditions", () => {
     const fautifs = sources(...GARDES)
       .filter((f) => f.endsWith(".condition.ts"))
-      .flatMap(exportsQuiNeSontPasDesConditions);
+      .flatMap(exportsDontLeTypageNEstPasUneCondition);
     expect(
       fautifs,
       "Un `.condition.ts` n'exporte que des conditions (QUAL-018) : des " +
         "lectures booléennes (`Reading<boolean>`), bâties avec `given…`. Une " +
         "fonction, une classe, un type ou une lecture d'autre chose qu'un oui " +
         "ou un non va dans le fichier de son rôle : `.service.ts`, `.types.ts`, " +
-        "`.constants.ts`. Elle sort de `conditions/`, vers ce qui la lit.",
+        "`.constants.ts`. Elle sort de `conditions/`, vers ce qui la lit. " +
+        "La condition se reconnaît au typage : une lecture bâtie par `given…` " +
+        "n'annonce son type nulle part, et un nom de variable ne dit pas si " +
+        "elle tient un fait.",
     ).toEqual([]);
   });
 
@@ -191,9 +185,6 @@ describe("un fichier dit son rôle par son suffixe", () => {
   });
 });
 
-// ---- implémentation ----
-
-// Des types, et une seule constante annotée `Rubrique<…>`. Le privé est libre.
 function neDeclareQuUneRubrique(source: ts.SourceFile): boolean {
   const exportees = source.statements.filter(exporteQuelqueChose);
   const types = exportees.filter(

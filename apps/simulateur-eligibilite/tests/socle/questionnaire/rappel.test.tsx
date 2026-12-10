@@ -3,9 +3,6 @@ import { describe, expect, it } from "vitest";
 import { page, QuestionFactory, ReadingFactory } from "../../../core/socle";
 import { afficher } from "./afficher";
 
-// Un rappel redit un fait déjà connu, en clair, avant la question qu'il aide à
-// comprendre. Ce n'est pas une question. Les pages sont écrites ici.
-
 type Questions = {
   seance: "dialyse" | "aucune";
   lieu: string;

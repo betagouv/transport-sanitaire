@@ -1,16 +1,16 @@
 # Les règles de code
 
-> Les 20 règles `QUAL-*`. Les conventions du dépôt sont dans
+> Les 19 règles `QUAL-*` en vigueur. Les conventions du dépôt sont dans
 > [`travailler-dans-le-depot.md`](travailler-dans-le-depot.md), les règles de commit dans
 > [`regles-git.md`](regles-git.md).
 
-**20 règles**. Chacune a son identifiant. Cite-le en revue ou en commit
+**19 règles**, sur 21 numéros attribués. Chacune a son identifiant. Cite-le en revue ou en commit
 (« corrige QUAL-006 ») plutôt que de reformuler la règle.
 
 | Id | Règle | Garde |
 |---|---|---|
-| QUAL-001 | Un fichier s'ouvre sur son contrat | `lisibilite.test.ts` |
-| QUAL-002 | Le privé descend sous le marqueur d'implémentation | `lisibilite.test.ts` |
+| ~~QUAL-001~~ | ~~Un fichier s'ouvre sur son contrat~~ | retirée le 2026-12-09, remplacée par QUAL-021 : le code ne porte plus de commentaire (ADR-0013) |
+| ~~QUAL-002~~ | ~~Le privé descend sous le marqueur d'implémentation~~ | retirée le 2026-12-09, remplacée par QUAL-021 : le marqueur est un commentaire (ADR-0013) |
 | QUAL-003 | Un helper privé est une `function` hoistée | `lisibilite.test.ts` |
 | QUAL-004 | Rien ne s'exécute au chargement du module | aucune |
 | QUAL-005 | Couper aux jointures du sens, pas pour tenir le budget | `taille-du-code.test.ts` (détecte seulement) |
@@ -29,6 +29,7 @@
 | QUAL-018 | Un fichier dit son rôle par son suffixe | `roles-par-suffixe.test.ts` |
 | QUAL-019 | Hors de React, une notion est une classe | aucune |
 | QUAL-020 | Pas de test d'absence | aucune |
+| QUAL-021 | Pas de commentaire dans le code | `pnpm interdire-les-commentaires` |
 
 Huit règles n'ont aucune garde. Une garde serait trop complexe à tenir ou trop
 restrictive : elle dirait *qu'*on a coupé, jamais *si* on a coupé au bon endroit.
@@ -36,91 +37,9 @@ Elles restent à la revue, et le tableau le dit plutôt que de le laisser croire
 
 ---
 
-### QUAL-001 - Un fichier s'ouvre sur son contrat
-
-> Raison : un lecteur qui ouvre un fichier cherche ce qu'il peut en appeler, pas
-> comment c'est fait. Sans ordre imposé, il lit tout pour trouver l'export qui
-> l'intéresse.
-
-Dans l'ordre :
-
-1. un en-tête de quelques lignes, qui dit *ce que ce fichier permet de faire* ;
-2. les types publics ;
-3. les exports, dans l'ordre où un appelant les rencontre.
-
-Le pourquoi, l'histoire et les contraintes descendent à côté du code qu'ils
-expliquent, pas dans un préambule.
-
-**Exemples**
-
-```ts
-// ✅ OK
-// Les deux lectures typées du moteur d'éligibilité.
-
-export type Cible = "cible_cas_final" | "cible_document_depart_ville";
-
-export function texte(moteur: Engine, cible: Cible): string { … }
-```
-
-```ts
-// ❌ KO
-import Engine from "publicodes"; // le fichier ouvre sur un import, sans en-tête
-
-const SEPARATEUR = " . "; // du privé avant le contrat
-
-export type Cible = "cible_cas_final" | "cible_document_depart_ville";
-```
-
-Dans le simulateur, l'`index.ts` d'un module s'ouvre sur sa classe `Module` au
-lieu d'un en-tête : sa description dit déjà ce que le module fait, et son
-README en est généré (ADR-0043 du simulateur).
-
-*Gardé par* `tests/lisibilite.test.ts › un fichier se lit comme son contrat ›
-chaque fichier s'ouvre sur un en-tête`.
-
----
-
-### QUAL-002 - Le privé descend sous le marqueur d'implémentation
-
-> Raison : le lecteur doit pouvoir s'arrêter au marqueur. Au-dessus, ce qu'on
-> peut appeler ; en dessous, la façon dont c'est fait.
-
-Le marqueur est `// ---- implémentation ----`. Les constantes privées descendent
-avec, dès qu'elles ne sont lues que dans des fonctions. Un type ou une constante
-dont un export est bâti restent au-dessus : ils font partie du contrat.
-
-**Exemples**
-
-```ts
-// ✅ OK
-export function texte(moteur: Engine, cible: Cible): string {
-  return normaliser(moteur.evaluate(cible).nodeValue);
-}
-
-// ---- implémentation ----
-
-const VIDE = "";
-
-function normaliser(valeur: unknown): string { … }
-```
-
-```ts
-// ❌ KO
-const VIDE = "";
-
-function normaliser(valeur: unknown): string { … } // le privé mêlé au contrat
-
-export function texte(moteur: Engine, cible: Cible): string { … }
-```
-
-*Gardé par* `tests/lisibilite.test.ts › un fichier se lit comme son contrat › un
-fichier qui a du privé le range sous le marqueur d'implémentation`.
-
----
-
 ### QUAL-003 - Un helper privé est une `function` hoistée
 
-> Raison : un privé sous le marqueur est appelé depuis plus haut. En `const`
+> Raison : un privé sous les exports est appelé depuis plus haut. En `const`
 > fléché, il n'existe pas encore au moment de l'appel. C'est une erreur TDZ à
 > l'exécution, que le typecheck ne voit pas.
 
@@ -681,3 +600,45 @@ expect((await get("/api/ancienne-route")).status).toBe(404);
 ```
 
 *Aucune garde.* C'est du jugement, pas de la forme.
+
+---
+
+### QUAL-021 - Pas de commentaire dans le code
+
+> Raison : un commentaire ne se vérifie pas. Il répète le code et dit alors
+> deux fois la même chose, ou il décrit un état que le code a quitté. Surtout,
+> il excuse un bricolage au lieu de le faire corriger, et le bricolage se
+> recopie.
+
+Aucun commentaire (`//`, `/* */`, JSDoc), ni en-tête de fichier, ni marqueur
+d'implémentation. Ce que le code doit dire, un nom le dit (QUAL-007). Un choix
+non évident, que le code ne montre pas, s'écrit dans `docs/knowledge/` de l'app
+ou de la racine, et s'il est coûteux à défaire, dans un ADR
+([`ecrire-une-decision.md`](ecrire-une-decision.md)). Un défaut qu'un
+commentaire excuserait se corrige, ou se consigne dans le ticket Notion du
+chantier.
+
+Ne sont pas des commentaires, parce qu'un outil les lit : `biome-ignore`
+(QUAL-015), `@ts-…`, `#!`, `///` et `@public` (QUAL-012).
+
+**Exemples**
+
+```ts
+// ✅ OK : le nom dit ce que la ligne fait
+const delaiDeGraceEnMs = 5_000;
+```
+
+```ts
+// ❌ KO : le commentaire répète le nom, et le nom aurait suffi
+// délai de grâce, en millisecondes
+const delai = 5_000;
+```
+
+Le nombre de commentaires toléré par fichier ne monte jamais. Il lit
+`tooling/commentaires/base.json`, qui donne par fichier le nombre de commentaires
+toléré. Un fichier qui en gagne fait échouer `pnpm interdire-les-commentaires`, un fichier qui
+en perd demande de resserrer la base (`node tooling/commentaires/interdire-les-commentaires.mjs
+--ecrire`). Un fichier absent de la base n'en tolère aucun.
+
+*Gardé par* `tooling/commentaires/interdire-les-commentaires.mjs`, lancé par `pnpm interdire-les-commentaires`,
+`pnpm verifier` et la CI.

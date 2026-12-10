@@ -1,7 +1,3 @@
-// Le pont avec la page qui embarque l'app. Le simulateur demande le choix du
-// prescripteur sur la mesure d'audience, et le CMS répond. La page parente est
-// une vraie fenêtre d'iframe. Elle répond par de vrais évènements `message`.
-
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CmsConsent,

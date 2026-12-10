@@ -15,11 +15,6 @@ import {
   sansBouton,
 } from "./questionnaire";
 
-// Le résultat reste ouvert tant que son action principale n'est pas choisie.
-// Cette action verrouille : le complément ne repose aucune question déjà posée,
-// et on ne peut plus revenir en arrière. Imprimer ou télécharger la feuille
-// du premier résultat ne la choisit pas.
-
 const saisie = () => screen.getByRole("spinbutton", QUANTITE);
 
 describe("avant le verrou", () => {
@@ -76,7 +71,6 @@ describe("une feuille imprimée ou téléchargée", () => {
   });
 
   it("laisse « Précédent » rouvrir le questionnaire sur sa dernière page", async () => {
-    // Le dialogue d'impression, que happy-dom n'a pas, ouvert puis fermé.
     let impressions = 0;
     window.print = () => {
       impressions++;
@@ -87,7 +81,6 @@ describe("une feuille imprimée ou téléchargée", () => {
 
     await user.click(bouton("Imprimer"));
     await waitFor(() => expect(impressions).toBe(1));
-    // Le navigateur de test ne met pas en page : le PDF de la feuille y échoue.
     await user.click(bouton("Télécharger"));
     await screen.findByText(
       "Le téléchargement a échoué. Réessayez ou utilisez « Imprimer ».",
@@ -160,9 +153,6 @@ describe("après le verrou", () => {
   });
 });
 
-// ---- implémentation ----
-
-// Le premier résultat, avec une feuille à remettre.
 async function avecUneFeuille() {
   const user = await ouvrirLeSimulateur({
     modele: qui(async () => ({

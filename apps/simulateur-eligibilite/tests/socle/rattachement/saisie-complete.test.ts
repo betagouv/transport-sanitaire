@@ -1,6 +1,3 @@
-// La règle de complétude partagée entre le front et le back : les trois cas du
-// rattachement, et ce que chacun exige.
-
 import { describe, expect, it } from "vitest";
 import {
   enrichitLeReferentiel,

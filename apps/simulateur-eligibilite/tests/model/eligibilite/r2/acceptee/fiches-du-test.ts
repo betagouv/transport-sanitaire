@@ -1,6 +1,3 @@
-// Les aides des tests du texte de la fiche patient positive : des traces
-// écrites à la main, et la lecture de la fiche qu'elles donnent.
-
 import type { AcceptedIssueId } from "../../../../../core/models/eligibilite/cibles/issue.vo";
 import type { Faits } from "../../../../../core/models/eligibilite/faits/noms.constants";
 import { TexteAcceptee } from "../../../../../core/models/eligibilite/r2/acceptee/texte.service";

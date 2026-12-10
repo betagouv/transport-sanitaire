@@ -1,4 +1,3 @@
-// Comptes du dashboard et sessions opaques stockées dans sa base PostgreSQL.
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { MotDePasse } from "./mot-de-passe.mjs";
 
@@ -111,7 +110,6 @@ export class Comptes {
     );
   }
 }
-// ---- implémentation ----
 function digest(value) {
   return createHash("sha256").update(value).digest("hex");
 }

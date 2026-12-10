@@ -1,38 +1,19 @@
-// Rollup annuel générique : réduit un **mart de ratio** à une seule année. Chaque clé du
-// mart source y sort une ligne par véhicule, plus une ligne « Tous transports » qui les
-// somme (cf. `vehicules.ts`) :
-//   nb_plateforme = Σ trajets remontés par les plateformes (numérateur),
-//   nb_cnam       = Σ trajets remboursés par la CNAM / référentiel national (dénominateur),
-//   ratio         = nb_plateforme / nb_cnam, jamais plafonné.
-// But : révéler d'un coup d'œil le **taux réel de recours aux plateformes**, par GHT ou par
-// établissement selon la configuration. Toute entité connue y figure, avec ou sans trajet
-// plateforme, avec ou sans remboursement : celles de l'`univers` fourni par l'appelant, et
-// celles que le mart de ratio porte sur une autre année.
-//
-// Dérivé du mart de ratio écrit juste avant (pas des trajets réconciliés) : c'est une simple
-// agrégation du livrable existant, ce qui garantit que les deux racontent la même chose.
-//
-// La clé et les colonnes d'identité sont fournies par l'appelant, comme pour `MartRatio` :
-// la règle du ratio, celle du NULL et celle de l'alerte ne s'écrivent ainsi qu'une fois.
-
 import { join } from "node:path";
 import { Csv } from "../csv.ts";
 import { Paths } from "../paths.ts";
 import { joindrePlateformes, separerPlateformes } from "./plateformes.ts";
 import { TOUS_TRANSPORTS, VEHICULES } from "./vehicules.ts";
 
-// Les années du référentiel national : hors de cette fenêtre le ratio serait vide partout
-// (cf. spec/points-attention-metier.md, point 4). Un rollup sort par grain et par année.
 export const ANNEES_ROLLUP = ["2024", "2025"];
 
 export interface MartRollupAnnuelConfig {
-  annee: string; // seule année retenue
-  source: string; // mart de ratio lu dans build/marts/
-  fichier: string; // nom du CSV produit dans build/marts/
-  log: string; // libellé affiché
-  cle: (r: Ligne) => string; // valeur de clé, "" pour ignorer la ligne
-  identite: (r: Ligne) => Row; // colonnes d'identité, reprises de la 1re ligne rencontrée
-  univers: () => Map<string, Row>; // toutes les entités connues : clé → colonnes d'identité
+  annee: string;
+  source: string;
+  fichier: string;
+  log: string;
+  cle: (r: Ligne) => string;
+  identite: (r: Ligne) => Row;
+  univers: () => Map<string, Row>;
 }
 
 export class MartRollupAnnuel {
@@ -51,7 +32,6 @@ export class MartRollupAnnuel {
     this.#report(rows);
   }
 
-  /** Le calcul pur (sans I/O), pour le test comme pour `execute`. */
   calculer(martRatio: Ligne[], univers = new Map<string, Row>()): Row[] {
     const parCle = new Map<string, Accu>();
     for (const [cle, identite] of univers) parCle.set(cle, accuVide(identite));
@@ -120,16 +100,13 @@ export class MartRollupAnnuel {
   }
 }
 
-// ---- implémentation ----
-
 type Row = Record<string, string | number>;
 
-/** Ligne d'un mart de ratio relue depuis son CSV : toutes les valeurs y sont des chaînes. */
 type Ligne = Record<string, string>;
 
 interface Accu {
   identite: Row;
-  parVehicule: Map<string, Mesure>; // véhicule, ou « Tous transports » → ses volumes
+  parVehicule: Map<string, Mesure>;
 }
 
 interface Mesure {
@@ -138,9 +115,6 @@ interface Mesure {
   plateformes: Set<string>;
 }
 
-// Le rollup liste toute entité connue, qu'elle ait ou non un volume dans l'année, et lui
-// donne toujours les mêmes lignes véhicule : un tableau croisé n'a ainsi aucun trou. Sans
-// trajet plateforme le ratio vaut 0, sans remboursement il reste vide.
 function accuVide(identite: Row): Accu {
   const vehicules = [...VEHICULES, TOUS_TRANSPORTS];
   return {

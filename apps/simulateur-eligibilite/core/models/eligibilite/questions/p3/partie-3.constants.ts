@@ -1,11 +1,3 @@
-// P3 : les informations qui complètent le cerfa, après le verrou. Elle ne
-// décide plus : ses réponses ne touchent ni aux faits ni aux cibles de R2.
-// Ses pages, dans l'ordre, faites de ses questions (`questions/`).
-//
-// Chaque question ne se pose que si le support de l'issue, figé au verrou, la
-// réclame (`CATALOGUE_COMPLET_QUESTIONS.md`, « Partie 3 »,
-// `conditions/supports-du-complement.condition.ts`).
-
 import { afterLock, page } from "../../../../socle/index.ts";
 import { Q3_1_1 } from "./questions/q3-1-1.question.ts";
 import { Q3_1_2 } from "./questions/q3-1-2.question.ts";
@@ -28,16 +20,11 @@ import {
   Q3_8_NIVEAU,
 } from "./questions/q3-8.question.ts";
 
-/** P3, posée après le verrou : elle complète le cerfa, elle ne décide plus. */
 export const COMPLEMENT = afterLock({
   id: "P3",
   title: "Informations permettant de compléter la prescription",
   pages: [
-    // Le sens vient d'abord, puis le nombre, que le sens dit.
     page("P3/trajet", Q3_1_2, Q3_1_1, Q3_1_3),
-    // La catégorie, la nature d'un autre lieu, le nom, le service, l'adresse.
-    // L'arrivée place l'USLD et l'EHPAD de Q2.6 une fois les deux catégories
-    // connues.
     page(
       "P3/depart",
       Q3_2.categorie,
@@ -58,8 +45,6 @@ export const COMPLEMENT = afterLock({
       Q3_3.service,
       Q3_3.adresse,
     ),
-    // Le soin ne se redemande pas : il se rappelle au-dessus de la première
-    // précision qui manque. Sans précision à demander, la page est sautée.
     page("P3/soin", Q3_4_NATURE, Q3_4_DISTANCE, Q3_4_A),
     page("P3/urgence", Q3_5),
     page("P3/evenements", Q3_6_1),

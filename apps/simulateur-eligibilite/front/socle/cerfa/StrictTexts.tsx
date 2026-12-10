@@ -1,11 +1,3 @@
-// Les éditeurs des textes stricts d'un cerfa : un par texte qui
-// déborde du PDF généré, ou qui a un brouillon. Le brouillon de départ est le
-// texte du document ; chaque frappe le remonte à qui l'affiche, et « Valider »
-// le lui confie. Sans éditeur, rien ne s'affiche.
-//
-// La mesure se charge avec le premier éditeur, une fois : `pdf-lib` et le
-// gabarit, comme pour la génération.
-
 import type { CerfaDto } from "../../../core/socle/cerfa";
 import type { Cerfa, Strict, StrictMeasure } from "./cerfa.types";
 import type { Overflowing } from "./generate-the-cerfa.usecase";
@@ -13,10 +5,8 @@ import { useMeasure } from "./measure.hook";
 import { StrictTextEditor } from "./StrictTextEditor";
 import { StrictEntriesService } from "./strict-entries.service";
 
-/** Les brouillons des textes stricts, par entrée du DTO. */
 export type Drafts = Readonly<Record<string, string>>;
 
-/** Ce que l'écran fait d'un texte strict réécrit. */
 export type StrictTextEdits = {
   readonly drafts: Drafts;
   readonly onEdit: (entry: string, text: string) => void;
@@ -30,10 +20,6 @@ type Editor = {
   readonly fallback: number;
 };
 
-/**
- * Les textes stricts à réécrire : ceux qui débordent de `overflowing`, et ceux
- * qui ont un brouillon. `overflowing` manque tant que le PDF n'est pas généré.
- */
 export function editorsOf(
   cerfa: Cerfa<CerfaDto>,
   dto: CerfaDto,
@@ -71,10 +57,6 @@ export function StrictTexts({
   ));
 }
 
-// ---- implémentation ----
-
-// Tant que la mesure se charge : le maximum de la génération, et rien ne se
-// valide.
 function estimate(text: string, maximum: number): StrictMeasure {
   return { fits: false, maximum: maximum || Array.from(text).length };
 }

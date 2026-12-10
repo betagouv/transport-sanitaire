@@ -1,8 +1,3 @@
-// Tests des marts calculés sur les trajets réconciliés (sans mock, sans I/O) : on appelle
-// `calculer()` sur des trajets synthétiques et on vérifie les règles (part, part>1, NULL,
-// grain, Article 80). Le rollup annuel, qui dérive d'un mart et non des trajets, a son
-// propre fichier : mart-rollup-annuel.test.ts.
-
 import { describe, expect, it } from "vitest";
 import { MartArticle80 } from "../src/04-marts/mart-article80.ts";
 import { MartRatio } from "../src/04-marts/mart-ratio.ts";
@@ -100,14 +95,14 @@ describe("MartRatio.calculer", () => {
 
   it("laisse part vide (NULL) sans dénominateur, et ignore grain vide + Article 80", () => {
     const rows = mart.calculer([
-      trajet({ role: "plateforme", finess_juridique: "J3", nb_trajets: 7 }), // pas de référentiel
-      trajet({ role: "plateforme", finess_juridique: "", nb_trajets: 999 }), // grain vide → ignoré
+      trajet({ role: "plateforme", finess_juridique: "J3", nb_trajets: 7 }),
+      trajet({ role: "plateforme", finess_juridique: "", nb_trajets: 999 }),
       trajet({
         role: "plateforme",
         finess_juridique: "J3",
         enveloppe: "Article 80",
         nb_trajets: 500,
-      }), // art80 → ignoré
+      }),
     ]);
     expect(rows).toEqual([
       {
@@ -174,7 +169,7 @@ describe("MartArticle80.calculer", () => {
         finess_juridique: "J1",
         ght_code: "G1",
         nb_trajets: 999,
-      }), // ignoré
+      }),
     ]);
     const jur = rows.filter((r) => r.grain === "juridique");
     expect(jur).toEqual([

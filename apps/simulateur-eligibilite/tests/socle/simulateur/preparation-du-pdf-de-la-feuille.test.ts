@@ -1,8 +1,3 @@
-// Le cas d'usage du PDF de la feuille, sur un faux PDF : il mesure la feuille,
-// la photographie, la coupe en pages comme l'impression, et les fait assembler.
-// Le navigateur de test ne met pas en page : la feuille y mesure zéro, sauf ici
-// où la mesure est donnée, et son canevas est un faux.
-
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sheetUseCases } from "../../../front/socle/simulateur";
 import type { SheetPdf } from "../../../front/socle/simulateur/sheet/sheet-pdf.port";
@@ -45,9 +40,6 @@ describe("la préparation du PDF de la feuille", () => {
   });
 });
 
-// ---- implémentation ----
-
-// Un PDF qui note ses appels et garde les pages qu'on lui donne à assembler.
 function unPdfEspion() {
   const appels: string[] = [];
   const pages: PageImage[] = [];
@@ -76,7 +68,6 @@ function uneFeuille() {
 
 const PIXELS_PAR_MM = 96 / 25.4;
 
-// Toute copie en papier mesure `hauteur` mm.
 function mesurerLaFeuilleA(hauteur: number) {
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({
     top: 0,
@@ -84,8 +75,6 @@ function mesurerLaFeuilleA(hauteur: number) {
   } as DOMRect);
 }
 
-// Le navigateur de test ne dessine ni n'encode : un contexte qui ne fait rien,
-// et un JPEG d'un octet.
 function dessinerSansNavigateur() {
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
     fillRect: () => undefined,

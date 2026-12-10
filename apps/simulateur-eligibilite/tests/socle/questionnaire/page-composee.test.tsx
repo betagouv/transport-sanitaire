@@ -3,10 +3,6 @@ import { describe, expect, it } from "vitest";
 import { page, QuestionFactory, ReadingFactory } from "../../../core/socle";
 import { afficher } from "./afficher";
 
-// Une page composée attend « Suivant », même complète : seule une page faite
-// d'un choix unique affiché seul avance d'elle-même. Les pages sont écrites
-// ici.
-
 type Questions = {
   boisson: "cafe" | "the";
   taille: "petite" | "grande";

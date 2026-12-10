@@ -1,6 +1,3 @@
-// Les réponses et les lectures que partagent les tests de la permission (Q2.7
-// et Q2.8).
-
 import { decisionEngine } from "../../../../core/models/eligibilite/cibles/evaluation";
 import type { Cibles } from "../../../../core/models/eligibilite/cibles/noms.constants";
 import type { Questions } from "../../../../core/models/eligibilite/questions/reponses.types";
@@ -17,7 +14,6 @@ import { faits, pages, posee, type Reponses } from "./reponses-du-transfert";
 
 export { faits, posee, type Reponses };
 
-// Un patient seul, pour un autre motif, sans aucune situation en Q2.2.1.
 export const SANS_SITUATION: Reponses = {
   "Q0.1": "1_VERIFIER",
   "Q1.1": "1_SEUL",
@@ -30,8 +26,6 @@ export const SANS_SITUATION: Reponses = {
   "Q2.3.2": false,
 };
 
-// Le même, en permission pendant un séjour en établissement : seule Q2.2.1.a la
-// dit. Ni le transfert ni les exceptions ne se posent.
 export const PATIENT_SEUL: Reponses = {
   ...SANS_SITUATION,
   "Q2.2.1": ["1_HOSPITALISATION"],
@@ -39,9 +33,6 @@ export const PATIENT_SEUL: Reponses = {
   "Q2.2.1.a": "1_OUI",
 };
 
-// Un mineur admissible : hospitalisé le 1er octobre, première permission le
-// 14e jour, du 14 au 15, d'au plus 48 heures, autorisée, sans autre
-// permission.
 export const MINEUR: Reponses = {
   ...PATIENT_SEUL,
   "Q2.7": "1_MOINS_DE_SEIZE_ANS",
@@ -63,23 +54,16 @@ export const PLUSIEURS_PERMISSIONS: Reponses = {
 
 const PAGE_DU_MINEUR = "P2/permission-mineur";
 
-/** Les messages d'incohérence d'une question de la page du mineur. */
 export const incoherences = (id: keyof Reponses, reponses: Reponses) =>
   posee(PAGE_DU_MINEUR, id, reponses)?.inconsistencies ?? [];
 
-/** La question est-elle validée : posée, répondue, sans blocage ? */
 export const validee = (id: keyof Reponses, reponses: Reponses) =>
   new Questionnaire(pages).readWith(reponses).validated.toJSON()[id] !==
   undefined;
 
-/** Les cibles des règles, sur les faits que les réponses établissent. */
 export const ciblesDe = (reponses: Reponses) =>
   decisionEngine.cibles(faits(reponses));
 
-/**
- * Ce que vaut cette valeur d'un résultat, sur ces réponses. `forcees` remplace
- * des cibles des règles.
- */
 export const luDe = <Of>(
   value: Reading<Of>,
   reponses: Reponses,
@@ -93,7 +77,6 @@ export const luDe = <Of>(
   return value.in(new ResultContext({ validated, ...lus, on: new Date() }));
 };
 
-/** Ce que le socle passe à R2 : ce qu'il lit. */
 export const lectureDe = (
   reponses: Reponses,
   forcees: Partial<Cibles> = {},

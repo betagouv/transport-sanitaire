@@ -1,16 +1,3 @@
-// Une règle de fait : une condition, l'état qu'elle donne au fait, et sa
-// raison. Elle établit le fait si la condition tient, et laisse la main sinon.
-//
-//   export const UNE_SORTIE_VERS_LA_PRISON = uneRegle().nonSi(
-//     sousType.is("2_SORTIE").and(cadre.checked("10_RETOUR_PENITENTIAIRE")),
-//     "Sortie définitive vers la prison.",
-//   );
-//
-// Sa provenance cite ce que lit la condition, puis la raison : « Q2.1.g :
-// « 2_SORTIE », Q2.2.1 : « 10_RETOUR_PENITENTIAIRE ». Sortie définitive vers
-// la prison. ». Une réponse absente se cite « sans réponse ». Un fait place la
-// règle avec `applique` (`fait/fait-declare.vo.ts`).
-
 import {
   type Answer,
   type Box,
@@ -24,39 +11,24 @@ import {
 
 import { Fait } from "./fait.vo.ts";
 
-/** La règle n'établit pas le fait : elle laisse la main à la suivante. */
 export type PassesOn = undefined;
 
-/** Une règle de fait : ce qu'elle donne au fait, ou rien. */
 export class RegleDeFait extends Reading<Fait | PassesOn> {}
 
-/** Ce qu'une règle donne au fait quand sa condition tient. */
 export type Etat = "oui" | "non" | "inconnu";
 
-/** Une case, lue comme le contrat de l'éditeur la lit. */
 export type AnswerOf<Given extends Answer> = Reading<ValidatedAnswer<Given>> & {
   offered(possibleAnswer: Choice<Given> | Box<Given>): Condition;
   checked(box: Box<Given>): Condition;
 };
 
-/** Les règles qu'on écrit : une condition, un état, une raison. */
 export const regles = {
-  /** Le fait vaut « oui » si `condition` tient. */
   ouiSi: (condition: Condition, raison?: string) =>
     regle("oui", condition, raison),
-  /** Le fait vaut « non » si `condition` tient. */
   nonSi: (condition: Condition, raison?: string) =>
     regle("non", condition, raison),
-  /**
-   * Le fait reste inconnu si `condition` tient, sans laisser la main : une
-   * réponse attendue plus loin le dira.
-   */
   inconnuSi: (condition: Condition, raison?: string) =>
     regle("inconnu", condition, raison),
-  /**
-   * « Non » si la case se proposait sans être cochée : la situation est
-   * écartée. La raison dit, par défaut, ce qu'il en est de la case.
-   */
   nonSiEcartee: <Given extends Answer>(
     answer: AnswerOf<Given>,
     box: Box<Given>,
@@ -64,27 +36,16 @@ export const regles = {
   ) => regle("non", answer.offered(box).and(answer.checked(box).not()), raison),
 };
 
-/**
- * Une règle partagée entre plusieurs faits, qu'ils placent avec `applique` :
- * `uneRegle().nonSi(condition, raison)`. Elle ne porte qu'une règle.
- */
 export function uneRegle(): typeof regles {
   return regles;
 }
 
-/**
- * Ce que lit `reads` dans cette lecture, pour une provenance : « Q2.5 :
- * « 1_TRANSFERT », fait_permission : « non » ». Les questions d'abord, puis les
- * faits.
- */
 function citation(reads: Reads, context: Context): string {
   return [
     ...reads.questions.map((id) => cited(id, context.answer(id).value)),
     ...reads.faits.map((nom) => citedFait(nom, context.fait(nom) as Fait)),
   ].join(", ");
 }
-
-// ---- implémentation ----
 
 function regle(etat: Etat, condition: Condition, raison?: string) {
   return new RegleDeFait(condition.reads, (context) =>
@@ -94,7 +55,6 @@ function regle(etat: Etat, condition: Condition, raison?: string) {
   );
 }
 
-// La citation, puis la raison.
 function provenance(cites: string, raison: string | undefined): string {
   const cite = cites === "" ? "" : `${cites}.`;
   return [cite, raison ?? ""].filter((part) => part !== "").join(" ");

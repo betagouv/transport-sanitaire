@@ -1,7 +1,3 @@
-// Le catalogue des textes de R2 va avec les règles qu'il décrit : l'éditeur y
-// écrit la version et l'empreinte du modèle (`packageVersion`, `modelSha256`).
-// Un catalogue recopié sans ses règles, ou l'inverse, échoue ici.
-
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";

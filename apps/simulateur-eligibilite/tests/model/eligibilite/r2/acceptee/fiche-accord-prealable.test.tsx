@@ -1,10 +1,3 @@
-// La fiche patient d'une demande d'accord préalable, telle qu'elle s'affiche.
-// Les seeds `issue-dap-sans-urgence` et `issue-dap-urgence-attestee` donnent
-// les textes des aperçus PDF de l'éditeur, recopiés ici. Les aperçus HTML ne
-// servent pas de référence : leur corps est réécrit par un script.
-// `eligibilite` donne le titre du prescripteur et sa phrase ; la fiche est la
-// feuille, posée ici dans la liseuse du socle.
-
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { R2 } from "../../../../../core/models/eligibilite/r2/r2.service";
@@ -15,8 +8,6 @@ import { lectureDe, type Reponses } from "../../p2/reponses-de-la-permission";
 
 await R2.catalogue();
 
-// Affiche la feuille du résultat de la seed dans la liseuse, et donne le titre
-// de la page.
 const afficher = async (id: string) => {
   const seed = SEEDS.find((candidate) => candidate.id === id);
   if (!seed) throw new Error(`Seed inconnue : ${id}`);

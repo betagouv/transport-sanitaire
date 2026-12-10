@@ -1,9 +1,3 @@
-// La taille des champs de chaque document de R3 (ANA22-03) : chaque texte que
-// nous remplissons se mesure sous son identifiant fermé, `<support>.<champ>`,
-// et les parties d'une adresse de départ ou d'arrivée sous un seul,
-// `*_adresse_native`. Les champs jamais remplis chez nous (bénéficiaire hors
-// son adresse, assuré, prescripteur, structure, `S3141.cadence`) n'y sont pas.
-
 import { describe, expect, it } from "vitest";
 import type { CerfaDto } from "../../../../core/socle/cerfa";
 import type { BoundCerfa } from "../../../../front/socle/cerfa";
@@ -50,8 +44,7 @@ const DOCUMENTS = [
   },
 ] as const;
 
-// Les champs que nous ne remplissons jamais : aucune source fiable.
-const JAMAIS_REMPLIS = [
+const CHAMPS_SANS_SOURCE_FIABLE = [
   /\.beneficiaire_(nom_prenom|nir|naissance)$/,
   /\.organisme$/,
   /\.assure_/,
@@ -61,7 +54,7 @@ const JAMAIS_REMPLIS = [
 ];
 
 describe.each(DOCUMENTS)("la taille des champs du $support", (document) => {
-  it("chaque texte rempli se mesure sous son identifiant fermé", async () => {
+  it("chaque texte rempli se mesure sous son identifiant fermé, hors champs sans source fiable", async () => {
     const { sizes, unmeasured } = await typographieDe(document, {});
 
     const mesures = [...Object.keys(sizes), ...unmeasured];
@@ -71,7 +64,8 @@ describe.each(DOCUMENTS)("la taille des champs du $support", (document) => {
     const fermes: readonly string[] = TYPOGRAPHIC_FIELDS[document.support];
     for (const champ of mesures) {
       expect(fermes).toContain(champ);
-      for (const jamais of JAMAIS_REMPLIS) expect(champ).not.toMatch(jamais);
+      for (const sansSource of CHAMPS_SANS_SOURCE_FIABLE)
+        expect(champ).not.toMatch(sansSource);
     }
   });
 
@@ -91,10 +85,6 @@ describe.each(DOCUMENTS)("la taille des champs du $support", (document) => {
   });
 });
 
-// ---- implémentation ----
-
-// La taille des textes du document où chaque texte est rempli : une date pour
-// une date, un texte court sinon, sauf ceux que le test donne.
 async function typographieDe(
   { support, cerfa: { cerfa } }: { support: string; cerfa: BoundCerfa },
   donnes: Readonly<Record<string, string>>,

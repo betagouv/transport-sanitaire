@@ -1,7 +1,3 @@
-// L'accident causé par un tiers, recueilli en Q1.3 avec sa date
-// (QST-Q13-TIERS-20261104, `CONTRAT_Q13_ACCIDENT_TIERS.json`). Il ne sert
-// qu'aux cerfa : aucune cible ne le lit.
-
 import { describe, expect, it } from "vitest";
 import { model } from "../../../../core/models/eligibilite";
 import type { Questions } from "../../../../core/models/eligibilite/questions/reponses.types";
@@ -20,7 +16,6 @@ if (!P1_3) throw new Error("P1/3 n'existe pas");
 
 const DATE = "Q1.3.accident_tiers_date";
 
-// Un patient seul, qui vient en véhicule personnel.
 const SEUL: Reponses = {
   "Q0.1": "1_VERIFIER",
   "Q1.1": "1_SEUL",
@@ -94,8 +89,5 @@ describe("l'accident causé par un tiers en Q1.3", () => {
   });
 });
 
-// ---- implémentation ----
-
-// Le jour civil à Paris, comme la borne de la date.
 const aujourdhui = () =>
   new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });

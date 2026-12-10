@@ -1,8 +1,3 @@
-// Les boutons du document R3, et leurs clics (ANA22-02) : une exposition par
-// version du document tant qu'il reste prêt, et chaque clic rattaché à
-// l'exposition courante. L'impression et le téléchargement lancés portent le
-// document, et ne comptent pas comme des clics.
-
 import { describe, expect, it } from "vitest";
 import {
   afficherLeR2,
@@ -34,7 +29,6 @@ describe("les boutons du document R3", () => {
         }),
       ),
     );
-    // L'avis garde son contrat : il n'a pas de révision du document.
     expect(exposes.slice(0, 2)).toEqual([
       expect.objectContaining({ document_revision: "dr1" }),
       expect.objectContaining({ document_revision: "dr1" }),

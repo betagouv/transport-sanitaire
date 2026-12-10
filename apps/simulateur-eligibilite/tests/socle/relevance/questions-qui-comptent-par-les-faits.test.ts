@@ -1,7 +1,3 @@
-// Une question compte aussi par les faits qu'elle établit : quand le résultat
-// lit un de ces faits, ou quand la garde d'une question qui reste lit une cible
-// qui en dépend. Le graphe de décision dit de quels faits dépend la cible.
-
 import { describe, expect, it } from "vitest";
 import {
   Cible,
@@ -27,8 +23,6 @@ describe("une question qui compte par les faits", () => {
     expect(posees({}, given.fait("matin").reads)).toEqual([]);
   });
 
-  // Le résultat ne lit que le sucre. Le sucre se propose pour une boisson
-  // chaude : la boisson décide de sa garde, par la cible.
   it("se pose quand elle décide d'une garde, par une cible", () => {
     const shown = given.question("sucre").answer().reads;
 
@@ -37,15 +31,12 @@ describe("une question qui compte par les faits", () => {
   });
 });
 
-// ---- implémentation ----
-
 type Questions = { boisson: "the" | "eau"; sucre: boolean };
 type Faits = { readonly chaude: Fait; readonly matin: Fait };
 type Cibles = { readonly cible_sucre_propose: Cible<boolean> };
 
 const given = new ReadingFactory<Questions, Faits, Cibles>();
 
-// `matin` ne lit rien : aucune question ne le change.
 const FAITS = new FaitCatalogue<Faits>(
   ["chaude", "matin"],
   [
@@ -60,7 +51,6 @@ const FAITS = new FaitCatalogue<Faits>(
   ],
 );
 
-// Les règles d'où vient la cible : le sucre se propose pour une boisson chaude.
 const GRAPHE = new PublicodesGraphCompiler({
   chaude: { titre: "Boisson chaude" },
   matin: { titre: "Le matin" },
@@ -79,13 +69,11 @@ const SUCRE = question
   .checkbox("sucre", "Du sucre ?", "Oui")
   .appliesWhen(given.cible("cible_sucre_propose").isOui());
 
-// Une question par page : chacune se valide avant la suivante.
 const PAGES: readonly DeclaredPage<Questions, Cibles, Faits>[] = [
   page("boisson", BOISSON),
   page("sucre", SUCRE),
 ];
 
-// Les questions posées, vu ces réponses, quand le résultat lit `shown`.
 function posees(reponses: Partial<Questions>, shown: Reads) {
   const relevance = new Relevance({
     graph: GRAPHE,

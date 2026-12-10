@@ -5,9 +5,6 @@ import { RattachementForm } from "../../../front/socle/rattachement/Rattachement
 import type { Referentiel } from "../../../shared/referentiel.port";
 import { snapshotReferentiel } from "../../../shared/snapshot-referentiel.adapter";
 
-// L'écran est testé par ce que voit l'utilisateur : choisir, lire le champ
-// suivant, constater l'entrée dans le simulateur (`onValide`).
-
 async function choisir(labelSelect: RegExp, optionLabel: string) {
   const select = screen.getByRole("combobox", { name: labelSelect });
   await within(select).findByRole("option", { name: optionLabel });
@@ -38,7 +35,6 @@ describe("l'écran de rattachement", () => {
         name: "Faites une simulation pour prescrire le transport adapté",
       }),
     ).toBeInTheDocument();
-    // L'emoji est décoratif : il est masqué aux lecteurs d'écran.
     expect(screen.getByText("🙏")).toHaveAttribute("aria-hidden", "true");
     expect(
       screen.getByText(
@@ -67,7 +63,6 @@ describe("l'écran de rattachement", () => {
       "Assurance Maladie",
       "Autre",
     ]);
-    // Le trait ne se choisit pas. L'établissement fourre-tout ne s'affiche pas.
     expect(options[3]).toBeDisabled();
   });
 
@@ -146,7 +141,6 @@ describe("l'écran de rattachement", () => {
     await choisir(/Établissement/, "CHU Grenoble Alpes");
     await choisir(/Nom du service/, "Autre");
     expect(onValide).not.toHaveBeenCalled();
-    // Service réel encore vide → bouton désactivé.
     expect(screen.getByRole("button", ACCEDER)).toBeDisabled();
 
     await saisir("Renseignez le nom de votre service", "Néphrologie");
@@ -241,7 +235,6 @@ describe("l'écran de rattachement", () => {
       <RattachementForm referentiel={snapshotReferentiel} onValide={vi.fn()} />,
     );
 
-    // Le référentiel fournit « Urgences » avant « Médecine interne ».
     await choisir(/Établissement/, "Centre hospitalier de Chambéry");
     const select = screen.getByRole("combobox", { name: /Nom du service/ });
     await within(select).findByRole("option", { name: "Urgences" });

@@ -1,12 +1,3 @@
-// Le premier résultat du modèle de démonstration (R2) : la commande. Il
-// montre ce que le socle offre à une page de résultat : un encadré gris à
-// éléments séparés, qui finit par un bloc dépliable, un encadré bleu qui ne
-// s'affiche qu'avec une question, des cartes illustrées, et des étapes en
-// cartes numérotées, trois ou deux par rangée. Le résultat sans commande
-// montre la feuille à remettre : ses cartes illustrées, puis son bloc de suivi,
-// avec deux étapes à pastille, un rappel encadré de bleu, un conseil bordé de
-// bleu et un encadré blanc.
-
 import type { ReactNode } from "react";
 import { Commande } from "../../../core/models/fake/cibles/commande.service";
 import type { Cibles } from "../../../core/models/fake/cibles/noms.types";
@@ -26,7 +17,6 @@ import grandeTasse from "./illustrations/grande-tasse.svg";
 import tasse from "./illustrations/tasse.svg";
 import verreGlace from "./illustrations/verre-glace.svg";
 
-/** La page de la commande, ou de ce qu'il y a à faire sans elle. */
 export function pageDeR2({
   reading,
 }: ResultatProps<LuParLeResultat>): FirstResult {
@@ -38,10 +28,6 @@ export function pageDeR2({
   };
 }
 
-// ---- implémentation ----
-
-// Deux étapes : les cartes se rangent sur deux colonnes. La feuille suit les
-// boutons.
 const RIEN_A_SERVIR: FirstResult = {
   title: "Rien à servir",
   intro: "Aucune boisson n'est commandée : il n'y a rien à compléter.",
@@ -61,7 +47,6 @@ const RIEN_A_SERVIR: FirstResult = {
   },
 };
 
-// Les deux étapes à pastille de la fiche.
 const ETAPES_DU_CLIENT = [
   {
     title: "Choisissez votre boisson",
@@ -129,8 +114,6 @@ function PageDeLaCommande({ commande, tourne, service }: LuParLeResultat) {
   );
 }
 
-// L'encadré gris : la commande, la mise en garde, puis ce que la commande a
-// pris en compte, déplié.
 function Pourquoi({
   commande,
   tourne,
@@ -151,9 +134,6 @@ function Pourquoi({
   );
 }
 
-// La façon de servir de la commande est retenue : la grande tasse ou le verre
-// glacé s'ils sont demandés, la tasse sinon.
-// Une commande vide n'a pas choisi sa façon de servir.
 const SANS_FACON_CHOISIE = facons([]).map((facon) => ({
   ...facon,
   selected: false,
@@ -184,8 +164,6 @@ function facons(service: readonly string[]): readonly IllustratedCard[] {
   ];
 }
 
-// Une cible indéfinie n'est pas une décision : elle ne s'affiche ni comme un
-// « oui », ni comme un « non ».
 function MiseEnGarde({ tourne }: { tourne: Cibles["lait_tourne"] }) {
   if (tourne.isNon()) return null;
   return (

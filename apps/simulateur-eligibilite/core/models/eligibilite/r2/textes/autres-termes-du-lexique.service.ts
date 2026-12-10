@@ -1,28 +1,13 @@
-// Les termes du lexique de l'accord préalable : le segment en ligne
-// régulière, le cadre CAMSP ou CMPP, et l'ambulance. Une fonction pure de la
-// trace, sans React.
-//
-// Le catalogue range ces termes dans `lexicon.other`, par nom. Une précision
-// que les réponses ne prouvent pas prend la valeur commune, la dernière de
-// chaque nom : Q2.3.2 ne distingue pas l'avion du bateau, et aucune question
-// ne dit CAMSP ou CMPP. Rien n'est jamais deviné. Elle déclare ce qu'elle lit
-// des cibles (`ce-que-lit-un-bloc.types.ts`).
-
 import { given } from "../../questions/reponses.ts";
 import type { IssuePositive } from "./catalogue.types.ts";
 import { CeQueLitUnBlocFactory } from "./ce-que-lit-un-bloc.factory.ts";
 import type { ReponsesLues, TraceDe } from "./ce-que-lit-un-bloc.types.ts";
 
 export class AutresTermesDuLexique {
-  /** Ce que lisent les autres termes : l'avion ou le bateau de l'accord. */
   static readonly LU = CeQueLitUnBlocFactory.lecture({
     cibles: given.cibles("cible_dap_motif_avion_bateau"),
   });
 
-  /**
-   * Remplace `{segment_ligne_reguliere}`, `{cadre_camsp_cmpp}`,
-   * `{motif_ambulance}` et `{portee_ambulance}` dans ce texte.
-   */
   static texte(
     issue: IssuePositive,
     trace: TraceDe<typeof AutresTermesDuLexique.LU>,
@@ -46,15 +31,8 @@ export class AutresTermesDuLexique {
   }
 }
 
-// ---- implémentation ----
-
-// La portée de l'ambulance quand le trajet comprend un avion ou un bateau.
-// Le catalogue ne la porte pas : la valeur est celle de la page « Modus
-// Operandi » de l'éditeur (`sources/s_modus.md`), espace compris. Sans avion
-// ni bateau, la portée est vide.
 const PORTEE_TERRESTRE = " pour les portions terrestres concernées";
 
-// Le rang du terme voulu parmi ceux du même nom ; sans rang prouvé, le dernier.
 function terme(issue: IssuePositive, nom: string, rang: number | null): string {
   const termes = (issue.lexicon.other ?? []).filter(
     (entree) => entree.name === nom,
@@ -62,7 +40,6 @@ function terme(issue: IssuePositive, nom: string, rang: number | null): string {
   return (rang === null ? termes.at(-1) : termes[rang])?.text ?? "";
 }
 
-// L'avion, le bateau, ou les deux : seulement si une précision le prouve.
 function rangDuSegment(trace: ReponsesLues): number | null {
   switch (trace.precisions.lineType) {
     case "avion":

@@ -1,9 +1,3 @@
-// Le questionnaire factice : trois questions sans rapport avec le transport
-// sanitaire.
-//
-// Il garde sous test la mécanique du questionnaire : avancement automatique,
-// retour, brouillon, effacement des réponses dépendantes et verrou.
-
 import {
   afterLock,
   page,
@@ -24,7 +18,6 @@ const question = new QuestionFactory<Questions, Faits, Cibles>({
   cibles,
 });
 
-/** Modifiables tant que le résultat n'est pas verrouillé. */
 export const PARTS: readonly QuestionnairePart<Questions, undefined>[] = [
   {
     id: "P1",
@@ -53,7 +46,6 @@ export const PARTS: readonly QuestionnairePart<Questions, undefined>[] = [
   },
 ];
 
-/** Posée après le verrou : elle complète, elle ne décide plus. */
 export const COMPLEMENT: QuestionnairePart<Questions, Cibles> = afterLock({
   id: "P3",
   title: "Compléter la commande",

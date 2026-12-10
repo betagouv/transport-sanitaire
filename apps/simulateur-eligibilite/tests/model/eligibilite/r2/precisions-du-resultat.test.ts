@@ -1,7 +1,3 @@
-// Les précisions de la trace : une seule réponse validée les prouve, sinon la
-// clé manque. `README.md` du paquet de l'éditeur, « Précisions éditoriales
-// utiles ».
-
 import { describe, expect, it } from "vitest";
 import { R2 } from "../../../../core/models/eligibilite/r2/r2.service";
 import type { Precisions } from "../../../../core/models/eligibilite/r2/textes/precisions.types";
@@ -23,19 +19,16 @@ import {
   URGENCES,
 } from "../p2/reponses-du-transfert";
 
-// La trace de ces réponses, avec les cibles que calculent les règles.
 const traceDe = (reponses: Reponses) => R2.of(lectureDe(reponses)).trace;
 
 const precisionsDe = (reponses: Reponses): Precisions =>
   traceDe(reponses).precisions;
 
-// Un patient qui se rend à une consultation, et qui n'a rien d'autre à dire.
 const CONSULTATION: Reponses = {
   ...SANS_SITUATION,
   "Q2.1": "1_CONSULTATION",
 };
 
-// Une dialyse en centre seule, avec la nature de la séance.
 const dialyse = (nature: Reponses["Q1.3.a"]): Reponses => ({
   ...CONSULTATION,
   "Q1.3": ["5_DIALYSE"],

@@ -1,7 +1,4 @@
 // @vitest-environment node
-//
-// La garde de l'API, sur le vrai serveur Express, sans mock : l'origine d'une
-// écriture, son débit par IP, sa taille.
 
 import { afterEach, describe, expect, it } from "vitest";
 import type { WriteLimits } from "../../../server/api-guard.middleware.ts";
@@ -14,7 +11,6 @@ import { type AppDeTest, demarrer, postTo } from "./serveur-de-test.ts";
 let app: AppDeTest;
 afterEach(() => app.close());
 
-// Le snapshot, qui enregistre la saisie libre sans rien écrire.
 const REFERENTIEL: Referentiel = {
   ...snapshotReferentiel,
   async enrichirDepuisSaisie({ etabId }) {
@@ -59,6 +55,14 @@ describe("origine d'une écriture", () => {
     await serveur();
 
     const { status } = await rattacher(SELECTION, { Origin: app.base });
+
+    expect(status).toBe(200);
+  });
+
+  it("laisse passer un POST sans en-tête Origin, borné par le débit", async () => {
+    await serveur();
+
+    const { status } = await rattacher(SELECTION);
 
     expect(status).toBe(200);
   });

@@ -1,26 +1,20 @@
-// Chemins des dossiers de l'ETL, résolus depuis l'emplacement de ce fichier
-// (indépendant du répertoire courant d'où l'on lance les scripts).
-//
-// L'emplacement des sources d'entrée est configurable : voir mapping.ts / mapping.json.
-
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export class Paths {
   static readonly #root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-  static readonly REF = join(Paths.#root, "ref"); // référentiels publics figés (versionnés)
-  static readonly REF_GHT = join(Paths.REF, "ght"); // bundles open data GHT (versionnés)
-  static readonly BUILD = join(Paths.#root, "build"); // artefacts ETL (non versionnés)
+  static readonly REF = join(Paths.#root, "ref");
+  static readonly REF_GHT = join(Paths.REF, "ght");
+  static readonly BUILD = join(Paths.#root, "build");
 
   static readonly EXTRACT = join(Paths.BUILD, "extract");
-  static readonly EXTRACT_TRAJETS = join(Paths.EXTRACT, "trajets"); // 1 CSV normalisé par source
+  static readonly EXTRACT_TRAJETS = join(Paths.EXTRACT, "trajets");
   static readonly STAGING = join(Paths.BUILD, "staging");
   static readonly RECONCILE = join(Paths.BUILD, "reconcile");
 
   static #cible = "";
 
-  /** Les marts d'une cible s'écrivent à part : ceux du périmètre complet ne sont jamais écrasés. */
   static viserCible(cible: string): void {
     Paths.#cible = cible;
   }

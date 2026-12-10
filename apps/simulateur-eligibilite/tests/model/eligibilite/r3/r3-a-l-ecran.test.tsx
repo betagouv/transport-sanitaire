@@ -1,11 +1,3 @@
-// R3 du modèle de l'éditeur, comme à l'écran : le vrai simulateur, ouvert sur
-// une seed, mené par P3 jusqu'au document. La page suit C03 pour les cinq
-// documents : le stepper, titré du document, à « Étape 4 sur 4 » et
-// « Préparation terminée. » ; le texte ; la navigation ; les deux actions ;
-// puis l'aperçu. Les gabarits se lisent sur le disque : le PDF se génère, et le
-// texte, qui l'attend, s'affiche. Une nouvelle simulation ne garde rien du
-// document précédent.
-
 import { screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { R2 } from "../../../../core/models/eligibilite/r2/r2.service";
@@ -20,8 +12,6 @@ import { ecouterLesTelechargements } from "../../../socle/simulateur/telechargem
 import { completerP3 } from "../completer-p3";
 import { MODELE_AUX_GABARITS_DU_DISQUE } from "../modele-aux-gabarits-du-disque";
 
-// Le catalogue des textes et celui des seeds sont chargés une fois : la
-// première fiche n'attend pas leurs 900 ko.
 await R2.catalogue();
 await model.core.seeds();
 
@@ -96,10 +86,6 @@ describe("une nouvelle simulation depuis R3", () => {
   });
 });
 
-// ---- implémentation ----
-
-// L'écran des seeds rejoue chacune de celles qu'il liste : il n'a que celles
-// que ces tests ouvrent.
 const OUVERTES = SEEDS.filter(({ id }) =>
   [
     "issue-pmt",
@@ -119,7 +105,6 @@ async function allerEnR3(id: string, completer: string) {
   return user;
 }
 
-// La seed `id`, ouverte par l'écran des seeds et menée jusqu'au document.
 async function ouvrirEnR3(user: User, id: string, completer: string) {
   const seed = SEEDS.find((candidate) => candidate.id === id);
   if (!seed) throw new Error(`Seed inconnue : ${id}`);
@@ -136,8 +121,6 @@ function titreDeLEcran() {
   return screen.getByRole("heading", { level: 1 }).textContent;
 }
 
-// Le stepper, le texte, la navigation et les deux actions, dans l'ordre de C03.
-// « Télécharger » dit « Préparation du PDF » tant que le PDF se génère.
 function hautDeLaPage(): HTMLElement[] {
   const bouton = (name: string | RegExp) =>
     screen.getByRole("button", { name });
@@ -151,7 +134,6 @@ function hautDeLaPage(): HTMLElement[] {
   ];
 }
 
-// Chaque élément précède le suivant dans la page.
 function dansLOrdre(elements: readonly Element[]): boolean {
   return elements.every((element, index) => {
     const avant = elements[index - 1];

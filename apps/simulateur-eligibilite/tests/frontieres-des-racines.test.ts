@@ -1,10 +1,3 @@
-// Les frontières entre les racines de l'app, en règles exécutables : le métier
-// (`core/`), le navigateur (`front/`), le backend (`server/`) et leur contrat
-// (`shared/`).
-//
-// Comme dans `architecture.test.ts`, chaque règle donne son pourquoi dans son
-// message d'échec.
-
 import { describe, expect, it } from "vitest";
 import { franchissements, sources, texteDe } from "./inspection-des-sources";
 

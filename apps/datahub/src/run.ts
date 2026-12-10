@@ -1,6 +1,3 @@
-// Point d'entrée de l'ETL : enchaîne les 4 étapes. Chaque étape reste lançable seule
-// (pnpm <étape>).
-
 import { FORMATS } from "./01-extract/adapteurs/registry.ts";
 import { Extract } from "./01-extract/extract.ts";
 import { Staging } from "./02-staging/staging.ts";

@@ -1,8 +1,3 @@
-// Mesure un champ du PDF : un texte y tient-il, et à quelle taille ?
-//
-// La mesure emploie les fonctions de `pdf-lib` qui font le rendu. Mesure et
-// rendu s'accordent donc toujours.
-
 import {
   layoutMultilineText,
   layoutSinglelineText,
@@ -13,15 +8,9 @@ import {
 } from "pdf-lib";
 import { SIZE_STEP, TEXT_SIZES } from "../text-sizes.constants";
 
-/** Le texte ne tient dans son cadre à aucune taille. */
 type DoesNotFit = undefined;
 
 export class TextFitService {
-  /**
-   * La taille à laquelle `text` tient dans la zone de `field` : la taille visée,
-   * sinon la taille réduite. Le nombre maximal de caractères du champ compte
-   * aussi.
-   */
   static sizeInField(
     field: PDFTextField,
     font: PDFFont,
@@ -33,10 +22,6 @@ export class TextFitService {
     );
   }
 
-  /**
-   * `text` tient-il dans la zone de `field` à `fontSize`, et à aucune autre
-   * taille ? Le nombre maximal de caractères du champ compte aussi.
-   */
   static fitsAtSize(
     field: PDFTextField,
     font: PDFFont,
@@ -46,12 +31,6 @@ export class TextFitService {
     return !exceedsMaxLength(field, text) && fits(field, font, fontSize, text);
   }
 
-  /**
-   * La plus grande taille, de la taille réduite à `floor` par pas d'un
-   * demi-point, à laquelle `text` tient dans la zone de `field` en passant à la
-   * ligne. Aucune s'il n'y tient pas à `floor`, s'il dépasse le
-   * nombre maximal de caractères du champ, ou si le champ n'a pas de cadre.
-   */
   static sizeToFit(
     field: PDFTextField,
     font: PDFFont,
@@ -69,11 +48,6 @@ export class TextFitService {
     return undefined;
   }
 
-  /**
-   * La plus grande taille, de `wanted` au plancher par pas d'un demi-point, à
-   * laquelle `text` tient sur une ligne de `width`. Au plancher, il passera à la
-   * ligne : il s'écrit quand même.
-   */
   static sizeOnOneLine(
     text: string,
     width: number,
@@ -85,19 +59,11 @@ export class TextFitService {
     return TEXT_SIZES.floor;
   }
 
-  /**
-   * La marge intérieure d'un widget : sa bordure plus un point, jamais 0, sinon
-   * le texte toucherait le cadre. Le même calcul que
-   * `defaultTextFieldAppearanceProvider` de `pdf-lib`.
-   */
   static paddingOf(widget: PDFWidgetAnnotation): number {
     return (widget.getBorderStyle()?.getWidth() ?? 0) + 1;
   }
 }
 
-// ---- implémentation ----
-
-// L'interligne de `layoutMultilineText`, en proportion de la hauteur du texte.
 const PDF_LIB_LINE_HEIGHT = 1.2;
 
 type Bounds = {
@@ -129,7 +95,6 @@ function fits(
   return layoutSinglelineText(text, options).line.width <= bounds.width;
 }
 
-/** Le champ n'a pas de cadre sur la page. */
 type NoWidget = undefined;
 
 function innerBounds(field: PDFTextField): Bounds | NoWidget {
@@ -145,10 +110,6 @@ function innerBounds(field: PDFTextField): Bounds | NoWidget {
   };
 }
 
-// `layoutMultilineText` met des secondes à couper un long texte. Les lignes du
-// cadre bout à bout, chacune avec l'espace où le texte se coupe, sont la plus
-// grande largeur qu'il peut occuper : plus large, il n'y tient pas, on le sait
-// sans le couper.
 function fitsMultiline(
   text: string,
   font: PDFFont,

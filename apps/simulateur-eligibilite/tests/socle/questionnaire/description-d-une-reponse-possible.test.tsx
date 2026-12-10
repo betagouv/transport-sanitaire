@@ -3,10 +3,6 @@ import { describe, expect, it } from "vitest";
 import { page, QuestionFactory } from "../../../core/socle";
 import { afficher } from "./afficher";
 
-// Une réponse possible peut porter une explication, affichée sous son libellé :
-// ce sont les cartes radio du DSFR. Le questionnaire factice n'en a pas, la
-// page est donc écrite ici.
-
 type Questions = { duree: "peu" | "beaucoup" };
 
 const question = new QuestionFactory<Questions>();

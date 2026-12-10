@@ -1,12 +1,5 @@
-// fait_critere_surveillance : surveillance qualifiée constante.
-//
-// Le critère 9 de Q1.2 est coché, ou non. Sans professionnel, Q1.2 ne se
-// pose pas : il vaut « non ».
-//
-// Il suit `CONTRAT_REPONSES_FAITS.json`.
-
 import { unFait } from "../../../socle/index.ts";
-import { given } from "./communs.ts";
+import { given } from "./lectures-des-faits.ts";
 
 export const critereSurveillance = unFait("fait_critere_surveillance")
   .ouiSi(given.question("Q1.2").answer().checked("9_SURVEILLANCE"))

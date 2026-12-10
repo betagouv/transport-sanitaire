@@ -1,6 +1,3 @@
-/* Les étapes à pastille (NumberedSteps.tsx). La pastille est le bleu France
-   du gabarit, en blanc : elle ne suit pas le thème. */
-
 .socle-numbered-steps {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

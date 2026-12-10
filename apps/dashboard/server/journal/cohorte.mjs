@@ -1,4 +1,3 @@
-// Établit la cohorte, les révisions courantes et la couverture au même instant.
 import { reduceLifecycle } from "../reference/cycle.mjs";
 
 const paris = new Intl.DateTimeFormat("sv-SE", {
@@ -7,17 +6,20 @@ const paris = new Intl.DateTimeFormat("sv-SE", {
   month: "2-digit",
   day: "2-digit",
 });
-export function jour(at) {
+export function jourDeParis(at) {
   return paris.format(new Date(at));
 }
-// Les noms du journal servent aux filtres. Seul l’événement contractuel entre dans les calculs.
 export function grouperParcours(events) {
   return Map.groupBy(
     events.filter((e) => e.type !== "alive").map(evenementDuParcours),
     (e) => e.simulation_id ?? e.event_id,
   );
 }
-export function serviceSelectionne(e, f, horsContrat = false) {
+export function serviceSelectionneOuDimensionAbsenteHorsContrat(
+  e,
+  f,
+  horsContrat = false,
+) {
   return (
     !f.service_keys?.length ||
     (horsContrat && (e.establishment_id == null || e.service_id == null)) ||
@@ -159,8 +161,6 @@ function selection(byId, period, filters) {
   }
   return selectionnee;
 }
-// Le bandeau suit les rangs des événements identifiables du contrat courant,
-// y compris ceux dont la charge utile ne peut pas alimenter un indicateur.
 function sequenceIncompleteDuJournal(journal) {
   const rangs = new Set();
   let debut = false;
@@ -184,9 +184,8 @@ function joursDuParcours(journal, period) {
       e.type === "simulation_started" ||
       (e.type === "phase_entered" && e.screen === "P1"),
   );
-  // Sans entrée reconnue, l’exclusion porte sur les dates des événements observés.
   return (entrees.length ? entrees : journal)
-    .map((e) => jour(e.occurred_at))
+    .map((e) => jourDeParis(e.occurred_at))
     .filter((date) => date >= period.from && date <= period.to);
 }
 function motifExclusion(journal, first, horsContrat) {
@@ -209,15 +208,16 @@ function incomplet(journal, first) {
   );
 }
 function accepte(e, intent, f, horsContrat) {
-  // Quand un ancien format omet une dimension, il ne prouve pas l’exclusion
-  // du parcours d’une cohorte filtrée.
-  const selected = (a, v) =>
+  const retenuOuDimensionAbsenteHorsContrat = (a, v) =>
     !a?.length || (horsContrat && v == null) || a.includes(v);
   return (
-    selected(f.establishment_ids, e.establishment_id) &&
-    selected(f.service_ids, e.service_id) &&
-    serviceSelectionne(e, f, horsContrat) &&
-    selected(f.version_ids, e.model_version) &&
+    retenuOuDimensionAbsenteHorsContrat(
+      f.establishment_ids,
+      e.establishment_id,
+    ) &&
+    retenuOuDimensionAbsenteHorsContrat(f.service_ids, e.service_id) &&
+    serviceSelectionneOuDimensionAbsenteHorsContrat(e, f, horsContrat) &&
+    retenuOuDimensionAbsenteHorsContrat(f.version_ids, e.model_version) &&
     (!f.intention ||
       f.intention === "all" ||
       (horsContrat && intent == null) ||
@@ -228,8 +228,6 @@ function accepte(e, intent, f, horsContrat) {
       }[f.intention] === intent)
   );
 }
-// Une heure en cours ne peut pas encore être exigée. Le fuseau de Paris
-// détermine quelles heures appartiennent aux journées de 23 ou 25 heures.
 function couvertureHoraire(events, period, end) {
   const hour = 3600000;
   const start = Date.parse(period.from) / hour - 2;
@@ -242,8 +240,9 @@ function couvertureHoraire(events, period, end) {
   );
   const joursVerifies = new Set();
   const partiels = new Set();
-  for (let h = start; h <= Math.min(last, Math.floor(end / hour) - 1); h++) {
-    const date = jour(h * hour);
+  const derniereHeureRevolue = Math.floor(end / hour) - 1;
+  for (let h = start; h <= Math.min(last, derniereHeureRevolue); h++) {
+    const date = jourDeParis(h * hour);
     if (date < period.from || date > period.to) continue;
     joursVerifies.add(date);
     if (!signaux.has(h)) partiels.add(date);

@@ -1,8 +1,3 @@
-// Ce que le premier résultat dit au journal de ses codes (ANA22, contrat
-// v10.2.2) : `result_displayed` porte toujours l'issue et le support. Quand
-// les règles n'en donnent pas, ou que le modèle ne les déclare pas, le R2 ne
-// part pas, et rien ne s'y rattache : ni boutons, ni avis, ni document.
-
 import { describe, expect, it } from "vitest";
 import type { ShownResult } from "../../../../front/socle/analytics/resultat/revision.entity";
 import { Journey } from "../../../../front/socle/analytics/simulation/journey.entity";

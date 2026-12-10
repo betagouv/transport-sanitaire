@@ -1,9 +1,3 @@
-// Le script que le CMS (Sites Conformes) exécute sur ses pages. Il ajoute
-// l'opt-out au pied de page et répond au simulateur embarqué, sur la mesure
-// d'audience, sur le thème et sur le retour au haut de l'iframe. Chaque test le
-// charge dans une fenêtre neuve, avec le vrai pied de page DSFR. Le simulateur
-// est une fenêtre qui relève les messages reçus.
-
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Window } from "happy-dom";
@@ -167,8 +161,6 @@ describe("thème de la page, côté CMS", () => {
   });
 });
 
-// La page du CMS et l'iframe du simulateur, à 1 500 px du haut. La fenêtre de
-// test ne met pas en page : l'iframe dit où elle est d'après le défilement.
 function pageAvecLeSimulateur() {
   const fenetre = new Window({ url: "https://cms.test/" });
   fenetre.document.body.innerHTML = `<iframe src="about:blank"></iframe>`;

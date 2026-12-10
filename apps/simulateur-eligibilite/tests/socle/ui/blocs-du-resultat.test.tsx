@@ -1,7 +1,3 @@
-// Les blocs qu'un modèle place dans le corps d'un résultat : l'encadré, nommé
-// par son titre ou, sans titre, par son label, le bloc dépliable, les cartes
-// numérotées, les étapes à pastille et les cartes illustrées.
-
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {

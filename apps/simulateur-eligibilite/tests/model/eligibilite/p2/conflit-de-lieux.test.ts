@@ -1,7 +1,3 @@
-// Un conflit de lieux certain s'arrête en P2
-// (NAV-LIEUX-CONFLIT-CERTAIN-20261106) : l'alerte va à la réponse qui le crée,
-// et Suivant reste bloqué. Un conflit qu'un sens lèverait attend P3.
-
 import { describe, expect, it } from "vitest";
 import { ConflitDeLieux } from "../../../../core/models/eligibilite/questions/p2/lieux/conflit-de-lieux.service";
 import type { Questions } from "../../../../core/models/eligibilite/questions/reponses.types";
@@ -15,7 +11,6 @@ const SEUL: Reponses = {
   "Q1.3": ["7_AUCUNE"],
   "Q1.4": "1_VEHICULE_PERSONNEL",
 };
-// Une dialyse qui n'est pas une hémodialyse : Q2.1 se pose.
 const DIALYSE: Reponses = {
   ...SEUL,
   "Q1.3": ["5_DIALYSE"],
@@ -108,8 +103,6 @@ describe("un conflit de lieux certain", () => {
   });
 });
 
-// Les liens de l'alerte (NAV-LIEUX-CORRECTION-001) : les réponses d'avant sans
-// lesquelles le conflit ne serait plus certain, un lien par libellé.
 describe("les réponses à revoir d'un conflit certain", () => {
   const SITUATION = {
     label: "Revoir la situation particulière",
@@ -159,7 +152,6 @@ describe("les réponses à revoir d'un conflit certain", () => {
 
 describe("un conflit qu'un sens lèverait", () => {
   it.each<Cas>([
-    // Le retour part du centre de dialyse vers le domicile de l'HAD.
     [
       "dialyse et admission en HAD",
       "P2/prestation",
@@ -197,7 +189,6 @@ describe("un conflit qu'un sens lèverait", () => {
         "Q2.2.1.cadre": "2_HAD",
       },
     ],
-    // Q3.1.2 ne propose que l'aller à une entrée : P3 le dit.
     [
       "entrée et hébergement",
       "P2/contextes-situations",

@@ -1,9 +1,3 @@
-// Des étapes à pastille : chacune a un titre précédé de son numéro dans un
-// cercle bleu, puis son contenu. Elles se rangent sur deux colonnes, une seule
-// sur mobile. Le lecteur d'écran lit le numéro dans le titre (« 1. … »), pas
-// la pastille. Les gabarits de l'éditeur en font foi. Sans étape, rien ne
-// s'affiche.
-
 import type { ReactNode } from "react";
 import "./numbered-steps.css";
 
@@ -11,7 +5,6 @@ type Step = { title: string; content: ReactNode };
 
 type Props = {
   steps: readonly Step[];
-  /** Le niveau du titre de chaque étape, sous celui de la section. */
   titleLevel?: 3 | 4;
 };
 

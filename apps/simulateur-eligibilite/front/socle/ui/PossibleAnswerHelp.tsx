@@ -1,6 +1,3 @@
-// L'aide d'une option : un lien qui déplie une liste, juste sous l'option. Il
-// s'ouvre au clavier, et l'ouvrir ne répond à rien.
-
 import { useId, useState } from "react";
 
 export type Help = { label: string; items: readonly string[] };

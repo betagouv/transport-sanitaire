@@ -1,13 +1,3 @@
-// fait_centre15_interetablissements : Centre 15 hors SMUR entre
-// établissements, sous-cas provisoire.
-//
-// Une entrée simple (Q2.13), la sortie vers la prison ou la permission
-// l'écartent. Sinon, la réponse possible 3 de Q2.6 le dit. Un transfert entre
-// établissements (Q2.5) attend Q2.6 ; un autre déplacement ni une HAD n'en sont
-// un, ni l'admission en HAD que Q2.13.admission_had établit, sans Q2.5. Le séjour proposé et écarté le met à « non ».
-//
-// Il suit `CONTRAT_REPONSES_FAITS.json`.
-
 import { unFait } from "../../../socle/index.ts";
 import {
   given,
@@ -16,7 +6,7 @@ import {
   UNE_ENTREE_SIMPLE,
   UNE_PERMISSION_ECARTE_LE_TRANSFERT,
   UNE_SORTIE_VERS_LA_PRISON,
-} from "./communs.ts";
+} from "./lectures-des-faits.ts";
 import { PAS_ENCORE_ETABLI } from "./noms.constants.ts";
 
 export const centre15Interetablissements = unFait(

@@ -1,14 +1,3 @@
-// La page de branche (Q2.13, Q2.14, et l'urgence à sa place suivante) : quand
-// chaque question se pose, ce qu'elle établit, et l'issue qui en résulte.
-// `CATALOGUE_COMPLET_QUESTIONS.md` Q2.12, Q2.13 et Q2.14,
-// `CONTRAT_REPONSES_FAITS.json` et `CONTRAT_NEGATIONS_PROUVEES.json` du paquet
-// de l'éditeur. Son Q2.12, la reprise de Q2.3, est ici Q2.3.4 à sa place
-// suivante (ARCH-007).
-//
-// L'examen du 8ᵉ ou du 9ᵉ mois et l'hébergement de la maternité sont deux cases
-// de Q2.2.1 (QST-MAT-SEPARATION) : l'examen coché est le motif, Q2.14 n'en
-// demande que l'éloignement.
-
 import { describe, expect, it } from "vitest";
 import {
   ciblesDe,
@@ -84,8 +73,6 @@ describe("Q2.14, les deux groupes de l'Engagement maternité", () => {
     expect(posees(PERMISSION_A_CHARGE_DU_PATIENT)).toEqual([]);
   });
 
-  // La maternité signalée reste « à qualifier », mais la permission à la
-  // charge du patient suffit à l'issue (point 2, v10.1.3).
   it("donne alors la permission à la charge du patient", () => {
     expect(p2Complete(PERMISSION_A_CHARGE_DU_PATIENT)).toBe(true);
     expect(ciblesDe(PERMISSION_A_CHARGE_DU_PATIENT).cible_issue_id.value).toBe(
@@ -113,7 +100,6 @@ describe("Q2.2.1, l'examen et l'hébergement de la maternité, deux cases", () =
     expect(faits(SANS_SITUATION).fait_dap_maternite.value).toBe(false);
   });
 
-  // L'une cochée, l'autre non : le dispositif attend Q2.14.
   it.each([
     ["l'examen", EXAMEN],
     ["l'hébergement", MATERNITE],
@@ -167,7 +153,6 @@ describe("Q2.14, une condition dans chaque groupe : le dispositif est établi", 
   });
 
   it("ne repose pas l'urgence que le trajet a déjà posée", () => {
-    // La consultation prouve la finalité de soins au-delà de 150 km (v10.1.8).
     const longue = {
       ...MATERNITE_ETABLIE,
       "Q2.1": "1_CONSULTATION",
@@ -214,8 +199,6 @@ describe("Q2.14, « Aucune » dans un groupe : le dispositif est écarté", () =
     expect(faits(reponses).fait_dap_maternite.value).toBe(false);
   });
 
-  // Ce n'est pas une contradiction : la patiente va à la maternité, sans en
-  // remplir les conditions.
   it("sans autre motif, rien ne bloque : P2 est complète", () => {
     expect(incoherences("Q2.14.eloignement", sansEloignement)).toEqual([]);
     expect(p2Complete(sansEloignement)).toBe(true);

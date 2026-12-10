@@ -9,19 +9,9 @@ import {
   question,
 } from "../simulateur/questionnaire";
 
-// La trace de debug est un developer tool. Elle s'ouvre en local, quel que soit
-// le service. Sur un build de production, elle ne s'ouvre que pour la structure
-// « Assurance Maladie », sans les autres outils. Elle montre le chemin
-// parcouru, les questions validées et leurs réponses, puis les faits et les
-// cibles de la préconisation.
-//
-// Les tests passent par `App` : ils gardent le câblage, du rattachement
-// jusqu'au `DebugTrace` des écrans.
-
 const TRACE_PARCOURS = /^Debug — chemin parcouru/;
 const TRACE_RESULTAT = /^Debug — résultat/;
 
-// Ce que le lien d'export donne à télécharger, relu comme un fichier.
 function traceExportee() {
   const lien = screen.getByRole("link", { name: "Exporter la trace" });
   const [, contenu = ""] = (lien.getAttribute("href") ?? "").split(",");
@@ -75,7 +65,6 @@ describe("traces de debug", () => {
     await question(BOISSON);
 
     expect(screen.getByText("Page affichée :")).toBeInTheDocument();
-    // Une fois sur la page, une fois dans la trace.
     expect(screen.getAllByText(/^Quelle boisson souhaitez-vous/)).toHaveLength(
       2,
     );
@@ -104,7 +93,7 @@ describe("traces de debug", () => {
     expect(screen.getByText("lait, sucre, aucun")).toBeInTheDocument();
   });
 
-  it("s'exportent en un fichier, pour la recette", async () => {
+  it("s'exportent en un fichier fabriqué dans le lien, sans quitter le navigateur", async () => {
     const user = await ouvrirLeSimulateur();
     await allerAuResultat(user);
 
@@ -128,8 +117,6 @@ describe("traces de debug", () => {
   });
 });
 
-// Un fait a trois états, et une cible peut rester indéfinie. La trace le dit :
-// le modèle factice n'a ni l'un ni l'autre, la trace est donc affichée ici.
 describe("trace d'une préconisation incomplète", () => {
   const PRECONISATION = {
     title: "résultat",
@@ -170,8 +157,6 @@ describe("trace d'une préconisation incomplète", () => {
   });
 });
 
-// Une adresse est un objet. La trace l'écrit en entier : le modèle factice n'en
-// a pas, la trace est donc affichée ici.
 describe("trace d'une adresse", () => {
   const ADRESSE = {
     street: "3 rue des Lilas",

@@ -1,14 +1,3 @@
-// Le texte du résultat pour les cinq issues qui n'ont pas de fiche patient :
-// la caisse, l'établissement, la permission à la charge du patient, la
-// convocation, et le transport à l'étranger. Une fonction pure, sans React.
-//
-// Tous les mots viennent du catalogue de l'éditeur, recopiés tels quels. Ce
-// fichier choisit le scénario, puis range ses textes dans la page : il n'en
-// écrit aucun.
-// `factsReference` n'est pas repris : l'éditeur le dit phrase de démonstrateur,
-// que le prescripteur ne doit pas lire comme des faits du dossier. Il lit ce
-// que lisent les scénarios (`ce-que-lit-un-bloc.types.ts`).
-
 import type { OrientedIssueId } from "../../cibles/issue.vo.ts";
 import type {
   AffichageDuPrescripteur,
@@ -24,10 +13,8 @@ import { ScenariosDuPrescripteur } from "../textes/scenarios-du-prescripteur.ser
 import type { ElementDuPourquoi, TexteDuPrescripteur } from "./texte.types.ts";
 
 export class TexteOrientee {
-  /** Ce que lit le texte du prescripteur : ce que lisent ses scénarios. */
   static readonly LU = ScenariosDuPrescripteur.LU;
 
-  /** Le texte de cette issue, pour cette trace. */
   static page(
     catalogue: CatalogueResultats,
     issue: OrientedIssueId,
@@ -47,11 +34,7 @@ export class TexteOrientee {
       : { ...SANS_TEXTE, titre: issues[issue].title };
   }
 
-  /**
-   * Le texte réduit aux sections que le catalogue montre (`REFERENTIEL/03`
-   * §4.2, D08). Sans les raisons, il ne reste que le titre et l'introduction.
-   */
-  static selonLAffichage(
+  static reduitAuxSectionsMontrees(
     texte: TexteDuPrescripteur,
     affichage: AffichageDuPrescripteur,
   ): TexteDuPrescripteur {
@@ -71,8 +54,6 @@ export class TexteOrientee {
     };
   }
 }
-
-// ---- implémentation ----
 
 const SANS_TEXTE = { questions: [], actions: [], motifs: [] } as const;
 
@@ -111,11 +92,6 @@ function texteDUnScenario(
   };
 }
 
-// Aucun point : le titre seul. Un point : son scénario. Plusieurs : son
-// introduction pour « plusieurs points », puis chaque scénario. Le titre
-// compte les points, une fois chacun (point 27), et celui du pourquoi aussi,
-// lu dans les clés communes de la caisse : aucun scénario n'en est la source
-// (TS1017-16, REFERENTIEL/03).
 function texteDesRaisons(
   issue: IssueDeLaCaisse,
   points: readonly ScenarioPrescripteur[],
@@ -143,9 +119,6 @@ function sansDoublon(textes: readonly string[]): string[] {
   return [...new Set(textes)];
 }
 
-// « Titre : texte », ou plusieurs, numérotés « 1. … 2. … » sans espace entre
-// eux : les seules marques que le catalogue met dans `whyText`. Une ligne vide
-// y sépare deux paragraphes.
 function elementsDuPourquoi(whyText: string): ElementDuPourquoi[] {
   const texte = whyText.trim();
   const parties = texte.startsWith("1. ")

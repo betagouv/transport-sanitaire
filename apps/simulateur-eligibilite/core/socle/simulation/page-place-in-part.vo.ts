@@ -1,13 +1,7 @@
-// La place d'une page dans sa partie, parmi les pages de la partie qui se posent
-// avec les réponses validées : la première, la dernière. Le journal des
-// parcours en tire les jalons de chaque phase. Une réponse
-// sur la dernière peut encore ouvrir une page de plus : la place change alors.
-
 import type { SimulationModel } from "../model.types.ts";
 import type { Page } from "../questionnaire-engine/index.ts";
 
 export class PagePlaceInPart {
-  /** `asked` : les pages qui se posent à cette étape. */
   static of(
     core: SimulationModel,
     asked: readonly Page[],
@@ -24,7 +18,6 @@ export class PagePlaceInPart {
     );
   }
 
-  /** L'id de la partie. */
   readonly part: string;
   readonly first: boolean;
   readonly last: boolean;

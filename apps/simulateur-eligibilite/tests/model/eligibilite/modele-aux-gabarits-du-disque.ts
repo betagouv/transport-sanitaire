@@ -1,12 +1,7 @@
-// Le modèle de l'éditeur, ses cerfas chargeant leur gabarit sur le disque : le
-// navigateur de test ne sert pas les assets de l'app. Le PDF se génère, et le
-// texte de R3, qui l'attend, s'affiche.
-
 import { model } from "../../../front/models/eligibilite";
 import type { Model } from "../../../front/socle/model.types";
 import { gabarit } from "./r3/reponses-du-cerfa";
 
-// Le gabarit de chaque cerfa, par le début du nom de son fichier.
 const SUPPORTS: Readonly<Record<string, string>> = {
   "prescription-medicale-de-transport": "S3138g",
   "demande-d-accord-prealable": "S3139h",

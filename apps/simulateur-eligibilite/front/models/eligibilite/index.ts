@@ -33,13 +33,11 @@ export class EligibiliteScreenModule extends Module {
 
 export const model = ModelFactory.define({
   core,
-  // Celle que l'intégration d'une livraison écrit : rien d'autre à monter.
   version: VERSION.trim(),
   result: { title: "Résultat de l’éligibilité", content: pageDeR2 },
   cerfa: {
     places: R3.endroits,
     Resultat: R3.Page,
-    // `printLabel` et `downloadLabel` de `CONTRAT_RENDU_DOCUMENTAIRE.json`.
     printLabel: "Imprimer",
     downloadLabel: "Télécharger",
   },

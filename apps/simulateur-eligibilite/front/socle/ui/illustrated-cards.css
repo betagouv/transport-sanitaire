@@ -1,9 +1,3 @@
-/* Les cartes illustrées (IllustratedCards.tsx). La zone du dessin a une hauteur
-   fixe et un fond blanc, et le dessin y tient sans être déformé, sur 90 % de sa
-   place. Tant qu'il se charge, le texte de chargement l'y remplace. Le badge
-   de la carte retenue a sa bande, au-dessus du dessin : il ne le chevauche
-   jamais (TS1014-J02). */
-
 .socle-illustrated-cards {
   list-style: none;
   display: grid;
@@ -40,7 +34,6 @@
   flex-direction: column;
   align-items: center;
   height: 140px;
-  /* Blanc dans les deux thèmes : un dessin peut avoir un fond blanc opaque. */
   background-color: #fff;
 }
 
@@ -62,7 +55,6 @@
   display: none;
 }
 
-/* Gris sur la zone blanche, dans les deux thèmes. */
 .socle-illustrated-cards__loading {
   max-width: 90%;
   margin: auto;

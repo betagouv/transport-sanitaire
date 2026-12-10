@@ -1,12 +1,3 @@
-// Le modèle de l'éditeur déroulé dans le formulaire du socle, comme à l'écran.
-//
-// Les autres tests du modèle appellent le moteur du questionnaire sans écran,
-// et ceux du socle éprouvent chaque mécanisme sur des pages écrites pour eux.
-// Ceux-ci vérifient l'assemblage : les conditions du modèle, lues par le
-// formulaire, avec son brouillon, son avance automatique et ses blocages. Ils
-// sont peu nombreux à dessein : un parcours par mécanisme de P2. La permission
-// a les siens (`parcours-de-la-permission.test.tsx`).
-
 import { screen, waitFor } from "@testing-library/react";
 import type userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -35,7 +26,6 @@ const Q210 = /^Quelle convocation, quel avis d’audience/;
 const Q210A = /^Le fournisseur est-il agréé/;
 const Q210B = /^Sélectionnez l’appareillage concerné/;
 
-// « Non » aux deux blocs des situations particulières, une page chacun.
 async function sansSituation(user: ReturnType<typeof userEvent.setup>) {
   await cocher(user, /^Non, aucune de ces situations/);
   await suivant(user);
@@ -44,7 +34,7 @@ async function sansSituation(user: ReturnType<typeof userEvent.setup>) {
   await suivant(user);
 }
 
-describe("le modèle de l'éditeur, déroulé dans le formulaire", () => {
+describe("l'assemblage du modèle de l'éditeur dans le formulaire, un parcours par mécanisme", () => {
   it("révèle Q2.1.g sur la page de Q2.1, puis attend « Suivant »", async () => {
     const user = await jusquAQ21();
 
@@ -53,7 +43,6 @@ describe("le modèle de l'éditeur, déroulé dans le formulaire", () => {
     expect(screen.getByRole("group", { name: Q21 })).toBeInTheDocument();
 
     await choisir(user, /^Entrée dans un établissement de santé/);
-    // Q2.1.g révélée, la page attend « Suivant ».
     await suivant(user);
     expect(await page(Q221)).toBeInTheDocument();
     expect(screen.queryByRole("checkbox", { name: HOSPITALISE })).toBeNull();
@@ -141,7 +130,6 @@ describe("le modèle de l'éditeur, déroulé dans le formulaire", () => {
     const user = await jusquAQ21(terminer);
     await choisir(user, /^Autre motif de déplacement/);
     await page(Q221);
-    // Seule Q2.2.1.b dit la convocation.
     await cocher(user, /^Non, aucune de ces situations/);
     await suivant(user);
     await page(Q221B);
@@ -159,7 +147,6 @@ describe("le modèle de l'éditeur, déroulé dans le formulaire", () => {
 
     await choisirDans(user, Q210A, /^Oui\.$/);
     await choisirDans(user, Q210B, /^Podo-orthèse\.$/);
-    // Ses sous-champs révélés font de la page une page composée.
     expect(terminer).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Voir le résultat" }));
     await waitFor(() => expect(terminer).toHaveBeenCalledOnce());

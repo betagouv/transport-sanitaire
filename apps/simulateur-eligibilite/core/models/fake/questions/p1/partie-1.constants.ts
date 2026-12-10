@@ -1,6 +1,3 @@
-// La commande : la partie de démonstration qui décide. Ses pages, dans
-// l'ordre, faites de ses questions (`questions/`).
-
 import { page } from "../../../../socle/index.ts";
 import { ACCOMPAGNEMENTS } from "./questions/accompagnements.question.ts";
 import { BOISSON } from "./questions/boisson.question.ts";
@@ -14,7 +11,6 @@ import {
   SOUS_VERRE,
 } from "./questions/service.question.ts";
 
-/** Modifiable tant que le résultat n'est pas verrouillé. */
 export const COMMANDE = {
   id: "commande",
   title: "Questionnaire de démonstration",

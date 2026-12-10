@@ -1,7 +1,3 @@
-// La page du trajet de P2 : ce qui s'y pose, d'après le catalogue de
-// l'éditeur. La série se révèle sur la même page, sous la distance, avec ou
-// sans la ligne régulière.
-
 import { describe, expect, it } from "vitest";
 import { model } from "../../../../core/models/eligibilite";
 import type { Questions } from "../../../../core/models/eligibilite/questions/reponses.types";
@@ -37,7 +33,6 @@ describe("la page du trajet", () => {
     expect(posees(SEUL)).toEqual(["Q2.3.1", "Q2.3.2"]);
   });
 
-  // Un seul bloc : la case porte son libellé, sans titre au-dessus.
   it("pose l'avion ou le bateau en case sans titre", () => {
     const avion = page
       ? new Questionnaire(pages)
@@ -57,8 +52,6 @@ describe("la page du trajet", () => {
     },
   );
 
-  // La ligne régulière se cumule avec la distance, sans la remplacer (cas
-  // « Distance/ligne » des compléments de recette).
   it.each(["2_PLUS_DE_CINQUANTE_KM", "3_PLUS_DE_CENT_CINQUANTE_KM"] as const)(
     "pose la série et l'urgence pour un trajet de %s avec la ligne cochée",
     (distance) => {
@@ -78,7 +71,6 @@ describe("la page du trajet", () => {
     ).toEqual(["Q2.3.1", "Q2.3.2"]);
   });
 
-  // L'urgence suit la garde de l'éditeur, `cible_question_urgence_a_afficher`.
   it.each([
     ["au-delà de 150 km", { "Q2.3.1": "3_PLUS_DE_CENT_CINQUANTE_KM" }],
     [

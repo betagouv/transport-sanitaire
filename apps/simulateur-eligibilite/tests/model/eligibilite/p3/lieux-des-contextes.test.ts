@@ -1,8 +1,3 @@
-// Les lieux que les contextes de P2 fixent ou bornent en P3 (Q3.2, Q3.3) : la
-// matrice des lieux de `CATALOGUE_COMPLET_QUESTIONS.md`, lue dans le sens du
-// document, puis reportée sur les trois catégories
-// (QST-LIEUX-TROIS-CATEGORIES-20261105).
-
 import { describe, expect, it } from "vitest";
 import { model } from "../../../../core/models/eligibilite";
 import { EstablishAPreconisation } from "../../../../core/socle/simulation";

@@ -1,9 +1,10 @@
-// lait : du lait est demandé. Coché, il est demandé. Proposé sans être coché,
-// il est refusé. Une réponse possible qui ne s'est pas proposée n'a pas été
-// refusée : elle ne vaut « non » que si la boisson l'exclut.
-
 import { unFait } from "../../../socle/index.ts";
-import { AVEC, BOISSON, PAS_ENCORE_VALIDES, RIEN_COMMANDE } from "./communs.ts";
+import {
+  AVEC,
+  BOISSON,
+  PAS_ENCORE_VALIDES,
+  RIEN_COMMANDE,
+} from "./lectures-des-faits.ts";
 
 export const lait = unFait("lait")
   .nonSi(BOISSON.is("rien"), RIEN_COMMANDE)

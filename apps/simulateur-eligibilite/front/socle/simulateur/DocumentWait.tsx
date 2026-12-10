@@ -1,8 +1,3 @@
-// Ce que la dernière page du complément dit du document qui se prépare, sous
-// ses questions : il se génère, ou sa génération a raté, et « Réessayer » la
-// refait, saisies intactes. Sans préparation, la région d'état reste posée,
-// vide.
-
 import { GenerationStatus } from "../cerfa";
 
 export function DocumentWait({

@@ -1,8 +1,4 @@
 // @vitest-environment node
-//
-// La couverture de la collecte : chaque heure, le serveur écrit dans le journal
-// un signe de vie. Une heure sans lui ressort « indisponible », pas « zéro ».
-// Une sonde externe demande au serveur s'il y est.
 
 import { PGlite } from "@electric-sql/pglite";
 import { afterEach, describe, expect, it } from "vitest";
@@ -118,7 +114,6 @@ describe("la sonde du signe de vie", () => {
   const HEURE = 60 * 60 * 1000;
   const ilYA = (heures: number) => new Date(Date.now() - heures * HEURE);
 
-  // Le serveur de test tourne sur `BUILD`, dans l'environnement « test ».
   async function sonde(journal: MemoryJournal) {
     app = await demarrer(snapshotReferentiel, { journal });
     return getFrom(app.base, "/api/journal/v1/alive");

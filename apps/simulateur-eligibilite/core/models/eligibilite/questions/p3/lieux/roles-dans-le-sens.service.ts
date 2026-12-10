@@ -1,10 +1,3 @@
-// Les rôles des lieux que P2 établit (`p2/lieux/roles-des-lieux.service.ts`), lus
-// dans le sens du document : Q2.13.sens ou Q3.1.2 (`sens-du-trajet.service.ts`).
-// Plusieurs permissions ne disent aucun sens.
-//
-// Les règles lisent les réponses sous leur nom (`Entrees`). Une garde les
-// reçoit de `ENTREES_DES_LIEUX`, un rappel de `entreesDe`.
-
 import type {
   Answered,
   GivenAnswers,
@@ -32,7 +25,6 @@ import type {
 } from "./roles-dans-le-sens.types.ts";
 import { SensDuTrajet } from "./sens-du-trajet.service.ts";
 
-/** Les réponses dont les lieux se tirent, chacune sous son nom. */
 const LUES: Lues = {
   soins: Q1_3,
   sousType: Q2_1_G,
@@ -47,7 +39,6 @@ const LUES: Lues = {
 };
 
 export class RolesDansLeSens {
-  /** Les entrées des lieux, telles qu'une garde les lit à sa place. */
   static readonly ENTREES_DES_LIEUX = given.all(
     Object.fromEntries(
       Object.entries(LUES).map(([nom, lue]) => [
@@ -55,10 +46,8 @@ export class RolesDansLeSens {
         given.question(lue).answer(),
       ]),
     ),
-    // `Object.fromEntries` perd les noms : chacun garde la réponse de sa question.
   ) as unknown as Reading<Entrees>;
 
-  /** Les entrées des lieux, lues sur les réponses d'un rappel. */
   static entreesDe(answers: GivenAnswers<ReadByObject>): Entrees {
     return Object.fromEntries(
       (Object.entries(LUES) as [string, Answered][]).map(([nom, lue]) => [
@@ -68,15 +57,10 @@ export class RolesDansLeSens {
     ) as unknown as Entrees;
   }
 
-  /** Les lieux que P2 établit, dans le sens du document. */
   static lieuxEtablis(entrees: Entrees) {
     return RolesDesLieux.lieuxEtablis(entrees, orientationDe(entrees));
   }
 
-  /**
-   * Deux situations de P2 donnent-elles à un lieu, dans ce sens, des natures
-   * inconciliables (TS1014-AUDIT-02) ?
-   */
   static desRolesContradictoires(entrees: Entrees): boolean {
     return RolesDesLieux.desRolesContradictoires(
       entrees,
@@ -84,7 +68,6 @@ export class RolesDansLeSens {
     );
   }
 
-  /** Les natures que P2 permet à ce lieu, dans le sens du document. */
   static naturesPermises(
     extremite: Extremite,
     entrees: Entrees,
@@ -97,9 +80,6 @@ export class RolesDansLeSens {
   }
 }
 
-// ---- implémentation ----
-
-// Un aller-retour équivalent se décrit dans le sens de l'aller.
 function orientationDe(entrees: Entrees): Orientation | Inconnu {
   const sens = SensDuTrajet.choisi(entrees);
   if (sens === undefined) return undefined;

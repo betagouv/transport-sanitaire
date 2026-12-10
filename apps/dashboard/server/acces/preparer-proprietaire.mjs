@@ -1,4 +1,3 @@
-// Produit le vérificateur de démarrage à partir d’un mot de passe fourni sur stdin.
 import { stdin, stdout } from "node:process";
 import { MotDePasse } from "./mot-de-passe.mjs";
 

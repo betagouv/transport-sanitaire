@@ -1,8 +1,3 @@
-// Le texte des deux demandes d'accord préalable : la raison que lit le patient,
-// et le lexique qu'elle remplit. Des traces écrites à la main : rien n'y est
-// prouvé, sauf ce que le test pose. Les attendus sont recopiés du catalogue de
-// l'éditeur et de ses aperçus PDF.
-
 import { describe, expect, it } from "vitest";
 import { FondementDeLAccordPrealable } from "../../../../../core/models/eligibilite/r2/textes/fondement-de-l-accord-prealable.service";
 import {
@@ -73,7 +68,6 @@ describe("la justification suit l'ensemble exact des motifs établis", () => {
       Object.entries(cible).map(([code, nom]) => [nom, codes.includes(code)]),
     );
 
-  // Le lexique par défaut, et le texte du catalogue sans repère restant.
   const lu = (texte: string) =>
     texte
       .replaceAll(
@@ -109,7 +103,6 @@ describe("la justification suit l'ensemble exact des motifs établis", () => {
 
   it("sans motif établi, ou sans phrase pour eux, n'écrit aucune justification", () => {
     expect(demande({})?.raison).toBeUndefined();
-    // Avec urgence attestée, l'éditeur n'écrit rien pour C ni pour N.
     expect(demande(motifs(["C"]), {}, URGENCE)?.raison).toBeUndefined();
     expect(demande(motifs(["L", "N"]), {}, URGENCE)?.raison).toBeUndefined();
   });
@@ -175,7 +168,6 @@ describe("le lexique de l'accord préalable", () => {
     );
   });
 
-  // R03 : une réponse absente n'est pas un « Non ».
   it.each([
     ["sans réponse sur la partie terrestre", {}],
     ["avec une partie terrestre", { partieTerrestre: true }],
@@ -198,8 +190,6 @@ describe("le lexique de l'accord préalable", () => {
     },
   );
 
-  // R03 : la ligne régulière est tout le trajet, l'ambulance n'a rien à
-  // justifier. Le soin reste.
   it("ambulance avec avion ou bateau, sans partie terrestre : ni la raison ni le motif ne disent l'ambulance", () => {
     const texte = demande(
       {
@@ -238,8 +228,6 @@ describe("le lexique de l'accord préalable", () => {
   });
 });
 
-// Ce que la demande donne au journal des parcours : les motifs que sa raison
-// affiche.
 describe("les motifs d'une demande", () => {
   it("le contexte puis la justification", () => {
     expect(demande({ ...DIALYSE, ...LONGUE_DISTANCE })?.motifs).toEqual([

@@ -1,25 +1,3 @@
-// Le résultat de l'éligibilité (R2) : ce qu'il lit, et ce qu'il dit. Une
-// donnée, sans React : le même résultat se rendrait à l'écran ou se renverrait
-// tel quel en JSON.
-//
-// Dans l'ordre où il se calcule : ce que le socle lit pour lui (`R2.lit`), la
-// trace que ses textes lisent, puis le `ResultatR2` qu'on en tire avec le
-// catalogue de l'éditeur (`R2.catalogue`, chargé à la demande : 900 ko de
-// textes n'ont rien à faire sur les pages du questionnaire). Chaque issue a sa famille (`issue.vo.ts`), donc son
-// cas : acceptée, une fiche patient positive ; refusée, une fiche patient
-// négative ; orientée, la page du prescripteur, sans fiche. Trois situations
-// n'ont aucune fiche : les règles n'ont pas conclu (sans issue), elles n'ont
-// pas choisi de mode (sans mode), ou un retour pénitentiaire sort du circuit de
-// prescription et R2 oriente vers l'administration pénitentiaire (point 34).
-//
-// R2 ne lit que `R2.lit` : le socle le calcule et le lui passe. Ce que R2 lit
-// des réponses se sait donc sans le dérouler, et ce qu'il lit des cibles
-// et des faits est ce que ses textes déclarent. Ce que lit un cas ne
-// compte que pour ses issues. La trace suit le « Contrat de trace » du
-// README de l'éditeur, moins ce que nous ne portons pas : la version du
-// paquet, l'empreinte du modèle et la révision. Un fait inconnu est
-// une clé absente, jamais un « non ».
-
 import type { ValueOf } from "../../../socle/index.ts";
 import {
   ACCEPTED_ISSUES,
@@ -46,30 +24,18 @@ import type { TraceDe } from "./textes/ce-que-lit-un-bloc.types.ts";
 import { PrecisionsFactory } from "./textes/precisions.factory.ts";
 import type { Precisions } from "./textes/precisions.types.ts";
 
-/** Ce que R2 reçoit du socle : `R2.lit`. */
 export type Lecture = { readonly reading: LuParR2 };
 
 export class R2 {
-  /** Tout ce que R2 lit : le socle le lui passe, et rien d'autre. */
   static get lit(): typeof LU_PAR_R2 {
     return LU_PAR_R2;
   }
 
-  /**
-   * Les textes de R2, que l'éditeur livre à côté de ses règles
-   * (`rules/catalogue-resultats.json`). Ils ne se chargent qu'à la demande :
-   * 900 ko de textes n'ont rien à faire sur les pages du questionnaire.
-   */
   static async catalogue(): Promise<CatalogueResultats> {
     const { CATALOGUE } = await import("./textes/catalogue.constants.ts");
     return CATALOGUE;
   }
 
-  /**
-   * Le résultat de R2 pour cette lecture, d'après ce que le socle lit pour
-   * lui : un serveur le renverrait tel quel. Les textes de l'éditeur ne se
-   * chargent que si une issue les demande. Rejette si les textes manquent.
-   */
   static async calcul(reading: Lecture["reading"]): Promise<ResultatR2> {
     const r2 = R2.of({ reading });
     return r2.sansCatalogue ?? r2.resultat(await R2.catalogue());
@@ -85,29 +51,21 @@ export class R2 {
     this.lecture = lecture;
   }
 
-  /** La trace de cette lecture : ce que lisent les textes de R2. */
   get trace(): TraceDe<typeof LU_PAR_LES_CAS> {
     const { textes, reponses } = this.lecture.reading;
     return { ...textes, ...reponses };
   }
 
-  /**
-   * Le résultat quand il ne tient pas au catalogue : hors circuit, ou sans
-   * issue. Absent quand une issue le demande.
-   */
   get sansCatalogue(): ResultatR2 | DemandeLeCatalogue {
     const choix = this.choix();
     return choix instanceof Issue ? undefined : choix;
   }
 
-  /** Le résultat de cette lecture, avec les textes de l'éditeur. */
   resultat(catalogue: CatalogueResultats): ResultatR2 {
     const choix = this.choix();
     return choix instanceof Issue ? this.deLIssue(choix, catalogue) : choix;
   }
 
-  // Hors circuit d'abord : l'issue ne compte alors pas. Sans issue, les règles
-  // n'ont pas pu conclure : un fait dont elles dépendent est absent.
   private choix(): ResultatR2 | Issue {
     const { dansLeCircuit, issue } = this.lecture.reading;
     if (!dansLeCircuit) return ORIENTATION_PENITENTIAIRE;
@@ -129,7 +87,10 @@ export class R2 {
     if (issue.isOriented()) {
       const { id } = issue;
       const texte = TexteOrientee.page(catalogue, id, trace);
-      const page = TexteOrientee.selonLAffichage(texte, catalogue.issues[id]);
+      const page = TexteOrientee.reduitAuxSectionsMontrees(
+        texte,
+        catalogue.issues[id],
+      );
       return { cas: "orientée", issue: id, page };
     }
     const fiche = TexteRefusee.fiche(catalogue, trace);
@@ -137,13 +98,10 @@ export class R2 {
   }
 }
 
-// ---- implémentation ----
-
 type LuParR2 = ValueOf<typeof LU_PAR_R2>;
 
 const ISSUE = given.cible("cible_issue_id");
 
-// Q2.8.5 dit si la permission se répète. Sans réponse, la clé reste absente.
 const REPETITION = given
   .question("Q2.8.5")
   .answer()
@@ -153,8 +111,6 @@ const REPETITION = given
     return {};
   });
 
-// Q2.3.2.terrestre dit si le trajet en ligne régulière a une partie
-// terrestre. Sans réponse, la clé reste absente : jamais un « non » (R03).
 const PARTIE_TERRESTRE = given
   .question("Q2.3.2.terrestre")
   .answer()
@@ -164,7 +120,6 @@ const PARTIE_TERRESTRE = given
     return {};
   });
 
-// Les précisions de chaque cas, sous ses issues.
 const PRECISIONS = given
   .all({
     acceptee: ISSUE.branch(ACCEPTED_ISSUES, PRECISIONS_DE_LA_FICHE_POSITIVE),
@@ -179,13 +134,11 @@ const PRECISIONS = given
     }),
   );
 
-// Ce que la trace lit des réponses, en plus des faits et des cibles.
 const LU_DES_REPONSES = given
   .all({
     criteres: given
       .question("Q1.2")
       .answer()
-      // Le slug porte en tête le numéro de la réponse possible au catalogue.
       .compute((aides) =>
         aides
           .checkedBoxes()
@@ -204,7 +157,6 @@ const LU_DES_REPONSES = given
     precisions,
   }));
 
-// Ce que lisent les textes des trois cas, chacun sous ses issues.
 const LU_PAR_LES_CAS = CeQueLitUnBlocFactory.lecture(
   {},
   ISSUE.branch(ACCEPTED_ISSUES, TexteAcceptee.LU),
@@ -212,8 +164,6 @@ const LU_PAR_LES_CAS = CeQueLitUnBlocFactory.lecture(
   ISSUE.branch(ORIENTED_ISSUES, TexteOrientee.LU),
 );
 
-// Le circuit, l'issue qui choisit le cas, ce que lisent les cas, et ce qu'ils
-// tirent des réponses validées.
 const LU_PAR_R2 = given.all({
   dansLeCircuit,
   issue: ISSUE,
@@ -223,12 +173,8 @@ const LU_PAR_R2 = given.all({
 
 const SANS_ISSUE: ResultatR2 = { cas: "sans issue" };
 
-// Sans mode, les règles n'ont pas pu choisir le transport : un fait dont elles
-// dépendent est absent, ou le catalogue n'a aucun texte pour ce mode.
 const SANS_MODE: ResultatR2 = { cas: "sans mode" };
 
-// Le titre et le texte de `CONTRAT_ORIENTATION_ADMINISTRATIVE.json`, sans
-// introduction : aucune fiche ne suit.
 const ORIENTATION_PENITENTIAIRE: ResultatR2 = {
   cas: "hors circuit",
   titre: "Ce retour relève de l’organisation pénitentiaire",

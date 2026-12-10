@@ -1,9 +1,4 @@
 // @vitest-environment node
-//
-// Le métier d'un modèle se charge sous Node, sans Vite ni navigateur : un
-// script ou le serveur peuvent calculer une préconisation. Le test lance Node
-// sur `core/models/<nom>/index.ts`, rejoue les seeds qui annoncent des
-// attendus, et compte celles que la préconisation dément.
 
 import { execFileSync } from "node:child_process";
 import { readdirSync } from "node:fs";
@@ -26,11 +21,8 @@ describe.each(readdirSync(join(racine, "core/models")))(
   },
 );
 
-// ---- implémentation ----
-
 type Bilan = { rejouees: number; dementies: string[] };
 
-// Le script que Node exécute : il n'importe que des fichiers de `core/`.
 const SCRIPT = `
 const [nom] = process.argv.slice(1);
 const { model } = await import(\`./core/models/\${nom}/index.ts\`);

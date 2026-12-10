@@ -1,4 +1,3 @@
-// Contrat normatif REFERENTIEL/07, ANALYTICS. Aucun texte ni compteur médical.
 import {validateAnalyticsEvent} from './contrat-analytics.mjs';
 export const LIFECYCLE_VERSION='10.2.3';
 export const INACTIVITY_MS=30*60*1000;
@@ -18,7 +17,6 @@ export function reduceLifecycle(events,{now,inactivityMs=INACTIVITY_MS,includeTe
   if(e.type==='phase_entered'&&e.screen==='P1'){s.p1At??=t;if(s.pages.P0)s.pages.P0.validated=true;}
   if(e.type==='phase_boundary_displayed')s.milestones[e.screen+'_'+e.boundary]??=t;
   if(e.type==='intent_selected')s.intent??=e.intent;
-  // Un événement arrivé tard ne constitue pas une reprise ; received_at ne pilote jamais l'activité.
   const actual=activity.has(e.type)&&e.activity_origin==='user';
   if(actual&&s.closed?.reason==='inactivity'&&t>s.closed.at){s.history.push({...s.closed,reversedAt:t});s.closed=null;}
   if(actual&&!s.closed)s.lastActivity=Math.max(s.lastActivity??t,t);

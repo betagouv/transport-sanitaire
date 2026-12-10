@@ -1,5 +1,3 @@
-// Quelles pages avancent d'elles-mêmes : un seul choix unique, affiché seul.
-
 import { describe, expect, it } from "vitest";
 import { page, QuestionFactory } from "../../../core/socle";
 import {
@@ -54,7 +52,6 @@ describe("l'avancement automatique d'une page", () => {
   });
 });
 
-// Ce que la règle dit de la page, lue sans réponse.
 function avanceSeule(ouverte: Page) {
   const questions = new Questionnaire([ouverte])
     .readWith({})

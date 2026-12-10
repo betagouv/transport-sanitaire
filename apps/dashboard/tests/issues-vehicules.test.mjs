@@ -1,4 +1,3 @@
-// Exerce les croisements et leurs bases sur deux jours de cohortes P1 distinctes.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";

@@ -1,12 +1,9 @@
-// L'enregistrement d'une saisie libre, du navigateur au vrai serveur de test :
-// les ids qu'il donne, et l'entrée sans ids quand il ne répond pas, ou trop
-// tard.
-
 import { afterEach, describe, expect, it } from "vitest";
 import { referentielDuServeur } from "../../../front/socle/rattachement";
 import { RegisterTheRattachement } from "../../../front/socle/rattachement/register-the-rattachement.usecase";
 import { ServerApiClient } from "../../../front/socle/server-api";
 import { RattachementDuReferentiel } from "../../../shared/rattachement-du-referentiel.vo";
+import type { RattachementSaisi } from "../../../shared/rattachement-saisi.vo";
 import type { Referentiel } from "../../../shared/referentiel.port";
 import { snapshotReferentiel } from "../../../shared/snapshot-referentiel.adapter";
 import { type AppDeTest, demarrer } from "../server/serveur-de-test";
@@ -58,20 +55,38 @@ describe("enregistrer une saisie libre au serveur", () => {
 
     expect(rattachement.serviceId).toBeUndefined();
   });
+
+  it("entre sans établissement quand l'établissement saisi n'a pas été enregistré", async () => {
+    const rattachement = await enregistrerSur(
+      {
+        ...snapshotReferentiel,
+        async enrichirDepuisSaisie() {
+          throw new Error("Grist indisponible");
+        },
+      },
+      {
+        etabId: "",
+        etabEstAutre: true,
+        etabLibre: "CH de Voiron",
+        serviceLibre: "Urgences",
+      },
+    );
+
+    expect(rattachement.etabId).toBeUndefined();
+    expect(rattachement.serviceId).toBeUndefined();
+  });
 });
 
-// ---- implémentation ----
-
-// La page de test passe sur l'origine du serveur, comme l'app servie par lui :
-// happy-dom applique la règle de même origine à `fetch`. Le délai est court,
-// pour ne pas attendre le vrai.
-async function enregistrerSur(referentiel: Referentiel) {
+async function enregistrerSur(
+  referentiel: Referentiel,
+  saisie: RattachementSaisi = SERVICE_SAISI,
+) {
   app = await demarrer(referentiel);
   (window as unknown as HappyDomWindow).happyDOM.setURL(app.base);
   const duServeur = referentielDuServeur(new ServerApiClient(), {
     delai: 200,
   });
-  return new RegisterTheRattachement(duServeur).execute(SERVICE_SAISI);
+  return new RegisterTheRattachement(duServeur).execute(saisie);
 }
 
 type HappyDomWindow = { happyDOM: { setURL: (url: string) => void } };

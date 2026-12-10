@@ -1,20 +1,9 @@
-// Le référentiel, tel que la collecte le lit : en cache, pour ne pas le relire
-// à chaque événement. Il garde le nom des établissements, et celui des services
-// de chaque établissement déjà vu, sous leur id.
-//
-// Une copie de moins de dix minutes qui connaît l'id répond seule. Sinon, il
-// relit le référentiel : un id créé à l'instant, même par un autre conteneur,
-// n'est jamais refusé sur une copie périmée. Si le référentiel ne répond pas,
-// la vieille copie répond pour un id qu'elle connaît ; pour un autre, la
-// lecture échoue, et la collecte répond 503 : le navigateur réessaiera.
-
 import type { Referentiel } from "../../shared/referentiel.port.ts";
 import type {
   KnownRattachements,
   NotInTheReferentiel,
 } from "./known-rattachements.port.ts";
 
-/** L'horloge, en millisecondes : `Date.now`, sauf en test. */
 export type Clock = { now: () => number };
 
 export class CachedReferentiel implements KnownRattachements {
@@ -59,14 +48,8 @@ export class CachedReferentiel implements KnownRattachements {
   }
 }
 
-// ---- implémentation ----
+const DUREE_DE_VALIDITE_D_UN_NOM_EN_MS = 10 * 60 * 1000;
 
-// Dix minutes : un id retiré du référentiel cesse d'être reconnu, et un nom
-// corrigé d'être l'ancien, au plus tard après elles.
-const MAX_AGE = 10 * 60 * 1000;
-
-// Les noms d'une liste du référentiel, sous leur id, et l'instant où on l'a
-// lue. Deux événements qui la relisent en même temps partagent la même lecture.
 class CachedNames {
   readonly #read: () => Promise<Map<string, string>>;
   readonly #clock: Clock;
@@ -81,7 +64,12 @@ class CachedNames {
 
   async of(id: string): Promise<string | NotInTheReferentiel> {
     const copied = this.#names?.get(id);
-    if (copied !== undefined && this.#age() < MAX_AGE) return copied;
+    if (
+      copied !== undefined &&
+      this.#age() < DUREE_DE_VALIDITE_D_UN_NOM_EN_MS
+    ) {
+      return copied;
+    }
     try {
       return (await this.#reread()).get(id);
     } catch (error) {

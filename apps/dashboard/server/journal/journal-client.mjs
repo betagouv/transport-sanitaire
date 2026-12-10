@@ -1,5 +1,3 @@
-// Lit côté serveur les pages du journal du simulateur dans leur ordre d'arrivée.
-// Le consommateur traite une page avant de demander la suivante.
 export class JournalClient {
   #token;
   #fetch;
@@ -53,8 +51,6 @@ export class JournalClient {
     return page;
   }
 }
-
-// ---- implémentation ----
 
 function validPage(page) {
   return (

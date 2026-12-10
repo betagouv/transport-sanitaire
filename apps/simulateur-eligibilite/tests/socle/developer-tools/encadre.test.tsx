@@ -12,10 +12,6 @@ import { snapshotReferentiel } from "../../../shared/snapshot-referentiel.adapte
 import { modeleDeTest, seulModele } from "../modele-de-test";
 import { seRattacher } from "../se-rattacher";
 
-// Les developer tools court-circuitent le questionnaire. Ils sont regroupés
-// dans un encadré à part, distinct des actions normales. Ils s'ouvrent en
-// local, quel que soit le service, jamais sur un build de production.
-
 const ENCADRE = { name: "Developer tools" } as const;
 const ECRAN_SEEDS = { name: "Seeds" } as const;
 
@@ -37,11 +33,21 @@ describe("encadré des developer tools, début du parcours", () => {
     expect(
       within(encadre).getByRole("button", ECRAN_SEEDS),
     ).toBeInTheDocument();
-    // Le stepper reste hors de l'encadré. La première question est à choix
-    // unique : elle avance seule, sans bouton de navigation.
     expect(encadre).not.toContainElement(
       screen.getByRole("heading", { name: /étape \d+ sur \d+$/i }),
     );
+  });
+
+  it("se distingue du parcours par une bordure tiretée", () => {
+    render(
+      <DeveloperTools>
+        <ToolButton onClick={() => {}}>Seeds</ToolButton>
+      </DeveloperTools>,
+    );
+
+    expect(screen.getByRole("region", ENCADRE)).toHaveStyle({
+      borderStyle: "dashed",
+    });
   });
 
   it("n'apparaît pas quand l'accès n'est pas fourni", () => {

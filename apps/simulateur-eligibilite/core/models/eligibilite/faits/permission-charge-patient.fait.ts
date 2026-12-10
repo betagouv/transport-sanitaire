@@ -1,15 +1,5 @@
-// fait_permission_charge_patient : permission à charge du patient prouvée.
-//
-// Q2.7 ne se pose qu'avec une permission acquise : sans elle, il vaut « non ».
-// Un adulte à sa charge l'établit quand l'établissement le confirme (Q2.7.a).
-// Sans cette confirmation, il reste inconnu : un « non » en ferait une
-// permission ordinaire, et l'hospitalisation ouvrirait une PMT.
-// La charge patient ne vaut que pour 20 ans ou plus.
-//
-// Il suit `CONTRAT_REPONSES_FAITS.json`.
-
 import { unFait } from "../../../socle/index.ts";
-import { given } from "./communs.ts";
+import { given } from "./lectures-des-faits.ts";
 import { PAS_ENCORE_ETABLI, SANS_PERMISSION } from "./noms.constants.ts";
 
 const TRANCHE = given.question("Q2.7").answer();

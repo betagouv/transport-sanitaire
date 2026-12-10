@@ -13,10 +13,6 @@ import {
   sansBouton,
 } from "../simulateur/questionnaire";
 
-// L'écran des seeds liste les seeds reçues, dit si la préconisation confirme leurs
-// attendus, et ouvre l'écran correspondant. Le catalogue est vide : les seeds
-// sont écrites ici, sur le questionnaire factice.
-
 const THE_AU_LAIT: Seed = {
   id: "the-au-lait",
   label: "Résultat : un thé au lait",
@@ -51,7 +47,6 @@ const DEUX_TASSES: Seed = {
 
 const SEEDS = [THE_AU_LAIT, ATTENDU_DEMENTI, ARRETEE_EN_CHEMIN, DEUX_TASSES];
 
-// L'écran rendu seul : le modèle de test, et aucune action.
 const SANS_ACTION = { model: modeleDeTest, onOpen: () => {}, onBack: () => {} };
 
 const ouvrir = (seed: Seed) => bouton(`Ouvrir : ${seed.label}`);

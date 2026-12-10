@@ -1,9 +1,4 @@
 // @vitest-environment node
-//
-// Le métier d'un modèle porte ses résultats : sous Node, sans Vite ni écran, il
-// sait quelles questions ne pas poser, ce que dit R2 en donnée, et ce que vaut
-// le document de R3. Le test lance Node sur `core/models/eligibilite/index.ts`
-// seul : aucun fichier de `front/` n'y entre.
 
 import { execFileSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
@@ -19,8 +14,6 @@ type Bilan = {
   champs: Record<string, unknown>;
 };
 
-// Un patient seul, aidé de soins que Q2.2.1.b dit : l'écran ne lui pose, de la
-// distance, que la ligne régulière (`filtrage-par-le-graphe.test.ts`).
 const AVEC_UN_SAMSAH = {
   "Q0.1": "1_VERIFIER",
   "Q1.1": "1_SEUL",
@@ -66,9 +59,6 @@ describe("le métier de l'éligibilité, seul sous Node", () => {
   });
 });
 
-// ---- implémentation ----
-
-// Le script que Node exécute : il n'importe que des fichiers de `core/`.
 const SCRIPT = `
 const { seed: seedId, answers } = JSON.parse(process.argv[1]);
 const { model } = await import("./core/models/eligibilite/index.ts");

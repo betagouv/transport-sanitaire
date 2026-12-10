@@ -1,18 +1,3 @@
-// Le texte de la fiche patient positive, pour `ISSUE_PMT`, `ISSUE_S3141`
-// et les deux issues d'accord préalable. Une fonction pure, sans React.
-//
-// Tous les mots viennent du catalogue de l'éditeur, recopiés tels quels. Ce
-// fichier choisit le titre, la phrase du contexte, la carte, les badges et le
-// modus, puis les range : il n'en écrit aucun. Les blocs propres à l'accord
-// préalable sont l'introduction (dans les consignes) et la justification dans
-// la raison. Un trajet en avion ou en bateau de ligne régulière prend ses
-// titres et son modus, ses cartes ont leur préfixe et il n'a pas de badge ;
-// en accord préalable, ni cartes ni étapes. Son mode se dit en texte,
-// avant la raison. Avec une partie terrestre (Q2.3.2.terrestre), celle-ci se
-// dit aussi en texte, après la raison, et ses étapes viennent à part, sans
-// badge (v10.2.1, R01 et R03 ; `rendu-resultats.mjs` de l'éditeur). Elle lit
-// ce que lisent ces textes (`ce-que-lit-un-bloc.types.ts`).
-
 import type { AcceptedIssueId } from "../../cibles/issue.vo.ts";
 import { CartesEtBadges } from "../textes/cartes-et-badges.service.ts";
 import type {
@@ -33,7 +18,6 @@ import { VarianteDuResultat } from "../textes/variante-du-resultat.service.ts";
 import type { TexteDeLaFichePositive } from "./texte.types.ts";
 
 export class TexteAcceptee {
-  /** Ce que lit la fiche positive : ce que lisent ses textes. */
   static readonly LU = CeQueLitUnBlocFactory.lecture(
     {},
     VarianteDuResultat.LU_PAR_LE_LIBELLE,
@@ -44,10 +28,6 @@ export class TexteAcceptee {
     CartesEtBadges.LU,
   );
 
-  /**
-   * Le texte de la fiche de cette issue pour cette trace ; absent si les règles
-   * n'ont pas donné de mode, ou si le catalogue n'a rien pour lui.
-   */
   static fiche(
     catalogue: CatalogueResultats,
     trace: LuParLaFiche,
@@ -82,14 +62,8 @@ export class TexteAcceptee {
   }
 }
 
-// ---- implémentation ----
-
 type LuParLaFiche = TraceDe<typeof TexteAcceptee.LU>;
 
-// Le mode d'un trajet en ligne régulière, et celui de sa partie terrestre. Ces
-// mots ne sont pas dans le catalogue : ce sont ceux de la projection et du
-// rendu de l'éditeur (`integration_resultats/projection-positive.mjs` et
-// `rendu-resultats.mjs`, v10.2.1).
 const MODE_EN_LIGNE_REGULIERE =
   "Mode de transport : Avion ou bateau de ligne régulière";
 const PARTIE_TERRESTRE = "Partie terrestre : ";
@@ -100,9 +74,6 @@ type ModeDuTrajet = Pick<
   "modeDuTrajet" | "partieTerrestre"
 >;
 
-// Le mode d'un trajet en ligne régulière, et sa partie terrestre si
-// Q2.3.2.terrestre l'établit. Ses étapes sont celles du modus de son mode,
-// sans badge : l'éditeur n'en donne aucun en ligne régulière (R01).
 function modeDuTrajet(
   issue: CatalogueResultats["issues"][AcceptedIssueId],
   trace: LuParLaFiche,
@@ -126,9 +97,6 @@ function modeDuTrajet(
 
 const SANS_BADGE: readonly string[] = [];
 
-// Une demande d'accord préalable en ligne régulière n'a pas de cartes, même
-// avec une partie terrestre (TS1014-J04, R01), ni étapes : elle ne garde que
-// son introduction. Les étapes de la partie terrestre viennent à part.
 function sansCartesNiEtapes(
   issue: CatalogueResultats["issues"][AcceptedIssueId],
   trace: LuParLaFiche,
@@ -140,9 +108,6 @@ function sansCartesNiEtapes(
   );
 }
 
-// Pourquoi le transport est pris en charge : le contexte du soin pour la
-// prescription médicale de transport, la permission pour le S3141, le contexte
-// et la justification de l'accord pour une demande d'accord préalable.
 function fondementDe(
   catalogue: CatalogueResultats,
   trace: LuParLaFiche,

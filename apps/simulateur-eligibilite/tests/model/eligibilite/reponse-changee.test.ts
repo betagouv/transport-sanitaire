@@ -1,11 +1,3 @@
-// Ce qu'efface une réponse changée : COR-14 et COR-23 de la v10.1.3 de
-// l'éditeur, les cas « Distance/ligne », « Certificats », « Maternité » et
-// « Contextes » de ses compléments de recette, et SQ-25
-// (NAV-SOUS-QUESTIONS-20261113). Le résultat se recalcule des réponses, et le
-// complément repart vierge à chaque verrou : il reste à voir que seules les
-// réponses qui dépendent de la réponse changée, ou que sa page ne pose plus,
-// s'effacent, et qu'une réponse indépendante reste.
-
 import { describe, expect, it } from "vitest";
 import { model } from "../../../core/models/eligibilite";
 import type { Questions } from "../../../core/models/eligibilite/questions/reponses.types";
@@ -29,14 +21,12 @@ const pageDe = (id: string) => {
   return page;
 };
 
-// Une réponse à chaque question : seul compte ce que le changement efface.
 const TOUT: Answers = Object.fromEntries(
   pages.flatMap((page) =>
     page.questions.map(({ id }) => [id, `réponse à ${id}`]),
   ),
 );
 
-// Les réponses qu'efface la page de `id` validée avec une autre réponse à `id`.
 const effaceesPar = (id: string, autre: Answer = "autre", depuis = TOUT) => {
   const page = pages.find((page) =>
     page.questions.some((question) => question.id === id),
@@ -50,14 +40,12 @@ const effaceesPar = (id: string, autre: Answer = "autre", depuis = TOUT) => {
   return Object.keys(depuis).filter((question) => !(question in apres));
 };
 
-// Le parcours tel que l'écran le lit, filtrage par le graphe compris.
 const lire = (reponses: Answers) =>
   new Questionnaire(
     Questionnaire.pagesOf(frontModel.core.questionnaire),
     frontModel.core.relevance,
   ).readWith(reponses);
 
-// Le brouillon d'une page rouverte : ses réponses validées.
 const brouillonDe = (reponses: Reponses, id: string): Reponses =>
   Object.fromEntries(
     pageDe(id).questions.flatMap((question) => {
@@ -66,8 +54,6 @@ const brouillonDe = (reponses: Reponses, id: string): Reponses =>
     }),
   );
 
-// Les réponses une fois la page `id` rouverte, changée par `changees`, puis
-// validée : ce que fait « Suivant » après un « Précédent ».
 const valideeAvec = (reponses: Reponses, id: string, changees: Reponses) =>
   lire(reponses).commit(pageDe(id), {
     ...brouillonDe(reponses, id),
@@ -85,8 +71,6 @@ const issue = (reponses: Answers) =>
   new EstablishAPreconisation(frontModel.core).execute(reponses).cibles
     .cible_issue_id?.value;
 
-// Un patient seul, pour une consultation à 50 km ou moins, sans situation
-// particulière : le parcours est complet.
 const SEUL: Reponses = {
   "Q0.1": "1_VERIFIER",
   "Q1.1": "1_SEUL",
@@ -120,9 +104,6 @@ describe("une réponse changée en P1 (COR-23)", () => {
     },
   );
 
-  // Q2.1.f porte sur les séances cochées : d'autres séances, et sa réponse
-  // ne vaut plus, même si elle se pose encore ; les mêmes, et elle tient
-  // (NAV-SOUS-QUESTIONS-20261113, SQ-25).
   const [CHIMIO, RADIO] = ["3_CHIMIOTHERAPIE", "4_RADIOTHERAPIE"];
   const q13 = (...cas: string[]) =>
     effaceesPar("Q1.3", cas, { ...TOUT, "Q1.3": [CHIMIO, RADIO] });
@@ -137,7 +118,6 @@ describe("une réponse changée en P1 (COR-23)", () => {
 });
 
 describe("le premier bloc des situations changé (cas « Contextes »)", () => {
-  // Les trois situations à précisions, et un soin du second bloc.
   const TROIS_SITUATIONS: Reponses = {
     ...SEUL,
     "Q2.2.1": ["1_HOSPITALISATION", "2_ETRANGER", "10_RETOUR_PENITENTIAIRE"],
@@ -185,8 +165,6 @@ describe("la distance changée (cas « Distance/ligne »)", () => {
     "Q2.3.4": "2_NON",
   };
 
-  // L'urgence garde sa réponse : la page de branche pourrait la poser
-  // (ARCH-007). Elle ne compte plus pour autant.
   it("revenir à 50 km ou moins efface la série, et l'urgence n'est plus validée", () => {
     const apres = valideeAvec(EN_SERIE, "P2/trajet", {
       "Q2.3.1": "1_CINQUANTE_KM_OU_MOINS",
@@ -209,7 +187,6 @@ describe("la distance changée (cas « Distance/ligne »)", () => {
 });
 
 describe("une décision atteinte, puis une réponse changée (cas « Certificats »)", () => {
-  // Une chimiothérapie : la séance prouve le motif, Q2.1 ne se pose pas.
   const CHIMIO: Reponses = { ...SEUL, "Q1.3": ["3_CHIMIOTHERAPIE"] };
   const { "Q2.1": _, ...CHIMIO_SANS_MOTIF } = CHIMIO;
   const ACQUIS = {
@@ -271,8 +248,6 @@ describe("une décision atteinte, puis une réponse changée (cas « Certificats
 describe("les groupes de la maternité changés (cas « Maternité »)", () => {
   const URGENCE_DITE: Reponses = { ...MATERNITE_ETABLIE, "Q2.3.4": "2_NON" };
 
-  // Une preuve actuelle se réutilise : l'urgence reste dite (ARCH-007).
-  // L'examen coché en Q2.2.1 est le motif : seul l'éloignement change.
   it("changer d'éloignement garde l'urgence", () => {
     const brouillon = brouillonDe(URGENCE_DITE, "P2/branche");
     const changee = new PageCommitService(pages).answerOn(

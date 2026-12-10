@@ -1,5 +1,3 @@
-// Les PR du dépôt : ouvrir une PR vers `main`.
-
 import path from "node:path";
 import type { Invocation } from "../core/invocation.ts";
 import { printError } from "../core/output.ts";
@@ -7,9 +5,8 @@ import { runProgram } from "../core/run-program.ts";
 import { isConventionalSubject } from "./conventional-commits.ts";
 import { git, mainRef } from "./git.ts";
 
-/** `tsp pr` */
 export function prCommand(invocation: Invocation): number {
-  const { root, cwd, args, options } = invocation;
+  const { root, callerDirectory, args, options } = invocation;
   if (args.length > 0) {
     printError(`Usage : tsp pr. L'état d'une PR se lit par gh pr view.`);
     return 1;
@@ -28,20 +25,15 @@ export function prCommand(invocation: Invocation): number {
   }
   const pushed = runProgram("git", ["push", "-u", "origin", branch], root);
   if (pushed !== 0) return pushed;
-  // `gh` tourne à la racine : un chemin relatif se résout d'où `tsp` a été tapé.
   const body = options.bodyFile
-    ? ["--body-file", path.resolve(cwd, options.bodyFile)]
+    ? ["--body-file", path.resolve(callerDirectory, options.bodyFile)]
     : ["--fill"];
   const create = ["pr", "create", "--base", BASE, "--head", branch];
   return runProgram("gh", [...create, "--title", title, ...body], root);
 }
 
-// ---- implémentation ----
-
-/** La seule cible permise : c'est ce qui applique GIT-009 côté PR. */
 const BASE = "main";
 
-/** Le sujet du premier commit que la branche ajoute à `main`. */
 function firstSubject(root: string): string | undefined {
   const range = `${mainRef(root)}..HEAD`;
   const subjects = git(root, ["log", "--reverse", "--format=%s", range]);

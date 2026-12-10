@@ -1,6 +1,3 @@
-// Les réponses et les lectures que partagent les tests du transfert (Q2.5) et
-// des exceptions de l'article 80 (Q2.6.a et Q2.6).
-
 import { model } from "../../../../core/models/eligibilite";
 import type { Faits } from "../../../../core/models/eligibilite/faits/noms.constants";
 import type { Questions } from "../../../../core/models/eligibilite/questions/reponses.types";
@@ -39,8 +36,6 @@ export const TRAJET: Reponses = {
   "Q2.3.1": "1_CINQUANTE_KM_OU_MOINS",
   "Q2.3.2": false,
 };
-// Le brancard prouve le motif : Q2.1 ne se pose pas. Le séjour est coché, et
-// la permission écartée : c'est un déplacement pendant l'hospitalisation.
 export const SEJOUR: Reponses = {
   "Q0.1": "1_VERIFIER",
   "Q1.1": "3_AVEC_UN_PROFESSIONNEL",
@@ -52,7 +47,6 @@ export const SEJOUR: Reponses = {
   "Q2.2.1.b": ["0_AUCUN"],
   ...TRAJET,
 };
-// Le patient seul d'un transfert depuis les urgences : le séjour est écarté.
 export const URGENCES: Reponses = {
   "Q0.1": "1_VERIFIER",
   "Q1.1": "1_SEUL",

@@ -1,9 +1,3 @@
-/* Les étapes à pastille (NumberedSteps) à l'échelle de la feuille
-   (SheetViewer.tsx), à part de sheet-viewer.css. Les mesures sont celles du
-   gabarit `patient-positive.html` de l'éditeur. Deux colonnes, aussi sur la
-   copie que la mesure pose hors de la visionneuse ; l'écran étroit n'en
-   garde qu'une, dans la visionneuse. */
-
 .socle-sheet .socle-numbered-steps {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4mm;

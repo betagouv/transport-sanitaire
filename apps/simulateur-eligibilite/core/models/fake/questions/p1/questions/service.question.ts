@@ -1,8 +1,3 @@
-// Le service : un rappel, une aide dépliable, des réponses possibles
-// incompatibles, une alerte qui mène à une réponse d'avant, la question qui
-// s'affiche sous la réponse possible qui l'ouvre, et celle que deux réponses
-// possibles ouvrent.
-
 import { Reading } from "../../../../../socle/index.ts";
 import { CIBLES_DE_LA_COMMANDE } from "../../../cibles/evaluation.ts";
 import { given, question } from "../../question.ts";
@@ -11,10 +6,8 @@ import { BOISSON } from "./boisson.question.ts";
 
 const boisson = given.question(BOISSON).answer();
 
-// Une boisson est choisie : la commande se poursuit.
 const commandeEnCours = boisson.isPresent().and(boisson.is("rien").not());
 
-// La question et ses réponses possibles, avant la règle qui lit sa réponse.
 const service = question
   .multipleChoice("service", "Comment la servir ?")
   .possibleAnswers({
@@ -25,7 +18,6 @@ const service = question
     rien: "Rien de particulier",
   });
 
-// Un café ne se sert pas glacé : la boisson, deux pages plus haut, est à revoir.
 const cafeGlace = boisson
   .is("cafe")
   .and(given.question(service).answer().checked("glacee"));

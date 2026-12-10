@@ -1,8 +1,3 @@
-// Les rubriques que les cerfa de R3 partagent : des réponses d'un parcours
-// complet et les cibles figées au verrou, les cellules qu'elles donnent. Aucun
-// PDF n'est en jeu : le test de chaque cerfa vérifie seulement où vont les
-// cellules. `mapping_documents.json` et `CONTRAT_LIEUX_CERFA.json`.
-
 import { describe, expect, it } from "vitest";
 import { ACCIDENT } from "../../../../core/models/eligibilite/r3/rubriques/accident.rubrique";
 import { BENEFICIAIRE } from "../../../../core/models/eligibilite/r3/rubriques/beneficiaire.rubrique";
@@ -23,7 +18,6 @@ import {
 } from "./reponses-du-cerfa";
 
 describe("l'accident causé par un tiers", () => {
-  // La dialyse de la PMT, et l'accident causé par un tiers coché en Q1.3.
   const AVEC_UN_TIERS: Reponses = {
     ...PMT,
     "Q1.3": ["5_DIALYSE", "6_PARTAGE_INCOMPATIBLE", "9_ACCIDENT_TIERS"],

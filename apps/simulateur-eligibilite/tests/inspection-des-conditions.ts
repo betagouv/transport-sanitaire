@@ -1,14 +1,10 @@
-// Ce que les exports d'un `.condition.ts` sont, sur le typage du compilateur
-// (`roles-par-suffixe.test.ts`).
-
 import { join } from "node:path";
 import ts from "typescript";
 import { racine } from "./inspection-des-sources";
 
-// « fichier : nom », pour chaque export qui n'est pas une constante de type
-// `Reading<boolean>`. Sur le typage du compilateur : une lecture bâtie par
-// `given…` n'annonce son type nulle part.
-export function exportsQuiNeSontPasDesConditions(fichier: string): string[] {
+export function exportsDontLeTypageNEstPasUneCondition(
+  fichier: string,
+): string[] {
   const programme = ts.createProgram({
     rootNames: [join(racine, fichier)],
     options: optionsDeLApp(),

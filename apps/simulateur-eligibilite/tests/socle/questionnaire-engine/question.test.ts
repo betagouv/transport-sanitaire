@@ -8,19 +8,14 @@ import {
 } from "../../../core/socle";
 import { Questionnaire } from "../../../core/socle/questionnaire-engine/questionnaire.vo";
 
-// Après le verrou, une question peut dépendre de la préconisation : sa condition
-// lit les cibles figées, en plus des réponses. Ses pages sont marquées
-// `afterLock`. Le questionnaire factice n'a pas de telle question, les pages
-// sont donc écrites ici.
-
 type Questions = {
   adresse: string;
   precision: string;
   douleur: "oui" | "non";
   endroit: string;
+  equipements: readonly ("fauteuil" | "brancard")[];
 };
 
-// Les cibles figées au verrou. Avant lui : aucune.
 type Figees = { readonly urgence: Cible<boolean> };
 type Cibles = Figees | undefined;
 
@@ -56,9 +51,6 @@ describe("condition d'une question sur les cibles", () => {
   });
 });
 
-// Un modèle demande au socle si une de ses parties est complète : c'est un fait
-// que ses règles attendent.
-
 const DOULEUR = page(
   "douleur",
   question
@@ -87,5 +79,27 @@ describe("pages auxquelles tout est répondu", () => {
 
   it("ne le sont pas pour une réponse hors des réponses possibles", () => {
     expect(repondu({ douleur: "peut-être" })).toBe(false);
+  });
+});
+
+const PAS_LES_DEUX = "Pas les deux ensemble.";
+
+const EQUIPEMENTS = page(
+  "equipements",
+  question
+    .multipleChoice("equipements", "Quels équipements ?")
+    .possibleAnswers({ fauteuil: "Un fauteuil", brancard: "Un brancard" })
+    .incompatible("fauteuil", "brancard", PAS_LES_DEUX),
+);
+
+describe("deux réponses incompatibles", () => {
+  it("sont refusées, même saisies hors de l'écran", () => {
+    const [posee] = new Questionnaire([EQUIPEMENTS])
+      .readWith({ equipements: ["fauteuil", "brancard"] })
+      .questionsOn(EQUIPEMENTS);
+
+    expect(posee?.formatProblemsWith(["fauteuil", "brancard"])).toEqual([
+      { kind: "stated", text: PAS_LES_DEUX },
+    ]);
   });
 });

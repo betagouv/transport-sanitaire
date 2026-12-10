@@ -1,8 +1,3 @@
-// Les déclarations du modèle, comparées aux règles de l'éditeur.
-//
-// Les faits et les cibles sont écrits à la main, pour typer le modèle. Rien
-// d'autre ne garantit qu'ils nomment ce que les règles nomment.
-
 import { describe, expect, it } from "vitest";
 import { model } from "../../../../core/models/eligibilite";
 import {
@@ -22,8 +17,6 @@ type Regle = {
 
 const regles = rules as Record<string, Regle>;
 
-// Les réponses possibles de chaque question à choix du modèle : leur slug, et
-// leur libellé.
 const REPONSES_POSSIBLES: Readonly<
   Record<string, Readonly<Record<string, string>>>
 > = Object.fromEntries(
@@ -39,8 +32,6 @@ const nomsCommencantPar = (prefixe: string) =>
   Object.keys(regles).filter((nom) => nom.startsWith(prefixe));
 const tries = (noms: readonly string[]) => [...noms].sort();
 
-// Les constantes qu'une règle peut rendre : ce qui suit ses `alors` et son
-// `sinon`, sans les apostrophes de publicodes.
 const constantesDe = (cible: string) => [
   ...new Set(
     (regles[cible]?.valeur?.variations ?? []).map((variation) =>
@@ -92,13 +83,6 @@ describe("les cibles déclarées", () => {
 });
 
 describe("les réponses possibles déclarées", () => {
-  // Q2.2.1 et Q2.2.1.b se partagent les situations du catalogue : chacune garde
-  // son numéro, l'examen et l'hébergement de la maternité prennent le 14 et le
-  // 15, et la réponse négative de chaque bloc est la 0
-  // (`CONTRAT_Q221_PROGRESSIF.json`). Q2.1 garde les numéros de ses neuf
-  // motifs, et Q2.14.motif ceux qui restent sans l'examen
-  // (QST-COLLECTE-UNIQUE). Q2.6 pose sa réponse possible 1, le type du
-  // transfert, à part.
   const A_PART = ["Q2.1", "Q2.2.1", "Q2.2.1.b", "Q2.6", "Q2.14.motif"];
   const suivies = Object.entries(REPONSES_POSSIBLES).filter(
     ([id]) => !A_PART.includes(id),

@@ -1,7 +1,3 @@
-// La case Oui / Non des cas particuliers d'exonération du ticket modérateur
-// (Q3.7). Un cas coché donne Oui, « Aucun autre cas » donne Non. Sans Q3.7,
-// posée seulement pour une hospitalisation, les deux restent vides.
-
 import { given } from "../../questions/reponses.ts";
 import type { Rubrique } from "./rubrique.types.ts";
 

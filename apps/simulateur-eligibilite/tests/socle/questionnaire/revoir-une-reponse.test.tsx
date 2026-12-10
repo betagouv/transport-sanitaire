@@ -8,12 +8,6 @@ import {
 } from "../../../core/socle";
 import { afficher } from "./afficher";
 
-// L'alerte d'une incohérence offre un lien vers chaque réponse d'avant à
-// revoir (ADR-0041). Le lien rouvre sa page, le focus sur sa question ; pendant
-// la correction, un choix seul n'avance pas, et « Suivant » ramène à la page de
-// l'alerte. Les pages sont écrites ici ; `correction.test.ts` dit où « Suivant »
-// reprend.
-
 type Questions = {
   remarque: string;
   livraison: "domicile" | "relais";
@@ -55,7 +49,6 @@ const SUITE = [
 
 const COMMANDE = [page("livraison", LIVRAISON), ...SUITE];
 
-// La livraison n'est plus la première question de sa page.
 const AVEC_REMARQUE = [
   page(
     "livraison",
@@ -70,7 +63,6 @@ const PAYER = { name: /^Comment payer/ };
 const lien = () => screen.getByRole("link", { name: "Revoir la livraison" });
 const unInstant = () => new Promise((fini) => setTimeout(fini, 300));
 
-// La livraison à domicile, puis les espèces : l'alerte s'affiche.
 async function contredire() {
   const rendu = afficher(COMMANDE);
   await rendu.user.click(screen.getByLabelText("À domicile"));
@@ -78,7 +70,6 @@ async function contredire() {
   return rendu;
 }
 
-// Le lien suivi : la page de la livraison, rouverte pour la revoir.
 async function revoirLaLivraison() {
   const rendu = await contredire();
   await rendu.user.click(lien());

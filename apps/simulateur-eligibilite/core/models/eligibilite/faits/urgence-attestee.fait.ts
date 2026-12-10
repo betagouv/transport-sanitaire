@@ -1,12 +1,5 @@
-// fait_urgence_attestee : urgence attestée par le médecin prescripteur.
-//
-// Q2.3.4 le dit, sur la page du trajet ou sur celle de la branche : « Oui »
-// l'établit, « Non » vaut « non ».
-//
-// Il suit `CONTRAT_REPONSES_FAITS.json`.
-
 import { unFait } from "../../../socle/index.ts";
-import { given, URGENCE_EN_ATTENTE } from "./communs.ts";
+import { given, URGENCE_EN_ATTENTE } from "./lectures-des-faits.ts";
 
 const URGENCE = given.question("Q2.3.4").answer();
 

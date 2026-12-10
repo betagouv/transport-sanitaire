@@ -1,9 +1,3 @@
-/* L'invitation à donner son avis (FeedbackLink.tsx), d'après V01 et le § 5.1
-   de `REFERENTIEL/03` : CTA violet, texte blanc, angles droits, 48 px de haut,
-   libellé sur une ligne. Le survol et l'activation n'ont pas le contraste AA
-   avec le texte blanc ; l'éditeur le sait et garde ces couleurs. */
-
-/* `a.` passe devant le soulignement et le fond que le DSFR donne aux liens. */
 a.socle-feedback__link {
   min-height: 3rem;
   border-radius: 0;
@@ -21,7 +15,6 @@ a.socle-feedback__link:active {
   background-color: #db9cd6;
 }
 
-/* Le DSFR ajoute l'icône des liens externes : le libellé suffit. */
 a.socle-feedback__link::after {
   display: none;
 }

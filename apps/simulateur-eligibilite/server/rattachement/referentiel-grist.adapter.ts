@@ -1,16 +1,8 @@
-// Le référentiel, lu et complété dans un doc Grist. Côté serveur uniquement.
-//
-// Tables Grist :
-//   Etablissements   : Id2 (Int), Nom (Text), Origine (Text)
-//   Services_Unites  : Id2, Nom, Etablissement (Ref:Etablissements), Origine
-//
-// `etabId` et `serviceId` sont la colonne Id2. Une colonne de référence stocke le
-// rowId Grist, pas l'Id2 : on convertit donc l'Id2 en rowId avant de filtrer.
-
 import {
   enrichitLeReferentiel,
   normalise,
   type RattachementSaisi,
+  SERVICE_AUTRE,
 } from "../../shared/rattachement-saisi.vo.ts";
 import type {
   Etablissement,
@@ -31,8 +23,6 @@ export function creerReferentielGrist(grist: GristApiClient): Referentiel {
     enrichirDepuisSaisie: (saisie) => enrichir(grist, saisie),
   };
 }
-
-// ---- implémentation ----
 
 async function etablissements(grist: GristApiClient): Promise<Etablissement[]> {
   return (await grist.rows(TABLE.etablissements))
@@ -60,11 +50,6 @@ async function services(
     .filter((s) => s.id && s.libelle);
 }
 
-// Ce que la saisie apprend au référentiel : le vrai service saisi sous
-// « Autre », ou l'établissement saisi et son service. On les crée, ou on
-// réutilise leurs homonymes, avec `Origine=formulaire`, et on donne leurs Id2 :
-// le parcours les porte dès cette visite. Une sélection issue des listes
-// n'apprend rien : elle est refusée, comme un établissement absent.
 async function enrichir(
   grist: GristApiClient,
   saisie: RattachementSaisi,
@@ -79,15 +64,10 @@ async function enrichir(
   return { etabId: etab.id2, serviceId };
 }
 
-// Une ligne du référentiel : son rowId Grist, pour les références, et son Id2,
-// pour le parcours.
 type Ligne = { rowId: number; id2: string };
 
-/** Aucune ligne ne porte cet Id2, ou ce nom. */
 type Absente = undefined;
 
-// L'établissement sous lequel ranger le service : celui du référentiel, ou
-// celui que la saisie nomme, créé ou réutilisé.
 async function etablissementDeLaSaisie(
   grist: GristApiClient,
   saisie: RattachementSaisi,
@@ -100,7 +80,6 @@ async function etablissementDeLaSaisie(
   return nom ? assurerEtablissement(grist, nom) : undefined;
 }
 
-// Résout un Id2 métier vers le rowId interne Grist de la table donnée.
 async function rowIdDeId2(
   grist: GristApiClient,
   table: string,
@@ -110,8 +89,6 @@ async function rowIdDeId2(
   return trouvees[0]?.id ?? null;
 }
 
-// Le prochain Id2 métier libre de la table (max + 1). La ligne créée est ainsi
-// visible aussitôt : la lecture ne garde que les Id2 non nuls.
 async function prochainId2(
   grist: GristApiClient,
   table: string,
@@ -124,9 +101,6 @@ async function prochainId2(
   return max + 1;
 }
 
-// Réutilise l'établissement homonyme (Nom normalisé), sinon le crée avec son
-// service « Autre », comme ceux de l'admin : le prescripteur suivant qui n'y
-// trouve pas son service peut alors le saisir.
 async function assurerEtablissement(
   grist: GristApiClient,
   nom: string,
@@ -143,8 +117,6 @@ async function assurerEtablissement(
   return { rowId, id2: String(id2) };
 }
 
-// Réutilise le service homonyme (Nom normalisé) de l'établissement, sinon le
-// crée. Donne son Id2.
 async function assurerService(
   grist: GristApiClient,
   etabRowId: number,
@@ -173,7 +145,6 @@ async function creerService(
   return String(id2);
 }
 
-// La ligne qui porte déjà ce nom, à la casse et aux espaces près.
 function homonyme(existantes: GristRow[], nom: string): Ligne | Absente {
   const cherche = normalise(nom);
   const deja = existantes.find(
@@ -194,10 +165,4 @@ const COL = {
   origine: "Origine",
 } as const;
 
-// Écrit dans la colonne `Origine` des lignes créées par le formulaire, pour les
-// distinguer de celles de l'admin.
 const ORIGINE_FORMULAIRE = "formulaire";
-
-// Le libellé du service par lequel l'écran propose de saisir un service non
-// listé (`estAutre`, dans `front/socle/rattachement/listes.ts`).
-const SERVICE_AUTRE = "Autre";

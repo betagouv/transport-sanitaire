@@ -1,7 +1,3 @@
-// Lit les sources de l'application comme des données : fichiers, imports,
-// fonctions. `architecture.test.ts` et `lisibilite.test.ts` s'en servent.
-// Aucune assertion ici.
-
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,10 +7,6 @@ export const racine = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 export type Fonction = { ligne: number; lignes: number };
 
-/**
- * Tous les fichiers TypeScript d'un dossier, en chemins relatifs à la racine.
- * Un fichier TypeScript donné à la place d'un dossier ne compte que lui.
- */
 export function sources(...dossiers: string[]): string[] {
   const trouves: string[] = [];
   const parcourir = (dossier: string) => {
@@ -33,17 +25,14 @@ export function sources(...dossiers: string[]): string[] {
   return trouves;
 }
 
-/** Le texte d'un fichier. */
 export function texteDe(fichier: string): string {
   return readFileSync(join(racine, fichier), "utf-8");
 }
 
-/** Nombre de lignes réelles d'un fichier. */
 export function lignesDe(fichier: string): number {
   return texteDe(fichier).split("\n").length;
 }
 
-/** L'arbre syntaxique d'un fichier, commentaires compris. */
 export function astDe(fichier: string): ts.SourceFile {
   return ts.createSourceFile(
     fichier,
@@ -53,7 +42,6 @@ export function astDe(fichier: string): ts.SourceFile {
   );
 }
 
-/** Les spécificateurs relatifs écrits dans un fichier, tels quels. */
 export function specificateursDe(fichier: string): string[] {
   return [...texteDe(fichier).matchAll(IMPORT)]
     .map((correspondance) => correspondance[1])
@@ -61,20 +49,12 @@ export function specificateursDe(fichier: string): string[] {
     .map((specificateur) => specificateur as string);
 }
 
-/**
- * Les modules importés par un fichier, en chemins relatifs à la racine. Les
- * paquets npm sont ignorés. L'extension reste telle qu'elle est écrite.
- */
 export function importsDe(fichier: string): string[] {
   return specificateursDe(fichier).map((specificateur) =>
     relative(racine, resolve(dirname(join(racine, fichier)), specificateur)),
   );
 }
 
-/**
- * Le fichier TypeScript que désigne un spécificateur. `null` s'il désigne autre
- * chose (feuille de style, gabarit PDF) ou rien.
- */
 export function resoudre(
   fichier: string,
   specificateur: string,
@@ -90,7 +70,6 @@ export function resoudre(
   );
 }
 
-/** Les couples (fichier, import) qui franchissent une frontière interdite. */
 export function franchissements(
   depuis: string[],
   vers: (cible: string) => boolean,
@@ -102,10 +81,6 @@ export function franchissements(
   );
 }
 
-/**
- * Chaque fonction du fichier, avec la taille réelle de son corps sans les
- * accolades. Une fonction imbriquée compte aussi dans celle qui la contient.
- */
 export function fonctionsDe(fichier: string): Fonction[] {
   const source = astDe(fichier);
   const trouvees: Fonction[] = [];
@@ -121,8 +96,6 @@ export function fonctionsDe(fichier: string): Fonction[] {
   visiter(source);
   return trouvees;
 }
-
-// ---- implémentation ----
 
 const IMPORT = /(?:from|import)\s*\(?\s*["']([^"']+)["']/g;
 
@@ -141,7 +114,6 @@ function estUneFonction(noeud: ts.Node): noeud is NoeudFonction {
   );
 }
 
-// Les paquets qu'un fichier importe : tout ce qui n'est pas un chemin relatif.
 const PAQUET = /(?:from|import)\s*\(?\s*["']([^."'][^"']*)["']/g;
 export const paquetsDe = (fichier: string) =>
   [...texteDe(fichier).matchAll(PAQUET)].flatMap(([, paquet]) =>

@@ -1,6 +1,4 @@
-// Calcule les clics d’avis, les jalons affichés et les expositions par page à partir du journal de la cohorte.
-
-import { jour } from "./cohorte.mjs";
+import { jourDeParis } from "./cohorte.mjs";
 import { avis, nombre, nommer, ratio } from "./etablissements-mesures.mjs";
 import { entonnoir, evenementsOuverts } from "./produit-parcours.mjs";
 import { trierLignes } from "./tri-tableaux.mjs";
@@ -25,7 +23,7 @@ export function produit(cohorte, q, _cap, context = {}) {
   const rows = cohorte.rows.filter((r) => {
     const stamp = p0 ? r.started : r.p1At;
     if (stamp == null) return false;
-    const day = jour(stamp);
+    const day = jourDeParis(stamp);
     return day >= cohorte.period.from && day <= cohorte.period.to;
   });
   if (q.block_id === "K09") return restitution(tableauAvis(rows, q));
@@ -34,7 +32,6 @@ export function produit(cohorte, q, _cap, context = {}) {
   return restitution(data, warnings);
 }
 
-// ---- implémentation ----
 function restitution(data, warnings = []) {
   return {
     data,
@@ -133,18 +130,18 @@ function unitesVues(row, labels) {
       !e.question_id
     )
       continue;
-    // Le producteur suffixe chaque identifiant de visite par l’identifiant de question.
-    // Un format opaque inconnu permet encore de compter l’exposition à la page.
     const suffix = `:${e.question_id}`;
-    const identifie =
+    const visiteIdentifiee =
       typeof e.exposure_id === "string" && e.exposure_id.endsWith(suffix);
-    const visite = identifie ? e.exposure_id.slice(0, -suffix.length) : null;
+    const visite = visiteIdentifiee
+      ? e.exposure_id.slice(0, -suffix.length)
+      : null;
     const cle = JSON.stringify([e.screen, e.page_id, visite]);
     if (!visites.has(cle))
       visites.set(cle, {
         phase: e.screen,
         page: e.page_id,
-        identifie,
+        visiteIdentifiee,
         questions: new Set(),
       });
     visites.get(cle).questions.add(e.question_id);
@@ -153,8 +150,8 @@ function unitesVues(row, labels) {
     [...visites.values()].map((v) => uniteVisite(v, labels)),
   );
 }
-function uniteVisite({ phase, page, questions, identifie }, labels) {
-  const seule = identifie && questions.size === 1;
+function uniteVisite({ phase, page, questions, visiteIdentifiee }, labels) {
+  const seule = visiteIdentifiee && questions.size === 1;
   const id = seule ? [...questions][0] : page;
   return {
     phase,

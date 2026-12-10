@@ -1,11 +1,3 @@
-/* Une case à cocher en carte, comme un bouton radio « riche » du DSFR. Le DSFR
-   n'a pas de case riche : ces règles reprennent les mesures et les couleurs du
-   radio riche. La case garde son dessin DSFR, à la taille du rond (1rem), et
-   le libellé s'aligne sur celui d'un radio.
-   `.fr-checkbox-group.socle-checkbox-card` rend ces sélecteurs plus
-   spécifiques que ceux du DSFR : ils gagnent quel que soit l'ordre de
-   chargement des feuilles de style. */
-
 .fr-fieldset .fr-fieldset__content .fr-checkbox-group.socle-checkbox-card {
   display: flex;
   align-items: center;
@@ -26,7 +18,6 @@
   margin-bottom: 0.75rem;
 }
 
-/* La case, invisible, sous son dessin : centrée verticalement, à gauche. */
 .fr-fieldset
   .fr-fieldset__content
   .fr-checkbox-group.socle-checkbox-card
@@ -38,7 +29,6 @@
   margin-top: 0;
 }
 
-/* La carte : toute sa surface coche la case. */
 .fr-fieldset
   .fr-fieldset__content
   .fr-checkbox-group.socle-checkbox-card
@@ -91,7 +81,6 @@
   background-color: var(--background-default-grey-active);
 }
 
-/* Le focus entoure la carte, comme celui d'un radio riche, et plus la case. */
 .fr-fieldset
   .fr-fieldset__content
   .fr-checkbox-group.socle-checkbox-card

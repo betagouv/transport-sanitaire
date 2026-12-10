@@ -1,4 +1,3 @@
-// Mesure les passages entre les jalons affichés de la cohorte et des révisions sélectionnées.
 import { nombre, ratio } from "./etablissements-mesures.mjs";
 
 const parcours = {

@@ -1,8 +1,3 @@
-// La clean architecture, rendue exécutable (ARCH-004) : le sens des
-// dépendances, puis le journal des parcours et la mesure d'audience.
-// Comme dans `architecture.test.ts`, chaque règle donne son pourquoi dans son
-// message d'échec.
-
 import { dirname, join, relative, resolve } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
@@ -15,18 +10,11 @@ import {
 } from "./inspection-des-sources";
 import { estUnImportDuPaquetDeSonModule } from "./modules-d-adaptateur";
 
-// Le journal, côté serveur et côté écran, et la mesure d'audience.
 const JOURNAL = ["server/journal", "front/socle/analytics"];
 
-// Son domaine : les entités, les objets-valeurs, les use cases et les ports.
 const duDomaine = (cible: string) =>
   /\.(entity|vo|usecase|port)(\.ts)?$/.test(cible);
 
-// Exemption : le domaine du journal peut lire un type du métier, par un
-// `import type` d'un `.types.ts` de `core/`. Il traduit ce que le modèle dit
-// (une intention) dans les mots du journal : avec le type du métier, une valeur
-// ajoutée au modèle casse la traduction à la compilation. Un import de valeur
-// reste refusé, et tout autre fichier de `core/` aussi.
 const estUnTypeDuMetier = (fichier: string, cible: string) =>
   /^core\/.*\.types(\.ts)?$/.test(cible) &&
   importsDeTypeDe(fichier).includes(cible);
@@ -45,27 +33,11 @@ function importsDeTypeDe(fichier: string): string[] {
     );
 }
 
-// Les racines où le domaine n'importe aucun adaptateur.
 const RACINES = ["core", "front", "server", "shared"];
 
-// Où seul un adaptateur importe un paquet. Dans `core/`, tout fichier qui n'est
-// pas un adaptateur. Ailleurs, le domaine seulement : un fichier qui porte un
-// rôle du domaine par son suffixe. Les autres rôles sont exemptés, chacun pour
-// sa raison : un composant (`.tsx`) importe React et le DSFR, un hook
-// (`.hook.ts`) est l'adaptateur de l'écran, un contrôleur (`.controller.ts`)
-// importe Express et zod à la porte du serveur, un middleware (`.middleware.ts`)
-// importe Express et ses greffons, un client (`.client.ts`) est
-// l'accès à l'extérieur, une validation (`.schema.ts`) importe zod, et lui
-// seul. Un fichier sans suffixe hors de `core/` n'a aucun rôle
-// de la table (QUAL-018) : il n'est pas jugé.
 const SANS_PAQUET_PARTOUT = ["core"];
 const SANS_PAQUET_DANS_LE_DOMAINE = ["front", "server", "shared"];
 
-// Exemption : le domaine de `server/` peut importer un module `node:*`. C'est la
-// bibliothèque standard de l'environnement, pas une infrastructure qu'on
-// remplacerait. Le risque accepté : qu'un import comme `node:http` s'y glisse.
-// `core/`, `front/` et `shared/` tournent aussi dans le navigateur, où un import
-// `node:*` casserait l'écran : ils restent sous la règle.
 const estUnModuleNodeDuServeur = (
   fichier: string,
   paquet: string | undefined,
@@ -78,29 +50,23 @@ const dansLeDomaine = (fichier: string) =>
 
 const estUneValidation = (fichier: string) => fichier.endsWith(".schema.ts");
 
-// Exemption : une validation (`.schema.ts`) importe `zod`, et aucun autre
-// paquet. Elle est jugée comme le domaine, zod mis à part : sans cela, un
-// `.schema.ts` de `front/`, `server/` ou `shared/` ne serait pas jugé du tout.
 const estUnImportDeZodDUneValidation = (
   fichier: string,
   paquet: string | undefined,
 ) => estUneValidation(fichier) && paquet === "zod";
 
-// Exemption : dans `front/`, un `.types.ts` peut faire un `import type` de
-// `react`, parce que le contrat du modèle porte des composants React. Un import
-// de valeur reste refusé, et `import { type X } from "react"` aussi : sous
-// `verbatimModuleSyntax` il laisse un import dans le code compilé. Un seul
-// import de `react` qui n'est pas un `import type` refuse tous ceux du fichier.
-const estUnImportTypeDeReactDuFront = (
+const estUnImportTypeDeReactQuiDisparaitALaCompilation = (
   fichier: string,
   paquet: string | undefined,
 ) =>
   fichier.startsWith("front/") &&
   fichier.endsWith(".types.ts") &&
   paquet === "react" &&
-  tousLesImportsDeReactSontDesTypes(fichier);
+  tousLesImportsDeReactDisparaissentALaCompilation(fichier);
 
-function tousLesImportsDeReactSontDesTypes(fichier: string): boolean {
+function tousLesImportsDeReactDisparaissentALaCompilation(
+  fichier: string,
+): boolean {
   const importsDeType = astDe(fichier).statements.filter(
     (instruction) =>
       ts.isImportDeclaration(instruction) &&
@@ -115,12 +81,6 @@ const estReact = (paquet: string | undefined) => paquet === "react";
 
 const estUnAdaptateur = (fichier: string) => /\.adapter(\.ts)?$/.test(fichier);
 
-// Un index dit ce que son module promet : il peut exporter un adaptateur. Un
-// conteneur assemble les classes d'une racine : il les choisit et les branche.
-// Les fichiers de la racine que QUAL-018 nomme font de même : le point d'entrée
-// du serveur et son app Express, le point d'entrée de l'écran. Ils sont nommés
-// par leur chemin, pas par leur nom : un `app.ts` au fond d'un dossier n'est pas
-// une racine.
 const ASSEMBLEURS_DE_RACINE = [
   "server/server.ts",
   "server/app.ts",
@@ -131,8 +91,6 @@ const assemble = (fichier: string) =>
   /(^|\/)container\.ts$/.test(fichier) ||
   ASSEMBLEURS_DE_RACINE.includes(fichier);
 
-// Le moteur de décision, que le modèle importe sans passer par un index : il
-// amènerait publicodes dans le chunk d'entrée (`modules-du-socle.test.ts`).
 const MOTEUR_DU_MODELE =
   "core/socle/decision-engine/publicodes-decision-engine.adapter.ts";
 const leModeleChargeLeMoteur = (fichier: string, cible: string) =>
@@ -156,7 +114,7 @@ describe("le sens des dépendances", () => {
     ).toEqual([]);
   });
 
-  it("une bibliothèque externe reste derrière un port", () => {
+  it("une bibliothèque externe reste derrière un port, un `.types.ts` du front n'important `react` que par un type effacé à la compilation", () => {
     const fautifs = [
       ...sources(...SANS_PAQUET_PARTOUT).filter((f) => !estUnAdaptateur(f)),
       ...sources(...SANS_PAQUET_DANS_LE_DOMAINE).filter(
@@ -167,7 +125,10 @@ describe("le sens des dépendances", () => {
         .filter((paquet) => !estUnImportDuPaquetDeSonModule(f, paquet))
         .filter((paquet) => !estUnModuleNodeDuServeur(f, paquet))
         .filter((paquet) => !estUnImportDeZodDUneValidation(f, paquet))
-        .filter((paquet) => !estUnImportTypeDeReactDuFront(f, paquet))
+        .filter(
+          (paquet) =>
+            !estUnImportTypeDeReactQuiDisparaitALaCompilation(f, paquet),
+        )
         .map((paquet) => `${f} → ${paquet}`),
     );
     expect(
@@ -214,7 +175,7 @@ describe("le journal des parcours", () => {
     ).toEqual([]);
   });
 
-  it("le domaine du journal et de la mesure d'audience ne dépend que de lui-même et du contrat", () => {
+  it("le journal et la mesure d'audience ne lisent du métier qu'un type, et une valeur ajoutée au modèle casse leur traduction", () => {
     const fautifs = sources(...JOURNAL)
       .filter(duDomaine)
       .flatMap((f) =>

@@ -1,7 +1,3 @@
-// La page de la maternité (Q3.8), dernière de P3 : ce que la DAP d'un
-// Engagement maternité reporte et que le trajet ne dit pas.
-// Le contrat : `CONTRAT_Q38_MATERNITE_DOCUMENT.json`.
-
 import { describe, expect, it } from "vitest";
 import { CerfaDtoService } from "../../../../core/socle/cerfa";
 import { Simulation } from "../../../../core/socle/simulation";
@@ -70,8 +66,6 @@ describe("la page de la maternité (Q3.8)", () => {
   });
 });
 
-// Le HTNM d'une DAP qui est l'arrivée garde le nom de Q3.3, qui devient
-// obligatoire : la DAP le porte (TS1016-05, TS1018-04).
 describe("le nom de l'hébergement à l'arrivée", () => {
   const { "Q3.3.nom": _, ...sansNom } = HEBERGEMENT_DE_MATERNITE;
   const hebergeALArrivee: Reponses = {
@@ -104,9 +98,6 @@ describe("le nom de l'hébergement à l'arrivée", () => {
   });
 });
 
-// ---- implémentation ----
-
-// Le nom de l'arrivée peut-il rester vide ?
 function nomFacultatif(reponses: Reponses): boolean | undefined {
   const reprise = Simulation.resume(model.core, reponses);
   const simulation = "locked" in reprise.stage ? reprise : reprise.lock();
@@ -117,8 +108,6 @@ function nomFacultatif(reponses: Reponses): boolean | undefined {
     : undefined;
 }
 
-// La dernière page de P3, et ce qu'elle pose. Les réponses d'après le verrou,
-// s'il y en a, passent la simulation derrière lui.
 function apresLeVerrou(reponses: Reponses) {
   const reprise = Simulation.resume(model.core, reponses);
   const simulation = "locked" in reprise.stage ? reprise : reprise.lock();

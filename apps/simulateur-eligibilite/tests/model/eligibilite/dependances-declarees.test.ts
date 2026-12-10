@@ -1,21 +1,9 @@
-// Les dépendances entre réponses du modèle de l'éditeur, question par question.
-// Une dépendance ne se devine pas : chaque question la déclare par `dependsOn`.
-// Sans elle, la réponse survit au changement de celle dont elle dépend, et peut
-// finir dans un cerfa.
-//
-// Ce test range donc chaque question dans une table : ce dont sa réponse
-// dépend, ou rien. Une question ajoutée n'y est pas, et l'échec demande de la
-// relire. Les tables suivent les
-// demandes de l'éditeur (NAV-SOUS-QUESTIONS-20261113).
-
 import { describe, expect, it } from "vitest";
 import { model } from "../../../core/models/eligibilite";
 import { Questionnaire } from "../../../core/socle/questionnaire-engine";
 
 const SEANCES = ["3_CHIMIOTHERAPIE", "4_RADIOTHERAPIE", "5_DIALYSE"];
 
-// La réponse s'efface quand l'une de ces réponses change. Entre crochets, les
-// seules réponses possibles qui comptent.
 const DEPENDANCES: Record<string, readonly Dependance[]> = {
   "Q1.2": ["Q1.1"],
   "Q1.4": ["Q1.1"],
@@ -35,17 +23,13 @@ const DEPENDANCES: Record<string, readonly Dependance[]> = {
   "Q3.3.nom": ["Q3.3.categorie"],
 };
 
-// La réponse garde son sens tant que la question se pose : seule une garde
-// qui ne tient plus l'efface.
 const SANS_DEPENDANCE = [
   "Q0.1",
-  // P1
   "Q1.1",
   "Q1.3",
   "Q1.3.a",
   "Q1.3.b",
   "Q1.3.accident_tiers_date",
-  // P2
   "Q2.1",
   "Q2.2.1",
   "Q2.2.1.cadre",
@@ -73,7 +57,6 @@ const SANS_DEPENDANCE = [
   "Q2.13.sens",
   "Q2.14.eloignement",
   "Q2.14.motif",
-  // P3
   "Q3.1.2",
   "Q3.1.3",
   "Q3.2.categorie",
@@ -130,9 +113,6 @@ describe("les dépendances entre réponses du modèle", () => {
   });
 });
 
-// ---- implémentation ----
-
-// Une question entière, ou une question réduite à certaines réponses possibles.
 type Dependance = string | readonly [string, readonly string[]];
 
 const DECLAREES_PAR_QUESTION = [

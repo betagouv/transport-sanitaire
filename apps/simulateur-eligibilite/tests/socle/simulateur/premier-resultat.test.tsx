@@ -1,10 +1,3 @@
-// La page du premier résultat, que le socle compose : le stepper et ce qui
-// suit, le titre, l'introduction et le corps que le modèle donne, puis les
-// boutons sous le corps. Avec une feuille à remettre, les boutons passent
-// au-dessus d'elle, et seule la feuille s'imprime, passée en papier le temps
-// de l'impression. Son pied la clôt. Un résultat qui charge ses textes garde le stepper et les
-// boutons secondaires : la complétion attend qu'il soit chargé.
-
 import {
   act,
   fireEvent,
@@ -199,7 +192,6 @@ describe("un résultat avec une feuille", () => {
 
     act(() => window.dispatchEvent(new Event("beforeprint")));
     expect(laFeuille()).toHaveAttribute("data-paper");
-    // Sans moteur de mise en page, la feuille mesure zéro : une page.
     expect(laFeuille()).toHaveAttribute("data-print-layout", "one-page");
 
     act(() => window.dispatchEvent(new Event("afterprint")));
@@ -235,9 +227,6 @@ describe("un résultat avec une feuille", () => {
   });
 });
 
-// ---- implémentation ----
-
-// Le premier résultat, avec une feuille.
 async function avecUneFeuille() {
   const user = await ouvrirLeSimulateur({
     modele: qui(async () => ({
@@ -267,9 +256,6 @@ function avant(premier: HTMLElement, second: HTMLElement) {
   );
 }
 
-// Le dialogue d'impression, que happy-dom n'a pas, ouvert comme un
-// navigateur l'ouvre : `beforeprint`, puis `afterprint` à sa fermeture. Il
-// note la mise en page que la feuille porte à son ouverture.
 function dialogueDImpression() {
   const ouvertures: (string | undefined)[] = [];
   window.print = () => {

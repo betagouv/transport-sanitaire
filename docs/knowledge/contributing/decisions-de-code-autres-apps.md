@@ -1,0 +1,53 @@
+# Décisions de code : datahub, cli, dashboard, tooling
+
+Ce que le code de ces apps ne dit pas de lui-même, et qui se perdrait avec ses
+commentaires. Le métier de l'ETL est dans
+[`apps/datahub/docs/knowledge/domain/etl-part-plateformes.md`](../../../apps/datahub/docs/knowledge/domain/etl-part-plateformes.md),
+les livrables dans [`apps/datahub/spec/`](../../../apps/datahub/spec/) : ces pages
+font autorité et ne sont pas reprises ici.
+
+## apps/dashboard/libelles-journal.js
+
+- Les identifiants du journal sont stables : ce fichier les traduit en libellés
+  fixes.
+
+## apps/dashboard/server/serveur.mjs
+
+- Le dashboard utilise `pg` directement, pour démarrer avec les seules
+  dépendances de son workspace.
+
+## apps/dashboard/server/journal/dimensions.mjs
+
+- Le référentiel public ne donne que des libellés actuels : ni déploiement
+  historique, ni ses dates.
+
+## apps/dashboard/server/journal/references-issues-vehicules.mjs
+
+- Les couples issue/motif viennent des attentes du modèle et des branches de
+  `target_reason_code` des versions 10.2.2 et 10.2.3 ; le journal complète les
+  motifs observés.
+
+## apps/dashboard/server/reference/cycle.mjs
+
+- Ce module applique le contrat normatif REFERENTIEL/07, ANALYTICS : ni texte ni
+  compteur médical.
+
+## apps/datahub/src/01-extract/adapteurs/xlsx.ts
+
+- Le build ESM de SheetJS ne câble pas `fs` : sans `set_fs` à l'import, toute
+  lecture de fichier xlsx échoue.
+
+## apps/datahub/src/03-reconcile/reconcile.ts
+
+- Aucun code du référentiel n'est à la fois juridique et site d'un autre :
+  rendre son entité juridique à un code déclaré est sans risque de confusion.
+
+## apps/datahub/src/05-publish/grist.ts
+
+- Les vues Grist référencent la table et les valeurs, pas les rowId : remplacer
+  tout le contenu ne casse rien.
+
+## apps/datahub/src/fetch-ght.ts
+
+- Certaines ressources JSON de data.gouv portent un titre en « .xml » (doublons
+  mal étiquetés) : le titre doit finir par `.json`.

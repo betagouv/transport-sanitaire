@@ -1,7 +1,3 @@
-// La maternité et un HTNM sur le même trajet (TS1018-04, v10.1.8) : cochés
-// ensemble en Q2.2.1, ils ne disent pas le déplacement évalué. Q2.14.trajet le
-// demande, et deux déplacements font deux simulations.
-
 import { describe, expect, it } from "vitest";
 import { EXAMEN, MATERNITE, posees } from "./reponses-de-la-branche";
 import {
@@ -70,8 +66,6 @@ describe("le déplacement évalué ne se demande pas", () => {
     expect(trajet(reponses)).toBeUndefined();
   });
 });
-
-// ---- implémentation ----
 
 const EXAMEN_ET_HTNM: Reponses = {
   ...EXAMEN,

@@ -1,6 +1,3 @@
-// Le DTO de la demande d'accord préalable (S3139h) : ce que l'écran doit
-// placer dans son gabarit (`s3139h.ts`).
-
 import type { Accident } from "./rubriques/accident.rubrique.ts";
 import type { AvionOuBateau } from "./rubriques/avion-ou-bateau.rubrique.ts";
 import type { Beneficiaire } from "./rubriques/beneficiaire.rubrique.ts";

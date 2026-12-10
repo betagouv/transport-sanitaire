@@ -1,15 +1,5 @@
-// fait_mineur_soins_prolonges_reconnus : mineur, soins continus de plus de
-// six mois reconnus par le service médical, lien du déplacement et
-// déficience vérifiés.
-//
-// Le cas 8 de Q1.3 est coché, et une déficience est prouvée : l'aide d'un
-// proche en Q1.1, ou un critère de Q1.2.
-//
-// Il suit `CORRECTIF_FAITS_SANS_REPONSE.md`, qui prime sur
-// `CONTRAT_REPONSES_FAITS.json`.
-
 import { unFait } from "../../../socle/index.ts";
-import { given } from "./communs.ts";
+import { given } from "./lectures-des-faits.ts";
 
 export const mineurSoinsProlongesReconnus = unFait(
   "fait_mineur_soins_prolonges_reconnus",

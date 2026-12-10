@@ -1,6 +1,3 @@
-// Finir le questionnaire : sa dernière page est validée. La mesure d'audience
-// compte la fin, le journal garde la page validée et la fin de sa phase.
-
 import type { Audience } from "../envoi/audience.port";
 import type { Journal } from "../envoi/journal.port";
 import type { Journey, PageValidation } from "../simulation/journey.entity";

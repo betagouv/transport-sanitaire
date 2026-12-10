@@ -1,9 +1,3 @@
-// Le contexte de la fiche patient positive : la phrase qui dit pourquoi le
-// transport est pris en charge, et le motif administratif du modus. Un code de
-// contexte n'est posé que si sa cible est prouvée ; le contexte retenu est
-// celui dont les codes sont exactement ceux établis. Les attendus sont recopiés
-// du catalogue de l'éditeur.
-
 import { describe, expect, it } from "vitest";
 import { R2 } from "../../../../../core/models/eligibilite/r2/r2.service";
 import { ContexteDuResultat } from "../../../../../core/models/eligibilite/r2/textes/contexte-du-resultat.service";
@@ -35,7 +29,6 @@ describe("les codes de contexte", () => {
     ]);
   });
 
-  // R03 : la ligne régulière est tout le trajet. Le soin reste.
   it("ne posent pas l'ambulance quand Q2.3.2.terrestre écarte la partie terrestre", () => {
     const sansPartieTerrestre = {
       ...trace({ ...H, ...B }),
@@ -134,8 +127,6 @@ describe("le motif administratif", () => {
     );
   });
 
-  // Le motif lit `administrativeLexicon`, qui ne répète pas « pour le
-  // transport » (TS1014-J02).
   it("remplit le lexique administratif de la dialyse", () => {
     expect(
       ContexteDuResultat.motifAdministratif(

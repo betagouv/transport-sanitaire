@@ -1,7 +1,3 @@
-// Le choix du modèle : quand l'app a plusieurs modèles, les developer tools
-// proposent d'en changer, chacun sous le nom que l'app lui donne. Un modèle ne
-// se charge qu'à son ouverture, et le rattachement reste.
-
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -23,7 +19,6 @@ const CARTE_DES_BOISSONS = "Carte des boissons";
 const CARTE_DES_DESSERTS = "Carte des desserts";
 const CARTE_DES_FROMAGES = "Carte des fromages";
 
-// Les deux autres modèles ne posent qu'une question, celle de leur mets.
 type Questions = { dessert: "maison"; fromage: "maison" };
 
 const question = new QuestionFactory<Questions>();
@@ -31,8 +26,6 @@ const question = new QuestionFactory<Questions>();
 const desserts = modeleQuiDemande("dessert");
 const fromages = modeleQuiDemande("fromage");
 
-// Monte l'app avec trois modèles et compte les chargements du deuxième. Les
-// developer tools sont ouverts, comme en local, sauf `developerTools: false`.
 function monter(
   source: () => Model | Promise<Model> = () => desserts,
   developerTools?: boolean,
@@ -113,7 +106,7 @@ describe("le choix du modèle", () => {
     expect(chargements.nombre).toBe(1);
   });
 
-  it("attend le chargement du modèle choisi, puis l'ouvre", async () => {
+  it("attend le chargement du modèle choisi, sans laisser le précédent à l'écran", async () => {
     let arriver: (model: Model) => void = () => {};
     const { user } = monter(
       () =>
@@ -170,9 +163,6 @@ describe("le choix du modèle", () => {
   });
 });
 
-// ---- implémentation ----
-
-// Un autre modèle, reconnaissable à sa première question.
 function modeleQuiDemande(mets: keyof Questions): Model {
   return {
     ...modeleDeTest,

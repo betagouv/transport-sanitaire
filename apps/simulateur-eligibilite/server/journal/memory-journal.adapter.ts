@@ -1,6 +1,3 @@
-// Le journal en mémoire, pour les tests : il garde tout, jusqu'à l'arrêt du
-// serveur. Le serveur sans base prend `DiscardingJournal`, qui ne garde rien.
-
 import type {
   Journal,
   NotInTheJournal,
@@ -37,7 +34,6 @@ export class MemoryJournal implements Journal, JournalPages {
     this.#entries.set(entry.eventId, entry);
   }
 
-  // Le curseur est le rang de la dernière entrée lue.
   async pageAfter(
     after: Cursor | FromTheStart,
     size: number,

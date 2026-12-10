@@ -1,12 +1,5 @@
-// Les faits du modèle : ce que ses règles reçoivent, sous le nom que l'éditeur
-// leur donne. Tous valent « oui » ou « non », quand ils sont établis.
-//
-// La liste suit l'ordre des règles. `tests/model/eligibilite/declarations.test.ts`
-// la compare à `rules/regles.publicodes`.
-
 import type { Fait } from "../../../socle/index.ts";
 
-/** Le nom de chaque fait que les règles reçoivent. */
 export const FAITS = [
   "fait_p1_complete",
   "fait_p2_complete",
@@ -74,25 +67,14 @@ export const FAITS = [
   "fait_type_dialyse_non_verifiable",
 ] as const;
 
-/**
- * Ce qu'on sait de chaque fait. Un fait absent n'est pas transmis aux règles,
- * et ne vaut jamais « non » : ce qui en dépend reste indéfini.
- */
 export type Faits = Readonly<Record<(typeof FAITS)[number], Fait>>;
 
-/** La provenance d'un fait qu'aucune question posée n'établit encore. */
 export const PAS_ENCORE_ETABLI = "Aucune question posée ne l'établit encore.";
 
-/** La provenance d'un fait de la permission quand il n'y a pas de permission. */
 export const SANS_PERMISSION = "Aucune permission.";
 
-/** La provenance d'une complétude : la décision l'impose, aucune garde ne la lit. */
 export const IMPOSEE_PAR_LA_DECISION =
   "Une garde ne la lit pas : la constater pose les questions ; la décision l'impose.";
 
-/**
- * La provenance des faits de la prestation qu'aucune question ne pose : les
- * sous-questions qui les poseraient ne changent aucune sortie.
- */
 export const SOUS_QUESTIONS_MASQUEES =
   "Aucune question ne le pose : les sous-questions a à e et i à l de Q2.1, et le régime, restent masquées.";

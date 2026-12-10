@@ -1,6 +1,3 @@
-// Q1.2 : les aides ou conditions du transport. Elle ne se pose qu'avec un
-// professionnel (Q1.1).
-
 import { given, question } from "../../question.ts";
 import { Q1_1 } from "./q1-1.question.ts";
 

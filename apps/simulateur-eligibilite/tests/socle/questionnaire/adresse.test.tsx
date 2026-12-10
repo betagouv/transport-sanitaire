@@ -3,10 +3,6 @@ import { describe, expect, it } from "vitest";
 import { type AddressData, page, QuestionFactory } from "../../../core/socle";
 import { afficher } from "./afficher";
 
-// Une adresse se saisit champ par champ, et sa réponse est un objet. En France,
-// le code postal fait cinq chiffres. À l'étranger, le pays est attendu et le
-// code postal est libre et facultatif. Les pages sont écrites ici.
-
 type Questions = { depart: AddressData };
 
 const question = new QuestionFactory<Questions>();
@@ -21,7 +17,6 @@ const LONDRES = {
 };
 
 const adresse = (name: string) => screen.findByRole("group", { name });
-// Le nom d'un champ commence par son libellé : son indication le suit.
 const nomme = (libelle: string) => (nom: string) => nom.startsWith(libelle);
 const champ = (name: string) =>
   screen.getByRole("textbox", { name: nomme(name) });

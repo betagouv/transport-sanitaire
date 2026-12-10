@@ -1,7 +1,3 @@
-// La fin de P2, par les réponses seules, sans fait forcé : `fait_p2_complete`
-// vaut « oui » quand toutes les pages de P2 qui se posent sont validées, et
-// reste absent sinon. Chaque parcours va jusqu'à l'issue des règles.
-
 import { describe, expect, it } from "vitest";
 import {
   BRANCARD_20_KM,
@@ -78,9 +74,6 @@ describe("de bout en bout, par les réponses", () => {
     expect(ciblesDe(reponses).cible_issue_id.value).toBe("ISSUE_PMT");
   });
 
-  // `negation_precise_v1002` : Q1.3 sans séance et Q2.1 hors hospitalisation
-  // écartent la séance qualifiante ; « déjà hospitalisé » écarté en Q2.2.1
-  // écarte l'hospitalisation (D41 et D42 de l'oracle).
   it("consultation ordinaire sans autre motif : ISSUE_NON_ELIGIBLE", () => {
     const reponses = { ...SANS_SITUATION, "Q2.1": "1_CONSULTATION" } as const;
     expect(p2Complete(reponses)).toBe(true);

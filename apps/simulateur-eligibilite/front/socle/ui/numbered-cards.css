@@ -1,6 +1,3 @@
-/* Les cartes numérotées (NumberedCards.tsx). Le compteur remplace la puce : le
-   numéro reste lu comme celui d'une liste ordonnée. */
-
 .socle-numbered-cards__section {
   margin-top: 2.5rem;
 }
@@ -26,8 +23,6 @@
   background-color: var(--background-default-grey);
 }
 
-/* Le DSFR numérote une liste ordonnée par son `::marker` : le numéro passe
-   au-dessus de la carte, le marqueur disparaît. */
 .socle-numbered-cards > li::marker {
   content: none;
 }

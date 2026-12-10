@@ -1,7 +1,3 @@
-// L'enveloppe de chaque événement d'un parcours, celle du contrat v10.2.3 : le
-// contrat, le modèle, le build, le numéro et l'origine. Et la fermeture, qui
-// suit le dernier numéro et clôt le parcours.
-
 import { describe, expect, it } from "vitest";
 import type { OpenedPage } from "../../../../front/socle/analytics/questionnaire/page-view.entity";
 import { Journey } from "../../../../front/socle/analytics/simulation/journey.entity";

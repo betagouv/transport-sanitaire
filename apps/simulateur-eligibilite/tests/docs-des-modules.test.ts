@@ -1,10 +1,3 @@
-// La documentation des modules, rendue exécutable (ADR-0043).
-//
-// Un module se décrit dans son `index.ts`, par une classe `Module`, et son
-// `README.md` en est généré. Ce fichier vérifie que la description ne ment
-// pas : le README est à jour, et les composants et les dépendances déclarés
-// sont ceux du code.
-
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";

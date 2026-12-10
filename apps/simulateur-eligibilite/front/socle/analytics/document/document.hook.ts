@@ -1,8 +1,3 @@
-// Ce que le document R3 signale au journal : chaque PDF prêt, avec les boutons
-// qu'il offre, chaque génération ratée, le PDF prêt retiré, les clics de ses
-// boutons, puis l'impression et le téléchargement que l'app lance. Ce qui part
-// ou non est décidé par `Journey`.
-
 import { type ButtonTracking, useButtonTracking } from "../boutons/button.hook";
 import type { Button } from "../boutons/button-place.vo";
 import type { AnalyticsUseCases } from "../container";
@@ -17,15 +12,11 @@ import type { DocumentContent } from "./document-version.entity";
 export type DocumentTracking = ButtonTracking & {
   readonly displayed: (content: DocumentContent) => void;
   readonly failed: () => void;
-  /** Le PDF prêt n'est plus affiché : ses boutons ne sont plus exposés. */
   readonly withdrawn: () => void;
-  /** L'app lance l'impression ou le téléchargement du PDF. */
   readonly launched: (request: DocumentRequest) => void;
-  /** Le PDF est remis au navigateur. */
   readonly delivered: () => void;
 };
 
-/** `buttons` : ceux que le document offre, une fois son PDF prêt. */
 export function useDocumentTracking(
   buttons: readonly Button[],
 ): DocumentTracking {
@@ -42,9 +33,6 @@ export function useDocumentTracking(
   };
 }
 
-// ---- implémentation ----
-
-// Un geste, confié à son use case si le parcours est ouvert.
 function useTracked() {
   const useCases = useAnalyticsUseCases();
   const journeyOf = useJourney();

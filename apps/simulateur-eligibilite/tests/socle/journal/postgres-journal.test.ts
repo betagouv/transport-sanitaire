@@ -1,14 +1,10 @@
 // @vitest-environment node
-//
-// L'adaptateur PostgreSQL du journal, contre une vraie base Postgres en mémoire
-// (PGlite) : un événement écrit se relit tel quel, une collision et une
-// quarantaine vont dans leur table, l'établissement et le service ont chacun
-// leur colonne, et leurs noms au référentiel aussi.
 
 import { PGlite } from "@electric-sql/pglite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { JournalEntry } from "../../../server/journal/journal-entry.entity.ts";
 import { PostgresJournal } from "../../../server/journal/postgres-journal.adapter.ts";
+import type { Sql } from "../../../server/postgres/postgres.client.ts";
 import { BUILD, simulationStarted } from "./evenements.ts";
 
 let base: PGlite;
@@ -40,6 +36,24 @@ describe("journal dans PostgreSQL", () => {
     expect(await journal.find("s-1:2")).toBeUndefined();
   });
 
+  it("retente la création des tables à la requête suivante quand elle échoue", async () => {
+    let echecs = 1;
+    const capricieux: Sql = {
+      async query<Row>(text: string, params?: unknown[]) {
+        if (text.startsWith("CREATE TABLE") && echecs-- > 0) {
+          throw new Error("base momentanément indisponible");
+        }
+        return (await base.query(text, params)) as { rows: Row[] };
+      },
+    };
+    const journalCapricieux = new PostgresJournal(capricieux);
+
+    await expect(journalCapricieux.append(recu({}))).rejects.toThrow();
+    await journalCapricieux.append(recu({}));
+
+    expect(await journalCapricieux.find("s-1:1")).toEqual(recu({}));
+  });
+
   it("n'écrit qu'une fois un événement déjà gardé", async () => {
     await journal.append(recu({}));
     await journal.append(recu({}));
@@ -67,7 +81,6 @@ describe("journal dans PostgreSQL", () => {
 
   it("écrit l'établissement, le service et le commit en colonnes", async () => {
     await journal.append(recu({}));
-    // Un établissement saisi n'a pas d'id.
     await journal.append(
       recu({
         event_id: "s-2:1",

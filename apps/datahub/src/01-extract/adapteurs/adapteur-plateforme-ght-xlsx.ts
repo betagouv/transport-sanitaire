@@ -1,17 +1,3 @@
-// Format « plateforme au niveau GHT » (xlsx, en-têtes multi-niveaux, hiérarchique).
-//
-// Structure (publique) : colonne A = libellé ; colonnes de valeurs fixes (cf. constantes),
-// colonnes de montants ignorées. Lignes 0-2 = en-têtes ; ligne « Total » ignorée.
-//
-// Le fichier est hiérarchique. Une ligne **fille** se reconnaît au préfixe « - » et porte
-// son finess juridique entre parenthèses en fin de libellé ; sinon la ligne est un
-// **parent**, dont la clé est le libellé libre (rattaché à un GHT plus tard, par reconcile).
-//
-// Deux règles de lecture, pour ne compter chaque trajet qu'une fois :
-//  1. un parent qui a des filles est ignoré, ses filles portent le détail ;
-//  2. sauf pour le détail véhicule, que certains parents gardent alors que leurs filles
-//     n'en ont aucun. Dans ce cas seul, on retient celui du parent, au niveau du libellé.
-
 import type { TrajetRow } from "../../contrats.ts";
 import type {
   Adapter,
@@ -39,8 +25,6 @@ export class AdapterPlateformeGhtXlsx implements Adapter {
     return { trajets };
   }
 
-  // --- Découpage du fichier en groupes « un parent, ses filles » ---
-
   #grouper(ws: XlsxSheet): Groupe[] {
     const groupes: Groupe[] = [];
     const derniere = Xlsx.range(ws).e.r;
@@ -58,12 +42,9 @@ export class AdapterPlateformeGhtXlsx implements Adapter {
     else groupes.push({ r, libelle, filles: [] });
   }
 
-  /** Finess juridique en fin de libellé de fille : « - Aubagne (130781446) ». */
   #finess(libelle: string): string {
     return FINESS_EN_FIN.exec(libelle)?.[1] ?? "";
   }
-
-  // --- Émission des trajets d'un groupe ---
 
   #collectGroupe(ws: XlsxSheet, groupe: Groupe, trajets: TrajetRow[]): void {
     if (groupe.filles.length === 0) {
@@ -76,7 +57,12 @@ export class AdapterPlateformeGhtXlsx implements Adapter {
       return;
     }
     for (const fille of groupe.filles)
-      this.#collectLigne(ws, fille.r, this.#cleFille(groupe, fille), trajets);
+      this.#collectLigne(
+        ws,
+        fille.r,
+        this.#cleDeLaFilleOuDuParentSansFiness(groupe, fille),
+        trajets,
+      );
     if (!this.#fillesOntUnDetailVehicule(ws, groupe))
       this.#collectVehicules(
         ws,
@@ -130,17 +116,11 @@ export class AdapterPlateformeGhtXlsx implements Adapter {
     );
   }
 
-  // --- Clés ---
-
-  /** Un parent est identifié par son libellé libre, sans finess. */
   #cleLibelle(libelle: string): Cle {
     return { finess_juridique: "", ght_libelle: libelle };
   }
 
-  // Une fille est identifiée par son finess : `ght_libelle` reste vide, elle n'est pas un
-  // GHT. Une fille sans finess exploitable retombe sur le libellé de son parent, pour que
-  // son volume ne se perde pas ; c'est signalé, le fichier n'est pas censé en contenir.
-  #cleFille(groupe: Groupe, fille: Fille): Cle {
+  #cleDeLaFilleOuDuParentSansFiness(groupe: Groupe, fille: Fille): Cle {
     if (fille.finess)
       return { finess_juridique: fille.finess, ght_libelle: "" };
     console.log(
@@ -177,31 +157,27 @@ export class AdapterPlateformeGhtXlsx implements Adapter {
   }
 }
 
-// ---- implémentation ----
-
-const PREMIERE_LIGNE_DONNEES = 3; // lignes 0-2 = en-têtes
-const COLONNE_LIBELLE = 0; // colonne A
-const LIBELLE_LIGNE_TOTAL = "total"; // ligne récapitulative à ignorer (insensible à la casse)
-const PREFIXE_FILLE = /^-\s/; // le libellé est déjà trimé par Xlsx.str
+const PREMIERE_LIGNE_DONNEES = 3;
+const COLONNE_LIBELLE = 0;
+const LIBELLE_LIGNE_TOTAL = "total";
+const PREFIXE_FILLE = /^-\s/;
 const FINESS_EN_FIN = /\((\d{9})\)$/;
 
 const ANNEES = ["2023", "2024"] as const;
 
-// Article 80 : total (sans détail véhicule), une colonne par année.
 const COLONNES_ART80_TOTAL: Record<string, string> = {
   "2023": "B",
   "2024": "C",
 };
 
-// Hors Article 80 : détail par véhicule canonique, une colonne par année.
 const COLONNES_HORS_ART80: {
   vehicule: VehiculeCanonique;
   colonnes: Record<string, string>;
 }[] = [
-  { vehicule: "Assis", colonnes: { "2023": "P", "2024": "Q" } }, // Taxi
-  { vehicule: "Assis", colonnes: { "2023": "R", "2024": "S" } }, // VSL
+  { vehicule: "Assis", colonnes: { "2023": "P", "2024": "Q" } },
+  { vehicule: "Assis", colonnes: { "2023": "R", "2024": "S" } },
   { vehicule: "Ambulance", colonnes: { "2023": "T", "2024": "U" } },
-  { vehicule: "Autre", colonnes: { "2023": "V", "2024": "W" } }, // TPMR
+  { vehicule: "Autre", colonnes: { "2023": "V", "2024": "W" } },
 ];
 
 interface Fille {
@@ -215,7 +191,6 @@ interface Groupe {
   filles: Fille[];
 }
 
-/** Ce qui identifie une ligne émise : un finess (fille) ou un libellé libre (parent). */
 interface Cle {
   finess_juridique: string;
   ght_libelle: string;

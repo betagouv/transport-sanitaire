@@ -1,29 +1,3 @@
-// Étape 4 — marts : applique les règles de calcul et produit les livrables. Le calcul ne
-// connaît que des rôles ; chaque mart n'est qu'un choix de **grain** sur les trajets
-// réconciliés (build/reconcile/trajets.csv), habillé par une dimension d'identité.
-//
-// `pnpm marts --cible <nom>` recalcule les mêmes livrables pour une cible, restreints à
-// ses plateformes et aux entités qu'elles couvrent, dans `build/cibles/<nom>/marts/`.
-//
-// Dix-huit livrables (cf. spec/points-attention-metier.md pour les spécificités) :
-//   - mart_geographique    — grain finess géographique (le plus fin ; beaucoup de part NULL) ;
-//   - mart_juridique       — grain finess juridique (autorité référentiel) ;
-//   - mart_ght             — grain GHT (le plus propre ; établissements publics only) ;
-//   - mart_hors_ght        — grain finess juridique, restreint aux établissements sans GHT ;
-//   - mart_article80       — volumes + part par plateforme (pas de dénominateur national) ;
-//   - mart_ght_<année>        — rollup du mart GHT : ratio annuel plateforme/CNAM par GHT ;
-//   - mart_juridique_<année>  — le même rollup par établissement, tous transports confondus.
-// Les deux rollups sortent pour chaque année de `ANNEES_ROLLUP`.
-//   - mart_juridique_plateforme, mart_ght_plateforme — le détail **par plateforme** des
-//     marts juridique et GHT, une ligne par plateforme ; suffixés de l'année, le même
-//     détail pour les rollups ;
-//   - mart_taux_plateforme — une ligne par plateforme et par année : ses deux taux et la
-//     distribution du ratio chez ses établissements ;
-//   - mart_synthese — par année, grain et classe de taille : combien d'entités, combien
-//     de couvertes, et ce qu'elles pèsent ;
-//   - mart_repartition — par année et par plateforme : combien d'établissements dans
-//     chaque tranche de ratio.
-
 import { join } from "node:path";
 import { lireArguments } from "../cible.ts";
 import type { TrajetReconcilieRow } from "../contrats.ts";
@@ -41,10 +15,10 @@ import { MartTauxPlateforme } from "./mart-taux-plateforme.ts";
 import { restreindre, restriction } from "./perimetre.ts";
 
 export class Marts {
-  readonly #cible: string; // "" pour le périmètre complet (cf. cible.ts)
-  #dimensions!: Dimensions; // chargées à l'exécution, après `reconcile`
+  readonly #cible: string;
+  #dimensions!: Dimensions;
 
-  #restriction: Set<string> | undefined; // les plateformes d'une cible restreinte
+  #restriction: Set<string> | undefined;
 
   constructor(cible = "") {
     this.#cible = cible;
@@ -66,11 +40,9 @@ export class Marts {
       (cle) => this.#dimensions.juridique.get(cle)?.nom ?? "",
       (cle) => this.#dimensions.ght.get(cle)?.ght_libelle ?? "",
     ).execute(trajets);
-    // Rollups dérivés des marts de ratio écrits ci-dessus, donc après eux.
     ANNEES_ROLLUP.flatMap((annee) => this.#rollups(annee)).forEach((rollup) => {
       rollup.execute();
     });
-    // La synthèse et la répartition lisent les rollups, donc après eux.
     new MartSynthese(ANNEES_ROLLUP).execute();
     new MartRepartition(ANNEES_ROLLUP).execute();
   }
@@ -109,8 +81,6 @@ export class Marts {
     ];
   }
 
-  // Une cible restreinte ne liste que les entités que ses plateformes couvrent : son
-  // univers est vide, et le rollup s'en tient aux clés de son mart de ratio.
   #univers(
     dimension: Map<string, unknown>,
     identite: (cle: string) => Row,
@@ -119,8 +89,6 @@ export class Marts {
     return new Map([...dimension.keys()].map((cle) => [cle, identite(cle)]));
   }
 
-  // Le détail par plateforme, aux grains établissement et GHT : par véhicule d'abord, puis
-  // en forme annuelle pour chaque année des rollups.
   #martsPlateforme(): MartPlateforme[] {
     return [undefined, ...ANNEES_ROLLUP].flatMap((annee) => {
       const suffixe = annee ? `_${annee}` : "";
@@ -197,7 +165,5 @@ export class Marts {
 
 if (import.meta.url === `file://${process.argv[1]}`)
   new Marts(lireArguments(process.argv.slice(2)).cible).execute();
-
-// ---- implémentation ----
 
 type Row = Record<string, string | number>;

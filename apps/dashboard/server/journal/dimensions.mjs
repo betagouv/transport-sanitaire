@@ -1,6 +1,6 @@
-// Construit les dimensions observées. Le référentiel public fournit des libellés
-// actuels ; il ne renseigne ni un déploiement historique ni ses dates.
 import { TYPOGRAPHIC_FIELDS } from "../../../simulateur-eligibilite/shared/analytics/typographic-fields.constants.ts";
+
+const LECTURES_SIMULTANEES_MAX = 4;
 
 const intentions = {
   eligibilite_seule: { id: "eligibility", label: "Vérifier une éligibilité" },
@@ -97,8 +97,6 @@ export async function dimensions(events, referentiel = null) {
   };
 }
 
-// Au plus quatre lectures simultanées par catalogue, bornées par un seul délai.
-// Une lecture défaillante laisse visibles les identifiants observés.
 export class ReferentielLibelles {
   #fetch;
   #cache = new Map();
@@ -115,7 +113,6 @@ export class ReferentielLibelles {
         rows,
       ]),
     ];
-    // Les listes en cache peuvent immédiatement enrichir même la fin d'un grand catalogue.
     const manquantes = [];
     for (const [path, rows] of listes) {
       const entree = this.#cache.get(path);
@@ -131,7 +128,10 @@ export class ReferentielLibelles {
       }
     };
     await Promise.all(
-      Array.from({ length: Math.min(4, manquantes.length) }, worker),
+      Array.from(
+        { length: Math.min(LECTURES_SIMULTANEES_MAX, manquantes.length) },
+        worker,
+      ),
     );
   }
   #lire(path, signal) {
@@ -179,7 +179,6 @@ export class ReferentielLibelles {
   }
 }
 
-// ---- implémentation ----
 function libelleChamp(id) {
   const mots = id
     .slice(id.indexOf(".") + 1)
@@ -188,8 +187,6 @@ function libelleChamp(id) {
   return mots.charAt(0).toUpperCase() + mots.slice(1);
 }
 
-// Le libellé est le dernier nom que le journal a gardé, sinon l’identifiant.
-// Le référentiel le remplace ensuite par le nom du jour, s’il le connaît encore.
 function rattacher(e, etablissements, services) {
   if (!e.establishment_id) return;
   const etab = etablissements.get(e.establishment_id);

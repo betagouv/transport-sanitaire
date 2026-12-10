@@ -1,9 +1,3 @@
-// L'urgence, Q2.3.4, garde sa place au retour du résultat : « Précédent »
-// rouvre la page du trajet avec l'urgence sous le même déclencheur, une seule
-// fois, sa réponse gardée (recette du 19 novembre 2026, constat 4 ; arbitrage
-// du 23 novembre, point 10). Le vrai simulateur : le résultat remplace le
-// questionnaire à l'écran, puis le rouvre.
-
 import { screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { R2 } from "../../../../core/models/eligibilite/r2/r2.service";
@@ -15,7 +9,6 @@ import { ouvrirLeSimulateur } from "../../../socle/simulateur/questionnaire";
 import { choisir, choisirDans } from "../formulaire-du-modele";
 import { SANS_SITUATION } from "./reponses-de-la-permission";
 
-// Le catalogue des textes est chargé une fois : le résultat n'attend pas.
 await R2.catalogue();
 
 beforeEach(() => RattachementSessionService.ranger(null));
@@ -24,7 +17,6 @@ const URGENCE = /^Ce transport est-il urgent/;
 const SERIE = /^Pour le même traitement/;
 const TERRESTRE = /^Pour ce déplacement, un transport terrestre/;
 
-// Une consultation ordinaire, ouverte sur la page du trajet.
 const { "Q2.3.1": _, "Q2.3.2": __, ...AVANT_LE_TRAJET } = SANS_SITUATION;
 const CONSULTATION: Seed["answers"] = {
   ...AVANT_LE_TRAJET,
@@ -59,8 +51,6 @@ describe("l'urgence au retour du résultat, sur la page du trajet", () => {
     expect(ouiDeLUrgence()).toBeChecked();
   });
 
-  // La ligne seule n'ouvre pas l'urgence : la distance les rend effectives
-  // ensemble, et la ligne, cochée la première, l'emporte (point 10).
   it("reste sous la ligne cochée avant la distance, ouvertes ensemble", async () => {
     const user = await ouvrirLeTrajet();
     await user.click(ligne());
@@ -112,11 +102,8 @@ describe("l'urgence au retour du résultat, sur la page du trajet", () => {
   });
 });
 
-// ---- implémentation ----
-
 type User = Awaited<ReturnType<typeof ouvrirLeSimulateur>>;
 
-// Le simulateur, ouvert par une seed écrite pour le test sur la page du trajet.
 async function ouvrirLeTrajet(): Promise<User> {
   const seed = {
     id: "trajet",
@@ -134,7 +121,6 @@ async function ouvrirLeTrajet(): Promise<User> {
   return user;
 }
 
-// La page validée jusqu'au résultat, puis rouverte par « Précédent ».
 async function allerEtRevenir(user: User) {
   await user.click(screen.getByRole("button", { name: "Voir le résultat" }));
   await screen.findByRole("button", { name: "Faire une nouvelle simulation" });

@@ -1,4 +1,3 @@
-// Interroge les mesures d'activité selon la cohorte P0, les filtres locaux et les preuves disponibles.
 import {
   mesure,
   nombre,
@@ -37,8 +36,6 @@ export function etablissements(cohorte, query, context = {}) {
     warnings: ["A01", "A02", "A03"].includes(id) ? [referenceManquante] : [],
   };
 }
-// Les événements tardifs gardent leur place dans le journal. Le cycle de vie
-// continue d’utiliser l’heure des actions pour calculer les indicateurs.
 function tableauDansOrdreDuJournal(cohorte, query, references) {
   const reception = cohorte.rows.toSorted(
     (a, b) => (a.rangJournal ?? 0) - (b.rangJournal ?? 0),

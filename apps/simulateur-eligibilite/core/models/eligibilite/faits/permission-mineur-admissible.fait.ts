@@ -1,16 +1,5 @@
-// fait_permission_mineur_admissible : permission moins de 20 ans répondant à
-// R.322-10-8.
-//
-// Sans permission, il vaut « non ». Q2.7 dit un patient de moins de 20 ans ;
-// la durée déclarée (Q2.8.duree_48h) et l'autorisation de Q2.8.4 décident.
-// Non à la durée l'écarte ; Oui seul ne l'établit pas (DATES-SEULES-20261104).
-// Les dates, la fréquence et l'âge sont garantis par les blocages de la page.
-//
-// Il suit `CORRECTIF_FAITS_SANS_REPONSE.md`, qui prime sur
-// `CONTRAT_REPONSES_FAITS.json`.
-
 import { unFait } from "../../../socle/index.ts";
-import { given } from "./communs.ts";
+import { given } from "./lectures-des-faits.ts";
 import { PAS_ENCORE_ETABLI, SANS_PERMISSION } from "./noms.constants.ts";
 
 const TRANCHE = given.question("Q2.7").answer();

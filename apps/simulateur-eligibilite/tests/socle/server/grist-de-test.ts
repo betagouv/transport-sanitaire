@@ -1,7 +1,3 @@
-// Un Grist en mémoire, servi en HTTP sur un port éphémère : la partie de l'API
-// REST que `grist-api.client.ts` utilise (lire des lignes, filtrées ou non, et en
-// créer). Les tests de la source Grist y lisent ce qui a été écrit.
-
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import express from "express";
@@ -51,9 +47,6 @@ export async function demarrerGrist(
   };
 }
 
-// ---- implémentation ----
-
-// Le filtre Grist : `{ colonne: [valeurs acceptées] }`, toutes les colonnes à la fois.
 function filtrer(lignes: Ligne[], filtre: string): Ligne[] {
   if (!filtre) return lignes;
   const criteres = JSON.parse(filtre) as Record<string, unknown[]>;

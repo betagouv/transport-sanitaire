@@ -1,11 +1,7 @@
-// L'expédition : une seconde adresse, refusée quand elle répète la première.
-// L'incohérence se déclare sur la plus tardive des deux questions.
-
 import type { AddressData } from "../../../../../socle/index.ts";
 import { given, question } from "../../question.ts";
 import { ADRESSE } from "./adresse.question.ts";
 
-// La question, avant la règle qui lit sa réponse.
 const expedition = question.address(
   "expedition",
   "À quelle adresse envoyer le reçu ?",
@@ -27,10 +23,6 @@ export const EXPEDITION = expedition
     "Le reçu doit partir à une autre adresse que celle de la facture.",
   );
 
-// ---- implémentation ----
-
-// Deux adresses sont les mêmes quand leur voie, leur code postal et leur
-// commune le sont, sans égard aux accents ni à la casse.
 function sameAddress(
   first: AddressData | undefined,
   second: AddressData | undefined,

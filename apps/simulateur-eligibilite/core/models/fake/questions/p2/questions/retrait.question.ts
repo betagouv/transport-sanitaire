@@ -1,10 +1,6 @@
-// Le retrait : une réponse qui bloque, et une qui contredit une page
-// antérieure.
-
 import { given, question } from "../../question.ts";
 import { LIEU } from "./lieu.question.ts";
 
-// La question et ses réponses possibles, avant la règle qui lit sa réponse.
 const retrait = question
   .singleChoice("retrait", "Comment la récupérer ?")
   .possibleAnswers({

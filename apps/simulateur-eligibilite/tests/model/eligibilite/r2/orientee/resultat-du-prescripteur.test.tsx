@@ -1,9 +1,3 @@
-// Le résultat des cinq issues sans fiche patient, tel qu'il s'affiche. Pour
-// chaque seed, `eligibilite` donne le titre de l'issue, un corps qui porte les
-// textes de l'éditeur, et le nom de la page, celui du gabarit. Le socle place
-// l'un et l'autre, et range la page sous ce nom ; ses propres tests le
-// vérifient.
-
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { R2 } from "../../../../../core/models/eligibilite/r2/r2.service";
@@ -11,12 +5,8 @@ import { SEEDS } from "../../../../../core/models/eligibilite/seeds-catalogue";
 import { pageDeR2 } from "../../../../../front/models/eligibilite/r2/r2";
 import { lectureDe } from "../../p2/reponses-de-la-permission";
 
-// Le premier chargement du catalogue (900 ko) est long : il se fait avant les
-// tests, dont le délai ne le mesure pas.
 await R2.catalogue();
 
-// Affiche le corps du résultat de la seed, et en donne le titre et
-// l'introduction.
 const afficher = async (id: string) => {
   const seed = SEEDS.find((candidate) => candidate.id === id);
   if (!seed) throw new Error(`Seed inconnue : ${id}`);
@@ -25,8 +15,6 @@ const afficher = async (id: string) => {
   return resultat;
 };
 
-// La seed, le titre de l'issue, et un texte du « Pourquoi » (son début quand
-// il n'a pas de titre).
 const ORDINAIRES: readonly [string, string, string | RegExp][] = [
   [
     "issue-caisse",
@@ -50,8 +38,6 @@ const ORDINAIRES: readonly [string, string, string | RegExp][] = [
   ],
 ];
 
-// Le catalogue cache leur introduction et « Que faire maintenant ? »
-// (`renderPractitionerIntro`, `renderNextSteps`).
 describe.each(ORDINAIRES)("la page de la seed %s", (id, titre, pourquoi) => {
   it("donne le titre de l'issue et le pourquoi, sans introduction", async () => {
     const { title, intro, label } = await afficher(id);
@@ -99,8 +85,6 @@ describe("la page de la caisse", () => {
   });
 });
 
-// Le catalogue cache ses raisons (`renderReasonPanels`) : le titre et
-// l'introduction restent seuls, sous le nom de la page.
 describe("la page du transport à l'étranger", () => {
   it("ne garde que le titre et l'introduction", async () => {
     const { title, intro, label } = await afficher(

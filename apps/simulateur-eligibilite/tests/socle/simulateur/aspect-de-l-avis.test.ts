@@ -1,9 +1,3 @@
-// L'aspect de l'avis, lu dans sa feuille de style : les couleurs de V01 et
-// du § 5.1 de `REFERENTIEL/03` (v10.1.4), et un texte lisible au repos (contraste
-// WCAG supérieur à 4,5:1). Le survol et l'activation ne l'ont pas ; l'éditeur
-// le sait et garde ces couleurs. La place dans la barre se vérifie à l'écran :
-// le navigateur de test ne calcule pas la mise en page.
-
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -24,7 +18,7 @@ describe("l'aspect de l'avis", () => {
     expect(declaration(`${LIEN}:active`, "background-color")).toBe("#db9cd6");
   });
 
-  it("garde un texte lisible au repos", () => {
+  it("garde un contraste lisible au repos, l'éditeur gardant ses couleurs au survol et à l'activation", () => {
     const texte = declaration(LIEN, "color");
     const fond = declaration(LIEN, "background-color");
 
@@ -37,9 +31,6 @@ describe("l'aspect de l'avis", () => {
   });
 });
 
-// ---- implémentation ----
-
-// La valeur de `propriete` dans la règle dont le sélecteur est `selecteur`.
 function declaration(selecteur: string, propriete: string): string {
   const echappe = selecteur.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const regle = new RegExp(`(?:^|\\n)${echappe}\\s*\\{([^}]*)\\}`).exec(CSS);
@@ -51,7 +42,6 @@ function declaration(selecteur: string, propriete: string): string {
   return valeur;
 }
 
-// Le rapport de contraste WCAG 2 de deux couleurs `#rrggbb`.
 function contraste(une: string, autre: string): number {
   const [clair, sombre] = [luminance(une), luminance(autre)].sort(
     (a, b) => b - a,

@@ -89,6 +89,7 @@ fixtures**.
 
 - `docs/knowledge/domain/etl-part-plateformes.md` : La part des trajets réalisés via les plateformes
 - `../../docs/knowledge/CONTEXT.md` : Le dépôt : vocabulaire
+- `../../docs/knowledge/contributing/decisions-de-code-autres-apps.md` : Décisions de code : datahub, cli, dashboard, tooling
 - `../../docs/knowledge/contributing/ecrire-une-decision.md` : Écrire une décision
 - `../../docs/knowledge/contributing/ecrire-une-pr.md` : Écrire le corps d'une PR
 - `../../docs/knowledge/contributing/ecrire-une-regle.md` : Écrire une règle de contribution

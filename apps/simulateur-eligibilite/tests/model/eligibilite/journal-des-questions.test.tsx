@@ -1,8 +1,3 @@
-// Ce que le journal des parcours reçoit des pages du modèle de l'éditeur : l'id
-// de page qu'il nomme, et une précision qu'un brouillon révèle, exposée dans le
-// même affichage que sa question. Une question qui change de panneau n'est pas
-// exposée une seconde fois.
-
 import { describe, expect, it } from "vitest";
 import { journalDeTest } from "../../socle/analytics/envoi/journal-de-test";
 import {
@@ -77,9 +72,6 @@ describe("le journal des questions du modèle", () => {
   });
 });
 
-// ---- implémentation ----
-
-// L'affichage d'une exposition : son id, sans la question.
 const affichageDe = (exposition?: { exposure_id?: string }) =>
   exposition?.exposure_id?.replace(/:[^:]+$/, "");
 

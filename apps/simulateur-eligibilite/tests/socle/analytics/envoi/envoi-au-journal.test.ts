@@ -1,7 +1,3 @@
-// L'envoi d'un événement au journal des parcours, contre le vrai serveur de
-// test. Son journal peut être indisponible : la route répond alors 503, comme
-// quand Grist ne répond pas. Voir ADR-0042.
-
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import express from "express";
@@ -22,18 +18,20 @@ afterEach(() => app.close());
 
 const evenement = simulationStarted;
 const suivi = new ConsentementDeTest("suivi");
+const DELAI_D_UNE_SEULE_NOUVELLE_TENTATIVE_EN_MS = 60_000;
 
-// La page de test passe sur l'origine du serveur, comme l'app servie par lui :
-// happy-dom applique la règle de même origine à `fetch`.
 async function journalDuServeur(journal = new MemoryJournal()) {
   app = await demarrer(snapshotReferentiel, { journal });
-  (window as unknown as HappyDomWindow).happyDOM.setURL(app.base);
+  servirLaPageSurLOrigineDuServeur(app.base);
   return journal;
 }
 
 type HappyDomWindow = { happyDOM: { setURL: (url: string) => void } };
 
-// Un journal qui échoue à ses `echecs` premières écritures.
+function servirLaPageSurLOrigineDuServeur(base: string) {
+  (window as unknown as HappyDomWindow).happyDOM.setURL(base);
+}
+
 class JournalIndisponible extends MemoryJournal {
   #echecs: number;
 
@@ -48,8 +46,6 @@ class JournalIndisponible extends MemoryJournal {
   }
 }
 
-// Le vrai serveur, derrière une limite qui répond 429 à ses `refus` premières
-// écritures : la limite de débit, sans attendre la minute.
 async function serveurSature(refus: number, journal: MemoryJournal) {
   const sature = express();
   sature.post("/api/journal/v1/events", (_req, res, next) => {
@@ -75,7 +71,7 @@ async function serveurSature(refus: number, journal: MemoryJournal) {
     base,
     close: () => new Promise<void>((resolve) => srv.close(() => resolve())),
   };
-  (window as unknown as HappyDomWindow).happyDOM.setURL(base);
+  servirLaPageSurLOrigineDuServeur(base);
 }
 
 describe("envoi au journal des parcours", () => {
@@ -100,8 +96,9 @@ describe("envoi au journal des parcours", () => {
     const journal = await journalDuServeur();
     const horsContrat = { ...evenement, reponse: "domicile" } as AnalyticsEvent;
 
-    // Une seule nouvelle tentative ferait attendre une minute.
-    await new ServerJournal(suivi, { delays: [60_000] }).record(horsContrat);
+    await new ServerJournal(suivi, {
+      delays: [DELAI_D_UNE_SEULE_NOUVELLE_TENTATIVE_EN_MS],
+    }).record(horsContrat);
 
     expect(await journal.find("s-1:1")).toBeUndefined();
   });

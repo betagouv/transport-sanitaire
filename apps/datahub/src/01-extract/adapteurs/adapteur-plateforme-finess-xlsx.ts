@@ -1,12 +1,3 @@
-// Format « plateforme au niveau établissement » (xlsx, en-têtes multi-niveaux, avec finess).
-//
-// Structure : colonne A = finess (juridique), colonne B = nom (ignoré) ; puis des groupes de
-// colonnes « une par année ». Lignes 0-1 = en-têtes ; lignes sans finess ignorées.
-//  - Article 80 : total seul (pas de détail véhicule) → véhicule canonique « Total ».
-//  - Hors Article 80 : un total, puis un détail partiel (taxi/VSL/ambulance). Le reliquat
-//    (total − détail) est imputé à « Autre » (TPMR & autres modes) pour que la somme des
-//    véhicules égale le total hors art. 80 annoncé.
-
 import type { TrajetRow } from "../../contrats.ts";
 import type {
   Adapter,
@@ -60,7 +51,6 @@ export class AdapterPlateformeFinessXlsx implements Adapter {
     this.#collectHorsArt80(ws, r, finess, annee, trajets);
   }
 
-  // Détail hors art. 80 : véhicules connus, puis reliquat imputé à « Autre ».
   #collectHorsArt80(
     ws: XlsxSheet,
     r: number,
@@ -106,21 +96,17 @@ export class AdapterPlateformeFinessXlsx implements Adapter {
   }
 }
 
-// ---- implémentation ----
-
-const PREMIERE_LIGNE_DONNEES = 2; // lignes 0-1 = en-têtes
+const PREMIERE_LIGNE_DONNEES = 2;
 const COLONNE_FINESS = "A";
 
 const ANNEES = ["2023", "2024", "2025"] as const;
 
-// Article 80 : total (sans détail véhicule), une colonne par année.
 const COLONNES_ART80: Record<string, string> = {
   "2023": "C",
   "2024": "D",
   "2025": "E",
 };
 
-// Hors Article 80 : total, puis détail partiel par véhicule canonique, une colonne par année.
 const COLONNES_HORS_TOTAL: Record<string, string> = {
   "2023": "F",
   "2024": "G",
@@ -130,8 +116,8 @@ const COLONNES_HORS_DETAIL: {
   vehicule: VehiculeCanonique;
   colonnes: Record<string, string>;
 }[] = [
-  { vehicule: "Assis", colonnes: { "2023": "I", "2024": "J", "2025": "K" } }, // Taxi
-  { vehicule: "Assis", colonnes: { "2023": "L", "2024": "M", "2025": "N" } }, // VSL
+  { vehicule: "Assis", colonnes: { "2023": "I", "2024": "J", "2025": "K" } },
+  { vehicule: "Assis", colonnes: { "2023": "L", "2024": "M", "2025": "N" } },
   {
     vehicule: "Ambulance",
     colonnes: { "2023": "O", "2024": "P", "2025": "Q" },

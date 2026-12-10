@@ -1,6 +1,3 @@
-// Les précisions du prescripteur : le contexte de chaque scénario.
-// Elles ne se lisent que sous les issues orientées.
-
 import type { Reading } from "../../../../socle/index.ts";
 import type { Questions } from "../../questions/reponses.types.ts";
 import {
@@ -13,7 +10,6 @@ import type {
   Precisions,
 } from "../textes/precisions.types.ts";
 
-/** Les précisions du prescripteur : le contexte de chaque scénario. */
 export const PRECISIONS_DU_PRESCRIPTEUR: Reading<Precisions> =
   PrecisionsFactory.lues(
     "deplacement",
@@ -34,12 +30,6 @@ export const PRECISIONS_DU_PRESCRIPTEUR: Reading<Precisions> =
     ),
   }));
 
-// ---- implémentation ----
-
-// Q2.5 dit le genre du déplacement, Q2.6.a sa durée. Le même site, l'USLD et
-// l'EHPAD n'ont pas de question qui les prouve. Un autre déplacement pendant
-// le séjour est provisoire. L'admission en HAD à domicile prouve le
-// genre « had » seul.
 function contexteDeLArticle80({
   deplacement,
   transfert,
@@ -59,8 +49,6 @@ function contexteDeLArticle80({
   return sousType.is("3_ADMISSION_HAD") ? { kind: "had" } : undefined;
 }
 
-// Q2.7 réponse possible 4 : un transport exceptionnel demandé par écrit par le
-// patient.
 function contexteDeLaPermission({
   tranche,
 }: Pick<Entrees, "tranche">): Contexte | NonProuve {
@@ -84,7 +72,6 @@ const APPAREIL: Partial<Record<string, string>> = {
   "3_ORTHOPROTHESE": "orthoprothèse",
 };
 
-// Q2.10 dit le genre ; Q2.10.b l'appareil, pour un appareillage seulement.
 function contexteDeLaConvocation({
   convocation,
   appareil,

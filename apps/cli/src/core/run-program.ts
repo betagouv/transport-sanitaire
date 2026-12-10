@@ -1,12 +1,8 @@
-// Lancer un autre programme : en lui laissant le terminal, ou en lisant sa
-// sortie.
-
 import { spawnSync } from "node:child_process";
 import { printError } from "./output.ts";
 
 export type Captured = { code: number; stdout: string; stderr: string };
 
-/** Lance le programme dans le terminal courant et rend son code de sortie. */
 export function runProgram(
   program: string,
   args: string[],
@@ -17,10 +13,9 @@ export function runProgram(
     printError(`${program} : ${result.error.message}`);
     return 1;
   }
-  return result.status ?? INTERRUPTED;
+  return result.status ?? INTERRUPTED_BY_CTRL_C_EXIT_CODE;
 }
 
-/** Lance le programme sans rien afficher et rend ce qu'il a écrit. */
 export function captureProgram(
   program: string,
   args: string[],
@@ -31,13 +26,10 @@ export function captureProgram(
     return { code: 1, stdout: "", stderr: result.error.message };
   }
   return {
-    code: result.status ?? INTERRUPTED,
+    code: result.status ?? INTERRUPTED_BY_CTRL_C_EXIT_CODE,
     stdout: result.stdout.trim(),
     stderr: result.stderr.trim(),
   };
 }
 
-// ---- implémentation ----
-
-/** Le code qu'un shell rend pour un programme arrêté par Ctrl-C. */
-const INTERRUPTED = 130;
+const INTERRUPTED_BY_CTRL_C_EXIT_CODE = 130;

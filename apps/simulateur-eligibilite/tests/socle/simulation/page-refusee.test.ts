@@ -1,8 +1,3 @@
-// Une page ne se valide qu'entière et cohérente, même par un appel direct au
-// moteur : `validate` lève `PageRefusal`, avec les questions en faute et ce qui
-// ne va pas dans chacune. Aucun résultat ne sort d'une page refusée
-// (NAV-SOUS-QUESTIONS-20261113, SQ-30). Les pages sont écrites ici.
-
 import { describe, expect, it } from "vitest";
 import { page, QuestionFactory, ReadingFactory } from "../../../core/socle";
 import type { SimulationModel } from "../../../core/socle/model.types";
@@ -37,7 +32,7 @@ const CRENEAU = page(
 const MOTIF = page("motif", question.text("motif", "Quel motif ?"));
 
 describe("une page refusée", () => {
-  it("dit la question incohérente, et ne donne pas de résultat", () => {
+  it("dit la question incohérente avec la phrase de l'éditeur telle quelle, et ne donne pas de résultat", () => {
     const surLeCreneau = Simulation.start(modele([CRENEAU]));
 
     const refus = refusDe(() => surLeCreneau.validate(FIN_AVANT));
@@ -78,8 +73,6 @@ describe("une page refusée", () => {
     expect(suite.page.id).toBe("motif");
   });
 });
-
-// ---- implémentation ----
 
 const FIN_AVANT = { debut: "2026-10-12", fin: "2026-10-11" };
 

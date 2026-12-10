@@ -1,17 +1,14 @@
-// La feuille à remettre se télécharge en PDF, sans la boîte d'impression du
-// navigateur. Le PDF se prépare au clic, sur la feuille affichée : pendant ce
-// temps, « Télécharger » attend et dit « Préparation du PDF ». Un échec se
-// signale sans retirer la feuille. Le navigateur de test ne met pas en page :
-// la feuille y mesure zéro, et son PDF y échoue toujours.
-
 import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { sheetUseCases } from "../../../front/socle/simulateur";
+import type { SheetPdf } from "../../../front/socle/simulateur/sheet/sheet-pdf.port";
 import {
   bouton,
   ouvrirLeSimulateur,
   qui,
   repondreJusquAuResultat,
 } from "./questionnaire";
+import { ecouterLesTelechargements } from "./telechargements";
 
 describe("le téléchargement de la feuille", () => {
   it("suit « Imprimer », hors de ce qui s'imprime", async () => {
@@ -30,6 +27,38 @@ describe("le téléchargement de la feuille", () => {
     expect(bouton("Préparation du PDF")).toBeDisabled();
   });
 
+  it("ne sort pas quand on a quitté la feuille avant que le PDF soit prêt", async () => {
+    const ecoute = ecouterLesTelechargements();
+    let liberer: (pdf: Blob) => void = () => {};
+    const pdf: SheetPdf = {
+      async photograph() {
+        return document.createElement("canvas");
+      },
+      assemble() {
+        return new Promise((tenir) => {
+          liberer = tenir;
+        });
+      },
+    };
+    const user = await ouvrirLeSimulateur({
+      modele: qui(async () => ({
+        title: "Le résultat",
+        sheet: { title: "Votre commande", body: "Un contenu" },
+      })),
+      sheet: sheetUseCases(pdf),
+    });
+    await repondreJusquAuResultat(user);
+    await screen.findByRole("heading", { level: 1, name: "Le résultat" });
+    fireEvent.click(bouton("Télécharger"));
+
+    await user.click(bouton("Précédent"));
+    liberer(new Blob(["%PDF"], { type: "application/pdf" }));
+    await new Promise((tenir) => setTimeout(tenir, 0));
+
+    expect(ecoute.telechargements).toHaveLength(0);
+    ecoute.arreter();
+  });
+
   it("qui échoue le dit, garde la feuille affichée et permet de réessayer", async () => {
     await avecUneFeuille();
 
@@ -45,9 +74,6 @@ describe("le téléchargement de la feuille", () => {
   });
 });
 
-// ---- implémentation ----
-
-// Le premier résultat, avec une feuille.
 async function avecUneFeuille() {
   const user = await ouvrirLeSimulateur({
     modele: qui(async () => ({

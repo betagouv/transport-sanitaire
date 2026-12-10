@@ -1,8 +1,3 @@
-// Ce que le modèle lit des réponses : la réponse d'une question, ses cases
-// cochées, et, une fois validée, ce qui s'y proposait. Une question sans
-// réponse n'est aucune réponse possible, sans être un « non ». Une case jamais
-// montrée ne dit rien.
-
 import { describe, expect, it } from "vitest";
 import { GivenAnswers } from "../../../core/socle/questionnaire-engine/answers/given-answers.vo";
 import { ValidatedAnswers } from "../../../core/socle/questionnaire-engine/answers/validated-answers.vo";

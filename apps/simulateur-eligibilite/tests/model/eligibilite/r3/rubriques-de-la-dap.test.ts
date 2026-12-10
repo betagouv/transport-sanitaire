@@ -1,10 +1,3 @@
-// Les rubriques propres à la DAP : ses motifs d'accord préalable, la
-// situation d'un transport par avion ou bateau de ligne, et son mode hormis
-// l'avion ou le bateau. Des réponses d'un
-// parcours complet et les cibles figées au verrou, les cellules qu'elles
-// donnent. « Sources et cases » de `COMPLETION_DOCUMENTS.md` et
-// `mapping_documents.json`, en v10.1.3.
-
 import { describe, expect, it } from "vitest";
 import { AVION_OU_BATEAU } from "../../../../core/models/eligibilite/r3/rubriques/avion-ou-bateau.rubrique";
 import { LIENS } from "../../../../core/models/eligibilite/r3/rubriques/liens.rubrique";
@@ -57,8 +50,6 @@ describe("les motifs de la DAP", () => {
     ]);
   });
 
-  // Depuis R31 (v10.2.1), l'étranger à examiner a toujours un motif : sans
-  // lui, il va vers la caisse. Le seul motif établi, ici la série, est coché.
   it("cochent le seul motif établi du transport à l'étranger à examiner", () => {
     expect(cellules(MOTIFS_DE_LA_DAP, ETRANGER)).toEqual({
       longue_distance: false,
@@ -118,8 +109,6 @@ describe("la situation d'un transport par avion ou bateau", () => {
   });
 });
 
-// La recette du 19 novembre 2026 : la surveillance et le fauteuil établis en
-// P1, l'accompagnant, l'ALD et l'AT/MP avec sa date.
 describe("le mode de la DAP, hormis l'avion ou le bateau", () => {
   const CRITERES = {
     cible_mode_tap_ou_tpmr: true,
@@ -152,8 +141,6 @@ describe("le mode de la DAP, hormis l'avion ou le bateau", () => {
     });
   });
 
-  // Sans avion ni bateau, Q2.3.2.terrestre n'a pas de réponse : elle ne vaut
-  // pas « Non » (R03).
   it.each([
     ["avec une partie terrestre", TRAJET_MIXTE],
     ["sans avion ni bateau", DAP],
@@ -171,7 +158,6 @@ describe("le mode de la DAP, hormis l'avion ou le bateau", () => {
     });
   });
 
-  // Les règles de la dialyse établissent le TAP, non partagé.
   it("revenue à « Oui », recoche ce que les règles établissent depuis P1", () => {
     const revenue: Reponses = {
       ...EN_LIGNE_REGULIERE,

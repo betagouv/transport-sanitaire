@@ -1,7 +1,3 @@
-// Ce que la simulation demande au moteur du questionnaire : lire des réponses à
-// une étape, savoir où elles mènent. Un service : il fait le pont entre la
-// simulation et le moteur.
-
 import type { SimulationModel } from "../model.types.ts";
 import {
   type AnsweredQuestionnaire,
@@ -20,11 +16,6 @@ export class QuestionnaireReadingService {
     this.#preconisation = preconisation;
   }
 
-  /**
-   * Ces réponses, lues à cette étape. Avant le verrou : les parties qui mènent
-   * au premier résultat. Après : toutes les pages, sous les cibles que le
-   * verrou a figées ; les questions d'après le verrou les lisent.
-   */
   at(stage: SimulationStage, answers: Answers): AnsweredQuestionnaire {
     const core = this.#core;
     const before = Questionnaire.pagesOf(core.questionnaire);
@@ -37,12 +28,6 @@ export class QuestionnaireReadingService {
     ).readWith(answers, stage.locked.preconisation.cibles);
   }
 
-  /**
-   * L'étape où ces réponses mènent : le résultat qu'elles atteignent, ou le
-   * questionnaire qu'elles laissent incomplet. Répondre à une question d'après
-   * le verrou, c'est l'avoir franchi : le cerfa, daté de `on`, ou le
-   * complément.
-   */
   whereAnswersLead(answers: Answers, on: Date): SimulationStage {
     const after = this.#core.complement.pages.flatMap((page) =>
       page.questions.map(({ id }) => id),

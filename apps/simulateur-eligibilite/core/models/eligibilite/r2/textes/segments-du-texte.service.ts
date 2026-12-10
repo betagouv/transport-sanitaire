@@ -1,9 +1,3 @@
-// Les mots du catalogue qui portent une mise en forme : le gras (`**…**`) et
-// le lien (`[texte](https://…)`). Ce fichier les lit sans HTML, en morceaux
-// que React affiche un par un. Un lien n'est repris que s'il va en http ou
-// https.
-
-/** Un morceau de texte, et sa mise en forme. La clé est sa place dans le texte. */
 export type Segment = {
   readonly cle: number;
   readonly texte: string;
@@ -12,7 +6,6 @@ export type Segment = {
 };
 
 export class SegmentsDuTexte {
-  /** Le texte en morceaux : les liens, puis le gras du reste. */
   static de(texte: string): readonly Segment[] {
     const segments: Segment[] = [];
     let debut = 0;
@@ -30,12 +23,8 @@ export class SegmentsDuTexte {
   }
 }
 
-// ---- implémentation ----
-
 const LIEN = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g;
 
-// Le catalogue met en gras avec `**…**`. Chaque morceau garde sa position
-// dans le texte, qui lui sert de clé.
 function enGras(texte: string, depart = 0): readonly Segment[] {
   let debut = depart;
   return texte

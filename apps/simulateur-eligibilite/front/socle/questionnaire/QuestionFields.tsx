@@ -1,15 +1,3 @@
-// Les champs de la page ouverte. La page affiche son brouillon : une saisie ne
-// compte qu'une fois la page validée. Une erreur de saisie s'affiche aussitôt,
-// une incohérence au clic sur « Suivant ». Une question en erreur montre ses
-// liens vers les réponses à revoir.
-//
-// Une question qui s'affiche sous une réponse (`shownUnder`) se pose dans le
-// panneau de cette réponse, si elle est sélectionnée sur la page ; sinon, à son
-// rang (`placement.vo.ts`). Un parent n'ouvre qu'un panneau, même
-// pour plusieurs questions, et son apparition s'annonce sans bouger le focus.
-// Il n'y a pas de panneau dans un panneau : la précision d'un champ déjà dans
-// un panneau le suit dans ce même panneau, sans second fond ni retrait.
-
 import type { ReactNode } from "react";
 import type { AskedQuestion } from "../../../core/socle/questionnaire-engine";
 
@@ -37,11 +25,6 @@ export function QuestionFields({
   );
 }
 
-// ---- implémentation ----
-
-// Le champ d'une question à son rang, et sous chacune de ses réponses, le
-// panneau des questions qui s'y placent. Dans un panneau, un champ n'en ouvre
-// pas d'autre : ses propres précisions le suivent dans le même.
 function fieldOf(
   questionnaire: QuestionnaireScreen,
   counterOf: CounterOf | undefined,
@@ -58,8 +41,6 @@ function fieldOf(
     );
 }
 
-// Le champ d'une question, et ce qui s'affiche sous la réponse qu'on lui
-// donne.
 function controlOf(
   questionnaire: QuestionnaireScreen,
   counterOf: CounterOf | undefined,
@@ -102,8 +83,6 @@ function panelOf(fields: readonly ReactNode[]): ReactNode {
   ) : null;
 }
 
-// Une zone que seul un lecteur d'écran lit : elle dit les questions qui
-// apparaissent dans un panneau.
 function PanelAnnouncement({
   questionnaire,
 }: {
@@ -120,9 +99,6 @@ function PanelAnnouncement({
   );
 }
 
-// Les liens vers les réponses d'avant à revoir. Ce sont de vraies adresses :
-// on peut les ouvrir au clavier, et le bouton Retour du navigateur en revient.
-// Le clic passe par la simulation, qui garde le brouillon de la page quittée.
 function RevisitLinks({
   links,
   onOpen,

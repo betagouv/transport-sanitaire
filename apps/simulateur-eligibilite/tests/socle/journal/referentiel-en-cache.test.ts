@@ -1,7 +1,3 @@
-// Le référentiel que la collecte garde en cache : il donne le nom d'un id, le
-// relit quand un id lui manque, ou quand sa copie a vieilli, et garde sa copie
-// si le référentiel ne répond plus. L'horloge est celle du test.
-
 import { describe, expect, it } from "vitest";
 import { CachedReferentiel } from "../../../server/journal/cached-referentiel.adapter.ts";
 import type {
@@ -17,7 +13,6 @@ describe("le référentiel en cache de la collecte", () => {
     const cache = new CachedReferentiel(referentiel, horloge);
     expect(await cache.establishmentName("e_ch_chambery")).toBe(CHAMBERY);
 
-    // L'admin retire l'établissement du référentiel.
     etablissements.splice(1, 1);
     expect(await cache.establishmentName("e_ch_chambery")).toBe(CHAMBERY);
     horloge.avancer(DIX_MINUTES);
@@ -45,8 +40,6 @@ describe("le référentiel en cache de la collecte", () => {
   });
 });
 
-// ---- implémentation ----
-
 const DIX_MINUTES = 10 * 60 * 1000;
 const CHAMBERY = "Centre hospitalier de Chambéry";
 
@@ -60,7 +53,6 @@ class Horloge {
   }
 }
 
-// Le snapshot, dont on peut retirer un établissement, ou qu'on peut rendre muet.
 async function referentielModifiable() {
   const etablissements: Etablissement[] = [
     ...(await snapshotReferentiel.listerEtablissements()),

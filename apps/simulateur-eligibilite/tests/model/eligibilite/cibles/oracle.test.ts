@@ -1,11 +1,3 @@
-// L'oracle de l'éditeur, rejoué contre les règles : les cas D01 à D49, puis
-// les frontières et les faits inconnus que son test du moteur vérifie
-// (`tests/test_publicode_v1002.mjs` du paquet v10.1.1).
-//
-// Les cas sont écrits en faits, comme l'éditeur les livre
-// (`faits-de-l-oracle.ts`). Les identifiants sont ceux de l'éditeur : un
-// désaccord remonte sous ce nom.
-
 import { describe, expect, it } from "vitest";
 import { decisionEngine } from "../../../../core/models/eligibilite/cibles/evaluation";
 import type { Cibles } from "../../../../core/models/eligibilite/cibles/noms.constants";
@@ -70,8 +62,6 @@ const CAS: readonly [id: string, faits: Changements, issue: Issue][] = [
   ["D24", CONVOCATION, "ISSUE_CONVOCATION"],
   ["D25", BRANCARD, "ISSUE_PMT"],
   ["D26", { ...BRANCARD, fait_bariatrique: true }, "ISSUE_PMT"],
-  // R31 (v10.2.1) : sans motif de DAP, l'étranger va vers la caisse. L'oracle
-  // du paquet attend encore ISSUE_DAP_ETRANGER_A_EXAMINER.
   ["D27", { ...BRANCARD, fait_trajet_etranger: true }, "ISSUE_CAISSE"],
   [
     "D28",
@@ -133,7 +123,6 @@ const CAS: readonly [id: string, faits: Changements, issue: Issue][] = [
   ["D49", { ...BRANCARD, fait_motif_pension: true }, "ISSUE_CAISSE"],
 ];
 
-// Le document de chaque issue. Les autres issues n'en ont pas.
 const SUPPORTS: Partial<Record<Issue, Cibles["cible_support_id"]["value"]>> = {
   ISSUE_PMT: "S3138g",
   ISSUE_DAP_SANS_URGENCE: "S3139h",
@@ -197,7 +186,6 @@ describe("les frontières", () => {
   });
 });
 
-// La convocation évoquée, dont une condition décisive ne se vérifie pas.
 const INVERIFIABLE: Changements = {
   fait_convocation: undefined,
   fait_convocation_condition_inverifiable: true,
@@ -224,7 +212,6 @@ describe("les faits inconnus", () => {
     );
   });
 
-  // `tests/nouveautes_v1023.mjs` du paquet v10.2.3, qui ne nomme pas ses cas.
   it("une convocation ni qualifiée ni écartée suspend la décision", () => {
     const rendu = preconiser({ fait_convocation: undefined });
     expect(rendu.cible_convocation_a_preciser).toBe(true);

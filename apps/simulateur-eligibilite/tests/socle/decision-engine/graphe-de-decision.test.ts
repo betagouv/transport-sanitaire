@@ -3,16 +3,13 @@ import { type Cible, Fait } from "../../../core/socle";
 import {
   DecisionGraph,
   type FaitValue,
+  isTest,
 } from "../../../core/socle/decision-engine/decision-graph/decision-graph.vo";
 import {
   PublicodesDecisionEngine,
   type Rules,
 } from "../../../core/socle/decision-engine/publicodes-decision-engine.adapter";
 import { PublicodesGraphCompiler } from "../../../core/socle/decision-engine/publicodes-graph-compiler.adapter";
-
-// Le graphe de décision, sur des règles écrites ici : chaque mécanisme que le
-// compilateur traduit vaut ce que publicodes calcule, pour chaque façon dont
-// les faits valent oui, non ou rien.
 
 const FAITS = ["fait_pluie", "fait_vent", "fait_froid"] as const;
 
@@ -88,6 +85,18 @@ describe("le graphe de décision", () => {
       "fait_vent",
       "fait_froid",
     ]);
+  });
+
+  it("range chaque nœud après ceux vers lesquels il mène", () => {
+    const { nodes } = new PublicodesGraphCompiler(REGLES).compile();
+
+    nodes.forEach((node, id) => {
+      if (!isTest(node)) return;
+      expect(
+        node.slice(1).every((target) => target < id),
+        `Le nœud ${id} mène à un nœud qui le suit.`,
+      ).toBe(true);
+    });
   });
 
   it("deux règles qui disent la même chose partagent leurs nœuds", () => {

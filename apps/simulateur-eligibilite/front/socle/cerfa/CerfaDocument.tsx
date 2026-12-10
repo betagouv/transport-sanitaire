@@ -1,32 +1,3 @@
-// Le document d'un cerfa : l'état de sa génération, ses deux actions,
-// l'imprimer et le télécharger, puis son aperçu.
-//
-// Le PDF se génère une fois, dès que le document s'affiche, dans le
-// navigateur, à moins que qui l'affiche ne le lui remette déjà généré
-// (`prepared`) : les deux actions et l'aperçu portent le même document. Le texte
-// du résultat ne vient qu'avec un PDF prêt, non vide. Avant, « Génération du
-// document en cours… » tient sa place ; après un échec, l'alerte, et le clic
-// réessaie sans reprendre l'ancien PDF (NAV-ETATS-R3-001).
-// Un texte strict qui ne tient pas ouvre son éditeur au-dessus des actions
-// (`StrictTexts.tsx`) : le PDF n'est plus qu'un aperçu marqué, et les
-// deux actions attendent, sans texte du résultat, jusqu'à ce que qui l'affiche
-// remonte le document avec le texte validé. Les brouillons présents au
-// montage font aussi du PDF un aperçu. Pendant la génération, les deux actions
-// attendent, et « Télécharger » dit « Préparation du PDF ». Une action qui
-// attend un PDF ne se fait plus si le document a été quitté entre-temps
-// (`downloadable-pdf.hook.ts`).
-// « Imprimer » vient avant « Télécharger » : côte à côte s'ils tiennent, l'un
-// sous l'autre sinon, le groupe en ligne du DSFR passant à la ligne sans
-// couper un libellé. Qui l'affiche peut donner de quoi tenir la place
-// de l'aperçu, et ce qui précède le tout, selon que le PDF est prêt ou non.
-//
-// Le DTO se lit une fois : celui d'un résultat ne change pas tant qu'il est
-// affiché. Qui l'affiche apprend chaque PDF prêt et chaque génération ratée,
-// une fois par tentative, et le PDF prêt retiré. Il apprend chaque clic sur un
-// PDF prêt, puis l'impression ou le téléchargement lancés, et le PDF remis au
-// navigateur. Un clic qui relance une génération ratée ne se signale pas : ce
-// qu'il lance, une fois le document prêt, si.
-
 import { type ReactNode, useEffect, useRef } from "react";
 import type { CerfaDto } from "../../../core/socle/cerfa";
 import { CerfaPreview } from "./CerfaPreview";
@@ -49,26 +20,17 @@ import { editorsOf, type StrictTextEdits, StrictTexts } from "./StrictTexts";
 type Props<Dto extends CerfaDto> = {
   cerfa: Cerfa<Dto>;
   dto: Dto;
-  /** La date du document, qui date aussi le nom du fichier. */
   date: Date;
   printLabel: string;
   downloadLabel: string;
-  /** Le texte du résultat, qui ne vient qu'une fois le PDF prêt. */
   text?: ReactNode;
-  /** Ce qui se montre à la place de l'aperçu. Sans lui, l'aperçu du PDF. */
   standIn?: ReactNode;
-  /** Ce qui précède le document, selon que son PDF est prêt ou non. */
   above?: (ready: boolean) => ReactNode;
-  /** Le PDF est prêt, et affiché : la taille de ses textes imprimés. */
   onReady?: (typography: Typography) => void;
-  /** Une génération a échoué. */
   onFailure?: () => void;
-  /** Le PDF prêt n'est plus affiché : en édition, régénéré, ou quitté. */
   onWithdrawn?: () => void;
   signals?: PdfSignals;
-  /** Les textes stricts réécrits : sans eux, aucun éditeur ne s'ouvre. */
   edits?: StrictTextEdits;
-  /** Le PDF de ce DTO, déjà généré : le document ne le génère pas. */
   prepared?: Prepared;
 };
 
@@ -125,9 +87,6 @@ export function CerfaDocument<Dto extends CerfaDto>({
   );
 }
 
-// ---- implémentation ----
-
-// L'impression ou le téléchargement du PDF, et ce qui s'en signale.
 function useAct(signal: PdfSignals, fileName: string) {
   const print = usePrint();
   return (action: PdfAction, pdf: Blob) => {
@@ -142,8 +101,6 @@ function useAct(signal: PdfSignals, fileName: string) {
   };
 }
 
-// Le PDF prêt retiré : il passe en édition, se régénère, ou le document se
-// quitte.
 function useWithdrawal(ready: boolean, onWithdrawn?: () => void) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: un retrait par PDF prêt
   useEffect(() => {
@@ -151,7 +108,6 @@ function useWithdrawal(ready: boolean, onWithdrawn?: () => void) {
   }, [ready]);
 }
 
-// Chaque issue arrivée, une fois : une nouvelle tentative en donne une autre.
 function useSignals(
   settled: Settled | Pending,
   { onReady, onFailure }: Pick<Props<CerfaDto>, "onReady" | "onFailure">,
@@ -163,8 +119,6 @@ function useSignals(
   }, [settled]);
 }
 
-// L'état de la génération, à la place du texte du résultat : en cours, échouée,
-// ou prête, et le texte vient.
 function Generation({
   settled,
   text,
@@ -183,19 +137,14 @@ function Generation({
   );
 }
 
-// L'impression en cours : un nouveau clic la remplace, et quitter le résultat
-// retire son cadre.
 type ActionsProps = {
-  /** L'action sur le PDF ; aucune tant qu'il se fait attendre. */
   onAction: ((action: PdfAction) => void) | undefined;
-  /** Un texte se réécrit : les actions attendent sans « Préparation du PDF ». */
   suspended: boolean;
   printLabel: string;
   downloadLabel: string;
   signals: PdfSignals;
 };
 
-// Imprimer et télécharger, en attente tant que le PDF n'est pas prêt.
 function PdfActions({
   onAction,
   suspended,

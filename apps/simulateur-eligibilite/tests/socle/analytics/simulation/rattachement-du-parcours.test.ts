@@ -1,8 +1,3 @@
-// Ce que le début d'une simulation dit de son rattachement : les ids du
-// référentiel, et rien d'autre. Les noms ne partent pas : le contrat v10.2.2 ne
-// les connaît pas. Une saisie libre part avec les ids que le référentiel lui
-// donne, jamais celui de l'entrée « Autre ».
-
 import { describe, expect, it } from "vitest";
 import { RegisterTheRattachement } from "../../../../front/socle/rattachement/register-the-rattachement.usecase";
 import type { RattachementSaisi } from "../../../../shared/rattachement-saisi.vo";
@@ -95,8 +90,6 @@ describe("le rattachement d'un parcours", () => {
   });
 });
 
-// ---- implémentation ----
-
 const SERVICE_SAISI: RattachementSaisi = {
   etabId: "e_chu_grenoble",
   serviceId: "s_grenoble_autre",
@@ -111,8 +104,6 @@ const ETABLISSEMENT_SAISI: RattachementSaisi = {
   serviceLibre: "Urgences",
 };
 
-// Un référentiel qui enregistre la saisie libre : il donne l'établissement de
-// la saisie, ou celui qu'il crée, et le service qu'il crée.
 const QUI_ENREGISTRE: Referentiel = {
   ...snapshotReferentiel,
   async enrichirDepuisSaisie({ etabId }) {
@@ -127,7 +118,6 @@ const MUET: Referentiel = {
   },
 };
 
-// Le prescripteur se rattache, puis la simulation démarre.
 async function demarrer(referentiel: Referentiel, saisie: RattachementSaisi) {
   const rattachement = await new RegisterTheRattachement(referentiel).execute(
     saisie,

@@ -1,10 +1,3 @@
-// P0 et P1 du modèle de l'éditeur : les pages qui s'affichent, les réponses
-// possibles qui se proposent, les faits que les réponses établissent, et le
-// mode que les règles en tirent.
-//
-// Le catalogue de l'éditeur fait foi pour les questions, et
-// `CONTRAT_REPONSES_FAITS.json` avec son correctif pour les faits.
-
 import { describe, expect, it } from "vitest";
 import { model } from "../../../../core/models/eligibilite";
 import type { Questions } from "../../../../core/models/eligibilite/questions/reponses.types";
@@ -58,9 +51,6 @@ const avecUnProfessionnel = (
 const BRANCARD = avecUnProfessionnel(["8_BRANCARDAGE"]);
 
 describe("les pages de P0 et P1, jusqu'au trajet", () => {
-  // Le brancard prouve déjà un motif de transport : la prestation (Q2.1) ne se
-  // pose pas. Les situations particulières se posent toujours, en deux pages
-  // tant que les soins peuvent changer l'issue.
   it("un patient autonome saute les critères et dit sa préférence", () => {
     expect(pagesAffichees(SEUL)).toEqual([
       "P0/1",
@@ -113,8 +103,6 @@ describe("le mode de transport", () => {
 });
 
 describe("les réponses possibles de Q1.2", () => {
-  // Les cas `exclusivite-6-7` et `exclusivite-4-11` de la recette N2 de
-  // l'éditeur : cocher l'une décoche l'autre.
   it("s'excluent deux à deux : fauteuil et allongé, hygiène et asepsie", () => {
     const q12 = question("Q1.2", BRANCARD);
 

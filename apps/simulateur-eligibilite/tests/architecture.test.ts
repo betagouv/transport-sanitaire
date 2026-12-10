@@ -1,11 +1,3 @@
-// Les invariants d'architecture, rendus exécutables.
-//
-// Le README, `docs/knowledge/adr/` et `docs/knowledge/contributing/` énoncent des
-// règles. Ce fichier vérifie celles d'architecture (ARCH-001, ARCH-002).
-//
-// Chaque règle donne son pourquoi dans son message d'échec, le second argument
-// d'`expect`. Un commentaire ne s'affiche pas quand le test rougit.
-
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -21,30 +13,23 @@ const commencePar = (prefixe: string) => (cible: string) =>
 const dedans = (cible: string) => (dossier: string) =>
   cible === dossier || cible.startsWith(`${dossier}/`);
 
-// Ce qui pose les questions : le parcours et le moteur de questionnaire.
 const PARCOURS = [
   "front/socle/simulateur",
   "front/socle/questionnaire",
   "core/socle/questionnaire-engine",
 ];
 
-// Le module cerfa du métier, par son index : ce que le cerfa de l'écran
-// connaît du métier, le DTO qu'il remplit.
 const DTO_DU_METIER = "core/socle/cerfa";
 const DECRIT_LE_CERFA = [
   "front/socle/cerfa/index.ts → shared/module.vo",
   "front/socle/cerfa/index.ts → core/socle",
 ];
 
-// Le socle, à l'écran et dans le métier.
 const SOCLE = ["front/socle", "core/socle"];
 
 const dansLeSocle = (cible: string) =>
   SOCLE.some((dossier) => cible.startsWith(dossier));
 
-// Ce que le modèle a le droit d'importer du socle : ses deux points d'entrée,
-// celui de l'écran et celui du métier, et le moteur de décision, qui amènerait
-// publicodes dans le chunk d'entrée s'il passait par un point d'entrée.
 const OUVERT_AU_MODELE = [
   "front/socle",
   "core/socle",
@@ -52,10 +37,6 @@ const OUVERT_AU_MODELE = [
   "core/socle/decision-engine/publicodes-decision-engine.adapter",
 ];
 
-// Un nom par modèle : celui de l'éditeur, et le modèle de démonstration. Son
-// métier est dans `core/models/<nom>/` (ses résultats compris : ce qu'ils lisent,
-// leurs textes, le document et ses valeurs, le besoin), son écran dans
-// `front/models/<nom>/`.
 const NOMS = readdirSync(join(racine, "front/models"));
 const dossiersDu = (nom: string) =>
   [`core/models/${nom}`, `front/models/${nom}`].filter((dossier) =>
@@ -64,8 +45,6 @@ const dossiersDu = (nom: string) =>
 const MODELES = NOMS.flatMap(dossiersDu);
 const unModele = (cible: string) => /^(core|front)\/models\//.test(cible);
 
-// Le seul fichier par lequel les tests du socle prennent leur modèle, et le
-// dossier où ce modèle est écrit.
 const MODELE_DE_TEST = "tests/socle/modele-de-test.ts";
 const MODELE_FACTICE = "tests/socle/fixtures/modele-factice";
 
@@ -203,8 +182,6 @@ describe("invariants métier", () => {
       (f) =>
         f !==
           "front/socle/simulateur/sheet/paper-pdf/photograph-a-page.service.ts" &&
-        // Un import, pas une mention : l'index du module nomme le paquet
-        // parmi ses composants (ADR-0043).
         /(from |import\()"modern-screenshot"/.test(texteDe(f)),
     );
     expect(
@@ -221,8 +198,6 @@ describe("invariants métier", () => {
         ["front/socle/cerfa"],
         (cible) =>
           !cible.startsWith("front/socle/cerfa/") && cible !== DTO_DU_METIER,
-        // L'index décrit son module (ADR-0043) : il importe `Module`, et la
-        // classe du socle du métier pour dire qu'il en dépend.
       ).filter((franchi) => !DECRIT_LE_CERFA.includes(franchi)),
       "Remplir un cerfa ne dépend pas du simulateur : il reçoit ses données, " +
         "d'où qu'elles viennent, et ne connaît du métier que le type de ce " +
@@ -263,9 +238,6 @@ describe("invariants métier", () => {
   });
 });
 
-// Biome a les mêmes deux limites, mais il compte des lignes logiques : un bloc
-// JSX ou une chaîne multiligne y vaut une seule ligne. Il reste utile dans
-// l'éditeur. Ce fichier fait foi, en lignes réelles.
 describe("chaîne d'outillage", () => {
   it("pnpm lance les scripts pre et post", () => {
     const workspace = readFileSync(
@@ -285,8 +257,6 @@ describe("chaîne d'outillage", () => {
   });
 });
 
-// Le texte de toutes les règles livrées, tous modèles confondus. Vide quand
-// aucun modèle n'a de dossier `rules/`.
 function reglesPubliees(): string {
   return MODELES.flatMap((modele) => {
     const dossier = `${modele}/rules`;

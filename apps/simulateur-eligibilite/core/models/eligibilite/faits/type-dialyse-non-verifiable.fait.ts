@@ -1,13 +1,5 @@
-// fait_type_dialyse_non_verifiable : le type de la dialyse reste non vérifiable.
-//
-// Q1.3.a n'a plus que « Oui » et « Non » : y répondre le met à « non ». Q1.3
-// validée sans dialyse en centre aussi. Le questionnaire ne propose plus de
-// réponse inconnue : il ne vaut jamais « oui ».
-//
-// Il suit `CONTRAT_REPONSES_FAITS.json`.
-
 import { unFait } from "../../../socle/index.ts";
-import { given } from "./communs.ts";
+import { given } from "./lectures-des-faits.ts";
 
 export const typeDialyseNonVerifiable = unFait(
   "fait_type_dialyse_non_verifiable",

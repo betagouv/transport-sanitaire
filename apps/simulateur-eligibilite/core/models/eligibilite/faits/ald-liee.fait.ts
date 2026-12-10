@@ -1,14 +1,5 @@
-// fait_ald_liee : soin en lien avec ALD et déficience.
-//
-// Le cas 2 de Q1.3 est coché, Q1.3.b dit un lien direct du soin avec l'ALD,
-// et une déficience est prouvée : l'aide d'un proche en Q1.1, ou un critère de
-// Q1.2. Sans lien direct, le fait vaut « non », quelle que soit la déficience.
-//
-// Il suit `CORRECTIF_FAITS_SANS_REPONSE.md`, qui prime sur
-// `CONTRAT_REPONSES_FAITS.json`, et MET-ALD-LIEN-001 (REFERENTIEL/01).
-
 import { unFait } from "../../../socle/index.ts";
-import { given } from "./communs.ts";
+import { given } from "./lectures-des-faits.ts";
 
 const LIEN = given.question("Q1.3.b").answer();
 const LIEN_DIRECT = given

@@ -1,19 +1,3 @@
-// Les questions qui restent et qui peuvent encore se poser. Une
-// question qui ne peut plus se poser ne compte pas : sa garde ne la laissera
-// jamais passer, et ce qu'elle lit ne change rien.
-//
-// Le socle ne la dit morte que quand sa garde est jouée d'avance : tout ce
-// qu'elle lit est déjà répondu, ou mort, et elle ne tient pas. Au moindre
-// doute, la question reste vivante : une garde qui lit une question encore
-// ouverte, un fait qu'impose la décision, ou une cible avant le verrou. Ex. :
-// pour une consultation, Q2.1.g est morte, donc Q2.5, donc Q2.6.a, donc Q2.6.
-//
-// Une garde ne lit que des questions d'avant la sienne : un seul passage dans
-// l'ordre suffit. Une question morte garde sa réponse absente (COR-02), et sa
-// garde se lit ici comme le questionnaire la lira.
-//
-// Une question à plusieurs places est vivante tant qu'une de ses places l'est.
-
 import {
   GivenAnswers,
   type Question,
@@ -24,22 +8,17 @@ import {
   ValidatedAnswers,
 } from "../questionnaire-engine/index.ts";
 
-/** Ce que lit une question pour dire si les questions qui restent se posent. */
 export type AskabilityPlace = {
   readonly validated: Validated;
-  /** Celles d'avant qui se posent et attendent leur réponse. */
   readonly pending: readonly string[];
-  /** Les cibles figées au verrou, après lui. */
   readonly cibles?: SeenCibles;
 };
 
-/** Ce que la garde d'une question lit, ramené aux questions. */
 type Sources = {
   readonly questions: readonly string[];
   readonly cibles: readonly string[];
 };
 
-/** Si les questions qui restent peuvent encore se poser. */
 export class Askability {
   readonly #places: ReadonlyMap<string, readonly Place[]>;
   readonly #known = new Map<string, boolean>();
@@ -61,11 +40,6 @@ export class Askability {
     this.#places = places;
   }
 
-  /**
-   * Celles de `later` qui peuvent encore se poser. Restent ouvertes `id` et
-   * celles d'avant qui attendent leur réponse (`pending`). Une question d'avant
-   * qui ne s'est pas posée est réglée : sa réponse reste absente.
-   */
   alive(
     id: string,
     later: readonly string[],
@@ -78,9 +52,6 @@ export class Askability {
     return later.filter((other) => open.has(other));
   }
 
-  // ---- implémentation ----
-
-  // Morte à toutes ses places. Une question inconnue reste vivante.
   #isDead(
     other: string,
     open: ReadonlySet<string>,
@@ -112,11 +83,8 @@ export class Askability {
   }
 }
 
-// Une place de la question, et ce que lit sa garde. `null` : elle lit un
-// fait qu'impose la décision, ou qu'aucune lecture ne déclare.
 type Place = { readonly question: Question; readonly sources: Sources | null };
 
-// La question se pose-t-elle sur ces seules réponses validées ?
 function asks(
   question: Question,
   validated: Validated,
@@ -135,9 +103,6 @@ function asks(
   return question.askedIn(seen, seen) !== undefined;
 }
 
-// Les questions et les cibles que lit une garde, ses faits ramenés aux
-// questions qu'ils lisent. `null` : elle lit un fait qu'impose la décision, ou
-// qu'aucune lecture ne déclare.
 function faitSources(
   reads: ReadonlyMap<string, Reads>,
   imposed: ReadonlySet<string>,

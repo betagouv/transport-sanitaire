@@ -1,4 +1,3 @@
-// Exerce les volumes sur la cohorte P0, le référentiel absent et la première action historique.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { etablissements } from "../server/journal/etablissements.mjs";
@@ -192,7 +191,7 @@ test("la rétention exclut les établissements déjà présents avant la périod
       [100, 1],
     ],
   );
-  source.events.splice(0, 4); // Le journal conserve un signal antérieur, puis une interruption survient.
+  source.events.splice(0, 4);
   source.events.splice(10, 1);
   const partiel = read("A10", { grain: "day" }, { source });
   assert.equal(partiel.data.history_start, "2026-01-01");

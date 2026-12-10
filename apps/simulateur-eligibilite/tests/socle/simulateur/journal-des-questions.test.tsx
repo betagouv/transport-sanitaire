@@ -1,10 +1,3 @@
-// Ce que le questionnaire envoie au journal des parcours : chaque page ouverte
-// et ses questions, chaque saisie, chaque validation — la page elle-même après
-// ses questions —, l'entrée, les limites affichées et la fin de chaque phase.
-//
-// Le modèle de test pose P1 (la boisson, puis les accompagnements, sauf pour
-// « Rien ») et P3 (la quantité).
-
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { AnalyticsEvent } from "../../../shared/analytics/analytics-event.types";
@@ -28,22 +21,17 @@ async function ouvrirAvecUnJournal({ strictMode = false } = {}) {
   return { user, envoyes };
 }
 
-// L'affichage d'une exposition : son id, sans la question.
 const affichageDe = (exposition?: AnalyticsEvent) =>
   exposition?.exposure_id?.replace(/:[^:]+$/, "");
 
 const duType = (envoyes: AnalyticsEvent[], type: AnalyticsEvent["type"]) =>
   envoyes.filter((envoye) => envoye.type === type);
 
-// Ce qui part, en bref : le type, la question ou la phase, et la limite.
 const enBref = (envoyes: AnalyticsEvent[]) =>
   envoyes.map(({ type, question_id, screen, boundary }) =>
     [type, question_id ?? screen, boundary].filter(Boolean).join(" "),
   );
 
-// Le parcours du modèle de test jusqu'au résultat. Sans réponse, les
-// accompagnements ne se posent pas encore : la boisson est d'abord la première
-// et la dernière page de P1.
 const JUSQU_AU_RESULTAT = [
   "simulation_started P0",
   "phase_entered P1",
@@ -184,7 +172,6 @@ describe("le journal des questions", () => {
     await user.click(bouton("Terminer"));
     await screen.findByRole("button", { name: "Imprimer le bon de commande" });
 
-    // Le document de R3 suit, plus ou moins vite : il a son propre journal.
     const duComplement = envoyes
       .slice(avant)
       .filter(({ screen }) => screen === "P3");

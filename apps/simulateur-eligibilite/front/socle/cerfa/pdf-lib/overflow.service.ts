@@ -1,15 +1,3 @@
-// Où et à quelle taille se dessine un texte trop long pour son cadre.
-// Un texte en arrive là s'il est plus long que le nombre de caractères de son
-// champ, ou s'il ne tient pas dans son cadre au plancher de lisibilité et reste
-// près du cadre une fois dessiné dessous : une adresse longue dans une zone d'une
-// ligne, par exemple. Tout autre rapetisse jusqu'à tenir dans son cadre.
-//
-// Le champ reste vide. Le texte part du haut du cadre, garde sa largeur, et
-// continue en dessous, quitte à passer sur ce qui s'y trouve. Il s'écrit à la
-// taille réduite, ou à la plus grande taille où il reste près de son cadre, et
-// ne descend plus bas que s'il sortirait de la page, jusqu'au plancher. Au
-// plancher, il s'écrit quand même : le PDF n'est jamais bloqué.
-
 import {
   breakTextIntoLines,
   type PDFDocument,
@@ -23,10 +11,6 @@ import { TextFitService } from "./text-fit.service";
 import { WidgetPageService } from "./widget-page.service";
 
 export class OverflowService {
-  /**
-   * `text` dessiné sous chaque widget de son champ : un par volet, comme les
-   * valeurs écrites dans le champ. À la taille `from` au plus.
-   */
   static of(
     document: PDFDocument,
     widgets: readonly PDFWidgetAnnotation[],
@@ -51,12 +35,6 @@ export class OverflowService {
     });
   }
 
-  /**
-   * `text` dessiné sous chaque widget de son champ, à la plus grande taille, de
-   * la taille réduite au plancher, où il reste près de chacun : en dépasse d'au
-   * plus une ligne. Rien s'il s'en éloignerait même au plancher : plus bas, il
-   * passerait sur la ligne suivante du formulaire.
-   */
   static near(
     document: PDFDocument,
     widgets: readonly PDFWidgetAnnotation[],
@@ -75,15 +53,10 @@ export class OverflowService {
     );
   }
 }
-/** Même au plancher, le texte s'éloignerait de son cadre. */
 type TooFar = undefined;
 
-// ---- implémentation ----
-
-// Le bas de la page qu'une imprimante n'imprime pas : 5 mm.
 const PRINTABLE_MARGIN = 14;
 
-// Le cadre du champ, sans sa marge intérieure : là où le texte s'écrirait.
 type Frame = { x: number; top: number; width: number; height: number };
 
 function frameOf(widget: PDFWidgetAnnotation): Frame {
@@ -97,8 +70,6 @@ function frameOf(widget: PDFWidgetAnnotation): Frame {
   };
 }
 
-// La plus grande taille, de la taille réduite au plancher, à laquelle `text`
-// dessiné sous le cadre de `widget` en dépasse d'au plus une ligne.
 function nearSize(
   widget: PDFWidgetAnnotation,
   font: PDFFont,
@@ -128,7 +99,6 @@ function sizeOnPage(
   return TEXT_SIZES.floor;
 }
 
-// Le bas de la dernière ligne, coupée comme `page.drawText` la coupera.
 function bottomOf(text: string, frame: Frame, font: PDFFont, size: number) {
   const lines = linesOf(text, frame, font, size);
   const descent = font.heightAtSize(size) - ascentOf(font, size);
@@ -138,7 +108,6 @@ function bottomOf(text: string, frame: Frame, font: PDFFont, size: number) {
   return lastBaseline - descent;
 }
 
-// Les lignes du texte, coupées comme `page.drawText` les coupera.
 function linesOf(text: string, frame: Frame, font: PDFFont, size: number) {
   return breakTextIntoLines(text, [" "], frame.width, (line) =>
     font.widthOfTextAtSize(line, size),

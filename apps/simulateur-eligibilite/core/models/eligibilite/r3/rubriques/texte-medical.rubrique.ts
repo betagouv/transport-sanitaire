@@ -1,20 +1,3 @@
-// Le texte médical de la PMT (page 3) et de la DAP (page 2) : les segments que
-// le parcours établit, dans l'ordre de `COMPLETION_DOCUMENTS.md`, joints par
-// « ; » (`CONTRAT_ELEMENTS_MEDICAUX.json`). Rien n'y vient de
-// l'autonomie, des critères de Q1.2, du mode, de l'accompagnement ni de son
-// équipement : les cases du mode le disent (DOC-COMMENTAIRES-MEDICAUX-20261104).
-// Ni de l'AT/MP, ni de l'ALD, ni du transport à l'étranger : les deux
-// premières ont leurs cases, le dernier sa consigne
-// (DOC-CELLULE-MEDICALE-20261116 § 6).
-//
-// Un segment reprend le libellé d'une réponse, ou le texte du contrat. Il perd
-// la définition de ses sigles et son point final, et sa majuscule s'il ne
-// commence pas le texte. La mention du mineur reste littérale. Le point final
-// va à la fin du tout. Quand ni Q2.1 ni Q1.3 ne disent le soin, la nature
-// saisie en Q3.4 ouvre le texte, telle quelle. Aucune autre précision libre ne
-// s'y ajoute : la cellule est un seul texte, que le prescripteur relit en fin
-// de P3 : il le précise s'il le veut, et le raccourcit s'il ne tient pas.
-
 import type {
   AddressData,
   Reading,
@@ -28,16 +11,12 @@ import { given } from "../../questions/reponses.ts";
 import { LieuxDuCerfa } from "./lieux-du-cerfa.service.ts";
 import type { Rubrique } from "./rubrique.types.ts";
 
-/** Rien n'est établi, ou rien n'est saisi : la cellule reste vide. */
 type AucunSegment = undefined;
 
 export type TexteMedical = {
   readonly elements_medicaux: string | AucunSegment;
 };
 
-// La maternité de l'Engagement maternité, son niveau, et l'hébergement du
-// dispositif s'il n'est pas un lieu du trajet (Q3.8). Le lieu du trajet
-// s'écrit déjà dans sa rubrique.
 const MATERNITE = given
   .all({
     nom: given.question("Q3.8.maternite.nom").answer().compute(lueTelleQuelle),
@@ -51,8 +30,6 @@ const MATERNITE = given
   })
   .compute(coordonneesDeLaMaternite);
 
-// Ce que lit le texte : les réponses du soin, et les cibles et
-// les faits qui portent la condition des segments du contrat.
 const ENTREES = given.all({
   motif: given.question("Q2.1").answer(),
   seances: given.question("Q1.3").answer(),
@@ -79,8 +56,6 @@ export const TEXTE_MEDICAL: Rubrique<TexteMedical> = {
   elements_medicaux: ENTREES.compute(texteMedical),
 };
 
-// ---- implémentation ----
-
 type Entrees = typeof ENTREES extends Reading<infer Lues> ? Lues : never;
 
 function texteMedical(entrees: Entrees): string | AucunSegment {
@@ -93,7 +68,6 @@ function texteMedical(entrees: Entrees): string | AucunSegment {
   return texte === "" ? undefined : `${texte}.`;
 }
 
-// Les textes du contrat, tels qu'il les donne.
 const CONTRAT = {
   camsp:
     "Soins dans le cadre d’un parcours CAMSP (Centre d’Action Médico-Sociale Précoce) ou CMPP (Centre Médico-Psycho-Pédagogique)",
@@ -117,14 +91,11 @@ const CONTRAT = {
     "Mineur nécessitant des soins prolongés en raison d’un handicap, d’une incapacité ou d’un accident",
 } as const;
 
-// La saisie du prescripteur la remplace, sans prendre la forme des segments.
 const VARIABLE = "[précision du prescripteur]";
 
 const SEANCES = ["3_CHIMIOTHERAPIE", "4_RADIOTHERAPIE", "5_DIALYSE"] as const;
-// L'autre motif ne dit aucun soin (QST-Q21-AUTRE-MOTIF).
 const SANS_SOIN: readonly string[] = ["14_AUTRE"];
 
-// Le soin : Q2.1 si elle est posée, sinon les séances de Q1.3.
 function soin({ motif, seances }: Entrees): readonly string[] {
   const lu = motif.value;
   if (lu !== undefined) return SANS_SOIN.includes(lu) ? [] : [Q2_1.labels[lu]];
@@ -133,17 +104,11 @@ function soin({ motif, seances }: Entrees): readonly string[] {
   );
 }
 
-// La nature du soin, saisie en Q3.4 quand rien ne le dit : sans la forme des
-// segments.
 function natureSaisie(entrees: Entrees): readonly string[] {
   const { nature } = entrees;
   return soin(entrees).length === 0 && nature !== undefined ? [nature] : [];
 }
 
-// Les segments du contrat, chacun sur la cible ou le fait qui porte sa
-// condition. Ce que Q3.8 recueille suit le motif de l'Engagement
-// maternité, avant l'HTNM. L'examen se coche en Q2.2.1, l'hébergement du
-// dispositif se dit en Q2.14.
 function complements(entrees: Entrees): readonly string[] {
   return [
     ...etablis([
@@ -156,8 +121,6 @@ function complements(entrees: Entrees): readonly string[] {
   ];
 }
 
-// Un seul préfixe introduit les finalités établies, l'examen puis
-// l'hébergement (15 § 1, arbitrage du 23 novembre 2026).
 function engagementMaternite(entrees: Entrees): readonly string[] {
   const { maternite, examen, hebergement } = entrees;
   if (!maternite) return [];
@@ -173,9 +136,6 @@ function engagementMaternite(entrees: Entrees): readonly string[] {
   ];
 }
 
-// Le sens du trajet par rapport au HTNM : vers lui s'il est l'arrivée, depuis
-// lui s'il est le départ. Ni l'un ni l'autre, ou les deux : le trajet lui est
-// seulement lié.
 function sensDuHtnm({
   departHtnm,
   arriveeHtnm,
@@ -199,7 +159,6 @@ type Coordonnees = {
   readonly adresseHebergement: { readonly value: AddressData | Unanswered };
 };
 
-// Le niveau tel que le contrat l'écrit, après « type ».
 const TYPES = {
   "1_TYPE_I": "I",
   "2_TYPE_IIA": "IIA",
@@ -220,7 +179,6 @@ function coordonneesDeLaMaternite(lues: Coordonnees): readonly string[] {
   ].filter((segment): segment is string => Boolean(segment));
 }
 
-// Un lieu à reporter : son nom, puis son adresse sur une ligne.
 function lieu(
   intitule: string,
   nom: string | undefined,
@@ -231,7 +189,6 @@ function lieu(
   return `${intitule}${nom} — ${parties.join(", ")}`;
 }
 
-// Une saisie telle quelle, ses espaces normalisés et son point final retiré.
 function lueTelleQuelle({
   value,
 }: {
@@ -242,10 +199,6 @@ function lueTelleQuelle({
   return normale ? normale : undefined;
 }
 
-// Le sigle sans sa définition, et sans point final. Le contrat met le
-// sigle d'abord, « ALD (Affection Longue Durée) » ; les libellés le mettent
-// après, « Affection Longue Durée (ALD) ». Une définition est une suite
-// de mots à majuscule, que peuvent lier « à », « de », « d’ »…
 const SIGLE_PUIS_DEFINITION = /(\p{Lu}{2,}) \([^()]*\)/gu;
 const DEFINITION_PUIS_SIGLE =
   /\p{Lu}[\p{L}-]*(?: (?:(?:à|de|des|du|la|le|et) )?(?:d’)?\p{Lu}[\p{L}-]*)* \((\p{Lu}{2,})\)/gu;
@@ -257,7 +210,6 @@ function forme(texte: string): string {
     .replace(/\.$/, "");
 }
 
-// Sauf un sigle, et la mention du mineur, que le contrat veut littérale.
 function enMinuscule(segment: string): string {
   if (segment === CONTRAT.mineur || /^\p{Lu}{2,}/u.test(segment))
     return segment;

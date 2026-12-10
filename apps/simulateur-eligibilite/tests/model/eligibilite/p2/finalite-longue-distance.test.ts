@@ -1,9 +1,3 @@
-// La finalité de soins au-delà de 150 km, Q2.3.1.finalite (TS1018-01) : elle
-// se pose sur la page du trajet, après la série et avant l'urgence, quand
-// aucune réponse d'avant ne prouve un soin et que sa réponse change l'issue.
-//
-// Les pages sont lues comme l'écran les lit, filtrage par le graphe compris.
-
 import { describe, expect, it } from "vitest";
 import type { Questions } from "../../../../core/models/eligibilite/questions/reponses.types";
 import {
@@ -65,11 +59,8 @@ describe("la finalité au-delà de 150 km", () => {
   });
 });
 
-// ---- implémentation ----
-
 type Reponses = Answers<Questions>;
 
-// Un autre motif, à plus de 150 km, sans série.
 const AUTRE_MOTIF: Reponses = {
   ...SANS_SITUATION,
   "Q2.3.1": "3_PLUS_DE_CENT_CINQUANTE_KM",

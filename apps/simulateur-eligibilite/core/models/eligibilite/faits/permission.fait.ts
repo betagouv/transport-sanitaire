@@ -1,20 +1,10 @@
-// fait_permission : permission temporaire.
-//
-// Le séjour coché en établissement, seule Q2.2.1.a la dit : elle ne se pose
-// qu'alors, et c'est le seul endroit où la permission se découvre
-// (QST-COLLECTE-UNIQUE). Une HAD n'ouvre aucune permission
-// (TS1014-B01). Le séjour écarté, l'entrée en établissement (Q2.1.g) ou la
-// sortie vers la prison l'excluent.
-//
-// Il suit `CONTRAT_REPONSES_FAITS.json`.
-
 import { unFait } from "../../../socle/index.ts";
 import {
   given,
   UN_SEJOUR_ECARTE,
   UN_SEJOUR_EN_HAD,
   UNE_SORTIE_VERS_LA_PRISON,
-} from "./communs.ts";
+} from "./lectures-des-faits.ts";
 
 export const permission = unFait("fait_permission")
   .applique(UNE_SORTIE_VERS_LA_PRISON)

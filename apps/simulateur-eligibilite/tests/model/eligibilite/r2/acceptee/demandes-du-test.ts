@@ -1,6 +1,3 @@
-// Les aides des tests de l'accord préalable : une demande écrite à la main, et
-// le motif qu'elle donne dans la réservation.
-
 import type { ValeursDesCibles } from "../traces-du-prescripteur";
 import { type Ajouts, fiche, NON_PARTAGE, puces, TAP } from "./fiches-du-test";
 
@@ -23,6 +20,5 @@ export const demande = (
   issue: typeof SANS_URGENCE | typeof URGENCE = SANS_URGENCE,
 ) => fiche({ ...TAP, ...NON_PARTAGE, ...cibles }, ajouts, issue);
 
-// La puce de la réservation qui reprend le motif administratif.
 export const motif = (texte: ReturnType<typeof demande>) =>
   puces(texte).find(({ texte: puce }) => puce.includes("au titre d"))?.texte;

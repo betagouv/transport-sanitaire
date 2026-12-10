@@ -1,13 +1,3 @@
-// Q2.13 : les lieux du trajet encore nécessaires, sur la page de branche.
-//
-// Q2.13.depart se pose quand une entrée en établissement de santé laisse
-// `fait_transfert_article80` absent, ce qui envoie à la caisse : la nature du
-// départ dit si l'entrée est simple.
-//
-// Q2.13.sens se pose quand le sens change la cohérence des lieux et qu'aucune
-// réponse ne l'établit (détail 8 de Q2.13, QST-LIEUX-CONFLIT-CERTAIN-20261106).
-// Un sens seulement documentaire reste à P3 : Q3.1.2.
-
 import { Q1_3 } from "../../p1/questions/q1-3.question.ts";
 import { given, question } from "../../question.ts";
 import { brancheDecisive } from "../conditions/branche.condition.ts";
@@ -27,11 +17,8 @@ const unDepartAPoser = given
   .and(given.fait("fait_transfert_article80").isInconnu())
   .and(brancheDecisive);
 
-// La question, avant l'incohérence qui lit sa réponse.
 const departDeLEntree = question
   .singleChoice("Q2.13.depart", "Le patient devra effectuer son départ depuis…")
-  // Les libellés sont ceux de WORDING-07 et WORDING-P2-04 (v10.1.4), sigles
-  // après leur libellé.
   .possibleAnswers({
     "1_DOMICILE": "Son domicile ou un autre lieu de vie",
     "2_ETABLISSEMENT_DE_SANTE": "Un établissement de santé.",
@@ -44,7 +31,6 @@ const departDeLEntree = question
   })
   .mattersWhile(unDepartAPoser);
 
-// Les réponses de P2 dont les lieux se tirent, avant celles de Q2.13.
 const LIEUX_DE_P2 = {
   soins: Q1_3,
   sousType: Q2_1_G,
@@ -55,7 +41,6 @@ const LIEUX_DE_P2 = {
   contexte: Q2_6,
 } as const;
 
-// Le départ nommé contredit un départ que P2 fixe déjà.
 export const Q2_13_DEPART = departDeLEntree.inconsistentWhen(
   ...ConflitDeLieux.incoherence("departDeLEntree", {
     ...LIEUX_DE_P2,
@@ -63,8 +48,6 @@ export const Q2_13_DEPART = departDeLEntree.inconsistentWhen(
   }),
 );
 
-// La question, avant l'incohérence qui lit sa réponse. Les libellés sont ceux
-// du sous-champ `sens` de Q2.13 (`REFERENTIEL/02`), mot pour mot.
 const trajetEvalue = question
   .singleChoice(
     "Q2.13.sens",
@@ -90,7 +73,6 @@ const trajetEvalue = question
       .offersRestart(),
   );
 
-// Le sens choisi rend certain le conflit qu'il crée.
 export const Q2_13_SENS = trajetEvalue.inconsistentWhen(
   ...ConflitDeLieux.incoherence("trajetEvalue", {
     ...LIEUX_DE_P2,

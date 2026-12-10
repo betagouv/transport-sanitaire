@@ -1,7 +1,3 @@
-// Affiche une question avec le champ de `front/socle/ui/` qui lui convient. Le
-// groupe porte l'identifiant de sa question : un lien qui la rouvre y pose le
-// focus.
-
 import { type ReactNode, useState } from "react";
 import {
   Address,
@@ -32,22 +28,10 @@ import "./question-field.css";
 type Props = {
   question: AskedQuestion;
   answer: Answer | Unanswered;
-  /** `undefined` retire la réponse : un champ vidé n'est plus répondu. */
   onChange: (answer: Answer | Unanswered) => void;
-  /**
-   * Ce qui ne va pas dans la saisie, un message par ligne sous le champ. Une
-   * adresse a un message par champ, et lit celui-ci comme un message de groupe,
-   * tant qu'aucun de ses champs n'est fautif.
-   */
   errors?: readonly string[];
-  /**
-   * Ce qui s'affiche sous une réponse sélectionnée : ses questions, dans leur
-   * panneau. Une case seule n'a pas de réponse possible.
-   */
   below?: (possibleAnswer?: string) => ReactNode;
-  /** Le compteur d'un texte long : « 12 / 54 caractères ». */
   counter?: string;
-  /** Ce qui s'affiche sous le champ : les liens vers les réponses à revoir. */
   after?: ReactNode;
 };
 
@@ -64,8 +48,6 @@ export function QuestionField(props: Props) {
   );
 }
 
-// ---- implémentation ----
-
 type Asked<Kind extends AskedQuestion["kind"]> = Extract<
   AskedQuestion,
   { kind: Kind }
@@ -77,8 +59,6 @@ type CheckboxQuestion = Asked<"checkbox">;
 type SingleChoice = Asked<"single choice">;
 type MultipleChoice = Asked<"multiple choice">;
 
-// Ce que tous les champs reçoivent. Le libellé est mis en avant : sur une page
-// du questionnaire, c'est lui qui porte la question.
 function common({ question, errors }: Props) {
   return {
     id: question.id,
@@ -115,9 +95,6 @@ function render(props: Props) {
   }
 }
 
-// Chaque champ qui se demande reçoit sa valeur et son message. Le brouillon
-// garde la saisie telle quelle : les espaces ne tombent qu'à la validation. Une
-// erreur de champ passe devant le message de groupe.
 function AddressQuestionField(props: Props & { question: AddressQuestion }) {
   const { question, onChange } = props;
   const address = Address.of(props.answer);
@@ -163,8 +140,6 @@ function NumberQuestionField(props: Props & { question: NumberQuestion }) {
   );
 }
 
-// Une date que le navigateur ne lit pas laisse la réponse vide : le message
-// vient du champ, pas de la réponse.
 function DateQuestionField(props: Props & { question: DateQuestion }) {
   const { question } = props;
   const [unreadable, setUnreadable] = useState(false);
@@ -210,7 +185,6 @@ function SingleChoiceField(props: Props & { question: SingleChoice }) {
   );
 }
 
-// Plus rien de coché n'est pas une réponse vide : c'est une absence de réponse.
 function MultipleChoiceField(props: Props & { question: MultipleChoice }) {
   const { question, answer, onChange } = props;
   return (
@@ -228,9 +202,6 @@ function MultipleChoiceField(props: Props & { question: MultipleChoice }) {
   );
 }
 
-// Une case seule : une seule case sous son libellé, ou portant son libellé
-// quand elle n'a pas de texte à elle. Décochée, elle répond `false`, pas une
-// absence de réponse. Cochée, ses questions s'affichent sous elle.
 function SingleCheckboxField(props: Props & { question: CheckboxQuestion }) {
   const { question, answer, onChange } = props;
   const below = answer === true && props.below?.();
@@ -257,7 +228,6 @@ const CHECKED = "coche";
 
 const INVALID_DATE: AnswerProblem = { kind: "invalid date" };
 
-// Ce qu'une saisie de texte reçoit en plus. Un champ vidé n'est plus répondu.
 function text(props: Props) {
   return {
     ...common(props),

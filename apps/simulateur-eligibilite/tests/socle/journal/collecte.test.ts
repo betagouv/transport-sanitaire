@@ -1,7 +1,4 @@
 // @vitest-environment node
-//
-// La route de collecte du journal des parcours, sur le vrai serveur Express et
-// le journal en mémoire, sans mock. Voir ADR-0042.
 
 import { afterEach, describe, expect, it } from "vitest";
 import { MemoryJournal } from "../../../server/journal/memory-journal.adapter.ts";
@@ -59,6 +56,21 @@ describe("collecte d'un événement", () => {
     expect(status).toBe(409);
     expect((await journal.find("s-1:1"))?.event).toEqual(simulationStarted);
     expect(journal.collisions.map((c) => c.event)).toEqual([autre]);
+  });
+
+  it("répond 503 quand le journal ne peut pas garder l'événement", async () => {
+    class JournalEnPanne extends MemoryJournal {
+      override async append(): Promise<never> {
+        throw new Error("la base ne répond pas");
+      }
+    }
+    app = await demarrer(snapshotReferentiel, {
+      journal: new JournalEnPanne(),
+    });
+
+    const { status } = await collecter(simulationStarted);
+
+    expect(status).toBe(503);
   });
 
   it("refuse un champ hors contrat, sans rien écrire", async () => {

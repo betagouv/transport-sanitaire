@@ -1,10 +1,3 @@
-// La lecture du journal des parcours, montée sous `/api` pour le tableau de
-// bord qui l'exploite : `GET /api/journal/v1/events?after=<curseur>&limit=<n>`.
-// Le journal porte l'établissement et le service de chaque parcours, et leurs
-// noms à côté de l'événement (`establishment_name`, `service_name`) : la
-// lecture exige le jeton partagé, `Authorization: Bearer <jeton>`. Sans jeton
-// configuré, le conteneur ne monte pas cette route.
-
 import { createHash, timingSafeEqual } from "node:crypto";
 import express, { type Request, type Response, type Router } from "express";
 import { z } from "zod";
@@ -21,7 +14,6 @@ export class JournalReadingController {
     this.#token = digest(token);
   }
 
-  /** La route de lecture, à monter sous `/api`. */
   routes(): Router {
     const router = express.Router();
     router.get("/journal/v1/events", (req, res) => this.#read(req, res));
@@ -47,8 +39,6 @@ export class JournalReadingController {
     );
   }
 
-  // Les empreintes ont toujours la même taille : la comparaison prend le même
-  // temps, que le jeton soit proche ou non.
   #authorized(req: Request): boolean {
     const [scheme, token] = (req.get("authorization") ?? "").split(" ");
     return (
@@ -58,8 +48,6 @@ export class JournalReadingController {
     );
   }
 }
-
-// ---- implémentation ----
 
 const QUERY = z.object({
   after: z

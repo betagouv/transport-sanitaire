@@ -67,7 +67,7 @@ se relit comme une reformulation du titre, elle ne sert à rien.
 
 ```markdown
 ✅ OK
-> Raison : un privé sous le marqueur est appelé depuis plus haut. En `const`
+> Raison : un privé sous les exports est appelé depuis plus haut. En `const`
 > fléché, il n'existe pas encore au moment de l'appel. C'est une erreur TDZ à
 > l'exécution, que le typecheck ne voit pas.
 ```

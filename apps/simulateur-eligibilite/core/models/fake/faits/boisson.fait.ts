@@ -1,8 +1,6 @@
-// boisson : la boisson commandée, en toutes lettres. `null` : aucune.
-
 import { unFait } from "../../../socle/index.ts";
 import type { Questions } from "../questions/reponses.types.ts";
-import { BOISSON } from "./communs.ts";
+import { BOISSON } from "./lectures-des-faits.ts";
 
 const BOISSONS: Record<Questions["boisson"], string | null> = {
   the: "thé",

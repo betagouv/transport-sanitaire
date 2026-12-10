@@ -1,8 +1,3 @@
-// Q2.6.a, le type du transfert, posée à part, puis Q2.6, les exceptions de
-// l'article 80, sur la même page. Les exceptions attendent le type
-// quand il se pose : leurs réponses possibles en dépendent. Les faits de
-// l'article 80 vivent sous `faits/`.
-
 import type { AnswerOf, Condition } from "../../../../../socle/index.ts";
 import { Q1_3 } from "../../p1/questions/q1-3.question.ts";
 import { given, question } from "../../question.ts";
@@ -24,28 +19,17 @@ const deplacement = given.question(Q2_5).answer();
 const unTransfert = deplacement.is("1_TRANSFERT");
 const unAutreDeplacement = deplacement.is("2_AUTRE_DEPLACEMENT");
 
-/**
- * Q2.7 dit la permission d'un adulte, autorisée pour les soins ou
- * l'organisation de l'établissement : elle relève de l'article 80.
- */
 const unAdulteAutorise = given.question(Q2_7).answer().is("3_ADULTE_AUTORISEE");
 
-/**
- * Q2.3.2 ne dit pas de ligne régulière. Une ligne régulière établit déjà
- * l'exception de l'avion ou du bateau, sans revote.
- */
 const sansLigneReguliere = given
   .question(Q2_3_2)
   .answer()
   .compute((ligne) => ligne.isNot(true));
 
-/** Q2.5 dit un transfert entre établissements : Q2.6.a se pose alors. */
 const unTypeAPoser = unTransfert;
 
 export const Q2_6_A = question
   .singleChoice("Q2.6.a", "Le transfert est-il définitif ou provisoire ?")
-  // Le type du transfert : la réponse possible 1 du catalogue de Q2.6, posée à
-  // part.
   .possibleAnswers({
     "1_DEFINITIF": "Définitif (au moins 48 heures).",
     "2_PROVISOIRE":
@@ -55,16 +39,6 @@ export const Q2_6_A = question
 
 const type = given.question(Q2_6_A).answer();
 
-/**
- * Q2.6 se pose dans le champ I de l'article 80 : un transfert, un autre
- * déplacement pendant un séjour en établissement, la permission d'un adulte
- * autorisée, une admission en HAD que Q2.1.g établit ou un séjour en HAD
- * (TS1014-B01), sans Q2.5. Elle attend le type du transfert quand il se pose.
- * Pour la permission d'un adulte, une ligne régulière établit déjà une
- * exception : les autres ne changent plus l'issue
- * (QST-PERMISSION-EXCEPTIONS-20261113). De même pour l'admission en HAD que
- * Q2.13.admission_had établit : aucune autre exception ne change l'issue.
- */
 const desExceptionsAPoser = unTransfert
   .or(unAutreDeplacement.and(unSejourEnEtablissement))
   .or(unAdulteAutorise.and(sansLigneReguliere))
@@ -73,15 +47,11 @@ const desExceptionsAPoser = unTransfert
   .and(unTypeAPoser.not().or(type.isPresent()))
   .and(uneAdmissionEnHadEtablie.not());
 
-// Q2.6 et ses réponses possibles, avant les conditions de ses réponses
-// possibles.
 const exceptions = question
   .multipleChoice(
     "Q2.6",
     "Quelle situation précise et quelles exceptions s’appliquent à ce déplacement ?",
   )
-  // Les réponses possibles gardent leur numéro du catalogue, où le type est la
-  // réponse possible 1. La réponse possible 4 est la nôtre.
   .possibleAnswers({
     "2_ADMISSION_SANS_SEJOUR":
       "Admission dans un nouvel établissement, sans hospitalisation dans l’établissement de départ.",
@@ -106,12 +76,6 @@ const exceptions = question
 
 type Exception = AnswerOf<typeof exceptions>[number];
 
-/**
- * Quand une exception se propose. Pour une admission ou un séjour en HAD, sans
- * Q2.5, les réponses possibles 2, 3 et 8 ne se proposent pas ; pour la
- * permission d'un adulte, ni la 2 ni la 3 : elle suppose un séjour, et n'est
- * pas un transfert entre établissements. Les autres se proposent toujours.
- */
 const EXCEPTIONS_A_PROPOSER: Partial<Record<Exception, Condition>> = {
   "2_ADMISSION_SANS_SEJOUR": unTransfert
     .and(type.is("1_DEFINITIF"))
@@ -124,8 +88,6 @@ const EXCEPTIONS_A_PROPOSER: Partial<Record<Exception, Condition>> = {
     .or(unAdulteAutorise),
 };
 
-// Une admission en HAD ou une radiothérapie fixe un lieu : un autre lieu déjà
-// dit la contredit.
 const conflitDeLieux = ConflitDeLieux.incoherence("contexte", {
   soins: Q1_3,
   sousType: Q2_1_G,
@@ -136,8 +98,6 @@ const conflitDeLieux = ConflitDeLieux.incoherence("contexte", {
   contexte: exceptions,
 });
 
-// Chaque exception de la table ne se propose que si sa condition tient. Les
-// autres se proposent toujours.
 export const Q2_6 = (
   Object.entries(EXCEPTIONS_A_PROPOSER) as [Exception, Condition][]
 )

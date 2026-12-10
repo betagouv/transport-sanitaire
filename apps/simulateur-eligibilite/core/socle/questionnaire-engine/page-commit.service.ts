@@ -1,10 +1,3 @@
-// Enregistre les réponses d'une page validée, et le brouillon d'une page
-// après une saisie.
-//
-// Les réponses de la page sont remplacées. Celles qui dépendaient d'une réponse
-// changée sont effacées, et elles seules. Sur la page même, la saisie les
-// efface déjà : leur champ se vide à l'écran.
-
 import { Address } from "./question/address.vo.ts";
 import type { Dependency } from "./question/dependency.vo.ts";
 import type {
@@ -14,21 +7,13 @@ import type {
   Unanswered,
 } from "./question/question.types.ts";
 
-/** Les réponses des pages d'un questionnaire, page par page. */
 export class PageCommitService {
   readonly #pages: readonly Page[];
 
-  /** `pages` : celles dont les questions peuvent dépendre d'une réponse. */
   constructor(pages: readonly Page[]) {
     this.#pages = pages;
   }
 
-  /**
-   * Les réponses du questionnaire, une fois la page validée. `inputs` porte
-   * les réponses de la page telles qu'à l'écran. Une question de la page
-   * absente d'`inputs` perd sa réponse, sauf si elle attend une autre de ses
-   * places (`waiting`) : elle n'a alors pas changé.
-   */
   commit(
     answers: Answers,
     page: Page,
@@ -50,11 +35,6 @@ export class PageCommitService {
     return { ...Object.fromEntries(kept), ...inputs };
   }
 
-  /**
-   * Le brouillon de la page après une saisie. Les questions de la page qui
-   * dépendent de la réponse changée perdent la leur, de proche en proche. Une
-   * case seule repart décochée.
-   */
   answerOn(
     page: Page,
     draft: Answers,
@@ -69,10 +49,6 @@ export class PageCommitService {
     return this.forget(page, answered, stale);
   }
 
-  /**
-   * Ce brouillon de la page, sans les réponses de ces questions. Une case
-   * seule repart décochée.
-   */
   forget(page: Page, draft: Answers, forgotten: ReadonlySet<string>): Answers {
     const unchecked = page.questions
       .filter((question) => forgotten.has(question.id))
@@ -83,10 +59,6 @@ export class PageCommitService {
   }
 }
 
-// ---- implémentation ----
-
-// De proche en proche : si B dépend de A et C de B, changer A efface B et C.
-// Une réponse effacée compte comme absente pour celles qui en dépendent.
 function dependentsOf(
   pages: readonly Page[],
   before: Answers,
@@ -98,8 +70,8 @@ function dependentsOf(
   const seenAfter = (id: string) => (stale.has(id) ? undefined : after[id]);
   const differs = (dependency: Dependency) =>
     !sameAnswer(
-      dependency.seen(before[dependency.id]),
-      dependency.seen(seenAfter(dependency.id)),
+      dependency.restrictedToPossibleAnswers(before[dependency.id]),
+      dependency.restrictedToPossibleAnswers(seenAfter(dependency.id)),
     );
   let frontier = changed;
   while (frontier.length > 0) {
@@ -121,8 +93,6 @@ function sameAnswer(a: Answer | Unanswered, b: Answer | Unanswered): boolean {
   return JSON.stringify(comparable(a)) === JSON.stringify(comparable(b));
 }
 
-// Une adresse est la même quel que soit l'ordre où ses champs sont écrits :
-// une seed ne les range pas forcément comme l'écran.
 function comparable(answer: Answer | Unanswered) {
   const address = Address.of(answer);
   return address

@@ -1,7 +1,3 @@
-// Étape 2 — staging : réunit les lignes normalisées de toutes les sources (les
-// adaptateurs ont déjà traduit vers la nomenclature canonique) et les agrège au grain
-// complet, en sommant les trajets. Sortie : build/staging/trajets.csv.
-
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import type { TrajetRow } from "../contrats.ts";
@@ -60,7 +56,5 @@ export class Staging {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) new Staging().execute();
-
-// ---- implémentation ----
 
 type Row = Record<string, string | number>;

@@ -1,14 +1,3 @@
-// L'urgence, Q2.3.4, sur la page du trajet : elle s'affiche dans le panneau du
-// premier de ses déclencheurs devenu effectif, la tranche de distance ou la
-// case de la ligne régulière, et y reste quand l'autre le devient. Retiré, il
-// la laisse passer sous l'autre, sa réponse gardée (NAV-PANNEAUX-20261116).
-// Devenus effectifs au même geste, le premier cliqué l'emporte (arbitrage du
-// 23 novembre 2026, point 10).
-//
-// La série la place sous la tranche, après la série et la finalité. Le CAMSP
-// ou le CMPP se coche sur une autre page : seul, l'urgence se pose à son rang
-// (arbitrages du 23 novembre 2026, points 5 et 7).
-
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { Answers } from "../../../../core/socle/questionnaire-engine";
@@ -28,16 +17,10 @@ const SERIE = /^Pour le même traitement/;
 const FINALITE = /^Ce déplacement est-il nécessaire pour recevoir/;
 const TERRESTRE = /^Pour ce déplacement, un transport terrestre/;
 
-// Une consultation : au-delà de 150 km, la longue distance ouvre l'accord
-// préalable ; en avion ou en bateau de ligne, la ligne l'ouvre.
 const { "Q2.3.1": _, "Q2.3.2": __, ...AVANT_LE_TRAJET } = SANS_SITUATION;
 const CONSULTATION: Answers = { ...AVANT_LE_TRAJET, "Q2.1": "1_CONSULTATION" };
-// Un autre motif ne prouve aucun soin : au-delà de 150 km sans série, la
-// finalité se pose.
 const AUTRE_MOTIF: Answers = AVANT_LE_TRAJET;
 
-// Un suivi en CAMSP ou en CMPP, coché en Q2.2.1.b : aucun motif de la page
-// du trajet.
 const CAMSP: Answers = {
   ...BRANCARD,
   "Q2.1": "1_CONSULTATION",
@@ -71,8 +54,6 @@ describe("l'urgence sous ses déclencheurs, sur la page du trajet", () => {
     expect(declencheurDeLUrgence()).toBe(plusDe150());
   });
 
-  // À 50 km ou moins, seule la ligne l'ouvre ; la distance allongée ensuite
-  // ne la déplace pas.
   it("va sous la ligne qui l'a ouverte la première", async () => {
     const user = afficherLaPage("P2/trajet", CONSULTATION);
     await page(DISTANCE);
@@ -85,8 +66,6 @@ describe("l'urgence sous ses déclencheurs, sur la page du trajet", () => {
     expect(declencheurDeLUrgence()).toBe(ligne());
   });
 
-  // La ligne seule ne l'ouvre pas : la distance la fait apparaître sous les
-  // deux à la fois. La ligne, cochée la première, l'emporte.
   it("va sous la ligne cochée avant la distance", async () => {
     const user = afficherLaPage("P2/trajet", CONSULTATION);
     await page(DISTANCE);

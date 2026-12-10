@@ -1,15 +1,8 @@
-// Les conventions d'écriture, rendues exécutables.
-//
-// Une convention que rien ne vérifie se dégrade. Comme dans
-// `architecture.test.ts`, chaque règle donne son pourquoi dans son message
-// d'échec.
-
 import { basename } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import {
   astDe,
-  lignesDe,
   resoudre,
   sources,
   specificateursDe,
@@ -17,59 +10,11 @@ import {
 } from "./inspection-des-sources";
 
 const RACINES = ["front", "core", "server", "shared", "tooling"];
-// Ce dont le nom suit la convention : les sources, et leurs tests.
 const NOMMES = [...RACINES, "tests"];
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const PASCAL = /^[A-Z][A-Za-z0-9]*$/;
-const MARQUEUR = "// ---- implémentation ----";
-// Une liste de données se lit d'un seul tenant, sans implémentation à cacher.
-// Même exemption que pour la limite de 300 lignes.
-const DONNEES = /^core\/models\/[^/]+\/seeds-catalogue\.ts$/;
-
-// La classe `Module` d'un `index.ts` tient lieu d'en-tête : sa description dit
-// ce que le module fait, et le dire deux fois ferait deux textes à tenir.
-const decritSonModule = (fichier: string) =>
-  basename(fichier) === "index.ts" &&
-  /^export class \w+ extends Module \{$/m.test(texteDe(fichier));
 
 describe("un fichier se lit comme son contrat", () => {
-  it("chaque fichier s'ouvre sur un en-tête", () => {
-    const sans = sources(...RACINES).filter(
-      (fichier) =>
-        !texteDe(fichier).trimStart().startsWith("//") &&
-        !decritSonModule(fichier),
-    );
-    expect(
-      sans,
-      "Un fichier commence par quelques lignes disant *ce qu'il permet de " +
-        "faire* — avant les imports, avant les types. Le pourquoi, l'histoire " +
-        "et les contraintes descendent à côté du code qu'ils expliquent ; " +
-        "l'en-tête, lui, sert au lecteur qui ouvre le fichier sans le " +
-        "connaître. Seul un `index.ts` s'en passe, quand sa classe `Module` " +
-        "dit déjà ce que le module fait (ADR-0043).",
-    ).toEqual([]);
-  });
-
-  it("un fichier qui a du privé le range sous le marqueur d'implémentation", () => {
-    const sans = sources(...RACINES).filter(
-      (fichier) =>
-        !DONNEES.test(fichier) &&
-        lignesDe(fichier) > 80 &&
-        aDesFonctionsPrivees(fichier) &&
-        aDuPublic(fichier) &&
-        !texteDe(fichier).includes(MARQUEUR),
-    );
-    expect(
-      sans,
-      `Passé 80 lignes, un fichier qui mêle ce qu'on peut appeler et la façon ` +
-        `dont c'est fait se lit mal : place \`${MARQUEUR}\` après le dernier ` +
-        `export, et les fonctions privées en dessous. Le lecteur doit pouvoir ` +
-        `s'arrêter au marqueur. Un type ou une constante privés dont un export ` +
-        `est bâti restent au-dessus : ils font partie du contrat, pas de son ` +
-        `implémentation — d'où le fait que seules les fonctions comptent ici.`,
-    ).toEqual([]);
-  });
-
   it("les helpers privés sont des fonctions hoistées", () => {
     const fleches = sources(...RACINES).flatMap(fonctionsPriveesEnFleche);
     expect(
@@ -140,9 +85,6 @@ describe("un nom s'écrit d'une seule façon", () => {
 });
 
 describe("les extensions d'import suivent le runtime", () => {
-  // Node efface les types et exige le vrai nom de fichier. Vite, lui, résout.
-  // La frontière est donc ce que Node peut atteindre, pas un dossier. D'où ce
-  // calcul de proche en proche plutôt qu'une liste de chemins.
   const depuisNode = joignablesDepuisNode();
 
   it("tout ce que Node peut atteindre importe avec l'extension", () => {
@@ -161,8 +103,6 @@ describe("les extensions d'import suivent le runtime", () => {
   });
 
   it("le reste du front importe sans extension", () => {
-    // Une cible que Node peut atteindre est tolérée : son extension ne coûte
-    // rien à Vite. On refuse le mélange entre fichiers que Node ne verra jamais.
     const avec = sources("front")
       .filter((fichier) => !depuisNode.has(fichier))
       .flatMap((fichier) =>
@@ -182,30 +122,14 @@ describe("les extensions d'import suivent le runtime", () => {
   });
 });
 
-// ---- implémentation ----
-
-// Le nom d'un fichier, sans ses extensions : `grist.smoke.test.ts` → `grist`.
 function nomDe(fichier: string): string {
   return basename(fichier).split(".")[0] ?? "";
 }
 
-// Un `.tsx` hors test qui exporte une fonction au nom capitalisé.
 function estUnComposant(fichier: string): boolean {
   return (
     /(?<!\.test)\.tsx$/.test(fichier) &&
     /^export function [A-Z]/m.test(texteDe(fichier))
-  );
-}
-
-function aDesFonctionsPrivees(fichier: string): boolean {
-  return astDe(fichier).statements.some(
-    (noeud) => ts.isFunctionDeclaration(noeud) && !estExporte(noeud),
-  );
-}
-
-function aDuPublic(fichier: string): boolean {
-  return astDe(fichier).statements.some(
-    (noeud) => estUneDeclaration(noeud) && estExporte(noeud),
   );
 }
 
@@ -222,8 +146,6 @@ function fonctionsPriveesEnFleche(fichier: string): string[] {
     });
 }
 
-// Les fonctions dont le type de retour écrit `undefined` en toutes lettres
-// dans son union : « fichier:ligne — texte du type ».
 function retoursSansNom(fichier: string): string[] {
   const source = astDe(fichier);
   const trouves: string[] = [];
@@ -245,11 +167,6 @@ function avecUndefined(union: ts.UnionTypeNode): boolean {
   );
 }
 
-/**
- * Les fichiers que Node peut atteindre : ses quatre racines, plus tout ce
- * qu'elles importent de proche en proche, y compris dans `front/`. Le métier
- * (`core/`) en est une : le serveur doit pouvoir le charger.
- */
 function joignablesDepuisNode(): Set<string> {
   const atteints = new Set(sources("core", "server", "shared", "tooling"));
   const aVisiter = [...atteints];
@@ -264,7 +181,6 @@ function joignablesDepuisNode(): Set<string> {
   return atteints;
 }
 
-/** Les imports relatifs d'un fichier qui désignent vraiment du TypeScript. */
 function importsTypeScript(
   fichier: string,
 ): Array<{ specificateur: string; cible: string }> {
@@ -272,16 +188,6 @@ function importsTypeScript(
     const cible = resoudre(fichier, specificateur);
     return cible ? [{ specificateur, cible }] : [];
   });
-}
-
-function estUneDeclaration(noeud: ts.Node): boolean {
-  return (
-    ts.isFunctionDeclaration(noeud) ||
-    ts.isVariableStatement(noeud) ||
-    ts.isClassDeclaration(noeud) ||
-    ts.isTypeAliasDeclaration(noeud) ||
-    ts.isInterfaceDeclaration(noeud)
-  );
 }
 
 function estExporte(noeud: ts.Node): boolean {

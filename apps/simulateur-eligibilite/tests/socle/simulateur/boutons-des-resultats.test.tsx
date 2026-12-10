@@ -1,10 +1,3 @@
-// L'action qui complète le premier résultat est celle que le modèle nomme,
-// pour la préconisation affichée. Un libellé `null` retire son bouton. « Compléter »
-// n'est posé que si la partie suivante a de quoi s'ouvrir. Les secondaires
-// sont à gauche, la complétion poussée à droite. Le titre d'un résultat avec
-// feuille et complétion est vert. Les modèles ci-dessous sont écrits pour ces
-// tests, sur le modèle factice.
-
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { Reading } from "../../../core/socle";
@@ -88,10 +81,8 @@ describe("les boutons du premier résultat", () => {
 });
 
 describe("le complément", () => {
-  // Ce modèle lit la quantité, réponse d'après le verrou, dans ses faits :
-  // s'il recalculait la préconisation, le second résultat changerait de boisson.
   const { preconisation } = modeleDeTest.core;
-  const requalifiant = avec({
+  const modeleQuiRequalifierait = avec({
     core: {
       preconisation: {
         ...preconisation,
@@ -106,7 +97,7 @@ describe("le complément", () => {
   });
 
   it("ne requalifie pas le résultat : le second résultat garde la préconisation du verrou", async () => {
-    const user = await ouvrirLeSimulateur({ modele: requalifiant });
+    const user = await ouvrirLeSimulateur({ modele: modeleQuiRequalifierait });
     await allerAuResultat(user);
     await user.click(bouton(COMPLETER));
 
@@ -138,11 +129,8 @@ describe("la couleur du titre du premier résultat", () => {
   });
 });
 
-// ---- implémentation ----
-
 const VERT = "socle-result-title--success";
 
-// Le titre du premier résultat, une fois posé.
 async function titreDe(resultat: FirstResult) {
   const user = await ouvrirLeSimulateur({ modele: qui(async () => resultat) });
   await repondreJusquAuResultat(user);

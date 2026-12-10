@@ -1,19 +1,11 @@
-// Le stepper du simulateur : « Étape n sur N ». Il compte des parties, jamais
-// des pages. Son titre est celui de la partie, ou du résultat. Une ligne sous
-// la barre dit ce qui suit. Sur une page de questions, rien d'autre ne titre
-// l'écran : son titre est le `h1`. Un résultat a le sien, le stepper passe en
-// `h2`.
-
 import type { ReactNode, Ref } from "react";
 
 type Props = {
   part: number;
   total: number;
   title?: string;
-  /** Le niveau du titre. `1` quand le stepper titre l'écran. */
   level?: 1 | 2;
   details?: ReactNode;
-  /** Le titre, que l'écran peut focaliser : il le reçoit alors au clavier. */
   titleRef?: Ref<HTMLHeadingElement>;
 };
 
@@ -41,8 +33,6 @@ export function Stepper({
         data-fr-steps={total}
       />
       {details && <p className="fr-stepper__details">{details}</p>}
-      {/* L'avancement automatique change d'écran sans clic : le lecteur d'écran
-          doit l'annoncer, sans quoi le changement passe inaperçu. */}
       <p className="fr-sr-only" aria-live="polite">
         Étape {part} sur {total}
       </p>
@@ -50,7 +40,6 @@ export function Stepper({
   );
 }
 
-/** La ligne sous la barre qui annonce l'étape suivante. */
 export function NextStep({ label }: { label: string }) {
   return (
     <>

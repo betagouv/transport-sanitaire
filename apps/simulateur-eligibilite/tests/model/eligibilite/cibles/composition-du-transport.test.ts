@@ -1,8 +1,3 @@
-// La composition du transport d'un résultat (ANA22-04) : ce que le trajet
-// combine, dite dans les mots du modèle, et le mode de sa partie terrestre. La
-// ligne régulière vient de Q2.3.2, sa partie terrestre de Q2.3.2.terrestre.
-// Le mode ne dit que le mode terrestre.
-
 import { describe, expect, it } from "vitest";
 import { CompositionDuTransport } from "../../../../core/models/eligibilite/cibles/composition-du-transport.vo";
 import { given } from "../../../../core/models/eligibilite/questions/reponses";
@@ -24,14 +19,12 @@ const COMPOSITION = given
     return { composition, modeTerrestre };
   });
 
-// Les réponses de la seed.
 function reponsesDe(id: string): Reponses {
   const seed = SEEDS.find((candidate) => candidate.id === id);
   if (!seed) throw new Error(`Seed inconnue : ${id}`);
   return seed.answers as Reponses;
 }
 
-// La composition du transport de ces réponses, et son mode terrestre.
 const compositionDe = (reponses: Reponses) => luDe(COMPOSITION, reponses);
 
 describe("la composition du transport", () => {

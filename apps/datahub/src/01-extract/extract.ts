@@ -1,9 +1,3 @@
-// Étape 1 — extract : piloté par mapping.json. Pour chaque fichier déclaré, applique
-// l'adaptateur de son format → lignes normalisées (build/extract/trajets/<label>.csv) et,
-// pour les référentiels, la dimension établissements (build/extract/etablissements.csv).
-// Toute la connaissance propre à une source vit dans son adaptateur ; le reste du
-// pipeline est générique et ne connaît que les rôles.
-
 import { join } from "node:path";
 import type {
   EtablissementRow,
@@ -44,9 +38,6 @@ export class Extract {
     return { entry, output };
   }
 
-  // Le zéro de tête des finess se rétablit ici, une fois pour toutes les sources : c'est un
-  // défaut de transport de la donnée, pas une particularité de format qui vaudrait à
-  // chaque adaptateur de la connaître.
   #normaliser(output: AdapterOutput): AdapterOutput {
     return {
       trajets: output.trajets.map(finessDuTrajet),
@@ -78,7 +69,7 @@ export class Extract {
 
   #writeGht(results: Result[]): void {
     const ght = results.flatMap((r) => r.output.ght ?? []);
-    if (ght.length === 0) return; // aucune source referentiel-ght déclarée
+    if (ght.length === 0) return;
     Csv.write(join(Paths.EXTRACT, "ght.csv"), ght as unknown as Row[]);
     console.log(
       `extract ght                  : ${ght.length} finess juridiques rattachés`,
@@ -88,8 +79,6 @@ export class Extract {
 
 if (import.meta.url === `file://${process.argv[1]}`)
   new Extract(FORMATS).execute();
-
-// ---- implémentation ----
 
 type Row = Record<string, string | number>;
 interface Result {

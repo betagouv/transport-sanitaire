@@ -1,16 +1,5 @@
-// fait_exception_article80_admission_sans_sejour : admission dans le nouvel
-// établissement sans prestation initiale.
-//
-// La réponse possible 2 de Q2.6 le dit, une fois Q2.6 validée : cochée, elle
-// l'établit ; proposée et écartée, elle vaut « non ». Sans Q2.6, il reste
-// absent. Elle ne se propose que pour un transfert définitif sans séjour
-// initial : sinon, il vaut « non », avec sa raison.
-//
-// Il suit `CORRECTIF_FAITS_SANS_REPONSE.md`, qui prime sur
-// `CONTRAT_REPONSES_FAITS.json`.
-
 import { unFait } from "../../../socle/index.ts";
-import { given, UN_SEJOUR_EN_ETABLISSEMENT } from "./communs.ts";
+import { given, UN_SEJOUR_EN_ETABLISSEMENT } from "./lectures-des-faits.ts";
 import { PAS_ENCORE_ETABLI } from "./noms.constants.ts";
 
 export const exceptionArticle80AdmissionSansSejour = unFait(

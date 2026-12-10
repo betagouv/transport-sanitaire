@@ -1,10 +1,3 @@
-// Une simulation, l'agrégat du parcours : un modèle, les réponses validées, la
-// page ouverte, l'étape où l'on en est, et les textes réécrits sur un
-// résultat. Chaque transition (valider la page, reculer, rouvrir une
-// réponse à revoir, aller à une position, verrouiller) donne une nouvelle
-// simulation ; aucune ne change celle-ci. L'écran n'y ajoute que le brouillon
-// de la page ouverte.
-
 import type { SimulationModel } from "../model.types.ts";
 import {
   type Answer,
@@ -29,32 +22,23 @@ import { StagePages } from "./stage-pages.vo.ts";
 import { TextEdits } from "./text-edits.vo.ts";
 
 export class Simulation {
-  /** Aucune réponse : la première page du questionnaire. */
   static start(core: SimulationModel): Simulation {
     return Simulation.#at(core, SimulationStage.questionnaire(), {});
   }
 
-  /**
-   * Ces réponses, là où elles mènent : la page qu'un prescripteur les ayant
-   * données aurait sous les yeux, ou le résultat qu'elles atteignent. `on` :
-   * le jour du cerfa, si elles y mènent.
-   */
   static resume(core: SimulationModel, answers: Answers, on = new Date()) {
     const preconisation = new PreconisationService(core);
     const reading = new QuestionnaireReadingService(core, preconisation);
     return Simulation.#at(core, reading.whereAnswersLead(answers, on), answers);
   }
 
-  /** Le complément qu'ouvre ce verrou, sur sa première page. */
   static afterLock(core: SimulationModel, lock: Lock): Simulation {
     const complement = SimulationStage.complement(lock);
     return Simulation.#at(core, complement, lock.answers);
   }
 
-  /** Les réponses validées, telles qu'elles sont données. */
   readonly answers: Answers;
   readonly stage: SimulationStage;
-  /** Les textes réécrits sur un résultat : ils suivent chaque transition. */
   readonly edits: TextEdits;
   readonly #core: SimulationModel;
   readonly #readingService: QuestionnaireReadingService;
@@ -63,7 +47,6 @@ export class Simulation {
   readonly #opening: PageOpening | undefined;
   #preconisation?: Preconisation;
 
-  // Sans `reading`, la simulation lit ces réponses à cette étape.
   private constructor(
     core: SimulationModel,
     stage: SimulationStage,
@@ -83,60 +66,44 @@ export class Simulation {
     this.edits = edits;
   }
 
-  /**
-   * La page ouverte ; sur un résultat, celle que « Précédent » rouvre. Une
-   * étape qui ne pose aucune page n'en a pas : l'écran n'y monte rien.
-   */
   get page(): Page {
     if (!this.#opening) throw new Error("Cette étape ne pose aucune page.");
     return this.#opening.page;
   }
 
-  /**
-   * Les pages de l'étape qui posent au moins une question, dans l'ordre.
-   * Après le verrou, celles du complément : rien d'avant ne se repose.
-   */
   pages(): readonly Page[] {
     return this.#stagePages().list;
   }
 
-  /** Les questions de cette page, avec ce brouillon par-dessus ses réponses. */
   questionsOn(page: Page, draft?: Answers): readonly AskedQuestion[] {
     const shown = draft ? this.#reading.withDraft(page, draft) : this.#reading;
     return shown.questionsOn(page);
   }
 
-  /** Le brouillon de la page ouverte après cette saisie (`answerOn`). */
   answerOnPage(draft: Answers, id: string, answer?: Answer): Answers {
     return this.#reading.answerOn(this.page, draft, id, answer);
   }
 
-  /** La place de la page ouverte dans sa partie. */
   get placeInPart(): PagePlaceInPart {
     return PagePlaceInPart.of(this.#core, this.pages(), this.page);
   }
 
-  /** Toutes les questions qui se posent ont-elles leur réponse ? */
   isComplete(): boolean {
     return this.#reading.isComplete();
   }
 
-  /** Une page de l'étape précède celle-ci : « Précédent » y revient. */
   hasPrevious(): boolean {
     return this.#stagePages().before(this.page) !== undefined;
   }
 
-  /** Une correction est en cours : « Suivant » ramène vers son origine. */
   get correcting(): boolean {
     return this.#opening?.correction !== undefined;
   }
 
-  /** Le brouillon que la page ouverte retrouve : celui d'avant la correction. */
   get restoredDraft(): Answers {
     return this.#opening?.draft ?? {};
   }
 
-  /** Le rang de la page ouverte, et pendant une correction celui de son origine. */
   get position(): JourneyPosition {
     return JourneyPosition.of(
       this.stage,
@@ -147,28 +114,21 @@ export class Simulation {
     );
   }
 
-  /** Les questions validées, avec ce qui s'y proposait. */
   get validated(): ValidatedAnswers {
     return this.#reading.validated;
   }
 
-  /** Avant le verrou, celle de ces réponses. Après, celle qu'il a figée. */
   get preconisation(): Preconisation {
     if (this.stage.isLocked()) return this.stage.locked.preconisation;
     this.#preconisation ??= this.#preconisationService.of(this.#reading);
     return this.#preconisation;
   }
 
-  /**
-   * Le contexte où un résultat se lit, au jour `on` : les questions validées,
-   * les faits et les cibles de la préconisation.
-   */
   resultContext(on: Date): ResultContext {
     const { faits, cibles } = this.preconisation;
     return new ResultContext({ validated: this.validated, faits, cibles, on });
   }
 
-  /** Les pages affichées, les réponses, les questions validées, la préconisation. */
   trace() {
     return {
       pages: this.#reading.askedPages(),
@@ -178,38 +138,21 @@ export class Simulation {
     };
   }
 
-  /**
-   * Valide la page ouverte avec ce brouillon (`page-commit.service.ts`), puis ouvre
-   * la suivante, ou celle où reprend une correction. Sans suivante : le
-   * résultat avant le verrou, le cerfa daté de `on` après.
-   */
   validate(draft: Answers, on = new Date()): Simulation {
     PageRefusal.unlessAnswered(this.#reading, this.page, draft);
     return this.#advance(draft, on);
   }
 
-  /** Valider ce brouillon achèverait-il l'étape ? Sans vérifier la page. */
   endsWith(draft: Answers): boolean {
     return this.#advance(draft, new Date()).stage.name !== this.stage.name;
   }
 
-  /**
-   * Reculer ne valide rien : la page qui précède rouvre sur ses réponses
-   * validées, et une correction en cours s'abandonne. Sur la première page de
-   * l'étape, la même simulation.
-   */
   back(): Simulation {
     const previous = this.#stagePages().before(this.page);
     if (!previous) return this;
     return this.#on(this.stage, new PageOpening(previous));
   }
 
-  /**
-   * Rouvre la page d'avant qui pose cette question validée, pour la revoir
-   * (ADR-0041). La page ouverte devient l'origine de la correction, avec ce
-   * brouillon ; une correction en cours garde la sienne. Refusée : pas
-   * avant le verrou, ou pas une question validée d'une page d'avant.
-   */
   revisit(question: string, draft: Answers): Simulation | Refused {
     if (this.stage.name !== "questionnaire") return undefined;
     if (!this.validated.question(question).isValidated()) return undefined;
@@ -221,7 +164,6 @@ export class Simulation {
     return this.#on(this.stage, new PageOpening(target, correction));
   }
 
-  /** Va à cette position, si elle est posée (`JourneyPosition.openingIn`). */
   moveTo(position: JourneyPosition): Simulation | Refused {
     if (this.stage.isLocked()) return undefined;
     const kept = this.#opening?.keptDraft();
@@ -230,41 +172,26 @@ export class Simulation {
     return this.#on(SimulationStage.questionnaire(), opening);
   }
 
-  /**
-   * Depuis un résultat, rouvre le questionnaire qui le précède sur la page
-   * quittée, réponses intactes. Ailleurs, la même simulation.
-   */
   reopen(): Simulation {
     const page = this.#opening?.page;
     return this.#on(this.stage.previous(), page && new PageOpening(page));
   }
 
-  /** La même simulation, avec ces textes réécrits. */
   withEdits(edits: TextEdits): Simulation {
     return this.#on(this.stage, this.#opening, edits);
   }
 
-  /**
-   * Verrouille : ne garde que les réponses des questions validées, fige leur
-   * préconisation, et ouvre le complément sur sa première page.
-   */
   lock(): Simulation {
     const lock = this.#preconisationService.lock(this.#reading);
     return Simulation.afterLock(this.#core, lock);
   }
 
-  // ---- implémentation ----
-
-  // Cette étape, sur la page où un prescripteur ayant donné ces réponses se
-  // trouverait : la première qui attend une réponse, sinon la dernière. Une
-  // seed rouvre ainsi sur sa page, avec un « Précédent ».
   static #at(core: SimulationModel, stage: SimulationStage, answers: Answers) {
     const blank = new Simulation(core, stage, answers);
     const page = blank.#stagePages().current();
     return blank.#on(stage, page && new PageOpening(page));
   }
 
-  // Les pages de l'étape, et celles qui attendent une réponse.
   #stagePages(): StagePages {
     const { complement } = this.#core;
     const within = this.stage.isLocked() ? complement.pages : undefined;
@@ -282,7 +209,6 @@ export class Simulation {
     return new Simulation(core, stage, answers, opened, reading, this.edits);
   }
 
-  // La même lecture, à cette étape et sur cette page.
   #on(
     stage: SimulationStage,
     opening: PageOpening | undefined,

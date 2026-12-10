@@ -1,11 +1,3 @@
-// La feuille à remettre au patient, dans sa visionneuse : une A4 blanche sur un
-// fond gris, sous une barre qui l'imprime et la télécharge. Les logos du
-// Ministère et de l'Assurance Maladie sont en tête : ils ne changent pas avec
-// le modèle. À l'impression, la feuille passe en papier et sort seule, sur une
-// ou deux A4 selon sa mesure (`print-the-sheet.hook.ts`). Le PDF a les mêmes pages
-// (`download-the-sheet.hook.ts`). Le pied de la feuille la clôt. Les gabarits de
-// l'éditeur en font foi.
-
 import { useRef, useState } from "react";
 import { PdfActionButton, type PdfSignals } from "../../cerfa";
 import type { Sheet } from "../../model.types";
@@ -20,7 +12,6 @@ import "./sheet-numbered-steps.css";
 import "./sheet-paper.css";
 import "./sheet-viewer-print.css";
 
-/** `signals` : ce qu'apprend qui affiche la feuille, de ses deux boutons. */
 export function SheetViewer({
   sheet,
   signals = {},
@@ -58,21 +49,15 @@ export function SheetViewer({
   );
 }
 
-// ---- implémentation ----
-
 type SheetActionsProps = {
   print: () => void;
   download: ReturnType<typeof useSheetDownload>;
   signals: PdfSignals;
 };
 
-// Ce que dit la visionneuse sous la feuille quand le PDF échoue, comme le
-// composant de l'éditeur.
 const FAILED =
   "Le téléchargement a échoué. Réessayez ou utilisez « Imprimer ».";
 
-// « Imprimer », puis « Télécharger », qui attend pendant que le PDF se
-// prépare.
 function SheetActions({ print, download, signals }: SheetActionsProps) {
   return (
     <div className="socle-viewer__actions fr-no-print">
@@ -118,7 +103,6 @@ const LOGOS: readonly LogoProps[] = [
   },
 ];
 
-// Les logos en tête de la feuille.
 function Logos() {
   return (
     <header className="socle-sheet__logos">
@@ -129,7 +113,6 @@ function Logos() {
   );
 }
 
-// Un logo qui ne se charge pas laisse son nom à sa place.
 function Logo({ name, src, className }: LogoProps) {
   const [failed, setFailed] = useState(false);
   return (
@@ -143,7 +126,6 @@ function Logo({ name, src, className }: LogoProps) {
   );
 }
 
-// L'imprimante des gabarits.
 function PrintIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -152,7 +134,6 @@ function PrintIcon() {
   );
 }
 
-// La flèche vers le bac des gabarits.
 function DownloadIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24">

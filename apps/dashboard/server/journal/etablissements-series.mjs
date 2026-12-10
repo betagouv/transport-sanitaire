@@ -1,4 +1,3 @@
-// Recalcule les établissements distincts sur chaque intervalle et sur toute la période.
 import { createHash } from "node:crypto";
 import {
   mesure,

@@ -3,9 +3,6 @@ import { describe, expect, it } from "vitest";
 import { page, QuestionFactory } from "../../../core/socle";
 import { afficher } from "./afficher";
 
-// Le libellé et l'aide d'une question peuvent dépendre des réponses. Le questionnaire
-// factice n'en a pas de tel, les pages sont donc écrites ici.
-
 type Questions = {
   compagnie: "seul" | "accompagne";
   heure: string;

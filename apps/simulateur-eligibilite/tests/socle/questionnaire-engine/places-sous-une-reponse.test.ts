@@ -1,8 +1,3 @@
-// Les places d'une question sous des réponses de sa page (`shownUnder`) : la
-// question posée dit celles qui valent, dans l'ordre déclaré. Une place
-// restreinte par `while` ne vaut que tant que sa condition tient, et cette
-// condition ne lit que des questions d'avant. Les pages sont écrites ici.
-
 import { describe, expect, it } from "vitest";
 import { page, QuestionFactory, ReadingFactory } from "../../../core/socle";
 import type { Page } from "../../../core/socle/questionnaire-engine";
@@ -77,9 +72,6 @@ describe("les places d'une question sous des réponses", () => {
   });
 });
 
-// ---- implémentation ----
-
-// Les places de l'urgence, posée sur la première page.
 function placesDe(pages: readonly Page[], reponses: Answers<Questions>) {
   const lue = new Questionnaire(pages).readWith(reponses);
   const premiere = pages[0] as Page;

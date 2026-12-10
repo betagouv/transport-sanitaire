@@ -1,24 +1,3 @@
-// Les constructeurs des questions d'un modèle. Une question se déclare par sa
-// sorte, son id et son libellé, puis réglage par réglage :
-//
-//   question.singleChoice("Q1.1", "Concernant son déplacement, le patient :")
-//     .possibleAnswers({
-//       "1_SEUL": "Peut se déplacer seul…",
-//       "2_AVEC_UN_PROCHE": "…",
-//     })
-//     .possibleAnswer("2_AVEC_UN_PROCHE", (possibleAnswer) =>
-//       possibleAnswer.description("…"),
-//     )
-//     .mattersWhile(given.fait("fait_situation_soins_qualifiante").isNon())
-//
-// Une question à choix porte ses réponses possibles : elles disent le type de
-// sa réponse. Une saisie le tient de sa sorte : un nombre, un texte, une case.
-//
-// Les gardes et les incohérences sont des conditions (`conditions/reading.factory.ts`). Les libellés,
-// rappels, aides et bornes calculés reçoivent un seul objet : les réponses, les
-// questions validées, les cibles et les faits. Les faits sont ceux des
-// questions validées jusque-là, calculés seulement si on les lit.
-
 import type { Pipeline } from "../asked/context.vo.ts";
 import type { AnyQuestions, ReadByObject } from "../question.types.ts";
 import { DeclaredMultipleChoice, DeclaredSingleChoice } from "./choices.vo.ts";
@@ -33,13 +12,6 @@ import {
 import { DeclaredPossibleAnswers } from "./possible-answer.vo.ts";
 import type { CommonSettings } from "./settings.types.ts";
 
-/**
- * Les constructeurs des questions d'un modèle. `faits` : son catalogue des
- * faits. `cibles` : ce qui calcule ses cibles sur ces faits. Les conditions
- * lisent les uns et les autres (`question/asked/context.vo.ts`). `Questions` :
- * ce que les rappels et les libellés calculés lisent par id. Par défaut, rien :
- * ils lisent les questions par leur objet.
- */
 export class QuestionFactory<
   Questions extends AnyQuestions = ReadByObject,
   Faits = undefined,
@@ -102,7 +74,6 @@ export class QuestionFactory<
     );
   }
 
-  // Un texte, dont la sorte dit le champ.
   #written<Id extends string>(
     id: Id,
     label: string,
@@ -114,7 +85,6 @@ export class QuestionFactory<
     );
   }
 
-  // Une date, avec ou sans l'heure.
   #dated<Id extends string>(id: Id, label: string, kind: "date" | "datetime") {
     return new DeclaredDate<Questions, Cibles, Faits, Id>(
       this.#settings(id, label),
@@ -122,7 +92,6 @@ export class QuestionFactory<
     );
   }
 
-  // Ce qu'une question règle avant tout réglage du modèle.
   #settings(
     id: string,
     label: string,

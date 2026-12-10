@@ -1,9 +1,3 @@
-// La fiche patient négative, telle qu'elle s'affiche. La seed
-// `issue-non-eligible` donne les textes de l'aperçu de l'éditeur (TS1014-J05).
-// `eligibilite` donne le titre du prescripteur, rouge foncé, et sa phrase à la
-// page, puis la feuille, que le socle pose sous ses logos avec son titre et sa
-// raison.
-
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { R2 } from "../../../../../core/models/eligibilite/r2/r2.service";
@@ -17,15 +11,12 @@ const issue = issues.ISSUE_NON_ELIGIBLE;
 const seed = SEEDS.find(({ id }) => id === "issue-non-eligible");
 if (!seed) throw new Error("Seed inconnue : issue-non-eligible");
 
-// Affiche le contenu de la feuille, et donne le résultat.
 const afficher = async (answers: Reponses) => {
   const resultat = await pageDeR2(lectureDe(answers));
   render(resultat.sheet?.body);
   return resultat;
 };
 
-// Une ALD, le patient se déplaçant seul : Q1.3 réponse possible 2 établit
-// l'ALD.
 const AVEC_ALD = {
   ...seed.answers,
   "Q1.1": "1_SEUL",
@@ -95,6 +86,17 @@ describe("le pied de la fiche", () => {
         name: "contact@transportsanitaire.beta.gouv.fr",
       }),
     ).toHaveAttribute("href", "mailto:contact@transportsanitaire.beta.gouv.fr");
+  });
+
+  it("laisse une espace entre le texte de l'avis et le courriel", async () => {
+    const { sheet } = await afficher(seed.answers);
+    render(sheet?.footer);
+
+    const courriel = screen.getByRole("link", {
+      name: "contact@transportsanitaire.beta.gouv.fr",
+    });
+
+    expect(courriel.previousSibling?.textContent).toMatch(/ $/);
   });
 });
 

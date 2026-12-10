@@ -1,8 +1,3 @@
-// Le besoin dit en Q0.1 : vérifier une éligibilité, ou aller jusqu'à la
-// prescription. Q0.1 n'a pas d'effet sur l'éligibilité. Le socle s'en sert pour
-// placer l'avis, et le journal des parcours le reçoit au premier choix validé.
-// Sans réponse, il n'est pas connu.
-
 import type { Intent } from "../../socle/index.ts";
 import { given } from "./questions/reponses.ts";
 

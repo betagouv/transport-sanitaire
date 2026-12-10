@@ -1,11 +1,8 @@
-// Test de la normalisation d'un finess : le zéro de tête perdu par une source se rétablit,
-// et rien d'autre ne bouge.
-
 import { describe, expect, it } from "vitest";
 import { normaliserFiness } from "../src/finess.ts";
 
 describe("normaliserFiness", () => {
-  it("rétablit le zéro de tête d'un code tronqué", () => {
+  it("rétablit le zéro de tête qu'une source a perdu en stockant le finess en numérique", () => {
     expect(normaliserFiness("10000222")).toBe("010000222");
     expect(normaliserFiness("70000120")).toBe("070000120");
   });

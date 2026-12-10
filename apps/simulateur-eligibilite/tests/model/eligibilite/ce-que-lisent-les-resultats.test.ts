@@ -1,18 +1,8 @@
-// Ce que R2 et R3 lisent : les questions telles quelles, hors des faits et des
-// cibles, puis les cibles et les faits. Une telle question se pose toujours :
-// sa réponse s'affiche, même quand aucun fait ne la lit. Rien ne se déroule :
-// R2 ne lit que `R2.lit`, union de ce que ses textes déclarent, et R3 que son
-// texte, son titre, son bouton, le choix de son document et les entrées de ses
-// cerfas.
-
 import { describe, expect, it } from "vitest";
 import { Reads } from "../../../core/socle/questionnaire-engine";
 import { model } from "../../../front/models/eligibilite";
 
 describe("les questions que les résultats lisent telles quelles", () => {
-  // Le circuit (Q2.2.1.indication), les critères de Q1.2, la partie terrestre
-  // de Q2.3.2.terrestre, la répétition de Q2.8.5, et ce dont la trace tire ses
-  // précisions.
   it("R2 lit le circuit, les critères, la partie terrestre, la répétition et les précisions", () => {
     expect(trie(model.core.result.reading.reads.flattened())).toEqual([
       "Q1.2",
@@ -87,8 +77,6 @@ describe("les questions que les résultats lisent telles quelles", () => {
 });
 
 describe("les cibles et les faits que les résultats lisent", () => {
-  // Le circuit et l'issue, puis ce que lisent les deux fiches et le
-  // prescripteur.
   it("R2 lit ce que ses textes déclarent", () => {
     const { cibles, faits } = model.core.result.reading.reads.flattened();
     expect([...cibles].sort()).toEqual([
@@ -139,8 +127,6 @@ describe("les cibles et les faits que les résultats lisent", () => {
     ]);
   });
 
-  // Le titre et le bouton lisent l'issue, le choix du document son support,
-  // et les cases des cerfas le reste.
   it("R3 lit l'issue, le support et ce que cochent ses cerfas", () => {
     const { cibles, faits } = luParR3();
     expect([...cibles].sort()).toEqual([
@@ -175,10 +161,6 @@ describe("les cibles et les faits que les résultats lisent", () => {
   });
 });
 
-// ---- implémentation ----
-
-// Toutes les branches réunies : ce que lit chaque cerfa, quel que soit le
-// support.
 function luParR3(): Reads {
   const { reading, document, title, startLabel } = model.core.cerfa;
   const flattened = [document, title, startLabel].map((value) =>

@@ -1,5 +1,4 @@
-// Projette chaque parcours sur son établissement à la première entrée en P0.
-import { jour } from "./cohorte.mjs";
+import { jourDeParis } from "./cohorte.mjs";
 
 export const referenceManquante =
   "Le référentiel daté des établissements et services déployés est indisponible.";
@@ -8,8 +7,8 @@ export function parcoursEtablissements(rows, period) {
     .filter(
       (r) =>
         r.started != null &&
-        jour(r.started) >= period.from &&
-        jour(r.started) <= period.to,
+        jourDeParis(r.started) >= period.from &&
+        jourDeParis(r.started) <= period.to,
     )
     .map((r) => {
       const start = r.events.find((e) => e.type === "simulation_started");
@@ -22,7 +21,7 @@ export function parcoursEtablissements(rows, period) {
         );
       return {
         id: r.id,
-        date: jour(r.started),
+        date: jourDeParis(r.started),
         est: start?.establishment_id ?? null,
         service: start?.service_id ?? null,
         intent: r.intent,
