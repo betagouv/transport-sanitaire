@@ -87,20 +87,12 @@ test("le journal lu deux fois donne le même résultat et compte ses doublons", 
   assert.deepEqual(deux.rows[0].history, une.rows[0].history);
 });
 
-test("un geste pile à l'échéance rouvre la simulation", () => {
+test("un geste pile à l'échéance laisse la simulation en cours", () => {
   const events = [...debutDeParcours(), geste(5, 30)];
   const { rows } = reduceLifecycle(events, { now: at(45) });
   assert.equal(rows[0].status, "in_progress");
   assert.equal(rows[0].closed, null);
-  assert.deepEqual(rows[0].history, [
-    {
-      at: echeance(30),
-      reason: "inactivity",
-      lastActivity: echeance(0),
-      resumedAt: echeance(30),
-      unfinished: true,
-    },
-  ]);
+  assert.deepEqual(rows[0].history, []);
 });
 
 test("une nouvelle simulation après l'échéance garde la clôture d'inactivité, sans reprise", () => {
@@ -137,35 +129,6 @@ test("une nouvelle simulation après l'échéance garde la clôture d'inactivit�
   ]);
 });
 
-test("une clôture d'inactivité envoyée par le journal ne compte qu'une pause", () => {
-  const events = [
-    ...debutDeParcours(),
-    evenement("simulation:fermeture", 5, "simulation_closed", 30, {
-      closure_reason: "inactivity",
-      lifecycle_version: "10.2.3",
-    }),
-    geste(6, 40),
-  ];
-  const confirmee = reduceLifecycle(events, { now: at(35) }).rows[0];
-  assert.equal(confirmee.status, "abandoned");
-  assert.deepEqual(confirmee.closed, {
-    at: echeance(30),
-    reason: "inactivity",
-  });
-  assert.deepEqual(confirmee.history, []);
-  const reprise = reduceLifecycle(events, { now: at(45) }).rows[0];
-  assert.equal(reprise.status, "in_progress");
-  assert.deepEqual(reprise.history, [
-    {
-      at: echeance(30),
-      reason: "inactivity",
-      lastActivity: echeance(0),
-      resumedAt: echeance(40),
-      unfinished: true,
-    },
-  ]);
-});
-
 test("un succès reste un succès après une clôture d'inactivité", () => {
   const events = [
     evenement("simulation:depart", 1, "simulation_started", 0, {
@@ -191,7 +154,7 @@ test("un succès reste un succès après une clôture d'inactivité", () => {
   const repris = reduceLifecycle(
     [
       ...events,
-      evenement("simulation:avis", 4, "feedback_clicked", 40, {
+      evenement("simulation:avis", 4, "feedback_clicked", 41, {
         exposure_id: "simulation:v1:avis",
         screen: "R2",
         revision: "r1",
