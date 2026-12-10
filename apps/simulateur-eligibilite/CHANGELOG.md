@@ -7,6 +7,77 @@ commit lui-même.
 Le simulateur affiche en bas de page la version qu'il exécute, le commit déployé
 et la version du modèle de règles.
 
+## [1.5.0](https://github.com/betagouv/transport-sanitaire/releases/tag/simulateur-eligibilite%401.5.0), 10 décembre 2026
+
+Le texte médical se relit avant la génération du document, plusieurs défauts de
+la recette du 19 novembre sont corrigés, et le journal des parcours suit le
+contrat 10.2.3. 41 commits depuis la 1.4.0.
+
+### TL;DR
+
+- Une permission dont la facturation n'est pas confirmée n'ouvre plus de PMT : le parcours renvoie vers la caisse.
+- Le texte médical se relit et se corrige en fin de questionnaire, et le résultat s'ouvre avec son document prêt.
+- La nature du soin est demandée quand rien d'autre ne la dit, et le texte médical ne répète plus ce que les cases disent déjà.
+- La DAP et la fiche ne parlent plus de transport terrestre quand le trajet n'en a pas.
+- Au retour d'un résultat, la question d'urgence reste à sa place et le nombre d'étapes ne change plus.
+- Le journal des parcours passe au contrat 10.2.3, avec la page validée et la question masquée.
+
+### ✨ Nouveautés
+
+- [afb6431](https://github.com/betagouv/transport-sanitaire/commit/afb6431) : fait relire et modifier les éléments d'ordre médical sur la dernière page du questionnaire, avant le document.
+- [8fde7f4](https://github.com/betagouv/transport-sanitaire/commit/8fde7f4) : n'annonce plus un document « prêt à imprimer » dans le titre du résultat tant que le PDF ne l'est pas.
+- [4afdf4a](https://github.com/betagouv/transport-sanitaire/commit/4afdf4a) : retient « Suivant » tant que la précision de l'urgence est trop longue pour le formulaire.
+- [2936498](https://github.com/betagouv/transport-sanitaire/commit/2936498) : génère le document depuis la fin du questionnaire et n'ouvre le résultat qu'avec le PDF prêt ; un échec garde les saisies et propose « Réessayer ».
+- [d005563](https://github.com/betagouv/transport-sanitaire/commit/d005563) : passe le journal des parcours au contrat 10.2.3 ; un onglet resté en 10.2.2 est refusé.
+- [5e3fee3](https://github.com/betagouv/transport-sanitaire/commit/5e3fee3) : envoie au journal les pages validées et les questions masquées ou revenues à l'écran.
+
+### 🐛 Corrections
+
+- [881aebb](https://github.com/betagouv/transport-sanitaire/commit/881aebb) : renvoie vers la caisse, sans ouvrir de PMT, une permission dont l'établissement ne confirme pas la facturation.
+- [a0eea22](https://github.com/betagouv/transport-sanitaire/commit/a0eea22) : retire du texte médical les phrases sur l'AT/MP et le transport à l'étranger, qui le faisaient déborder.
+- [9a691e8](https://github.com/betagouv/transport-sanitaire/commit/9a691e8) : demande la nature du soin pour un « Autre motif de déplacement » et retire du texte la mention de l'ALD.
+- [bbb5f5e](https://github.com/betagouv/transport-sanitaire/commit/bbb5f5e) : demande aussi la nature du soin quand le motif du déplacement n'a pas été demandé.
+- [1cffe71](https://github.com/betagouv/transport-sanitaire/commit/1cffe71) : permet à « Réessayer » de réussir après un chargement raté du générateur de PDF.
+- [f2c9f3c](https://github.com/betagouv/transport-sanitaire/commit/f2c9f3c) : retient « Suivant » tant que la longueur du texte médical n'est pas mesurée.
+- [a7fea89](https://github.com/betagouv/transport-sanitaire/commit/a7fea89) : rétablit les textes validés des deux choix de transport de la question Q1.4.
+- [8d8e50d](https://github.com/betagouv/transport-sanitaire/commit/8d8e50d) : fait lire au tableau de bord les entrées du journal au nouveau format.
+- [7b5d975](https://github.com/betagouv/transport-sanitaire/commit/7b5d975) : corrige la règle documentée d'attribution des abandons à une page.
+- [34bc007](https://github.com/betagouv/transport-sanitaire/commit/34bc007) : laisse vierge le mode terrestre de la DAP quand le trajet n'a pas de partie terrestre.
+- [c9eb6d2](https://github.com/betagouv/transport-sanitaire/commit/c9eb6d2) : ne justifie plus une ambulance sur la fiche d'un trajet sans partie terrestre.
+- [ba4d3fe](https://github.com/betagouv/transport-sanitaire/commit/ba4d3fe) : garde une précision dans le même encadré que la question qui l'ouvre.
+- [8d7c47a](https://github.com/betagouv/transport-sanitaire/commit/8d7c47a) : laisse la question d'urgence à sa place au retour du résultat.
+- [56198cc](https://github.com/betagouv/transport-sanitaire/commit/56198cc) : place la question d'urgence sous le premier choix cliqué quand deux l'ouvrent ensemble.
+- [0acede4](https://github.com/betagouv/transport-sanitaire/commit/0acede4) : garde trois étapes au retour d'un résultat qui n'a pas de prescription à compléter.
+
+### ♻️ Sous le capot
+
+- [54469a6](https://github.com/betagouv/transport-sanitaire/commit/54469a6) : accélère les parcours en navigateur de la CI avec l'image officielle de Playwright.
+- [a449ac0](https://github.com/betagouv/transport-sanitaire/commit/a449ac0) : retire les commentaires du code et en interdit de nouveaux, sans changer ce que fait l'application.
+
+### ✅ Tests
+
+- [fe08a1f](https://github.com/betagouv/transport-sanitaire/commit/fe08a1f) : vérifie le titre exact des deux choix de Q1.4.
+- [b3fef36](https://github.com/betagouv/transport-sanitaire/commit/b3fef36) : vérifie à l'écran qu'une permission non confirmée mène à la caisse.
+- [07f032e](https://github.com/betagouv/transport-sanitaire/commit/07f032e) : liste les questions du jeu d'essai de la permission non confirmée.
+- [029e1f8](https://github.com/betagouv/transport-sanitaire/commit/029e1f8) : nomme les tests par leur sujet plutôt que par un numéro de version.
+- [d692bbc](https://github.com/betagouv/transport-sanitaire/commit/d692bbc) : vérifie les cases du trajet mixte sur chacun des trois volets de la DAP.
+- [0248c3e](https://github.com/betagouv/transport-sanitaire/commit/0248c3e) : vérifie la place de l'urgence pour la série, le CAMSP et le CMPP.
+- [205bc56](https://github.com/betagouv/transport-sanitaire/commit/205bc56) : vérifie que la durée de 48 heures suit la date de fin de permission.
+- [c3916e7](https://github.com/betagouv/transport-sanitaire/commit/c3916e7) : attend la fin de la génération du document avant de valider.
+- [6bd89c3](https://github.com/betagouv/transport-sanitaire/commit/6bd89c3) : accepte que la page avance pendant cette attente.
+- [5911218](https://github.com/betagouv/transport-sanitaire/commit/5911218) : vérifie que la série, la finalité et l'urgence sont sous « Plus de 150 km ».
+- [62f451d](https://github.com/betagouv/transport-sanitaire/commit/62f451d) : vérifie le retrait, le retour et l'ordre clavier de la question d'urgence.
+- [014ae5f](https://github.com/betagouv/transport-sanitaire/commit/014ae5f) : vérifie l'aller-retour quand la ligne et la distance ouvrent l'urgence ensemble.
+- [d996615](https://github.com/betagouv/transport-sanitaire/commit/d996615) : vérifie la touche Tab vers l'urgence après un retrait puis une réactivation.
+- [5460c34](https://github.com/betagouv/transport-sanitaire/commit/5460c34) : suit le retour à quatre étapes jusqu'à la prescription.
+
+### 📝 Documentation
+
+- [ed2ff59](https://github.com/betagouv/transport-sanitaire/commit/ed2ff59) : écrit la marche à suivre d'un chantier et de ses six rôles.
+- [d02893a](https://github.com/betagouv/transport-sanitaire/commit/d02893a) : précise ce que l'ancien format du journal reprenait du contrat.
+- [63e8ba4](https://github.com/betagouv/transport-sanitaire/commit/63e8ba4) : met à jour les consignes générées après le changement de la CI.
+- [a6f4894](https://github.com/betagouv/transport-sanitaire/commit/a6f4894) : demande des captures avant et après dans les demandes de fusion.
+
 ## [1.4.0](https://github.com/betagouv/transport-sanitaire/releases/tag/simulateur-eligibilite%401.4.0), 3 décembre 2026
 
 Le simulateur passe au modèle v10.2.3 de l'éditeur : la convocation se qualifie
