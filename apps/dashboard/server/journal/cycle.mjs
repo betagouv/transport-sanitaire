@@ -113,13 +113,13 @@ function sessionDe(sessions, id) {
 
 function fermerPourInactivite(s, t, seuil) {
   if (s.closed || s.lastActivity === null) return;
-  if (t < s.lastActivity + seuil) return;
+  if (t <= s.lastActivity + seuil) return;
   s.closed = { at: s.lastActivity + seuil, reason: "inactivity" };
 }
 
 function appliquer(s, e, t) {
   const geste = ACTIVITES.has(e.type) && e.activity_origin === "user";
-  if (geste && s.closed?.reason === "inactivity" && t >= s.closed.at) {
+  if (geste && s.closed?.reason === "inactivity" && t > s.closed.at) {
     archiver(s, t);
   }
   if (geste && !s.closed) s.lastActivity = Math.max(s.lastActivity ?? t, t);
