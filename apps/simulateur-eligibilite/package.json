@@ -41,10 +41,10 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "catalog:",
-    "@electric-sql/pglite": "^0.5.17",
-    "@playwright/test": "^1.65.1",
+    "@electric-sql/pglite": "^0.6.2",
+    "@playwright/test": "^1.65.2",
     "@testing-library/jest-dom": "catalog:",
     "@testing-library/react": "catalog:",
     "@testing-library/user-event": "catalog:",
