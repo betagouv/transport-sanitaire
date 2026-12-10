@@ -241,9 +241,11 @@ repart à 1. `lifecycle_version` porte la version du contrat de cycle émise,
   long, ne clôt pas : le succès se compte sans clôture, et les boutons, l'avis et
   les corrections qui suivent restent mesurés.
 
-**Le lecteur d'aujourd'hui ne calcule la clôture d'inactivité qu'à la lecture,
-une fois**, et ne garde pas la clôture annulée par une reprise. Son historique des
-reprises, et la date de la reprise, viendront avec son correctif.
+**Le lecteur du dashboard calcule la clôture d'inactivité et sa reprise**, avec la
+règle `R12/2` : une clôture annulée par un geste reste dans l'historique de la
+simulation, avec la dernière activité qui la précède et la date de la reprise. Le
+journal n'en porte rien de plus. Le seuil et son identifiant sont décrits dans le
+[`README du dashboard`](../../../../dashboard/README.md#journal-filtres-et-recette).
 
 **Un rechargement de la page du CMS ouvre une nouvelle simulation** et laisse
 l'ancienne sans fin. Le contrat n'a pas de champ pour le dire. Reprendre la

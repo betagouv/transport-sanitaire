@@ -163,18 +163,20 @@ contrat de cycle émise. Une clôture d'inactivité ne s'envoie pas : elle se ca
 _Chez l'éditeur_: « clôture », « clôture qualifiée ».
 
 **Inactivité**:
-Trente minutes sans geste du prescripteur. La règle R12 du contrat fait lire une
-clôture, datée de la dernière activité plus trente minutes : à vingt-neuf minutes,
-la simulation est encore en cours. L'app n'envoie aucun événement d'inactivité. Le
-lecteur d'aujourd'hui ne calcule cette clôture qu'à la lecture, une fois, et ne
-garde pas les reprises.
+Trente minutes sans geste du prescripteur. La règle `R12/2` du lecteur du
+dashboard fait lire une clôture, datée de la dernière activité plus trente
+minutes : à vingt-neuf minutes, la simulation est encore en cours. L'app n'envoie
+aucun événement d'inactivité. Le seuil et l'identifiant de la règle sont décrits
+dans le
+[`README du dashboard`](../../../dashboard/README.md#journal-filtres-et-recette).
 _Chez l'éditeur_: « clôture provisoire après 30 minutes » (règle R12).
 
 **Reprise**:
 Le geste réel du prescripteur qui annule une clôture d'inactivité. L'app n'envoie
 pas d'événement de reprise : le geste qui suit la clôture la dit, et le clic sur
-« Précédent » en est un. Garder la clôture annulée dans un historique, et dater la
-reprise, viendra avec le correctif du lecteur.
+« Précédent » en est un. Le lecteur du dashboard, à la règle `R12/2`, garde la
+clôture annulée dans son historique et date la reprise : voir le
+[`README du dashboard`](../../../dashboard/README.md#journal-filtres-et-recette).
 _Chez l'éditeur_: « reprise », « simulation reprise ».
 
 **Lecture**:
