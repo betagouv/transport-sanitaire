@@ -61,6 +61,13 @@ Le tableau de bord ignore les tests et sépare les environnements. PostgreSQL co
 pour recetter les données. Un échec du journal laisse la gestion des comptes
 accessible. Une seule instance web est prévue pour les périodes figées en mémoire.
 
+Le serveur calcule le cycle d’une simulation à la lecture du journal. Une
+simulation sans geste pendant 30 minutes se lit close, et le geste suivant
+annule cette clôture en la gardant dans l’historique. Le seuil et l’identifiant
+de la règle sont dans `server/journal/regle-r12.json`. Rien de cette
+interprétation ne sort du dashboard : ni l’API du journal ni le simulateur ne
+qualifient une simulation (ADR-0014).
+
 Les six pages reprennent le catalogue de 67 mesures. Une mesure non raccordée
 ou sans couverture vérifiée est affichée comme indisponible. Les taux gardent
 leur dénominateur, y compris si celui-ci est nul. Le référentiel daté des

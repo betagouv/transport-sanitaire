@@ -85,6 +85,8 @@ dire en tête du cahier.
 1. **Points clés d'implémentation** : les fichiers et fonctions qui portent le
    changement, avec des liens `fichier:ligne`.
 2. **Conformité** : le diff contre les règles et les décisions citées plus haut.
+   Aucune interprétation du journal n'apparaît hors du serveur du dashboard : le
+   journal remonte des données brutes, le dashboard les interprète (ADR-0014).
 3. **Vérification** : la CI dit si `verifier` passe. Ne rien relancer en local.
 
 ## 5. Verdict
