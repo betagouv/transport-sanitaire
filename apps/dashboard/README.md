@@ -91,8 +91,9 @@ une couverture partielle : ID07, ID08, A01 à A03, A08, A09, A11, A16 et P07 à
 P09. La rétention A10 indique depuis quelle date la première action est observable dans le journal. Une interruption de collecte signale une couverture partielle.
 Le nombre d’établissements observés reste affiché lorsque la liste datée
 nécessaire au taux d’adoption manque. Dès qu’elle se lit, A01 à A03 prennent
-pour base les établissements déployés dans la période, y compris sans usage, et
-le parent technique des cadres hors établissement sort de toute la page. Les
+pour base les établissements déployés dans la période, y compris sans usage,
+parmi ceux que retient la barre de filtres, et le parent technique des cadres
+hors établissement sort de toute la page. Les
 expositions aux questions sont restituées même si l’abandon ne peut pas être
 attribué à une page.
 

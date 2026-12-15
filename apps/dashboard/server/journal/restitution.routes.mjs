@@ -76,7 +76,7 @@ function figer(collecte, references, diffusions, snapshots) {
       source,
       filters,
       references: catalogue,
-      diffusions: lues?.diffusions ?? null,
+      diffusions: lues?.diffusions?.dansLaSelection(filters) ?? null,
       owner: res.locals.compte.id,
       page,
       expires,

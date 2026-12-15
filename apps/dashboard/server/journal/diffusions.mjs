@@ -31,6 +31,28 @@ export class Diffusions {
     const diffusion = this.#joursDeDiffusion.get(String(etablissement));
     return diffusion !== undefined && diffusion <= jour;
   }
+
+  dansLaSelection({ establishment_ids = [], service_keys = [] } = {}) {
+    const choix = [
+      establishment_ids,
+      service_keys.flatMap(etablissementDuService),
+    ].filter((ids) => ids.length);
+    return new Diffusions(
+      [...this.#joursDeDiffusion]
+        .filter(([etablissement]) =>
+          choix.every((ids) => ids.includes(etablissement)),
+        )
+        .map(([establishment_id, date]) => ({ establishment_id, date })),
+    );
+  }
+}
+
+function etablissementDuService(cle) {
+  try {
+    return [String(JSON.parse(cle)[0])];
+  } catch {
+    return [];
+  }
 }
 
 export class LecteurDesDiffusions {

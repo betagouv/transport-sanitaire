@@ -25,11 +25,25 @@ font autorité et ne sont pas reprises ici.
 
 - La liste datée des établissements déployés vient de la route de lecture du
   simulateur, sous le jeton du journal : le dashboard ne lit pas Grist et ne
-  connaît ni le schéma du référentiel, ni la règle du parent technique.
+  connaît pas le schéma du référentiel. La route écarte déjà le parent
+  technique de la liste.
 - La liste est lue une fois par période figée, puis gardée dans la période :
   toutes les cartes d'une même période lisent la même liste.
+- La période figée ne garde de la liste que les établissements de la barre de
+  filtres, choisis seuls ou par leurs services : la base d'adoption suit la
+  sélection, comme le numérateur. Un filtre de version ou d'intention ne
+  retire aucun établissement de la base.
 - Sans liste, un taux d'adoption n'a pas de base : la page affiche le nombre
   d'établissements observés et « Indisponible » pour la base et la part.
+
+## apps/dashboard/server/journal/etablissements-mesures.mjs
+
+- Le dashboard écarte lui-même le parent technique `11`, qui porte les cadres
+  Libéral, Assurance Maladie et Autre, de toute la page Établissements, pas
+  seulement de la liste datée : ses simulations n'y comptent ni au numérateur
+  ni à la base. Elles restent dans les volumes globaux.
+- `11` est répété ici et dans `etablissements-retention.mjs`, comme dans le
+  simulateur : le dashboard n'importe rien du simulateur (QUAL-008).
 
 ## apps/dashboard/server/journal/references-issues-vehicules.mjs
 
