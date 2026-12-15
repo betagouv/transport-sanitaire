@@ -11,12 +11,13 @@ export default defineConfig(({ command, mode, isPreview }) => ({
     "import.meta.env.VITE_VERSION_APP": JSON.stringify(versionDeLApp()),
     "import.meta.env.VITE_SHA_COMMIT": JSON.stringify(shaDuCommit()),
     "import.meta.env.FF_AFFICHER_IDENTIFIANTS_QUESTIONS": JSON.stringify(
-      command === "serve" &&
-        mode === "development" &&
-        !isPreview &&
-        !process.env.VITEST &&
-        loadEnv(mode, process.cwd(), "FF_")
-          .FF_AFFICHER_IDENTIFIANTS_QUESTIONS === "true",
+      identifiantsDemandes(
+        command === "serve" &&
+          mode === "development" &&
+          !isPreview &&
+          !process.env.VITEST,
+        loadEnv(mode, process.cwd(), "FF_").FF_AFFICHER_IDENTIFIANTS_QUESTIONS,
+      ),
     ),
   },
   server: {
@@ -33,6 +34,19 @@ export default defineConfig(({ command, mode, isPreview }) => ({
     ...(process.env.CI ? {} : { maxWorkers: 3 }),
   },
 }));
+
+function identifiantsDemandes(
+  possible: boolean,
+  demande: string | undefined,
+): boolean {
+  if (!possible) return false;
+  if (demande !== undefined && !["true", "false", ""].includes(demande)) {
+    console.warn(
+      `[simulateur] FF_AFFICHER_IDENTIFIANTS_QUESTIONS vaut « ${demande} » au lieu de true — identifiants des questions non affichés.`,
+    );
+  }
+  return demande === "true";
+}
 
 function versionDeLApp(): string {
   const { version } = JSON.parse(readFileSync("package.json", "utf8")) as {
