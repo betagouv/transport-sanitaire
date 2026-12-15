@@ -81,8 +81,9 @@ chacun dit ce que sa règle protège. Ce qu'on attend d'un contributeur est écr
 ## Configuration
 
 Copier `.env.example` vers `.env`, qui est gitignoré. Les variables `VITE_*` sont lues au
-build et bundlées dans le front ; les autres sont détenues par le serveur et ne sont
-jamais exposées au front.
+build et bundlées dans le front. Le serveur de développement Vite lit aussi le flag
+d’affichage des identifiants. Les variables de portée serveur ne sont jamais exposées
+au front.
 
 | Variable | Portée | Requis | Défaut / si absente | Usage |
 | --- | --- | --- | --- | --- |
@@ -94,6 +95,7 @@ jamais exposées au front.
 | `APP` | serveur | non | `local` | Nom de l'app Scalingo, posé par Scalingo. Écrit comme `environment` de chaque événement du journal. |
 | `CONTAINER_VERSION` | serveur | non | commit `inconnu` | Commit déployé, posé par Scalingo sur le conteneur. Écrit, sur 7 caractères, sur le signe de vie horaire du journal. |
 | `PORT` | serveur | non | `3000` | Le port du serveur. Scalingo le pose. |
+| `FF_AFFICHER_IDENTIFIANTS_QUESTIONS` | front, serveur Vite de développement uniquement | non | `false` | Préfixe les libellés des questions avec leur identifiant si la valeur est `true`. |
 | `VITE_MATOMO_ENABLED` | front | non | `false` (traceur no-op) | Active le tracking Matomo. Actif d'office en build de prod ; à mettre à `true` pour tester en local. |
 | `VITE_MATOMO_URL` | front | non | instance mutualisée beta.gouv | URL de l'instance Matomo. |
 | `VITE_MATOMO_SITE_ID` | front | non | `275` | Identifiant du site Matomo. |
@@ -225,8 +227,11 @@ impression, téléchargement, texte trop long) est décrit par `tests/socle/simu
 
 ## Recette locale : rejouer un cas
 
-En local, chaque libellé de question commence par son identifiant, par exemple
-« Q0.1 Quel est votre besoin ? »
+Pour afficher les identifiants en recette locale, ajoutez
+`FF_AFFICHER_IDENTIFIANTS_QUESTIONS=true` au fichier `.env` du simulateur et
+relancez le serveur de développement. Chaque libellé est alors préfixé, par
+exemple « Q0.1 Quel est votre besoin ? ». Le flag est désactivé dans les tests
+et dans les builds.
 
 Depuis le questionnaire, **Developer tools → Rejouer un cas** ouvre un fichier
 JSON sur le modèle actif. Utilisez des réponses fictives. Vous pouvez charger

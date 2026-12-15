@@ -12,9 +12,9 @@ import { seRattacher } from "../se-rattacher";
 type User = ReturnType<typeof userEvent.setup>;
 
 const ENCADRE = { name: "Developer tools" };
-const BOISSON = { name: /quelle boisson souhaitez-vous/i };
-const DESSERT = { name: /quel dessert souhaitez-vous/i };
-const FROMAGE = { name: /quel fromage souhaitez-vous/i };
+const BOISSON = { name: /^quelle boisson souhaitez-vous/i };
+const DESSERT = { name: /^quel dessert souhaitez-vous/i };
+const FROMAGE = { name: /^quel fromage souhaitez-vous/i };
 const CARTE_DES_BOISSONS = "Carte des boissons";
 const CARTE_DES_DESSERTS = "Carte des desserts";
 const CARTE_DES_FROMAGES = "Carte des fromages";
@@ -142,7 +142,7 @@ describe("le choix du modèle", () => {
     const { user } = monter();
     await seRattacher(user);
     await user.click(await screen.findByRole("radio", { name: "Un thé" }));
-    await screen.findByRole("group", { name: /avec quoi/i });
+    await screen.findByRole("group", { name: /^avec quoi/i });
 
     await ouvrirLesDesserts(user);
     await user.click(await choix(CARTE_DES_BOISSONS));
@@ -155,11 +155,11 @@ describe("le choix du modèle", () => {
     const { user } = monter();
     await seRattacher(user);
     await user.click(await screen.findByRole("radio", { name: "Un thé" }));
-    await screen.findByRole("group", { name: /avec quoi/i });
+    await screen.findByRole("group", { name: /^avec quoi/i });
 
     await user.click(await choix(CARTE_DES_BOISSONS, true));
 
-    expect(screen.getByRole("group", { name: /avec quoi/i })).toBeVisible();
+    expect(screen.getByRole("group", { name: /^avec quoi/i })).toBeVisible();
   });
 });
 

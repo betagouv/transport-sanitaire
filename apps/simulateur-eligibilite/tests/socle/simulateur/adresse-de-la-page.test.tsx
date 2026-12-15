@@ -110,7 +110,7 @@ describe("une correction", () => {
     await user.click(bouton("Suivant"));
     await user.click(await screen.findByRole("button", { name: "Suivant" }));
 
-    expect(await screen.findByLabelText("note Une note ?")).toBeInTheDocument();
+    expect(await screen.findByLabelText("Une note ?")).toBeInTheDocument();
     expect(evenements()).toEqual([
       "simulation_start",
       ["simulation_step", 2],

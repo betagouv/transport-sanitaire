@@ -29,9 +29,7 @@ describe("rejouer un cas de recette", () => {
       draft: { accompagnements: ["lait"] },
     });
 
-    expect(await question(ACCOMPAGNEMENTS)).toHaveAccessibleName(
-      /^accompagnements Avec quoi/,
-    );
+    await question(ACCOMPAGNEMENTS);
     expect(caseACocher("Du lait")).toBeChecked();
     await user.click(bouton("Voir le résultat"));
     expect(await screen.findByText("Commande : thé, lait")).toBeInTheDocument();

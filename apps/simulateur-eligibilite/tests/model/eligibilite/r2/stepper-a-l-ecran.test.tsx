@@ -30,7 +30,7 @@ describe("le stepper des parties du modèle de l'éditeur", () => {
     await ouvrirSur({});
 
     expect(
-      screen.getByRole("group", { name: /^Q0\.1 Quel est votre besoin \?/ }),
+      screen.getByRole("group", { name: /^Quel est votre besoin \?/ }),
     ).toBeInTheDocument();
     for (const libelle of [
       "Vérifier une éligibilité",
@@ -114,7 +114,7 @@ describe("le stepper au retour du résultat", () => {
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Précédent" }));
     await screen.findByRole("group", {
-      name: /^Q2\.6\.a Le transfert est-il définitif/,
+      name: /^Le transfert est-il définitif/,
     });
     await user.click(screen.getByRole("button", { name: "Précédent" }));
     const deplacement = await screen.findByRole("radio", {
