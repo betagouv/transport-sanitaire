@@ -8,7 +8,7 @@ import { snapshotReferentiel } from "../../../shared/snapshot-referentiel.adapte
 import { modeleDeTest, seulModele } from "../modele-de-test";
 import { seRattacher } from "../se-rattacher";
 
-const PREMIERE_QUESTION = { name: /^quelle boisson souhaitez-vous/i };
+const PREMIERE_QUESTION = { name: /quelle boisson souhaitez-vous/i };
 
 function chargement() {
   let resolve: (model: Model) => void = () => {};

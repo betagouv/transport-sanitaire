@@ -11,6 +11,7 @@ import type { GeneratedCerfa } from "../cerfa";
 import type { Model } from "../model.types";
 import {
   type DebugTraceProps,
+  QuestionIdentifiersProvider,
   QuestionnaireForm,
   RememberedPlacements,
 } from "../questionnaire";
@@ -28,6 +29,7 @@ type Props = {
   seedAnswers?: Answers | null;
   resumedSimulation?: Simulation;
   developerToolsPanel?: ReactNode;
+  showQuestionIds?: boolean;
   DebugTrace?: ComponentType<DebugTraceProps>;
 };
 
@@ -46,6 +48,7 @@ export function Simulateur({
   seedAnswers = null,
   resumedSimulation,
   developerToolsPanel,
+  showQuestionIds = false,
   DebugTrace,
 }: Props) {
   const { simulation, setSimulation, arriving } = useSimulation(
@@ -65,11 +68,13 @@ export function Simulateur({
   };
   return (
     <JourneyProvider value={journey}>
-      <Stage
-        screen={screen}
-        arriving={arriving}
-        developerToolsPanel={developerToolsPanel}
-      />
+      <QuestionIdentifiersProvider value={showQuestionIds}>
+        <Stage
+          screen={screen}
+          arriving={arriving}
+          developerToolsPanel={developerToolsPanel}
+        />
+      </QuestionIdentifiersProvider>
     </JourneyProvider>
   );
 }

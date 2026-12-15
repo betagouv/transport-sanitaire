@@ -49,9 +49,9 @@ function modeleAvec(seeds?: readonly Seed[], modele: Model = modeleDeTest) {
     : modele;
 }
 
-export const BOISSON = { name: /^quelle boisson souhaitez-vous/i };
-export const ACCOMPAGNEMENTS = { name: /^avec quoi/i };
-export const QUANTITE = { name: /^combien de tasses/i };
+export const BOISSON = { name: /quelle boisson souhaitez-vous/i };
+export const ACCOMPAGNEMENTS = { name: /avec quoi/i };
+export const QUANTITE = { name: /combien de tasses/i };
 
 export const question = (nom: { name: RegExp }) =>
   screen.findByRole("group", nom);

@@ -65,9 +65,9 @@ describe("traces de debug", () => {
     await question(BOISSON);
 
     expect(screen.getByText("Page affichée :")).toBeInTheDocument();
-    expect(screen.getAllByText(/^Quelle boisson souhaitez-vous/)).toHaveLength(
-      2,
-    );
+    expect(
+      screen.getByText(/^Quelle boisson souhaitez-vous/),
+    ).toBeInTheDocument();
     expect(screen.getByText("sans réponse")).toBeInTheDocument();
     expect(traceExportee().trace).toMatchObject({
       currentPage: "boisson",

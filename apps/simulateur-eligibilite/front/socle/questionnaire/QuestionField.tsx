@@ -22,6 +22,7 @@ import {
 
 import { LabelAQuestionService } from "./label-a-question.service";
 import { LayOutAnAddressService } from "./lay-out-an-address.service";
+import { useQuestionIdentifiers } from "./question-identifiers.hook";
 import { WordAProblemService } from "./word-a-problem.service";
 import "./question-field.css";
 
@@ -36,13 +37,21 @@ type Props = {
 };
 
 export function QuestionField(props: Props) {
+  const { question } = props;
+  const showQuestionIds = useQuestionIdentifiers();
+  const label = showQuestionIds
+    ? `${question.id} ${question.label}`
+    : question.label;
   return (
     <div
       className="fr-form-group socle-question"
       data-question={props.question.id}
     >
       <Reminder reminder={props.question.reminder} />
-      {render(props)}
+      {render({
+        ...props,
+        label: LabelAQuestionService.displayedLabel(label, question.optional),
+      })}
       {props.after}
     </div>
   );
@@ -59,20 +68,19 @@ type CheckboxQuestion = Asked<"checkbox">;
 type SingleChoice = Asked<"single choice">;
 type MultipleChoice = Asked<"multiple choice">;
 
-function common({ question, errors }: Props) {
+type FieldProps = Props & { label: string };
+
+function common({ question, label, errors }: FieldProps) {
   return {
     id: question.id,
-    label: LabelAQuestionService.displayedLabel(
-      question.label,
-      question.optional,
-    ),
+    label,
     hint: question.hint,
     errors,
     lead: true,
   };
 }
 
-function render(props: Props) {
+function render(props: FieldProps) {
   const { question } = props;
   switch (question.kind) {
     case "single choice":
@@ -95,21 +103,17 @@ function render(props: Props) {
   }
 }
 
-function AddressQuestionField(props: Props & { question: AddressQuestion }) {
+function AddressQuestionField(
+  props: FieldProps & { question: AddressQuestion },
+) {
   const { question, onChange } = props;
   const address = Address.of(props.answer);
   const problems = address ? question.fieldProblems(address) : {};
   const failing = Object.keys(problems).length > 0;
   return (
     <AddressField
-      id={question.id}
+      {...common(props)}
       errors={failing ? [] : props.errors}
-      label={LabelAQuestionService.displayedLabel(
-        question.label,
-        question.optional,
-      )}
-      hint={question.hint}
-      lead
       fields={LayOutAnAddressService.displayedFields(question).map((field) => {
         const problem = problems[field.name];
         return {
@@ -125,7 +129,7 @@ function AddressQuestionField(props: Props & { question: AddressQuestion }) {
   );
 }
 
-function NumberQuestionField(props: Props & { question: NumberQuestion }) {
+function NumberQuestionField(props: FieldProps & { question: NumberQuestion }) {
   const { question, answer, onChange } = props;
   return (
     <NumberField
@@ -140,7 +144,7 @@ function NumberQuestionField(props: Props & { question: NumberQuestion }) {
   );
 }
 
-function DateQuestionField(props: Props & { question: DateQuestion }) {
+function DateQuestionField(props: FieldProps & { question: DateQuestion }) {
   const { question } = props;
   const [unreadable, setUnreadable] = useState(false);
   const errors = unreadable
@@ -157,7 +161,7 @@ function DateQuestionField(props: Props & { question: DateQuestion }) {
   );
 }
 
-function SingleChoiceField(props: Props & { question: SingleChoice }) {
+function SingleChoiceField(props: FieldProps & { question: SingleChoice }) {
   const { question, answer, onChange } = props;
   const value = typeof answer === "string" ? answer : undefined;
   if (question.dropdown)
@@ -185,7 +189,7 @@ function SingleChoiceField(props: Props & { question: SingleChoice }) {
   );
 }
 
-function MultipleChoiceField(props: Props & { question: MultipleChoice }) {
+function MultipleChoiceField(props: FieldProps & { question: MultipleChoice }) {
   const { question, answer, onChange } = props;
   return (
     <CheckboxField
@@ -202,7 +206,9 @@ function MultipleChoiceField(props: Props & { question: MultipleChoice }) {
   );
 }
 
-function SingleCheckboxField(props: Props & { question: CheckboxQuestion }) {
+function SingleCheckboxField(
+  props: FieldProps & { question: CheckboxQuestion },
+) {
   const { question, answer, onChange } = props;
   const below = answer === true && props.below?.();
   if (question.box === undefined)
@@ -228,7 +234,7 @@ const CHECKED = "coche";
 
 const INVALID_DATE: AnswerProblem = { kind: "invalid date" };
 
-function text(props: Props) {
+function text(props: FieldProps) {
   return {
     ...common(props),
     value: typeof props.answer === "string" ? props.answer : "",
