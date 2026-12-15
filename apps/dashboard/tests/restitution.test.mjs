@@ -34,6 +34,21 @@ function demarrage(id, etablissement, service) {
   ];
 }
 
+function signesDeVie() {
+  const debut = Date.parse("2026-11-17T22:00:00Z");
+  return Array.from({ length: 15 }, (_, heure) => {
+    const at = new Date(debut + heure * 3600000).toISOString();
+    return { type: "alive", occurred_at: at, received_at: at };
+  });
+}
+
+function journalCouvert(...parcours) {
+  return {
+    events: [...signesDeVie(), ...parcours.flat()],
+    asOf: "2026-11-18T12:00:00Z",
+  };
+}
+
 async function servirLaRestitution(t, source, diffusions, absence = null) {
   const app = express();
   app.use(express.json());
@@ -135,11 +150,30 @@ test("la route restreint la base d’adoption aux établissements des services f
   assert.equal(await base(["urgences-a", "urgences-b"]), 2);
 });
 
-test("les tableaux d’établissements ne disent le référentiel daté indisponible que sans la liste", async (t) => {
-  const source = {
-    events: demarrage("a-1", "hopital-a", "urgences-a"),
-    asOf: "2026-11-18T12:00:00Z",
+test("un service demandé mais jamais observé vide la base d’adoption", async (t) => {
+  const source = journalCouvert(
+    demarrage("a-1", "hopital-a", "urgences-a"),
+    demarrage("b-1", "hopital-b", "urgences-b"),
+  );
+  const post = await servirLaRestitution(t, source, troisDeployes());
+  const adoption = async (filters) => {
+    const snapshot_id = await figerLe18(post, filters);
+    const { data } = await post("/query", { snapshot_id, block_id: "A01" });
+    const cellule = (key) => data.metrics.find((m) => m.key === key).cell;
+    return [cellule("denominator").value, cellule("rate").status];
   };
+  assert.deepEqual(await adoption({ service_ids: ["inconnu"] }), [
+    0,
+    "not_calculable",
+  ]);
+  assert.deepEqual(await adoption({ service_keys: ["illisible"] }), [
+    0,
+    "not_calculable",
+  ]);
+});
+
+test("les tableaux d’établissements ne disent le référentiel daté indisponible que sans la liste", async (t) => {
+  const source = journalCouvert(demarrage("a-1", "hopital-a", "urgences-a"));
   const qualites = async (diffusions, absence) => {
     const post = await servirLaRestitution(t, source, diffusions, absence);
     const snapshot_id = await figerLe18(post, {});
@@ -151,7 +185,7 @@ test("les tableaux d’établissements ne disent le référentiel daté indispon
     );
   };
   for (const quality of await qualites(troisDeployes(), null))
-    assert.doesNotMatch(quality.warnings.join(" "), /référentiel daté/);
+    assert.deepEqual(quality, { status: "complete", warnings: [] });
   for (const quality of await qualites(
     null,
     "La liste des diffusions ne se lit pas.",
