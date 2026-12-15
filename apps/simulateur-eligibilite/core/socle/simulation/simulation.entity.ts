@@ -172,6 +172,24 @@ export class Simulation {
     return this.#on(SimulationStage.questionnaire(), opening);
   }
 
+  openQuestionnairePage(id: string, draft: Answers = {}): Simulation | Refused {
+    if (this.stage.isLocked()) return undefined;
+    const page = this.#stagePages()
+      .reachableUpToFirstPending()
+      .find((candidate) => candidate.id === id);
+    if (!page) return undefined;
+    const pageDraft = Object.fromEntries(
+      Object.entries(draft).filter(([id]) =>
+        page.questions.some((question) => question.id === id),
+      ),
+    );
+    const restored = this.#reading.restore(page, pageDraft);
+    return this.#on(
+      SimulationStage.questionnaire(),
+      new PageOpening(page, undefined, restored),
+    );
+  }
+
   reopen(): Simulation {
     const page = this.#opening?.page;
     return this.#on(this.stage.previous(), page && new PageOpening(page));

@@ -4,6 +4,7 @@ import { type CerfaUseCases, CerfaUseCasesProvider } from "../cerfa";
 import {
   DebugTrace,
   DeveloperTools,
+  ReplayScenarioButton,
   ToolButton,
   UnlockService,
 } from "../developer-tools";
@@ -114,10 +115,11 @@ function AfterRattachement({
       key={navigation.simulationNumber}
       model={model}
       seedAnswers={navigation.seedAnswers}
+      replay={navigation.replay}
       onNewSimulation={navigation.restart}
       developerToolsPanel={
         developerTools
-          ? developerToolsPanel(navigation, modelChoices)
+          ? developerToolsPanel(model, navigation, modelChoices)
           : undefined
       }
       DebugTrace={
@@ -130,12 +132,14 @@ function AfterRattachement({
 }
 
 function developerToolsPanel(
+  model: Model,
   navigation: Navigation,
   modelChoices: ModelChoice[],
 ) {
   return (
     <DeveloperTools>
       <ToolButton onClick={navigation.openSeeds}>Seeds</ToolButton>
+      <ReplayScenarioButton model={model} onReplay={navigation.openReplay} />
       {modelChoices.map((modelChoice) => (
         <ModelChoiceButton
           key={modelChoice.label}

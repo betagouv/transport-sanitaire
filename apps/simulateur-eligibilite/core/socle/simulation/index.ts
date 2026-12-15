@@ -27,6 +27,10 @@ export {
 export { JourneyPosition } from "./journey-position.vo.ts";
 export { PageRefusal } from "./page-refusal.error.ts";
 export { Preconisation } from "./preconisation.vo.ts";
+export {
+  ReplayScenario,
+  type ScenarioReplay,
+} from "./replay-scenario.usecase.ts";
 export { ResultContext } from "./result-context.vo.ts";
 export { Simulation } from "./simulation.entity.ts";
 export { Lock } from "./simulation-stage.vo.ts";
