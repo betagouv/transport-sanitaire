@@ -1,0 +1,94 @@
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { test } from "node:test";
+import express from "express";
+import { Diffusions } from "../server/journal/diffusions.mjs";
+import { restitutionRoutes } from "../server/journal/restitution.routes.mjs";
+
+function demarrage(id, etablissement) {
+  const at = "2026-11-18T10:00:00Z";
+  const commun = {
+    simulation_id: id,
+    version: "10.2.3",
+    model_version: "10.2.3",
+    activity_origin: "user",
+    occurred_at: at,
+    received_at: at,
+  };
+  return [
+    {
+      ...commun,
+      event_id: `${id}-1`,
+      sequence: 1,
+      type: "simulation_started",
+      establishment_id: etablissement,
+    },
+    {
+      ...commun,
+      event_id: `${id}-2`,
+      sequence: 2,
+      type: "phase_entered",
+      screen: "P1",
+    },
+  ];
+}
+
+async function servirLaRestitution(t, source, diffusions) {
+  const app = express();
+  app.use(express.json());
+  app.use((_req, res, next) => {
+    res.locals.compte = { id: "lecteur" };
+    next();
+  });
+  app.use(
+    "/api",
+    restitutionRoutes({ lire: async () => source }, null, {
+      lire: async () => ({ diffusions, absence: null }),
+    }),
+  );
+  const server = app.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+  return async (path, body) => {
+    const response = await fetch(
+      `http://127.0.0.1:${server.address().port}/api${path}`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      },
+    );
+    return response.json();
+  };
+}
+
+test("la route restreint la base d’adoption à l’établissement filtré", async (t) => {
+  const source = {
+    events: [
+      ...demarrage("a-1", "hopital-a"),
+      ...demarrage("b-1", "hopital-b"),
+    ],
+    asOf: "2026-11-18T12:00:00Z",
+  };
+  const diffusions = new Diffusions(
+    ["hopital-a", "hopital-b", "hopital-c"].map((establishment_id) => ({
+      establishment_id,
+      date: "2026-11-18",
+    })),
+  );
+  const post = await servirLaRestitution(t, source, diffusions);
+  const { snapshot_id } = await post("/snapshots", {
+    page: "establishments",
+    period: { from: "2026-11-18", to: "2026-11-18", timezone: "Europe/Paris" },
+    filters: {
+      establishment_ids: ["hopital-a"],
+      service_ids: [],
+      version_ids: [],
+    },
+  });
+  const { data } = await post("/query", { snapshot_id, block_id: "A01" });
+  const metric = (key) => data.metrics.find((m) => m.key === key).cell.value;
+  assert.equal(metric("count"), 1);
+  assert.equal(metric("denominator"), 1);
+  assert.equal(metric("rate"), 100);
+});
