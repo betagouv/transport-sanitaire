@@ -32,10 +32,14 @@ export class Diffusions {
     return diffusion !== undefined && diffusion <= jour;
   }
 
-  dansLaSelection({ establishment_ids = [], service_keys = [] } = {}) {
+  dansLaSelection(
+    { establishment_ids = [], service_keys = [], service_ids = [] } = {},
+    services = [],
+  ) {
     const choix = [
       establishment_ids,
       service_keys.flatMap(etablissementDuService),
+      etablissementsDesServices(service_ids, services),
     ].filter((ids) => ids.length);
     return new Diffusions(
       [...this.#joursDeDiffusion]
@@ -45,6 +49,12 @@ export class Diffusions {
         .map(([establishment_id, date]) => ({ establishment_id, date })),
     );
   }
+}
+
+function etablissementsDesServices(service_ids, services) {
+  return services
+    .filter((service) => service_ids.includes(service.id))
+    .map((service) => String(service.parent_id));
 }
 
 function etablissementDuService(cle) {
