@@ -117,6 +117,7 @@ Dossier : `docs/knowledge/adr`
 | QUAL-019 | Hors de React, une notion est une classe | aucune |
 | QUAL-020 | Pas de test d'absence | aucune |
 | QUAL-021 | Pas de commentaire dans le code | `pnpm interdire-les-commentaires` |
+| QUAL-022 | Un feature flag se nomme `FF_<NOM>` et s'active à `true` | aucune |
 
 ### Les règles de commit
 

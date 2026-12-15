@@ -161,8 +161,9 @@ et `tests/socle/journal/collecte-du-rattachement.test.ts`.
 
 Chaque heure, et à son démarrage, le backend de production écrit dans
 `Date_premiere_simulation` le jour de la première simulation de chaque
-établissement diffusé. Il ne le fait que si `DATER_LES_PREMIERES_SIMULATIONS`
-vaut `1` : la préprod écrit dans le même document Grist. C'est un enrichissement
+établissement diffusé. Il ne le fait que si le feature flag
+`FF_DATER_LES_PREMIERES_SIMULATIONS` vaut `true` : la préprod écrit dans le même
+document Grist. C'est un enrichissement
 du référentiel, pas une qualification pour les indicateurs, qui reste au
 dashboard
 ([ADR-0014](../../../../../docs/knowledge/adr/0014-le-dashboard-interprete-le-journal.md)).

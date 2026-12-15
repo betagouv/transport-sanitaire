@@ -1,10 +1,10 @@
 # Les règles de code
 
-> Les 19 règles `QUAL-*` en vigueur. Les conventions du dépôt sont dans
+> Les 20 règles `QUAL-*` en vigueur. Les conventions du dépôt sont dans
 > [`travailler-dans-le-depot.md`](travailler-dans-le-depot.md), les règles de commit dans
 > [`regles-git.md`](regles-git.md).
 
-**19 règles**, sur 21 numéros attribués. Chacune a son identifiant. Cite-le en revue ou en commit
+**20 règles**, sur 22 numéros attribués. Chacune a son identifiant. Cite-le en revue ou en commit
 (« corrige QUAL-006 ») plutôt que de reformuler la règle.
 
 | Id | Règle | Garde |
@@ -30,8 +30,9 @@
 | QUAL-019 | Hors de React, une notion est une classe | aucune |
 | QUAL-020 | Pas de test d'absence | aucune |
 | QUAL-021 | Pas de commentaire dans le code | `pnpm interdire-les-commentaires` |
+| QUAL-022 | Un feature flag se nomme `FF_<NOM>` et s'active à `true` | aucune |
 
-Huit règles n'ont aucune garde. Une garde serait trop complexe à tenir ou trop
+Neuf règles n'ont aucune garde. Une garde serait trop complexe à tenir ou trop
 restrictive : elle dirait *qu'*on a coupé, jamais *si* on a coupé au bon endroit.
 Elles restent à la revue, et le tableau le dit plutôt que de le laisser croire.
 
@@ -642,3 +643,35 @@ en perd demande de resserrer la base (`node tooling/commentaires/interdire-les-c
 
 *Gardé par* `tooling/commentaires/interdire-les-commentaires.mjs`, lancé par `pnpm interdire-les-commentaires`,
 `pnpm verifier` et la CI.
+
+---
+
+### QUAL-022 - Un feature flag se nomme `FF_<NOM>` et s'active à `true`
+
+> Raison : sans préfixe, rien ne distingue un interrupteur d'un réglage, et
+> personne ne sait quoi retirer quand la fonctionnalité est acquise. Une valeur
+> d'activation propre à chaque flag (`1`, `oui`, `on`) se devine mal et se pose
+> de travers.
+
+Un feature flag allume ou éteint une fonctionnalité, sans la régler. C'est une
+variable d'environnement préfixée par `FF_`, suivie en majuscules de ce que la
+fonctionnalité fait. Il est actif à `true` exactement. Absent, il est éteint ;
+posé à une autre valeur, il est éteint aussi, et le serveur le dit au démarrage
+plutôt que de refuser de démarrer. Une variable qui porte une valeur (une
+adresse, une clé, un nombre) n'est pas un feature flag et ne prend pas le
+préfixe. Le tableau des variables de l'app le présente comme un feature flag.
+
+**Exemples**
+
+```bash
+# ✅ OK : le préfixe dit l'interrupteur, et true l'allume
+FF_DATER_LES_PREMIERES_SIMULATIONS=true
+```
+
+```bash
+# ❌ KO : rien ne dit que c'est un interrupteur, et 1 n'allume que lui
+DATER_LES_PREMIERES_SIMULATIONS=1
+```
+
+*Aucune garde.* Rien, dans le code, ne distingue une variable qui allume une
+fonctionnalité d'une variable qui la règle.
