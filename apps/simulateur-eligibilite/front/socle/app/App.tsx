@@ -117,6 +117,7 @@ function AfterRattachement({
       seedAnswers={navigation.seedAnswers}
       replay={navigation.replay}
       onNewSimulation={navigation.restart}
+      showQuestionIds={developerTools}
       developerToolsPanel={
         developerTools
           ? developerToolsPanel(model, navigation, modelChoices)

@@ -225,6 +225,9 @@ impression, téléchargement, texte trop long) est décrit par `tests/socle/simu
 
 ## Recette locale : rejouer un cas
 
+En local, chaque libellé de question commence par son identifiant, par exemple
+« Q0.1 Quel est votre besoin ? »
+
 Depuis le questionnaire, **Developer tools → Rejouer un cas** ouvre un fichier
 JSON sur le modèle actif. Utilisez des réponses fictives. Vous pouvez charger
 une trace déjà exportée depuis le questionnaire ou son premier résultat, ou
