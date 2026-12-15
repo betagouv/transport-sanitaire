@@ -168,6 +168,7 @@ const STARTED_REACHING_P1 = `
    AND p1.environment = started.environment
    AND p1.type = 'phase_entered'
    AND p1.payload->>'screen' = 'P1'
+   AND p1.occurred_at >= started.occurred_at
   WHERE started.type = 'simulation_started'
     AND started.is_test = false
     AND started.environment = $1

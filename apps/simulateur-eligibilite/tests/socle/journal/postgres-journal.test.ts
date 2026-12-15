@@ -225,6 +225,24 @@ describe("les simulations démarrées dans un établissement, dans PostgreSQL", 
     ]);
   });
 
+  it("ignore un P1 antérieur au démarrage et garde le suivant", async () => {
+    await parcours(
+      "s-1",
+      "production",
+      { occurred_at: "2026-11-19T10:00:00.000Z" },
+      { ...ENTREE_EN_P1, occurred_at: "2026-11-19T09:55:00.000Z" },
+      { ...ENTREE_EN_P1, occurred_at: "2026-11-19T10:05:00.000Z" },
+    );
+
+    expect(await journal.reachingP1(["e_chu_grenoble"], "production")).toEqual([
+      {
+        establishmentId: "e_chu_grenoble",
+        startedAt: new Date("2026-11-19T10:00:00.000Z"),
+        reachedP1At: new Date("2026-11-19T10:05:00.000Z"),
+      },
+    ]);
+  });
+
   it("écarte un test, un autre environnement, un autre établissement et une simulation sans P1", async () => {
     await parcours("s-1", "production", { is_test: true }, ENTREE_EN_P1);
     await parcours("s-2", "staging", {}, ENTREE_EN_P1);

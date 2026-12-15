@@ -43,7 +43,7 @@ function etablissement(
 type Parcours = {
   etablissement: string;
   demarre: string;
-  p1?: string;
+  p1?: string | string[];
   is_test?: boolean;
   environnement?: string;
 };
@@ -69,22 +69,21 @@ function entreesDe(simulation: string, parcours: Parcours): JournalEntry[] {
     establishment_id: etablissement,
     is_test,
   };
-  const evenements = p1
-    ? [
-        debut,
-        {
-          ...debut,
-          event_id: `${simulation}:2`,
-          sequence: 2,
-          type: "phase_entered" as const,
-          screen: "P1" as const,
-          occurred_at: p1,
-        },
-      ]
-    : [debut];
+  const arrivees = p1 === undefined ? [] : [p1].flat();
+  const evenements = [
+    debut,
+    ...arrivees.map((occurred_at, rang) => ({
+      ...debut,
+      event_id: `${simulation}:${rang + 2}`,
+      sequence: rang + 2,
+      type: "phase_entered" as const,
+      screen: "P1" as const,
+      occurred_at,
+    })),
+  ];
   return evenements.map(
     (evenement) =>
-      new JournalEntry(evenement, p1 ?? demarre, environnement, "f30aafe"),
+      new JournalEntry(evenement, demarre, environnement, "f30aafe"),
   );
 }
 
@@ -150,6 +149,18 @@ describe("la date de première simulation après diffusion", () => {
     await usecase.execute();
 
     expect(premiereSimulationDe(1)).toBe(jour("2026-11-18"));
+  });
+
+  it("retient le premier P1 qui suit le démarrage, même précédé d'un P1 plus ancien", async () => {
+    const journal = await journalDe({
+      etablissement: "20",
+      demarre: "2026-11-19T10:00:00.000Z",
+      p1: ["2026-11-19T09:55:00.000Z", "2026-11-19T10:05:00.000Z"],
+    });
+    const usecase = await dater([etablissement(1, 20, DIFFUSE_LE_18)], journal);
+
+    expect(await usecase.execute()).toEqual({ diffuses: 1, notees: 1 });
+    expect(premiereSimulationDe(1)).toBe(jour("2026-11-19"));
   });
 
   it("ignore un test, un autre environnement et une simulation restée en P0", async () => {
