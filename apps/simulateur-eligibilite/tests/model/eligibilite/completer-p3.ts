@@ -122,7 +122,7 @@ function texteDeLaPage(): string {
 }
 
 function voie(): string {
-  const arrivee = screen.queryByText("Adresse du lieu d’arrivée");
+  const arrivee = screen.queryByText("Q3.3.adresse Adresse du lieu d’arrivée");
   return arrivee ? "2 rue B" : "1 rue A";
 }
 

@@ -13,9 +13,10 @@ await R2.catalogue();
 
 beforeEach(() => RattachementSessionService.ranger(null));
 
-const URGENCE = /^Ce transport est-il urgent/;
-const SERIE = /^Pour le même traitement/;
-const TERRESTRE = /^Pour ce déplacement, un transport terrestre/;
+const URGENCE = /^Q2\.3\.4 Ce transport est-il urgent/;
+const SERIE = /^Q2\.3\.3 Pour le même traitement/;
+const TERRESTRE =
+  /^Q2\.3\.2\.terrestre Pour ce déplacement, un transport terrestre/;
 
 const { "Q2.3.1": _, "Q2.3.2": __, ...AVANT_LE_TRAJET } = SANS_SITUATION;
 const CONSULTATION: Seed["answers"] = {
@@ -23,7 +24,8 @@ const CONSULTATION: Seed["answers"] = {
   "Q2.1": "1_CONSULTATION",
 };
 
-const ligne = () => screen.getByRole("checkbox", { name: /^Une partie/ });
+const ligne = () =>
+  screen.getByRole("checkbox", { name: /^Q2\.3\.2 Une partie/ });
 const plusDe150 = () => screen.getByRole("radio", { name: "Plus de 150 km." });
 const urgences = () => screen.queryAllByRole("group", { name: URGENCE });
 const declencheurDeLUrgence = () =>
@@ -117,7 +119,9 @@ async function ouvrirLeTrajet(): Promise<User> {
   await user.click(
     await screen.findByRole("button", { name: `Ouvrir : ${seed.label}` }),
   );
-  await screen.findByRole("group", { name: /^Quelle distance sépare/ });
+  await screen.findByRole("group", {
+    name: /^Q2\.3\.1 Quelle distance sépare/,
+  });
   return user;
 }
 

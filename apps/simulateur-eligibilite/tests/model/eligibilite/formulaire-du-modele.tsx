@@ -18,9 +18,9 @@ type User = ReturnType<typeof userEvent.setup>;
 
 const { relevance: _graphe, ...core } = model.core;
 
-const Q11 = /^Concernant son déplacement/;
-const Q13 = /^Avant d’établir le mode de transport/;
-export const Q21 = /^Quelle situation médicale ou quel événement/;
+const Q11 = /Concernant son déplacement/;
+const Q13 = /Avant d’établir le mode de transport/;
+export const Q21 = /Quelle situation médicale ou quel événement/;
 
 export function afficherLeQuestionnaire(onComplete: () => void = () => {}) {
   render(
@@ -72,7 +72,7 @@ export async function seulEnVehiculePersonnel(user: User) {
   await page(Q13);
   await cocher(user, /^Aucune de ces situations/);
   await suivant(user);
-  await page(/^Le patient pouvant réaliser le trajet/);
+  await page(/Le patient pouvant réaliser le trajet/);
   await choisir(user, /^Véhicule personnel/);
   await page(Q21);
 }
