@@ -143,6 +143,27 @@ describe("établissement saisi", () => {
     ]);
     expect(noms("Services_Unites")).toEqual(["Autre", "Urgences"]);
   });
+
+  it("ressaisi à une autre casse et d'autres espaces : le même id, aucune ligne de plus", async () => {
+    const ref = await referentielSur({
+      Etablissements: [CHU],
+      Services_Unites: [AUTRE],
+    });
+
+    const premiere = await ref.enrichirDepuisSaisie?.(saisie);
+    const seconde = await ref.enrichirDepuisSaisie?.({
+      ...saisie,
+      etabLibre: "  ch   DE voiron ",
+      serviceLibre: " urgences",
+    });
+
+    expect(seconde).toEqual(premiere);
+    expect(noms("Etablissements")).toEqual([
+      "CHU Grenoble Alpes",
+      "CH de Voiron",
+    ]);
+    expect(noms("Services_Unites")).toEqual(["Autre", "Autre", "Urgences"]);
+  });
 });
 
 describe("établissement saisi, puis retrouvé par un collègue", () => {
