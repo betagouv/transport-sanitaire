@@ -111,8 +111,16 @@ function totalPeriode(s) {
   const rate=d===0?'Non calculable':n==null||d==null?'Taux indisponible':valeur('rate');
   return (n==null||d==null?base:valeur('count')+' sur '+base)+' · '+rate;
  }
+ if(/^A0[1-3]$/.test(s.id)&&metrics.get('denominator')?.status!=='available')return valeur('count')+' · total déployé indisponible';
+ if(/^A0[1-3]$/.test(s.id))return valeur('count')+' / '+valeur('denominator')+' établissements déployés · '+formatEtat(metrics.get('rate'));
  if(metrics.has('rate')&&s.id!=='S01')return valeur('count')+' · '+valeur('rate');
  return valeur('count');
+}
+function courbeAbsente(series) {
+ const cells=series.flatMap(s=>s.points.map(p=>p.cell));
+ if(cells.some(c=>c.reason_code==='reference_missing'))return 'Indisponible sur la période : la base du calcul manque.';
+ if(cells.some(c=>c.reason_code==='zero_denominator'))return 'Non calculable sur la période : la base est nulle à chaque intervalle observé.';
+ return 'Aucune valeur calculable sur la période.';
 }
 function trend(series, options) {
  const box=el('div'), dates=[...new Set(series.flatMap(s=>s.points.map(p=>p.period_start)))].sort(options.comparePeriods);
@@ -163,6 +171,7 @@ function trend(series, options) {
      lignes.push(m.label + ' · ' + formatEtat(m.cell));
     }
    }
+   if (/^A0[1-3]$/.test(s.id) && p.cell.denominator != null) lignes.push(p.cell.numerator + ' / ' + p.cell.denominator + ' établissements déployés');
    if (p.details) lignes.push(...p.details);
    if (hasMembers) {
     const labels=p.establishment_ids.slice(0,5).map(options.memberLabel);
@@ -183,6 +192,7 @@ function trend(series, options) {
  }
  if (values.length) box.append(plot);
  else if (!dates.length) box.append(el('p','Aucune donnée dans le périmètre.'));
+ else box.append(el('p',courbeAbsente(series),'review-empty'));
  const totals=el('div',undefined,'review-totals');
  if(!options.retention)totals.append(el('strong','Sur la période'));
  legend.setAttribute('aria-label','Légende des courbes');if(!options.retention){totals.append(legend);box.append(totals)}
