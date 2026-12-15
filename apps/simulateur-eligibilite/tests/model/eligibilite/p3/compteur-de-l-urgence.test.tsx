@@ -10,7 +10,7 @@ import { MODELE_AUX_GABARITS_DU_DISQUE } from "../modele-aux-gabarits-du-disque"
 
 await model.core.seeds();
 
-const Q3_5 = { name: /^Q3\.5 Quelle précision faut-il apporter sur l’urgence/ };
+const Q3_5 = { name: /^Quelle précision faut-il apporter sur l’urgence/ };
 const DEBORDE =
   "Raccourcissez la précision sur l’urgence pour pouvoir imprimer ou télécharger le document.";
 const COMPTEUR = /^(\d+) \/ (\d+) caractères$/;

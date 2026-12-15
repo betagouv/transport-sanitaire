@@ -45,7 +45,7 @@ async function choisir(labelSelect: RegExp, optionLabel: string) {
 const acceder = (user: ReturnType<typeof userEvent.setup>) =>
   user.click(screen.getByRole("button", { name: "Accéder au simulateur" }));
 
-const PREMIERE_QUESTION = { name: /quelle boisson souhaitez-vous/i };
+const PREMIERE_QUESTION = { name: /^quelle boisson souhaitez-vous/i };
 
 const simulateurMonte = () => screen.findByRole("group", PREMIERE_QUESTION);
 

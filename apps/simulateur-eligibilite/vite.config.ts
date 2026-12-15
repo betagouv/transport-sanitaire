@@ -1,14 +1,23 @@
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import react from "@vitejs/plugin-react";
+import { loadEnv } from "vite";
 import { defineConfig } from "vitest/config";
 
-export default defineConfig({
+export default defineConfig(({ command, mode, isPreview }) => ({
   base: "./",
   plugins: [react()],
   define: {
     "import.meta.env.VITE_VERSION_APP": JSON.stringify(versionDeLApp()),
     "import.meta.env.VITE_SHA_COMMIT": JSON.stringify(shaDuCommit()),
+    "import.meta.env.FF_AFFICHER_IDENTIFIANTS_QUESTIONS": JSON.stringify(
+      command === "serve" &&
+        mode === "development" &&
+        !isPreview &&
+        !process.env.VITEST &&
+        loadEnv(mode, process.cwd(), "FF_")
+          .FF_AFFICHER_IDENTIFIANTS_QUESTIONS === "true",
+    ),
   },
   server: {
     proxy: { "/api": "http://localhost:3000" },
@@ -23,7 +32,7 @@ export default defineConfig({
     isolate: false,
     ...(process.env.CI ? {} : { maxWorkers: 3 }),
   },
-});
+}));
 
 function versionDeLApp(): string {
   const { version } = JSON.parse(readFileSync("package.json", "utf8")) as {

@@ -117,7 +117,9 @@ function AfterRattachement({
       seedAnswers={navigation.seedAnswers}
       replay={navigation.replay}
       onNewSimulation={navigation.restart}
-      showQuestionIds={developerTools}
+      showQuestionIds={
+        import.meta.env.FF_AFFICHER_IDENTIFIANTS_QUESTIONS === true
+      }
       developerToolsPanel={
         developerTools
           ? developerToolsPanel(model, navigation, modelChoices)

@@ -117,9 +117,7 @@ describe("le texte médical, quand sa source change après le second résultat",
     "issue-dap-sans-urgence",
     "Compléter la demande d’accord préalable",
   ] as const;
-  const DISTANCE = {
-    name: /^Q3\.4\.distance Justification médicale du lieu de soins éloigné/,
-  };
+  const DISTANCE = { name: /^Justification médicale du lieu de soins éloigné/ };
 
   it("réécrit par le prescripteur, reste tel quel jusqu'au document exporté", async () => {
     const user = await jusquAuTexteMedical(...DAP);
