@@ -33,6 +33,42 @@ function demarrage(instant) {
   };
 }
 
+function parcoursRattache(id, rattachement) {
+  return {
+    ...demarrage("2026-01-02T08:00:00Z"),
+    event_id: `${id}-1`,
+    simulation_id: id,
+    ...rattachement,
+  };
+}
+
+test("un filtre de service ne reprend aucune simulation sans service identifié", () => {
+  const events = [
+    parcoursRattache("identifiee", {
+      establishment_id: "hopital",
+      service_id: "service-x",
+    }),
+    parcoursRattache("sans-service", { establishment_id: "hopital" }),
+    parcoursRattache("sans-rattachement", {}),
+  ];
+  const simulations = (filters) =>
+    construire(
+      { events, asOf: "2026-01-03T00:00:00Z" },
+      { from: "2026-01-02", to: "2026-01-02" },
+      filters,
+    ).rows.map((r) => r.id);
+  assert.deepEqual(simulations({}).toSorted(), [
+    "identifiee",
+    "sans-rattachement",
+    "sans-service",
+  ]);
+  assert.deepEqual(
+    simulations({ service_keys: [JSON.stringify(["hopital", "service-x"])] }),
+    ["identifiee"],
+  );
+  assert.deepEqual(simulations({ service_ids: ["service-x"] }), ["identifiee"]);
+});
+
 test("n'exige pas l'heure en cours, que le journal n'a pas encore pu couvrir", () => {
   const events = [
     ...signesDeVie(
