@@ -30,7 +30,7 @@ Voir la [procédure de livraison](../../docs/knowledge/contributing/livraisons.m
 | Variable serveur | Usage |
 |---|---|
 | `DATABASE_URL` ou `SCALINGO_POSTGRESQL_URL` | Connexion PostgreSQL autorisée à créer les tables `dashboard_*`. Utiliser une base ou un schéma réservé au dashboard. |
-| `JOURNAL_READ_TOKEN` | Secret de lecture du simulateur. Le front ne le reçoit jamais. |
+| `JOURNAL_READ_TOKEN` | Secret de lecture du simulateur : le journal et la liste datée des établissements déployés. Le front ne le reçoit jamais. |
 | `DASHBOARD_OWNER_EMAIL` | Adresse du propriétaire qui gère les accès. |
 | `DASHBOARD_OWNER_PASSWORD_HASH` | Empreinte du mot de passe du premier compte, utilisée à l’initialisation. |
 | `DASHBOARD_ORIGIN` | Origine HTTPS autorisée pour les requêtes du navigateur. Valeur par défaut : `https://data.transportsanitaire.beta.gouv.fr`. |
@@ -75,11 +75,12 @@ couverture de celui des parcours analysés.
 
 Les six pages reprennent le catalogue de 67 mesures. Une mesure non raccordée
 ou sans couverture vérifiée est affichée comme indisponible. Les taux gardent
-leur dénominateur, y compris si celui-ci est nul. Le référentiel daté des
-établissements déployés et les preuves de validation de page pour P09 restent
-à raccorder avant l’ouverture complète. Les témoins utilisent exclusivement des
-parcours fictifs. L’empreinte, la liste des comptes et les données de production
-ne font pas partie du dépôt.
+leur dénominateur, y compris si celui-ci est nul. La liste datée des
+établissements déployés se lit sur la route du simulateur, sous le jeton du
+journal : sans elle, les taux d’adoption restent indisponibles. Les preuves de
+validation de page pour P09 restent à raccorder avant l’ouverture complète. Les
+témoins utilisent exclusivement des parcours fictifs. L’empreinte, la liste des
+comptes et les données de production ne font pas partie du dépôt.
 
 ### Recette des six pages
 
@@ -88,9 +89,12 @@ valeur chiffrée sur les parcours fictifs contenant un historique antérieur à
 la période. Sur cette sélection, 55 blocs ont une couverture complète et 12
 une couverture partielle : ID07, ID08, A01 à A03, A08, A09, A11, A16 et P07 à
 P09. La rétention A10 indique depuis quelle date la première action est observable dans le journal. Une interruption de collecte signale une couverture partielle.
-Le nombre d’établissements observés reste affiché lorsque le référentiel daté
-nécessaire au taux d’adoption manque. Les expositions aux questions sont
-restituées même si l’abandon ne peut pas être attribué à une page.
+Le nombre d’établissements observés reste affiché lorsque la liste datée
+nécessaire au taux d’adoption manque. Dès qu’elle se lit, A01 à A03 prennent
+pour base les établissements déployés dans la période, y compris sans usage, et
+le parent technique des cadres hors établissement sort de toute la page. Les
+expositions aux questions sont restituées même si l’abandon ne peut pas être
+attribué à une page.
 
 Après déploiement, vérifier que la session anonyme renvoie HTTP 401, puis
 ouvrir les six pages avec un compte du dashboard. Vérifier la période, le

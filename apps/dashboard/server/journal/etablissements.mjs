@@ -1,5 +1,7 @@
 import {
+  adoption,
   mesure,
+  metriquesDAdoption,
   nombre,
   nommer,
   parcoursEtablissements,
@@ -14,6 +16,7 @@ import { tableauEtablissements } from "./etablissements-tableaux.mjs";
 export function etablissements(cohorte, query, context = {}) {
   if (!cohorte.available) return { data: null, warnings: [cohorte.reason] };
   const id = query.block_id;
+  const diffusions = context.diffusions ?? null;
   if (id === "A10") return retentionEtablissements(cohorte, query, context);
   if (["A08", "A09", "A11", "A16"].includes(id)) {
     const data = tableauDansOrdreDuJournal(cohorte, query, context.references);
@@ -26,14 +29,19 @@ export function etablissements(cohorte, query, context = {}) {
     };
   }
   const rows = parcoursEtablissements(cohorte.rows, cohorte.period);
-  if (id === "A12") return serieEtablissements(rows, cohorte.period, query);
+  if (id === "A12")
+    return serieEtablissements(rows, cohorte.period, query, diffusions);
   const stats = statistiques(rows);
   if (id === "A14" || id === "A15")
     return { data: repartition(stats, id), warnings: [] };
-  const metrics = mesure(id, stats);
+  const adoptionDeLaPeriode =
+    diffusions && metriquesDAdoption[id]
+      ? adoption(rows, cohorte.period, diffusions)
+      : null;
+  const metrics = mesure(id, stats, adoptionDeLaPeriode);
   return {
     data: metrics ? { kind: "kpi", metrics } : null,
-    warnings: ["A01", "A02", "A03"].includes(id) ? [referenceManquante] : [],
+    warnings: metriquesDAdoption[id] && !diffusions ? [referenceManquante] : [],
   };
 }
 function tableauDansOrdreDuJournal(cohorte, query, references) {

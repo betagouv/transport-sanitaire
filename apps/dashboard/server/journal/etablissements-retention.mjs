@@ -9,6 +9,8 @@ const datesActions = {
   r3_viewed: "firstR3",
 };
 
+const etablissementParentTechnique = "11";
+
 export function retentionEtablissements(cohorte, q, { source, filters = {} }) {
   const action = q.local_filters?.retention_action ?? "p0_viewed",
     grain = q.grain ?? "day";
@@ -63,7 +65,7 @@ function historique(source, p, f) {
     const est = row.events.find(
       (e) => e.type === "simulation_started",
     )?.establishment_id;
-    return est ? [{ est, row }] : [];
+    return est && est !== etablissementParentTechnique ? [{ est, row }] : [];
   });
   return { debut, fin, rows, note: historique.note };
 }
