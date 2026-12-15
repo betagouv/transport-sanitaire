@@ -69,9 +69,11 @@ describe("App câble les developer tools", () => {
     await seRattacher(user);
 
     const encadre = await screen.findByRole("region", ENCADRE);
-    expect(within(encadre).getAllByRole("button")).toHaveLength(1);
     expect(
       within(encadre).getByRole("button", ECRAN_SEEDS),
+    ).toBeInTheDocument();
+    expect(
+      within(encadre).getByRole("button", { name: "Rejouer un cas" }),
     ).toBeInTheDocument();
   });
 

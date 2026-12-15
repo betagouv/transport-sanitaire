@@ -223,6 +223,43 @@ Le comportement du parcours (avancement automatique, brouillon, verrou, stepper,
 impression, téléchargement, texte trop long) est décrit par `tests/socle/simulateur/` et
 `tests/socle/cerfa/`.
 
+## Recette locale : rejouer un cas
+
+Depuis le questionnaire, **Developer tools → Rejouer un cas** ouvre un fichier
+JSON sur le modèle actif. Utilisez des réponses fictives. Vous pouvez charger
+une trace déjà exportée depuis le questionnaire ou son premier résultat, ou
+écrire un fichier minimal :
+
+```json
+{
+  "screen": "P1/1",
+  "answers": { "Q0.1": "1_VERIFIER" }
+}
+```
+
+`screen` est l'identifiant d'une page ou `résultat`. `answers` contient les
+réponses validées par identifiant de question. `draft`, facultatif, préremplit
+la page demandée sans valider ses réponses. Le simulateur recalcule le parcours
+avec les règles courantes. Si l'écran demandé n'est plus accessible, il indique
+l'écran effectivement ouvert. Le parcours importé n'alimente pas les mesures.
+
+Depuis la racine du dépôt, vérifiez un scénario du modèle d'éligibilité avant
+de le partager :
+
+```sh
+pnpm --filter simulateur-eligibilite recette /chemin/vers/cas.json
+```
+
+La commande affiche l'écran atteint et les questions affichées (dont celles
+qui attendent encore une réponse) ou le résultat métier calculé. Elle renvoie
+un code non nul si le fichier est invalide, si l'écran demandé n'est pas
+atteint ou si une réponse affichée est invalide.
+
+Pour préparer un scénario à partir d'un ticket, partez d'une seed proche ou
+des questions déclarées dans `core/models/eligibilite/questions/`. Lancez la
+commande pour ajuster les réponses, et vérifiez le résultat métier ou, pour
+un comportement d'interface, ouvrez le scénario dans le navigateur.
+
 ## Tests
 
 **Sans mock.** Les tests d'interface passent Testing Library sur le vrai `<App />`, les

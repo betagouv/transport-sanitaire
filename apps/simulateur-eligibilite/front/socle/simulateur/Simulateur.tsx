@@ -26,6 +26,7 @@ type Props = {
   model: Model;
   onNewSimulation: () => void;
   seedAnswers?: Answers | null;
+  resumedSimulation?: Simulation;
   developerToolsPanel?: ReactNode;
   DebugTrace?: ComponentType<DebugTraceProps>;
 };
@@ -43,12 +44,14 @@ export function Simulateur({
   model,
   onNewSimulation,
   seedAnswers = null,
+  resumedSimulation,
   developerToolsPanel,
   DebugTrace,
 }: Props) {
   const { simulation, setSimulation, arriving } = useSimulation(
     model,
     seedAnswers,
+    resumedSimulation,
   );
   const journey = useRecordTheJourney(model, simulation, seedAnswers !== null);
   const [placements] = useState(() => new RememberedPlacements());
@@ -114,8 +117,13 @@ function Stage({
   }
 }
 
-function useSimulation(model: Model, seedAnswers: Answers | null) {
+function useSimulation(
+  model: Model,
+  seedAnswers: Answers | null,
+  resumedSimulation?: Simulation,
+) {
   const [{ opened, arriving }] = useState(() => {
+    if (resumedSimulation) return { opened: resumedSimulation };
     if (!seedAnswers) return { opened: Simulation.start(model.core) };
     const resumed = Simulation.resume(model.core, seedAnswers);
     return resumed.stage.name === "cerfa"

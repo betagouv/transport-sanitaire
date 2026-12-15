@@ -21,4 +21,5 @@ export class DeveloperToolsModule extends Module {
 
 export { DebugTrace } from "./DebugTrace";
 export { DeveloperTools, ToolButton } from "./DeveloperTools";
+export { ReplayScenarioButton } from "./ReplayScenarioButton";
 export { UnlockService } from "./unlock.service";

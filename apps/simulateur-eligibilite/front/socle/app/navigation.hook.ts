@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Answers } from "../../../core/socle/questionnaire-engine";
-import type { Seed } from "../../../core/socle/simulation";
+import type { ScenarioReplay, Seed } from "../../../core/socle/simulation";
 import type { Structure } from "../rattachement";
 
 type Screen = "rattachement" | "seeds" | "simulateur";
@@ -8,10 +8,12 @@ type Screen = "rattachement" | "seeds" | "simulateur";
 export type Navigation = {
   screen: Screen;
   seedAnswers: Answers | null;
+  replay: ScenarioReplay | null;
   simulationNumber: number;
   structure: Structure | null;
   rattacher: (structure: Structure | null) => void;
   openSeed: (seed: Seed) => void;
+  openReplay: (replay: ScenarioReplay) => void;
   openSeeds: () => void;
   closeTool: () => void;
   restart: () => void;
@@ -21,6 +23,7 @@ export function useNavigation(): Navigation {
   const [state, setState] = useState<State>({
     screen: "rattachement",
     seedAnswers: null,
+    replay: null,
     simulationNumber: 0,
     structure: null,
   });
@@ -32,7 +35,7 @@ export function useNavigation(): Navigation {
 
 type State = Pick<
   Navigation,
-  "screen" | "seedAnswers" | "simulationNumber" | "structure"
+  "screen" | "seedAnswers" | "replay" | "simulationNumber" | "structure"
 >;
 
 function actions(
@@ -45,6 +48,14 @@ function actions(
       patch({
         screen: "simulateur",
         seedAnswers: seed.answers,
+        replay: null,
+        simulationNumber: state.simulationNumber + 1,
+      }),
+    openReplay: (replay) =>
+      patch({
+        screen: "simulateur",
+        seedAnswers: null,
+        replay,
         simulationNumber: state.simulationNumber + 1,
       }),
     openSeeds: () => patch({ screen: "seeds" }),
@@ -53,6 +64,7 @@ function actions(
       patch({
         screen: "simulateur",
         seedAnswers: null,
+        replay: null,
         simulationNumber: state.simulationNumber + 1,
       }),
   };
