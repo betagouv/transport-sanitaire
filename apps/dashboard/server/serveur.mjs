@@ -5,6 +5,7 @@ import pg from "pg";
 import { accesRoutes } from "./acces/acces.routes.mjs";
 import { Comptes } from "./acces/comptes.mjs";
 import { Collecte } from "./journal/collecte.mjs";
+import { LecteurDesDiffusions } from "./journal/diffusions.mjs";
 import { ReferentielLibelles } from "./journal/dimensions.mjs";
 import { JournalClient } from "./journal/journal-client.mjs";
 import { restitutionRoutes } from "./journal/restitution.routes.mjs";
@@ -87,7 +88,11 @@ function monterJournal(app) {
     setInterval(synchroniser, 60000).unref();
     app.use(
       "/api/v1/analytics",
-      restitutionRoutes(collecte, new ReferentielLibelles()),
+      restitutionRoutes(
+        collecte,
+        new ReferentielLibelles(),
+        new LecteurDesDiffusions(process.env.JOURNAL_READ_TOKEN),
+      ),
     );
   } else
     app.use("/api/v1/analytics", (_req, res) =>

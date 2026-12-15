@@ -1,40 +1,56 @@
 import { jourDeParis } from "./cohorte.mjs";
 
+const etablissementParentTechnique = "11";
+
 export const referenceManquante =
   "Le référentiel daté des établissements et services déployés est indisponible.";
+export const metriquesDAdoption = { A01: "p0", A02: "r2", A03: "r3" };
 export function parcoursEtablissements(rows, period) {
   return rows
-    .filter(
-      (r) =>
-        r.started != null &&
-        jourDeParis(r.started) >= period.from &&
-        jourDeParis(r.started) <= period.to,
-    )
-    .map((r) => {
-      const start = r.events.find((e) => e.type === "simulation_started");
-      const decision =
-        r.currentR2 &&
-        r.events.findLast(
-          (e) =>
-            e.type === "result_displayed" &&
-            e.revision === r.currentR2.revision,
-        );
-      return {
-        id: r.id,
-        date: jourDeParis(r.started),
-        est: start?.establishment_id ?? null,
-        service: start?.service_id ?? null,
-        intent: r.intent,
-        p1: r.p1At != null,
-        r2: r.firstR2 != null,
-        r3: r.firstR3 != null,
-        can: !!r.currentR2?.canComplete,
-        doc: !!r.currentR3,
-        abandon: r.p1At != null && r.firstR2 == null && !!r.closed,
-        issue: decision?.issue,
-        feedback: avis(r.events),
-      };
-    });
+    .filter((r) => r.started != null && dansLaPeriode(r.started, period))
+    .map(parcoursDeLaSimulation)
+    .filter((r) => r.est !== etablissementParentTechnique);
+}
+function dansLaPeriode(at, period) {
+  const jour = jourDeParis(at);
+  return jour >= period.from && jour <= period.to;
+}
+function parcoursDeLaSimulation(r) {
+  const start = r.events.find((e) => e.type === "simulation_started");
+  const decision =
+    r.currentR2 &&
+    r.events.findLast(
+      (e) =>
+        e.type === "result_displayed" && e.revision === r.currentR2.revision,
+    );
+  return {
+    id: r.id,
+    date: jourDeParis(r.started),
+    est: start?.establishment_id ?? null,
+    service: start?.service_id ?? null,
+    intent: r.intent,
+    p1: r.p1At != null,
+    r2: r.firstR2 != null,
+    r3: r.firstR3 != null,
+    can: !!r.currentR2?.canComplete,
+    doc: !!r.currentR3,
+    abandon: r.p1At != null && r.firstR2 == null && !!r.closed,
+    issue: decision?.issue,
+    feedback: avis(r.events),
+  };
+}
+export function adoption(rows, period, diffusions) {
+  const base = diffusions.deployesAu(period.to);
+  const comptes = rows.filter((r) => diffusions.compteLe(r.est, r.date));
+  const ayant = (predicate) => [
+    ...new Set(comptes.filter(predicate).map((r) => r.est)),
+  ];
+  return {
+    base,
+    p0: ayant(() => true),
+    r2: ayant((r) => r.r2),
+    r3: ayant((r) => r.r3),
+  };
 }
 export function nombre(value, unit = "count") {
   return { status: "available", value, unit };
@@ -99,20 +115,10 @@ export function statistiques(rows) {
     nonEligibleEst: avec((r) => r.r2 && r.issue === "ISSUE_NON_ELIGIBLE"),
   };
 }
-export function mesure(id, stats) {
-  const names = { A01: "p0", A02: "r2", A03: "r3", A04: "cliques" };
-  if (names[id]) {
-    const n = stats[names[id]].length;
-    const denominator =
-      id === "A04" ? nombre(stats.exposes.length) : indisponible("count");
-    const rate =
-      id === "A04" ? ratio(n, stats.exposes.length) : indisponible("percent");
-    return [
-      nommer("count", "Établissements", nombre(n)),
-      nommer("denominator", "Base", denominator),
-      nommer("rate", "Part", rate),
-    ];
-  }
+export function mesure(id, stats, adoption = null) {
+  const critere = metriquesDAdoption[id];
+  if (critere && adoption) return mesuresDAdoption(critere, adoption);
+  if (critere || id === "A04") return mesuresObservees(id, stats);
   if (id === "A13")
     return [
       nommer("count", "Simulations non éligibles", nombre(stats.nonEligible)),
@@ -130,6 +136,32 @@ export function mesure(id, stats) {
     ),
     nommer("count", "Simulations", nombre(n)),
     nommer("denominator", "Établissements actifs", nombre(stats.p0.length)),
+  ];
+}
+function mesuresDAdoption(critere, adoption) {
+  const n = adoption[critere].length,
+    base = adoption.base.length;
+  return [
+    nommer("count", "Établissements", nombre(n)),
+    nommer("denominator", "Base", nombre(base)),
+    nommer("rate", "Part", ratio(n, base)),
+  ];
+}
+function mesuresObservees(id, stats) {
+  const n = stats[metriquesDAdoption[id] ?? "cliques"].length;
+  const base = id === "A04" ? stats.exposes.length : null;
+  return [
+    nommer("count", "Établissements", nombre(n)),
+    nommer(
+      "denominator",
+      "Base",
+      base === null ? indisponible("count") : nombre(base),
+    ),
+    nommer(
+      "rate",
+      "Part",
+      base === null ? indisponible("percent") : ratio(n, base),
+    ),
   ];
 }
 export function avis(events) {

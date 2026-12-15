@@ -18,8 +18,18 @@ font autorité et ne sont pas reprises ici.
 
 ## apps/dashboard/server/journal/dimensions.mjs
 
-- Le référentiel public ne donne que des libellés actuels : ni déploiement
-  historique, ni ses dates.
+- Le référentiel public ne donne que des libellés actuels ; les dates de
+  déploiement viennent de `diffusions.mjs`.
+
+## apps/dashboard/server/journal/diffusions.mjs
+
+- La liste datée des établissements déployés vient de la route de lecture du
+  simulateur, sous le jeton du journal : le dashboard ne lit pas Grist et ne
+  connaît ni le schéma du référentiel, ni la règle du parent technique.
+- La liste est lue une fois par période figée, puis gardée dans la période :
+  toutes les cartes d'une même période lisent la même liste.
+- Sans liste, un taux d'adoption n'a pas de base : la page affiche le nombre
+  d'établissements observés et « Indisponible » pour la base et la part.
 
 ## apps/dashboard/server/journal/references-issues-vehicules.mjs
 
