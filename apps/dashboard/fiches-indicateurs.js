@@ -140,7 +140,7 @@ export function metricHelp(page, title, {a, b, value, kind}, extra={}) {
         avis?'Si le taux est faible, vérifier la visibilité et l’accès au formulaire d’avis. S’il progresse, examiner aussi le contenu des retours.'
           :'Si la part est faible, identifier les établissements sans usage et les accompagner. Si elle progresse, suivre la fréquence des retours.',
       ];
-      example = b ? number(a)+' établissements sur '+number(b)+', soit '+rate(a,b)+', ont '+event+'.' : noBase;
+      example = b ? number(a)+(a===1?' établissement sur ':' établissements sur ')+number(b)+', soit '+rate(a,b)+(a===1?', a ':', ont ')+event+'.' : noBase;
       precision = active+' Les résultats d’éligibilité et les documents sont suivis sur les mêmes parcours entrés en P0 dans la période.'+(avis?'':' La base inclut les établissements déployés sans usage. Sans la liste datée des établissements déployés, la base et la part sont indisponibles.');
     }
   }

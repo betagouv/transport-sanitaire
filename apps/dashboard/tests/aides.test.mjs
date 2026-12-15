@@ -55,6 +55,10 @@ test("lit les effectifs de la sélection, la base nulle et les durées en minute
     exemple("S03", { count: 6, denominator: 8 }),
     /6 simulations sur 8 initiées, soit 75 %/,
   );
+  assert.equal(
+    exemple("A01", { count: 1, denominator: 2 }),
+    "1 établissement sur 2, soit 50 %, a accédé à l’écran d’entrée P0.",
+  );
   assert.match(
     exemple("ID11", { count: 0, denominator: 0 }),
     /Aucune fiche avec une action disponible/,
