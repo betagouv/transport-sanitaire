@@ -46,17 +46,21 @@ function simulation(id, etablissement, jour, issue = null) {
   ];
 }
 
-function cohorteDuCasChiffre() {
+function sourceDuCasChiffre() {
   const events = [
     ...simulation("hopital-a-1", "hopital-a", "2026-11-18"),
     ...simulation("liberal-1", "11", "2026-11-18", "ISSUE_NON_ELIGIBLE"),
     ...simulation("assurance-maladie-1", "11", "2026-11-18"),
     ...simulation("autre-1", "11", "2026-11-18"),
   ];
+  return { events, asOf: "2026-11-18T12:00:00Z" };
+}
+
+function cohorteDuCasChiffre(filters = {}) {
   return construire(
-    { events, asOf: "2026-11-18T12:00:00Z" },
+    sourceDuCasChiffre(),
     { from: "2026-11-18", to: "2026-11-18" },
-    {},
+    filters,
   );
 }
 
@@ -100,6 +104,36 @@ test("écarte le parent technique des indicateurs établissements", () => {
   assert.equal(metric(read("A01").data, "count").value, 1);
   assert.equal(metric(read("A05").data, "denominator").value, 1);
   assert.equal(metric(read("A13").data, "count").value, 0);
+});
+
+test("écarte le parent technique de la rétention des établissements", () => {
+  const { data } = etablissements(
+    cohorteDuCasChiffre(),
+    { block_id: "A10", grain: "day" },
+    { source: sourceDuCasChiffre(), filters: {} },
+  );
+  assert.equal(data.summary[0].cell.value, 1);
+  assert.equal(data.points[0].returned_establishments.value, 1);
+});
+
+test("restreint la base d’adoption aux établissements filtrés", () => {
+  const filters = { establishment_ids: ["hopital-a"] };
+  const deployes = Array.from({ length: 16 }, (_, i) => ({
+    establishment_id: `hopital-${i + 1}`,
+    date: "2026-11-18",
+  }));
+  const diffusions = new Diffusions([
+    { establishment_id: "hopital-a", date: "2026-11-18" },
+    ...deployes,
+  ]).dansLaSelection(filters);
+  const { data } = etablissements(
+    cohorteDuCasChiffre(filters),
+    { block_id: "A01" },
+    { diffusions },
+  );
+  assert.equal(metric(data, "count").value, 1);
+  assert.equal(metric(data, "denominator").value, 1);
+  assert.equal(metric(data, "rate").value, 100);
 });
 
 test("compte l’adoption sur les établissements déployés de la période", () => {
