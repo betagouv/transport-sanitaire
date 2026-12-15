@@ -55,7 +55,7 @@ jobs:
   navigateur:
     runs-on: ubuntu-latest
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
       # Chromium a besoin de la mémoire partagée de l'hôte.
       options: --ipc=host
     steps:
@@ -75,7 +75,7 @@ jobs:
             exit 1
           fi
         env:
-          PLAYWRIGHT_IMAGE_VERSION: 1.65.1
+          PLAYWRIGHT_IMAGE_VERSION: 1.66.0
       - run: pnpm --filter simulateur-eligibilite test:navigateur
       - uses: actions/upload-artifact@v7
         if: failure()
