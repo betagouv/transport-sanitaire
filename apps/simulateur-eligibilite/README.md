@@ -90,13 +90,17 @@ jamais exposées au front.
 | `GRIST_DOC_URL` | serveur | **prod** | référentiel **snapshot factice** (dev/CI) | Base API du doc Grist du référentiel, lu et complété avec la clé. |
 | `SCALINGO_POSTGRESQL_URL` | serveur | non | aucun | URL de la base PostgreSQL du journal des parcours, posée par l'addon PostgreSQL de Scalingo. Sans elle, le serveur accepte les événements sans en garder aucun, et le signale au démarrage. Les tables se créent à la première écriture (voir [le journal](docs/knowledge/domain/journal-des-parcours.md)). |
 | `JOURNAL_READ_TOKEN` | serveur | non | pas de lecture | Jeton du tableau de bord qui lit le journal, par `GET /api/journal/v1/events` et `Authorization: Bearer <jeton>`. Au moins 32 caractères (`openssl rand -hex 32`). Sans lui, la route n'existe pas. |
-| `DATER_LES_PREMIERES_SIMULATIONS` | serveur | non | rien n'est écrit | À `1`, le serveur écrit chaque heure dans Grist la date de la première simulation de chaque établissement diffusé (voir [le référentiel](docs/knowledge/domain/rattachement.md#le-référentiel)). Il lui faut Grist et le journal. **Sur la production seulement** : la préprod partage son document Grist, et y écrirait des dates tirées d'un autre journal. |
+| `FF_DATER_LES_PREMIERES_SIMULATIONS` | serveur | non | rien n'est écrit | Feature flag. À `true`, le serveur écrit chaque heure dans Grist la date de la première simulation de chaque établissement diffusé (voir [le référentiel](docs/knowledge/domain/rattachement.md#le-référentiel)). Il lui faut Grist et le journal. **Sur la production seulement** : la préprod partage son document Grist, et y écrirait des dates tirées d'un autre journal. |
 | `APP` | serveur | non | `local` | Nom de l'app Scalingo, posé par Scalingo. Écrit comme `environment` de chaque événement du journal. |
 | `CONTAINER_VERSION` | serveur | non | commit `inconnu` | Commit déployé, posé par Scalingo sur le conteneur. Écrit, sur 7 caractères, sur le signe de vie horaire du journal. |
 | `PORT` | serveur | non | `3000` | Le port du serveur. Scalingo le pose. |
 | `VITE_MATOMO_ENABLED` | front | non | `false` (traceur no-op) | Active le tracking Matomo. Actif d'office en build de prod ; à mettre à `true` pour tester en local. |
 | `VITE_MATOMO_URL` | front | non | instance mutualisée beta.gouv | URL de l'instance Matomo. |
 | `VITE_MATOMO_SITE_ID` | front | non | `275` | Identifiant du site Matomo. |
+
+Une variable préfixée par `FF_` est un feature flag : actif à `true` exactement, éteint
+sinon (voir QUAL-022 dans
+[`regles-de-code.md`](../../docs/knowledge/contributing/regles-de-code.md)).
 
 Les variables marquées **prod** n'ont pas de valeur par défaut : leur repli est un
 référentiel inventé, ce qui n'a de sens que sur un poste de développement. En production

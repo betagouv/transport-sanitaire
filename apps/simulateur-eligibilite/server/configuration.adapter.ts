@@ -28,7 +28,7 @@ export function lireConfiguration(env: Env = process.env): Configuration {
       commit_sha: variables.CONTAINER_VERSION?.slice(0, 7) ?? "inconnu",
     },
     daterLesPremieresSimulations: datesDemandeesEtPossibles(
-      variables.DATER_LES_PREMIERES_SIMULATIONS,
+      variables.FF_DATER_LES_PREMIERES_SIMULATIONS,
       grist !== undefined && journal !== undefined,
     ),
   };
@@ -48,7 +48,7 @@ const VARIABLES = z.object({
     .optional(),
   GRIST_API_KEY: z.string().optional(),
   APP: z.string().default("local"),
-  DATER_LES_PREMIERES_SIMULATIONS: z.string().optional(),
+  FF_DATER_LES_PREMIERES_SIMULATIONS: z.string().optional(),
   CONTAINER_VERSION: z
     .string()
     .regex(/^[0-9a-f]{7,40}$/)
@@ -96,15 +96,15 @@ function datesDemandeesEtPossibles(
   possible: boolean,
 ): boolean {
   if (demande === undefined) return false;
-  if (demande !== "1") {
+  if (demande !== "true") {
     console.warn(
-      `[simulateur] DATER_LES_PREMIERES_SIMULATIONS vaut « ${demande} » au lieu de 1 — dates de première simulation non écrites dans Grist.`,
+      `[simulateur] FF_DATER_LES_PREMIERES_SIMULATIONS vaut « ${demande} » au lieu de true — dates de première simulation non écrites dans Grist.`,
     );
     return false;
   }
   if (!possible) {
     console.warn(
-      "[simulateur] DATER_LES_PREMIERES_SIMULATIONS posée sans Grist ou sans journal — dates de première simulation non écrites.",
+      "[simulateur] FF_DATER_LES_PREMIERES_SIMULATIONS posée sans Grist ou sans journal — dates de première simulation non écrites.",
     );
   }
   return possible;

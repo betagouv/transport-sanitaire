@@ -148,10 +148,10 @@ describe("les dates de première simulation dans Grist", () => {
   const BASE = "postgres://u:p@db.example:5432/journal";
   const POSSIBLE = { ...COMPLET, SCALINGO_POSTGRESQL_URL: BASE };
 
-  it("s'écrivent quand la variable vaut 1, avec Grist et le journal", () => {
+  it("s'écrivent quand la variable vaut true, avec Grist et le journal", () => {
     const config = lireConfiguration({
       ...POSSIBLE,
-      DATER_LES_PREMIERES_SIMULATIONS: "1",
+      FF_DATER_LES_PREMIERES_SIMULATIONS: "true",
     });
     expect(config.daterLesPremieresSimulations).toBe(true);
   });
@@ -159,10 +159,17 @@ describe("les dates de première simulation dans Grist", () => {
   it.each([
     ["sans la variable", POSSIBLE],
     [
-      "quand elle vaut autre chose que 1",
-      { ...POSSIBLE, DATER_LES_PREMIERES_SIMULATIONS: "oui" },
+      "quand elle vaut autre chose que true",
+      { ...POSSIBLE, FF_DATER_LES_PREMIERES_SIMULATIONS: "oui" },
     ],
-    ["sans journal", { ...COMPLET, DATER_LES_PREMIERES_SIMULATIONS: "1" }],
+    [
+      "à l'ancienne valeur 1",
+      { ...POSSIBLE, FF_DATER_LES_PREMIERES_SIMULATIONS: "1" },
+    ],
+    [
+      "sans journal",
+      { ...COMPLET, FF_DATER_LES_PREMIERES_SIMULATIONS: "true" },
+    ],
   ])("ne s'écrivent pas %s", (_, env) => {
     expect(lireConfiguration(env).daterLesPremieresSimulations).toBe(false);
   });
