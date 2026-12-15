@@ -1,46 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { construire } from "../server/journal/cohorte.mjs";
 import { Diffusions } from "../server/journal/diffusions.mjs";
 import { etablissements } from "../server/journal/etablissements.mjs";
 import { membresEtablissements } from "../server/journal/etablissements-series.mjs";
 import { indicateurs } from "../server/journal/indicateurs.mjs";
+import {
+  cohorteDuCasChiffre,
+  cohorteFictive,
+  parcoursFictif,
+} from "./adoption.fixtures.mjs";
 import { diffusionsDu18, sourceDuCasChiffre } from "./cas-chiffre.fixtures.mjs";
 
 const metric = (r, k) => r.metrics.find((x) => x.key === k).cell;
-
-function cohorteDuCasChiffre(filters = {}) {
-  return construire(
-    sourceDuCasChiffre(),
-    { from: "2026-11-18", to: "2026-11-18" },
-    filters,
-  );
-}
-
-function parcoursFictif(id, etablissement, date) {
-  const at = Date.parse(`${date}T10:00:00Z`);
-  return {
-    id,
-    started: at,
-    p1At: at,
-    firstR2: null,
-    firstR3: null,
-    currentR2: null,
-    currentR3: null,
-    events: [
-      {
-        type: "simulation_started",
-        establishment_id: etablissement,
-        service_id: null,
-        sequence: 1,
-      },
-    ],
-  };
-}
-
-function cohorteFictive(rows, period) {
-  return { available: true, asOf: `${period.to}T23:00:00Z`, period, rows };
-}
 
 test("écarte le parent technique des indicateurs établissements", () => {
   const cohorte = cohorteDuCasChiffre();
