@@ -35,8 +35,12 @@ font autorité et ne sont pas reprises ici.
   retire aucun établissement de la base.
 - Un identifiant de service seul ne dit pas son établissement : la période
   figée le retrouve par les paires établissement et service du catalogue, que
-  le journal a observées. Un service jamais observé ne retient aucune
-  simulation, et la page n'a alors rien à montrer.
+  le journal a observées.
+- Un filtre demandé reste appliqué même s'il ne désigne aucun établissement :
+  un service jamais observé, ou une clé de service illisible, vide la base. Sur
+  un journal couvert, A01 à A03 valent alors 0 sur 0, « Non calculable ». Le
+  filtre se teste sur la liste demandée, jamais sur la liste traduite, qui
+  peut être vide.
 - Sans liste, un taux d'adoption n'a pas de base : la page affiche le nombre
   d'établissements observés et « Indisponible » pour la base et la part.
 

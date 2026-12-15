@@ -37,10 +37,12 @@ export class Diffusions {
     services = [],
   ) {
     const choix = [
-      establishment_ids,
-      service_keys.flatMap(etablissementDuService),
-      etablissementsDesServices(service_ids, services),
-    ].filter((ids) => ids.length);
+      [establishment_ids, establishment_ids],
+      [service_keys, service_keys.flatMap(etablissementDuService)],
+      [service_ids, etablissementsDesServices(service_ids, services)],
+    ]
+      .filter(([demandes]) => demandes.length)
+      .map(([, etablissements]) => etablissements);
     return new Diffusions(
       [...this.#joursDeDiffusion]
         .filter(([etablissement]) =>
