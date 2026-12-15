@@ -35,7 +35,10 @@ export function restitutionRoutes(
     const source = await collecte.lire();
     res.json({ references: await references(source), blocks: capacites });
   });
-  r.post("/snapshots", figer(collecte, references, diffusions, snapshots));
+  r.post(
+    "/snapshots",
+    figer(collecte, { references, diffusions, referentiel }, snapshots),
+  );
   r.post(["/query", "/members"], interroger(snapshots));
   return r;
 }
@@ -54,7 +57,7 @@ function creerCatalogue(referentiel) {
     return catalogues.get(source);
   };
 }
-function figer(collecte, references, diffusions, snapshots) {
+function figer(collecte, lectures, snapshots) {
   return async (req, res) => {
     const { page, period, filters } = req.body ?? {};
     if (!pages.has(page) || !perimetreValide(period, filters))
@@ -66,18 +69,12 @@ function figer(collecte, references, diffusions, snapshots) {
       if (s.expires <= Date.now()) snapshots.delete(key);
     const c = construire(source, period, filters);
     const totals = c.available ? indicateurs(c) : null;
-    const [catalogue, lues] = await Promise.all([
-      references(source),
-      diffusions?.lire(),
-    ]);
     snapshots.set(id, {
       c,
       period,
       source,
       filters,
-      references: catalogue,
-      diffusions:
-        lues?.diffusions?.dansLaSelection(filters, catalogue.services) ?? null,
+      ...(await lireLaPeriode(source, period, filters, lectures)),
       owner: res.locals.compte.id,
       page,
       expires,
@@ -85,6 +82,39 @@ function figer(collecte, references, diffusions, snapshots) {
       parVersion: new Map(),
     });
     res.json(decrireSnapshot(id, snapshots.get(id)));
+  };
+}
+async function lireLaPeriode(
+  source,
+  period,
+  filters,
+  { references, diffusions, referentiel },
+) {
+  const [catalogue, lues] = await Promise.all([
+    references(source),
+    diffusions?.lire(),
+  ]);
+  const retenues =
+    lues?.diffusions?.dansLaSelection(filters, catalogue.services) ?? null;
+  return {
+    references: await avecLesDeployesJamaisObserves(
+      catalogue,
+      retenues?.deployesAu(period.to) ?? [],
+      referentiel,
+    ),
+    diffusions: retenues,
+  };
+}
+async function avecLesDeployesJamaisObserves(catalogue, deployes, referentiel) {
+  const observes = new Set(catalogue.establishments.map((e) => String(e.id)));
+  const absents = deployes
+    .filter((id) => !observes.has(id))
+    .map((id) => ({ id, label: id }));
+  if (!absents.length) return catalogue;
+  if (referentiel) await referentiel.completer(absents, []);
+  return {
+    ...catalogue,
+    establishments: [...catalogue.establishments, ...absents],
   };
 }
 function decrireSnapshot(

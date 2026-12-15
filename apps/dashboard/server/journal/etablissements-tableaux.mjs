@@ -43,7 +43,7 @@ const classes = [
   ],
 ];
 
-export function tableauEtablissements(rows, q, refs = {}) {
+export function tableauEtablissements(rows, q, refs = {}, deployes = []) {
   const local = q.local_filters ?? {},
     detail = local.group_by_service !== false;
   const org = Map.groupBy(rows, (r) =>
@@ -74,7 +74,21 @@ export function tableauEtablissements(rows, q, refs = {}) {
       });
     }
   }
+  result.push(...lignesSansActivite(id, rows, deployes, detail, labels));
   return paginer(q, result, colonnes(id, detail));
+}
+function lignesSansActivite(id, rows, deployes, detail, labels) {
+  const observes = new Set(rows.map((r) => String(r.est)));
+  return deployes
+    .filter((est) => !observes.has(est))
+    .map((est) => ({
+      row_id: JSON.stringify([est, null, null]),
+      dimensions: [
+        dimension("establishment", est, labels.etabs.get(est)),
+        ...(detail ? [dimension("service", null, "Aucune activité")] : []),
+      ],
+      metrics: mesures(id, [], null),
+    }));
 }
 function intention(row, option = "all") {
   if (option === "all") return true;

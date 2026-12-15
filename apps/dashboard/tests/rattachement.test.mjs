@@ -22,7 +22,10 @@ test("laisse hors de l’adoption un établissement saisi que la liste ne dit pa
   const read = (block_id) =>
     etablissements(cohorte, { block_id }, { diffusions: diffusionsDu18() });
   assert.equal(indicateurs(cohorte).values.S01.metrics[0].cell.value, 5);
-  assert.equal(read("A08").data.rows.length, 2);
+  assert.deepEqual(
+    read("A08").data.rows.map((r) => r.dimensions[0].id),
+    ["hopital-a", "hopital-saisi", "hopital-b"],
+  );
   assert.equal(metric(read("A01").data, "count").value, 1);
   assert.equal(metric(read("A01").data, "denominator").value, 2);
 });
@@ -54,6 +57,12 @@ test("compte au global une simulation sans établissement, rangée en « Établi
         id: null,
         label: "Établissement non renseigné",
         status: "not_provided",
+      },
+      {
+        key: "establishment",
+        id: "hopital-b",
+        label: "hopital-b",
+        status: "available",
       },
     ],
   );

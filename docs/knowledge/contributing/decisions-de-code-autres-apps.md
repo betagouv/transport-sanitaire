@@ -44,6 +44,17 @@ font autorité et ne sont pas reprises ici.
 - Sans liste, un taux d'adoption n'a pas de base : la page affiche le nombre
   d'établissements observés et « Indisponible » pour la base et la part.
 
+## apps/dashboard/server/journal/etablissements-tableaux.mjs
+
+- Quand la liste se lit, A08 et A16 ajoutent une ligne à zéro pour chaque
+  établissement de la base d'adoption, donc filtré comme elle, qui n'a aucune
+  simulation dans la période. Cette ligne n'a pas de service : la liste datée
+  ne date que les établissements. A09 et A11 n'en ont pas, leur base est faite
+  d'événements observés.
+- Le libellé d'un établissement déployé jamais observé vient du référentiel
+  public, lu au moment de figer la période ; le filtre Établissement de la
+  barre ne le propose toujours pas.
+
 ## apps/dashboard/server/journal/etablissements-mesures.mjs
 
 - Le dashboard écarte lui-même le parent technique `11`, qui porte les cadres

@@ -49,7 +49,19 @@ function journalCouvert(...parcours) {
   };
 }
 
-async function servirLaRestitution(t, source, diffusions, absence = null) {
+const referentielDesHopitaux = {
+  async completer(etablissements) {
+    for (const e of etablissements) e.label = `Hôpital ${e.id.slice(-1)}`;
+  },
+};
+
+async function servirLaRestitution(
+  t,
+  source,
+  diffusions,
+  absence = null,
+  referentiel = null,
+) {
   const app = express();
   app.use(express.json());
   app.use((_req, res, next) => {
@@ -58,7 +70,7 @@ async function servirLaRestitution(t, source, diffusions, absence = null) {
   });
   app.use(
     "/api",
-    restitutionRoutes({ lire: async () => source }, null, {
+    restitutionRoutes({ lire: async () => source }, referentiel, {
       lire: async () => ({ diffusions, absence }),
     }),
   );
@@ -193,4 +205,66 @@ test("les tableaux d’établissements ne disent le référentiel daté indispon
     assert.equal(quality.status, "partial");
     assert.match(quality.warnings.join(" "), /référentiel daté/);
   }
+});
+
+function lignes(data, mesure) {
+  return data.rows.map((row) => [
+    ...row.dimensions.map((d) => d.label),
+    row.metrics.find((m) => m.key === mesure).cell.value,
+  ]);
+}
+
+test("A08 et A16 donnent une ligne à zéro à chaque établissement déployé sans activité", async (t) => {
+  const source = journalCouvert(demarrage("a-1", "hopital-a", "urgences-a"));
+  const post = await servirLaRestitution(
+    t,
+    source,
+    troisDeployes(),
+    null,
+    referentielDesHopitaux,
+  );
+  const snapshot_id = await figerLe18(post, {});
+  const tableau = async (block_id, local_filters) =>
+    (await post("/query", { snapshot_id, block_id, local_filters })).data;
+  assert.deepEqual(lignes(await tableau("A08"), "p1"), [
+    ["Hôpital a", "urgences-a", 1],
+    ["Hôpital b", "Aucune activité", 0],
+    ["Hôpital c", "Aucune activité", 0],
+  ]);
+  const focus = await tableau("A16", { group_by_service: false });
+  assert.deepEqual(lignes(focus, "r2"), [
+    ["Hôpital a", 0],
+    ["Hôpital b", 0],
+    ["Hôpital c", 0],
+  ]);
+  assert.equal(
+    focus.rows[2].metrics.find((m) => m.key === "favorable_rate").cell.status,
+    "not_calculable",
+  );
+  assert.equal((await tableau("A09")).rows.length, 1);
+  assert.equal((await tableau("A11")).rows.length, 2);
+});
+
+test("les lignes à zéro de A08 suivent la barre de filtres et la liste datée", async (t) => {
+  const source = journalCouvert(demarrage("a-1", "hopital-a", "urgences-a"));
+  const etablissements = async (diffusions, filters, absence = null) => {
+    const post = await servirLaRestitution(t, source, diffusions, absence);
+    const snapshot_id = await figerLe18(post, filters);
+    const { data } = await post("/query", { snapshot_id, block_id: "A08" });
+    return data.rows.map((row) => row.dimensions[0].id);
+  };
+  assert.deepEqual(
+    await etablissements(troisDeployes(), {
+      establishment_ids: ["hopital-a", "hopital-b"],
+    }),
+    ["hopital-a", "hopital-b"],
+  );
+  assert.deepEqual(
+    await etablissements(troisDeployes(), { service_ids: ["urgences-a"] }),
+    ["hopital-a"],
+  );
+  assert.deepEqual(
+    await etablissements(null, {}, "La liste des diffusions ne se lit pas."),
+    ["hopital-a"],
+  );
 });
