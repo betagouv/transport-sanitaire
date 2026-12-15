@@ -68,6 +68,15 @@
 .fr-fieldset
   .fr-fieldset__content
   .fr-checkbox-group.socle-checkbox-card
+  input[type="checkbox"]:focus-visible
+  + label {
+  outline: 2px solid #0a76f6;
+  outline-offset: 2px;
+}
+
+.fr-fieldset
+  .fr-fieldset__content
+  .fr-checkbox-group.socle-checkbox-card
   input[type="checkbox"]:not(:disabled)
   + label:hover {
   background-color: var(--background-default-grey-hover);
@@ -79,15 +88,6 @@
   input[type="checkbox"]:not(:disabled)
   + label:active {
   background-color: var(--background-default-grey-active);
-}
-
-.fr-fieldset
-  .fr-fieldset__content
-  .fr-checkbox-group.socle-checkbox-card
-  input[type="checkbox"]:focus-visible
-  + label {
-  outline: 2px solid #0a76f6;
-  outline-offset: 2px;
 }
 
 .fr-fieldset
