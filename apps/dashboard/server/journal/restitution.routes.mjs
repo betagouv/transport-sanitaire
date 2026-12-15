@@ -16,8 +16,8 @@ import {
   projectionIssuesVehicules,
   referencesIssuesVehicules,
 } from "./issues-vehicules.mjs";
-import { perimetreValide, requeteValide } from "./perimetre.mjs";
 import { jalonsProduit, produit } from "./produit.mjs";
+import { perimetreValide, requeteValide } from "./requetes-de-restitution.mjs";
 
 const pages = new Set(capacites.map((c) => c.page));
 const blocsTransports = new Set(["ID07", "ID08", "V08", "V09", "V10"]);
