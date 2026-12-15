@@ -117,6 +117,24 @@ async function figerLe18(post, filters) {
   return snapshot_id;
 }
 
+test("la route restreint la base d’adoption aux établissements des services filtrés", async (t) => {
+  const source = {
+    events: [
+      ...demarrage("a-1", "hopital-a", "urgences-a"),
+      ...demarrage("b-1", "hopital-b", "urgences-b"),
+    ],
+    asOf: "2026-11-18T12:00:00Z",
+  };
+  const post = await servirLaRestitution(t, source, troisDeployes());
+  const base = async (service_ids) => {
+    const snapshot_id = await figerLe18(post, { service_ids });
+    const { data } = await post("/query", { snapshot_id, block_id: "A01" });
+    return data.metrics.find((m) => m.key === "denominator").cell.value;
+  };
+  assert.equal(await base(["urgences-a"]), 1);
+  assert.equal(await base(["urgences-a", "urgences-b"]), 2);
+});
+
 test("les tableaux d’établissements ne disent le référentiel daté indisponible que sans la liste", async (t) => {
   const source = {
     events: demarrage("a-1", "hopital-a", "urgences-a"),
