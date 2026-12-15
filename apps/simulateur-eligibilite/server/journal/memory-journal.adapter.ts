@@ -65,15 +65,10 @@ export class MemoryJournal
       if (!establishmentId || !establishmentIds.includes(establishmentId)) {
         return [];
       }
-      const reachedP1At = firstP1(entries, event.simulation_id);
+      const startedAt = new Date(event.occurred_at);
+      const reachedP1At = firstP1(entries, event.simulation_id, startedAt);
       if (!reachedP1At) return [];
-      return [
-        {
-          establishmentId,
-          startedAt: new Date(event.occurred_at),
-          reachedP1At,
-        },
-      ];
+      return [{ establishmentId, startedAt, reachedP1At }];
     });
   }
 
@@ -91,6 +86,7 @@ type NeverReachedP1 = undefined;
 function firstP1(
   entries: JournalEntry[],
   simulationId: string,
+  startedAt: Date,
 ): Date | NeverReachedP1 {
   const arrivals = entries
     .map(({ event }) => event)
@@ -100,6 +96,7 @@ function firstP1(
         event.type === "phase_entered" &&
         event.screen === "P1",
     )
-    .map((event) => new Date(event.occurred_at).getTime());
+    .map((event) => new Date(event.occurred_at).getTime())
+    .filter((arrival) => arrival >= startedAt.getTime());
   return arrivals.length > 0 ? new Date(Math.min(...arrivals)) : undefined;
 }

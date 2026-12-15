@@ -162,14 +162,19 @@ et `tests/socle/journal/collecte-du-rattachement.test.ts`.
 Chaque heure, et à son démarrage, le backend de production écrit dans
 `Date_premiere_simulation` le jour de la première simulation de chaque
 établissement diffusé. Il ne le fait que si `DATER_LES_PREMIERES_SIMULATIONS`
-vaut `1` : la préprod écrit dans le même document Grist.
+vaut `1` : la préprod écrit dans le même document Grist. C'est un enrichissement
+du référentiel, pas une qualification pour les indicateurs, qui reste au
+dashboard
+([ADR-0014](../../../../../docs/knowledge/adr/0014-le-dashboard-interprete-le-journal.md)).
 
 - **Diffusé.** Un établissement a une `Date_premiere_diffusion`. Le fourre-tout
   des structures (`Id2 = 11`) n'est jamais diffusé, même daté.
 - **Une simulation compte** si son ouverture (`simulation_started`) porte
   l'établissement, n'est pas un test, vient de l'environnement du serveur et a
   lieu le jour de la diffusion ou après, puis si elle arrive en P1.
-- **Le jour** est celui de la première arrivée en P1, à Paris.
+- **Le jour** est celui de la première arrivée en P1 qui suit l'ouverture, à
+  Paris. Une arrivée datée avant l'ouverture ne compte pas, et ne cache pas la
+  suivante.
 - **Une date en place est gardée** tant qu'elle ne précède pas la diffusion et
   qu'aucune simulation plus ancienne n'est observée. Le journal qui n'observe
   rien ne l'efface pas. Une date antérieure à la diffusion, sans simulation

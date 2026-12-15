@@ -2,6 +2,17 @@
 
 > Statut : **décidé** · 2026-12-10
 
+> **Mise à jour 2026-12-15, le simulateur date la première simulation au
+> référentiel.** La décision est précisée : le serveur du simulateur lit son
+> journal pour une seule chose, écrire dans le référentiel la date de première
+> simulation de chaque établissement diffusé. C'est un enrichissement du
+> référentiel de diffusion, pas une qualification pour les indicateurs : il ne
+> calcule aucun indicateur, n'applique aucune règle de clôture, n'écrit rien dans
+> le journal et ne qualifie aucune simulation. La qualification pour les
+> indicateurs reste au dashboard, qui lit cette date comme une donnée du
+> référentiel, au même titre que la date de diffusion. Toute autre interprétation
+> du journal hors du dashboard reste refusée en revue.
+
 **Contexte.** Le simulateur écrit un journal d'événements bruts : un affichage,
 un geste, une clôture, datés et versionnés. Ses indicateurs se calculent à
 partir de ce journal, et un même chiffre ne doit pas dépendre de l'endroit qui

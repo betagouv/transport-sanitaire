@@ -4,6 +4,7 @@ import { creerApp } from "./app.ts";
 import { lireConfiguration } from "./configuration.adapter.ts";
 import type { Configuration } from "./configuration.types.ts";
 import { adaptersFor, createContainer } from "./container.ts";
+import type { DaterLesPremieresSimulations } from "./diffusion/dater-les-premieres-simulations.usecase.ts";
 
 const configuration = configurationOuArret();
 
@@ -17,16 +18,27 @@ app.listen(configuration.port, () => {
   );
   const dater = container.daterLesPremieresSimulations;
   if (dater) {
-    chaqueHeure("dates de première simulation non écrites", async () => {
-      const { diffuses, notees } = await dater.execute();
-      if (notees > 0) {
-        console.log(
-          `[simulateur] ${notees} date(s) de première simulation écrite(s) dans Grist, sur ${diffuses} établissement(s) diffusé(s)`,
-        );
-      }
-    });
+    chaqueHeure(
+      "dates de première simulation non écrites",
+      dateEtDitLeBilan(dater),
+    );
   }
 });
+
+function dateEtDitLeBilan(
+  dater: DaterLesPremieresSimulations,
+): () => Promise<void> {
+  let premierPassageReussi = true;
+  return async () => {
+    const { diffuses, notees } = await dater.execute();
+    if (notees > 0 || premierPassageReussi) {
+      console.log(
+        `[simulateur] dates de première simulation : ${notees} écrite(s) dans Grist, sur ${diffuses} établissement(s) diffusé(s)`,
+      );
+    }
+    premierPassageReussi = false;
+  };
+}
 
 function configurationOuArret(): Configuration {
   try {
