@@ -27,6 +27,7 @@
   "devDependencies": {
     "@biomejs/biome": "catalog:",
     "@electric-sql/pglite": "^0.6.3",
+    "happy-dom": "catalog:",
     "typescript": "catalog:"
   }
 }

@@ -345,6 +345,8 @@ function carteIndicateur(host, metrics, id) {
   note=d+' durées exploitables';
  } else if (/^A0[1-3]$/.test(id) && base?.status==='unavailable') {
   note='Établissements observés · total déployé indisponible';
+ } else if (/^A0[1-3]$/.test(id)) {
+  note=n+' / '+d+' établissements déployés · '+formatEtat(rate);
  } else if (id==='A04'||id==='A13') {
   note=n+' / '+d+(id==='A04'?' établissements':' résultats R2')+' · '+pct;
  } else if (/^A0[5-7]$/.test(id)) {
