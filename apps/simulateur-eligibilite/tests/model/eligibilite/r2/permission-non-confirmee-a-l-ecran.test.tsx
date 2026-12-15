@@ -32,9 +32,9 @@ const A_SA_CHARGE =
 const ETABLISSEMENT =
   "Ce transport relève de la prise en charge de l’établissement";
 
-const Q27 = /^Âge du patient pendant la période prescrite/;
-const Q27A = /^L’établissement confirme-t-il que ce transport/;
-const Q221A = /^Ce trajet correspond-il à une permission/;
+const Q27 = /^Q2\.7 Âge du patient pendant la période prescrite/;
+const Q27A = /^Q2\.7\.a L’établissement confirme-t-il que ce transport/;
+const Q221A = /^Q2\.2\.1\.a Ce trajet correspond-il à une permission/;
 
 const PARCOURS_LONG = 15_000;
 
@@ -50,15 +50,17 @@ describe("la permission d'un adulte dont la facturation n'est pas confirmée, à
 
       await seulEnVehiculePersonnel(user);
       await choisir(user, /^Consultation médicale/);
-      await page(/^L’une de ces situations concerne-t-elle le transport/);
+      await page(
+        /^Q2\.2\.1 L’une de ces situations concerne-t-elle le transport/,
+      );
       await cocher(user, /^Hospitalisation en cours/);
       await choisir(user, /^En séjour dans un établissement de santé/);
       await choisirDans(user, Q221A, /^Oui\.$/);
       await suivant(user);
-      await page(/^L’un de ces soins ou rendez-vous/);
+      await page(/^Q2\.2\.1\.b L’un de ces soins ou rendez-vous/);
       await cocher(user, /^Non, aucun\./);
       await suivant(user);
-      await page(/^Quelle distance sépare les lieux de départ/);
+      await page(/^Q2\.3\.1 Quelle distance sépare les lieux de départ/);
       await choisir(user, /^50 km ou moins/);
       await suivant(user);
       await page(Q27);
@@ -118,7 +120,7 @@ describe("la permission d'un adulte dont la facturation n'est pas confirmée, à
       ]);
 
       await user.click(screen.getByRole("button", { name: PRECEDENT }));
-      await page(/^Cette permission a-t-elle été autorisée/);
+      await page(/^Q2\.8\.4 Cette permission a-t-elle été autorisée/);
       await user.click(screen.getByRole("button", { name: PRECEDENT }));
       await page(Q27);
       await choisir(user, /^20 ans ou plus : transport exceptionnel/);

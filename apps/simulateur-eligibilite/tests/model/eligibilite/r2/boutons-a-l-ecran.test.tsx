@@ -94,7 +94,7 @@ describe("les boutons du modèle de l'éditeur", () => {
 
     expect(
       await screen.findByRole("group", {
-        name: /^Quel trajet cette prescription doit-elle couvrir/,
+        name: /^Q3\.1\.2 Quel trajet cette prescription doit-elle couvrir/,
       }),
     ).toBeInTheDocument();
   });
@@ -106,20 +106,20 @@ describe("les boutons du modèle de l'éditeur", () => {
 
     await user.click(await screen.findByLabelText("Aller simple"));
     await user.type(
-      await screen.findByLabelText(/^Combien d’allers simples/),
+      await screen.findByLabelText(/^Q3\.1\.1 Combien d’allers simples/),
       "2",
     );
     await user.click(screen.getByRole("button", { name: "Suivant" }));
     await user.selectOptions(
       await screen.findByRole("combobox", {
-        name: /^Quel est le lieu de départ/,
+        name: /^Q3\.2\.categorie Quel est le lieu de départ/,
       }),
       "Domicile",
     );
     await saisirUneAdresse(user, "1 rue A", "75001");
     await user.click(screen.getByRole("button", { name: "Suivant" }));
     await user.type(
-      await screen.findByLabelText(/^Nom de la structure/),
+      await screen.findByLabelText(/^Q3\.3\.nom Nom de la structure/),
       "Hôpital B",
     );
     await saisirUneAdresse(user, "2 rue B", "75002");
