@@ -1,6 +1,9 @@
 import type { Referentiel } from "../shared/referentiel.port.ts";
 import { snapshotReferentiel } from "../shared/snapshot-referentiel.adapter.ts";
 import type { Configuration } from "./configuration.types.ts";
+import { DaterLesPremieresSimulations } from "./diffusion/dater-les-premieres-simulations.usecase.ts";
+import type { EtablissementsDiffuses } from "./diffusion/etablissements-diffuses.port.ts";
+import { EtablissementsDiffusesGrist } from "./diffusion/etablissements-diffuses-grist.adapter.ts";
 import { GristApiClient } from "./grist/grist-api.client.ts";
 import { CachedReferentiel } from "./journal/cached-referentiel.adapter.ts";
 import { CheckAlive } from "./journal/check-alive.usecase.ts";
@@ -14,15 +17,17 @@ import { JournalReadingController } from "./journal/journal-reading.controller.t
 import { PostgresJournal } from "./journal/postgres-journal.adapter.ts";
 import { ReadAPage } from "./journal/read-a-page.usecase.ts";
 import { ReportAlive } from "./journal/report-alive.usecase.ts";
+import type { StartedSimulations } from "./journal/started-simulations.port.ts";
 import { PostgresClient } from "./postgres/postgres.client.ts";
 import { creerReferentielGrist } from "./rattachement/referentiel-grist.adapter.ts";
 
 export type Adapters = {
   referentiel: Referentiel;
-  journal: Journal & JournalPages;
+  journal: Journal & JournalPages & StartedSimulations;
   journalReadToken: string | undefined;
   environment: string;
   build: Build;
+  etablissementsDiffuses?: EtablissementsDiffuses | undefined;
 };
 
 export type Container = {
@@ -30,6 +35,7 @@ export type Container = {
   journalController: JournalController;
   journalReadingController: JournalReadingController | undefined;
   reportAlive: ReportAlive;
+  daterLesPremieresSimulations: DaterLesPremieresSimulations | undefined;
 };
 
 export function adaptersFor({
@@ -38,17 +44,21 @@ export function adaptersFor({
   journalReadToken,
   environment,
   build,
+  daterLesPremieresSimulations,
 }: Configuration): Adapters {
+  const client = grist && new GristApiClient(grist);
   return {
-    referentiel: grist
-      ? creerReferentielGrist(new GristApiClient(grist))
-      : snapshotReferentiel,
+    referentiel: client ? creerReferentielGrist(client) : snapshotReferentiel,
     journal: journal
       ? new PostgresJournal(new PostgresClient(journal))
       : new DiscardingJournal(),
     journalReadToken,
     environment,
     build,
+    etablissementsDiffuses:
+      client && daterLesPremieresSimulations
+        ? new EtablissementsDiffusesGrist(client)
+        : undefined,
   };
 }
 
@@ -58,6 +68,7 @@ export function createContainer({
   journalReadToken,
   environment,
   build,
+  etablissementsDiffuses,
 }: Adapters): Container {
   const collectAnEvent = new CollectAnEvent(
     journal,
@@ -79,5 +90,12 @@ export function createContainer({
             journalReadToken,
           ),
     reportAlive: new ReportAlive(journal, build, environment),
+    daterLesPremieresSimulations:
+      etablissementsDiffuses &&
+      new DaterLesPremieresSimulations(
+        etablissementsDiffuses,
+        journal,
+        environment,
+      ),
   };
 }

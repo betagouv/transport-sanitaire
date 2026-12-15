@@ -15,8 +15,14 @@ import type {
   JournalPage,
   JournalPages,
 } from "./journal-pages.port.ts";
+import type {
+  StartedSimulation,
+  StartedSimulations,
+} from "./started-simulations.port.ts";
 
-export class PostgresJournal implements Journal, JournalPages {
+export class PostgresJournal
+  implements Journal, JournalPages, StartedSimulations
+{
   readonly #sql: Sql;
   #tables: Promise<void> | undefined;
 
@@ -69,6 +75,22 @@ export class PostgresJournal implements Journal, JournalPages {
     ]);
     const last = rows.length === size ? rows.at(-1) : undefined;
     return { entries: rows.map(entryOf), next: last?.cursor ?? null };
+  }
+
+  async reachingP1(
+    establishmentIds: string[],
+    environment: string,
+  ): Promise<StartedSimulation[]> {
+    await this.#ready();
+    const { rows } = await this.#sql.query<StartedRow>(STARTED_REACHING_P1, [
+      environment,
+      establishmentIds,
+    ]);
+    return rows.map((row) => ({
+      establishmentId: row.establishment_id,
+      startedAt: new Date(row.started_at),
+      reachedP1At: new Date(row.reached_p1_at),
+    }));
   }
 
   async #select(where: string, params: unknown[]): Promise<StoredRow[]> {
@@ -135,6 +157,28 @@ const SCHEMA = [
 async function createTables(sql: Sql): Promise<void> {
   for (const statement of SCHEMA) await sql.query(statement);
 }
+
+const STARTED_REACHING_P1 = `
+  SELECT started.establishment_id,
+         started.occurred_at AS started_at,
+         min(p1.occurred_at) AS reached_p1_at
+  FROM ${EVENTS} started
+  JOIN ${EVENTS} p1
+    ON p1.simulation_id = started.simulation_id
+   AND p1.environment = started.environment
+   AND p1.type = 'phase_entered'
+   AND p1.payload->>'screen' = 'P1'
+  WHERE started.type = 'simulation_started'
+    AND started.is_test = false
+    AND started.environment = $1
+    AND started.establishment_id = ANY($2::text[])
+  GROUP BY started.id, started.establishment_id, started.occurred_at`;
+
+type StartedRow = {
+  establishment_id: string;
+  started_at: Date | string;
+  reached_p1_at: Date | string;
+};
 
 const COLUMNS = [
   "event_id",

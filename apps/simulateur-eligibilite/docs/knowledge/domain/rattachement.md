@@ -111,6 +111,10 @@ erDiagram
 - L'établissement fourre-tout (`Id2 = 11`) porte les structures.
 - `Origine` vaut `formulaire` sur une ligne créée depuis l'écran, établissement
   comme service : l'admin la repère, la corrige ou la retire dans Grist.
+- `Etablissements` porte aussi deux dates (type Date de Grist) : la
+  `Date_premiere_diffusion`, saisie à la main (voir « Diffusion » dans
+  [`CONTEXT.md`](../CONTEXT.md)), et la `Date_premiere_simulation`, que le backend
+  écrit (voir plus bas).
 - Le navigateur ne peut pas parler à Grist : sa clé est toute-puissante et Grist
   bloque le CORS. Le backend de l'app la détient, et sert le référentiel en
   same-origin. En production, il refuse de démarrer sans la clé ni l'adresse du
@@ -152,3 +156,26 @@ Le détail des écritures et des réponses de la route est dans
 `tests/socle/server/enrichissement.test.ts` et `referentiel-grist.test.ts` ; les ids
 au parcours et la quarantaine, `tests/socle/rattachement/enregistrement-au-serveur.test.ts`
 et `tests/socle/journal/collecte-du-rattachement.test.ts`.
+
+## Ce que le backend écrit dans le référentiel
+
+Chaque heure, et à son démarrage, le backend de production écrit dans
+`Date_premiere_simulation` le jour de la première simulation de chaque
+établissement diffusé. Il ne le fait que si `DATER_LES_PREMIERES_SIMULATIONS`
+vaut `1` : la préprod écrit dans le même document Grist.
+
+- **Diffusé.** Un établissement a une `Date_premiere_diffusion`. Le fourre-tout
+  des structures (`Id2 = 11`) n'est jamais diffusé, même daté.
+- **Une simulation compte** si son ouverture (`simulation_started`) porte
+  l'établissement, n'est pas un test, vient de l'environnement du serveur et a
+  lieu le jour de la diffusion ou après, puis si elle arrive en P1.
+- **Le jour** est celui de la première arrivée en P1, à Paris.
+- **Une date en place est gardée** tant qu'elle ne précède pas la diffusion et
+  qu'aucune simulation plus ancienne n'est observée. Le journal qui n'observe
+  rien ne l'efface pas. Une date antérieure à la diffusion, sans simulation
+  observée depuis, est vidée.
+- **Rien à écrire, aucun appel** : le second passage n'écrit rien.
+
+La règle est dans `server/diffusion/`, que couvrent
+`tests/socle/diffusion/dater-les-premieres-simulations.test.ts`, et la lecture du
+journal dans `tests/socle/journal/postgres-journal.test.ts`.

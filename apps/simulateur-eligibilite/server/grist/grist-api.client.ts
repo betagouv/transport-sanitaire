@@ -41,7 +41,19 @@ export class GristApiClient {
     return id;
   }
 
+  async updateRows(table: string, rows: GristRow[]): Promise<void> {
+    await this.#send(`/tables/${table}/records`, {
+      method: "PATCH",
+      body: JSON.stringify({ records: rows }),
+    });
+  }
+
   async #request<T>(path: string, init: RequestInit = {}): Promise<T> {
+    const response = await this.#send(path, init);
+    return (await response.json()) as T;
+  }
+
+  async #send(path: string, init: RequestInit): Promise<Response> {
     const response = await fetch(`${this.#base}${path}`, {
       ...init,
       signal: AbortSignal.timeout(this.#timeout),
@@ -55,7 +67,7 @@ export class GristApiClient {
         `Grist ${init.method ?? "GET"} ${path} → HTTP ${response.status}`,
       );
     }
-    return (await response.json()) as T;
+    return response;
   }
 }
 

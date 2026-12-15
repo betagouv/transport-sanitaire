@@ -10,8 +10,14 @@ import type {
   JournalPage,
   JournalPages,
 } from "./journal-pages.port.ts";
+import type {
+  StartedSimulation,
+  StartedSimulations,
+} from "./started-simulations.port.ts";
 
-export class MemoryJournal implements Journal, JournalPages {
+export class MemoryJournal
+  implements Journal, JournalPages, StartedSimulations
+{
   readonly collisions: JournalEntry[] = [];
   readonly quarantined: { entry: JournalEntry; reason: QuarantineReason }[] =
     [];
@@ -44,6 +50,33 @@ export class MemoryJournal implements Journal, JournalPages {
     return { entries, next: full ? String(start + size) : null };
   }
 
+  async reachingP1(
+    establishmentIds: string[],
+    environment: string,
+  ): Promise<StartedSimulation[]> {
+    const entries = [...this.#entries.values()].filter(
+      (entry) => entry.environment === environment,
+    );
+    return entries.flatMap(({ event }) => {
+      if (event.type !== "simulation_started" || event.is_test !== false) {
+        return [];
+      }
+      const establishmentId = event.establishment_id;
+      if (!establishmentId || !establishmentIds.includes(establishmentId)) {
+        return [];
+      }
+      const reachedP1At = firstP1(entries, event.simulation_id);
+      if (!reachedP1At) return [];
+      return [
+        {
+          establishmentId,
+          startedAt: new Date(event.occurred_at),
+          reachedP1At,
+        },
+      ];
+    });
+  }
+
   async setAside(collision: JournalEntry): Promise<void> {
     this.collisions.push(collision);
   }
@@ -51,4 +84,22 @@ export class MemoryJournal implements Journal, JournalPages {
   async quarantine(entry: JournalEntry, reason: QuarantineReason) {
     this.quarantined.push({ entry, reason });
   }
+}
+
+type NeverReachedP1 = undefined;
+
+function firstP1(
+  entries: JournalEntry[],
+  simulationId: string,
+): Date | NeverReachedP1 {
+  const arrivals = entries
+    .map(({ event }) => event)
+    .filter(
+      (event) =>
+        event.simulation_id === simulationId &&
+        event.type === "phase_entered" &&
+        event.screen === "P1",
+    )
+    .map((event) => new Date(event.occurred_at).getTime());
+  return arrivals.length > 0 ? new Date(Math.min(...arrivals)) : undefined;
 }
