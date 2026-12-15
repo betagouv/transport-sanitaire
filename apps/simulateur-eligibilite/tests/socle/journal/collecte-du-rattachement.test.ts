@@ -86,6 +86,17 @@ describe("la collecte vérifie le rattachement d'un événement", () => {
     ]);
   });
 
+  it("refuse un service sans établissement : hors contrat, il n'est ni gardé ni mis en quarantaine", async () => {
+    const journal = await collecteSur();
+    const { establishment_id, ...sansEtablissement } = simulationStarted;
+
+    const { status } = await collecter(sansEtablissement);
+
+    expect(status).toBe(400);
+    expect(await journal.find("s-1:1")).toBeUndefined();
+    expect(journal.quarantined).toEqual([]);
+  });
+
   it("met en quarantaine un service inconnu", async () => {
     const journal = await collecteSur();
 

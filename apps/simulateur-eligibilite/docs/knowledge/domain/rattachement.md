@@ -148,6 +148,9 @@ s'écrivent : un service choisi dans la liste n'apprend rien au référentiel.
   son établissement, va dans `journal_quarantine` avec sa raison, et ne compte pas
   parmi les événements valides. Un événement gardé l'est avec les noms lus au
   référentiel.
+- **Pas de service sans établissement.** Un événement qui porte un service sans
+  établissement est hors contrat : la collecte le refuse (`400`) avant de lire
+  le référentiel, et il n'est ni gardé ni mis en quarantaine.
 
 La colonne `Origine` doit exister sur `Services_Unites` et sur `Etablissements`.
 Le détail des écritures et des réponses de la route est dans
