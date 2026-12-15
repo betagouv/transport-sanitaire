@@ -2,13 +2,16 @@ import type { Referentiel } from "../shared/referentiel.port.ts";
 import { snapshotReferentiel } from "../shared/snapshot-referentiel.adapter.ts";
 import type { Configuration } from "./configuration.types.ts";
 import { DaterLesPremieresSimulations } from "./diffusion/dater-les-premieres-simulations.usecase.ts";
+import { DiffusionsReadingController } from "./diffusion/diffusions-reading.controller.ts";
 import type { EtablissementsDiffuses } from "./diffusion/etablissements-diffuses.port.ts";
 import { EtablissementsDiffusesGrist } from "./diffusion/etablissements-diffuses-grist.adapter.ts";
+import { LireLesDiffusions } from "./diffusion/lire-les-diffusions.usecase.ts";
 import { GristApiClient } from "./grist/grist-api.client.ts";
 import { CachedReferentiel } from "./journal/cached-referentiel.adapter.ts";
 import { CheckAlive } from "./journal/check-alive.usecase.ts";
 import { CollectAnEvent } from "./journal/collect-an-event.usecase.ts";
 import { DiscardingJournal } from "./journal/discarding-journal.adapter.ts";
+import { JetonDeLecture } from "./journal/jeton-de-lecture.vo.ts";
 import { JournalController } from "./journal/journal.controller.ts";
 import type { Journal } from "./journal/journal.port.ts";
 import type { Build } from "./journal/journal-entry.entity.ts";
@@ -21,19 +24,23 @@ import type { StartedSimulations } from "./journal/started-simulations.port.ts";
 import { PostgresClient } from "./postgres/postgres.client.ts";
 import { creerReferentielGrist } from "./rattachement/referentiel-grist.adapter.ts";
 
+type NonConfigure = undefined;
+
 export type Adapters = {
   referentiel: Referentiel;
   journal: Journal & JournalPages & StartedSimulations;
   journalReadToken: string | undefined;
   environment: string;
   build: Build;
-  etablissementsDiffuses?: EtablissementsDiffuses | undefined;
+  etablissementsDiffuses: EtablissementsDiffuses | undefined;
+  daterLesPremieresSimulations: boolean;
 };
 
 export type Container = {
   referentiel: Referentiel;
   journalController: JournalController;
   journalReadingController: JournalReadingController | undefined;
+  diffusionsReadingController: DiffusionsReadingController | undefined;
   reportAlive: ReportAlive;
   daterLesPremieresSimulations: DaterLesPremieresSimulations | undefined;
 };
@@ -55,47 +62,73 @@ export function adaptersFor({
     journalReadToken,
     environment,
     build,
-    etablissementsDiffuses:
-      client && daterLesPremieresSimulations
-        ? new EtablissementsDiffusesGrist(client)
-        : undefined,
+    etablissementsDiffuses: client
+      ? new EtablissementsDiffusesGrist(client)
+      : undefined,
+    daterLesPremieresSimulations,
   };
 }
 
-export function createContainer({
-  referentiel,
-  journal,
-  journalReadToken,
-  environment,
-  build,
-  etablissementsDiffuses,
-}: Adapters): Container {
-  const collectAnEvent = new CollectAnEvent(
-    journal,
-    new CachedReferentiel(referentiel),
-    environment,
-    build,
-  );
+export function createContainer(adapters: Adapters): Container {
+  const { referentiel, journal, environment, build } = adapters;
+  const jeton = jetonDe(adapters.journalReadToken);
   return {
     referentiel,
     journalController: new JournalController(
-      collectAnEvent,
+      new CollectAnEvent(
+        journal,
+        new CachedReferentiel(referentiel),
+        environment,
+        build,
+      ),
       new CheckAlive(journal, build, environment),
     ),
-    journalReadingController:
-      journalReadToken === undefined
-        ? undefined
-        : new JournalReadingController(
-            new ReadAPage(journal),
-            journalReadToken,
-          ),
+    journalReadingController: lectureDuJournal(journal, jeton),
+    diffusionsReadingController: lectureDesDiffusions(
+      adapters.etablissementsDiffuses,
+      jeton,
+    ),
     reportAlive: new ReportAlive(journal, build, environment),
-    daterLesPremieresSimulations:
-      etablissementsDiffuses &&
-      new DaterLesPremieresSimulations(
+    daterLesPremieresSimulations: traitementHoraire(adapters),
+  };
+}
+
+function jetonDe(
+  journalReadToken: string | NonConfigure,
+): JetonDeLecture | NonConfigure {
+  return journalReadToken ? new JetonDeLecture(journalReadToken) : undefined;
+}
+
+function lectureDuJournal(
+  journal: Journal & JournalPages,
+  jeton: JetonDeLecture | NonConfigure,
+): JournalReadingController | NonConfigure {
+  return jeton && new JournalReadingController(new ReadAPage(journal), jeton);
+}
+
+function lectureDesDiffusions(
+  etablissementsDiffuses: EtablissementsDiffuses | NonConfigure,
+  jeton: JetonDeLecture | NonConfigure,
+): DiffusionsReadingController | NonConfigure {
+  return etablissementsDiffuses && jeton
+    ? new DiffusionsReadingController(
+        new LireLesDiffusions(etablissementsDiffuses),
+        jeton,
+      )
+    : undefined;
+}
+
+function traitementHoraire({
+  etablissementsDiffuses,
+  journal,
+  environment,
+  daterLesPremieresSimulations,
+}: Adapters): DaterLesPremieresSimulations | NonConfigure {
+  return daterLesPremieresSimulations && etablissementsDiffuses
+    ? new DaterLesPremieresSimulations(
         etablissementsDiffuses,
         journal,
         environment,
-      ),
-  };
+      )
+    : undefined;
 }
