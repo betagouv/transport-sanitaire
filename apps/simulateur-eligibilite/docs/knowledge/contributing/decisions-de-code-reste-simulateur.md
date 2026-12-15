@@ -14,6 +14,9 @@ plateforme, d'un navigateur ou d'un paquet. Une section par fichier source d'ori
   une même IP. La sonde dispose de dix appels par minute, pour deux sondes et un essai à la
   main ; la lecture, de 120, parce qu'un tableau de bord qui rattrape l'historique enchaîne
   les pages.
+- La lecture des diffusions dispose de dix appels par minute, comme la sonde : le dashboard
+  garde la liste en cache 30 minutes, une minute après un échec, et n'appelle donc qu'une fois
+  par minute au plus ; le reste laisse relancer le dashboard et essayer à la main.
 - Scalingo place un routeur devant l'app : `trust proxy` vaut 1, l'IP du client étant la
   dernière que le routeur ajoute à `X-Forwarded-For`.
 
@@ -29,7 +32,7 @@ plateforme, d'un navigateur ou d'un paquet. Une section par fichier source d'ori
   refuserait le certificat de l'addon ; `uselibpqcompat=true` rétablit le sens de libpq :
   connexion chiffrée, sans vérifier le certificat, dans le réseau de Scalingo.
 
-## `apps/simulateur-eligibilite/server/journal/journal-reading.controller.ts`
+## `apps/simulateur-eligibilite/server/journal/jeton-de-lecture.vo.ts`
 
 - Le jeton est comparé par empreintes SHA-256 de taille fixe, pour que la comparaison prenne
   le même temps qu'il soit proche ou non.
