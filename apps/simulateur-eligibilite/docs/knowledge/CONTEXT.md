@@ -86,6 +86,12 @@ saisie à la main au référentiel. Un premier test, une saisie libre ou une pre
 simulation ne la datent pas.
 _Avoid_: déploiement, pour une date que personne n'a confirmée.
 
+**Parent technique**:
+L'établissement du référentiel qui porte les trois structures sans établissement :
+« Libéral », « Assurance Maladie » et « Autre ». Il ne s'affiche pas à l'écran, et
+son activité reste hors des indicateurs qui portent sur les établissements
+déployés. C'est le fourre-tout des structures, `Id2 = 11`.
+
 **Lieu de soins**:
 Un lieu du trajet où le patient reçoit ses soins.
 _Chez l'éditeur_: « lieu du soin », l'un des rôles d'un lieu, et

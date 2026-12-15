@@ -302,4 +302,6 @@ qu'on le lit. La réponse donne `entries` et `next`, nul en fin de journal. Une
 entrée porte `event`, ce que le serveur a noté à sa réception, et
 `establishment_name` et `service_name` quand elle en a. Le tableau de bord
 affiche le nom du référentiel, et celui de l'entrée quand le référentiel ne
-connaît plus l'id.
+connaît plus l'id. Le même jeton ouvre la liste datée des établissements
+diffusés, qui ne vient pas du journal mais du référentiel : voir
+[le rattachement](rattachement.md#ce-que-le-tableau-de-bord-lit-du-référentiel).

@@ -185,3 +185,20 @@ dashboard
 La règle est dans `server/diffusion/`, que couvrent
 `tests/socle/diffusion/dater-les-premieres-simulations.test.ts`, et la lecture du
 journal dans `tests/socle/journal/postgres-journal.test.ts`.
+
+## Ce que le tableau de bord lit du référentiel
+
+Le tableau de bord ne parle pas à Grist. Il lit la liste datée des diffusions
+au serveur, par `GET /api/journal/v1/diffusions`, sous le jeton de lecture du
+journal (`JOURNAL_READ_TOKEN`) :
+
+```json
+{ "diffusions": [{ "establishment_id": "12", "date": "2026-11-18" }] }
+```
+
+- **Un établissement diffusé** y donne son `Id2` et sa
+  `Date_premiere_diffusion`, au jour près, à Paris.
+- **Le parent technique** (`Id2 = 11`) et les lignes sans date n'y sont pas : le
+  port `EtablissementsDiffuses` les écarte déjà.
+- **Grist en panne** : la route répond `503`, et le tableau de bord affiche
+  « Indisponible » pour les valeurs qui en dépendent.
