@@ -22,6 +22,10 @@ export class JourDeParis {
     return Date.parse(this.#iso) / 1000;
   }
 
+  get enIso(): string {
+    return this.#iso;
+  }
+
   precede(autre: JourDeParis): boolean {
     return this.#iso < autre.#iso;
   }

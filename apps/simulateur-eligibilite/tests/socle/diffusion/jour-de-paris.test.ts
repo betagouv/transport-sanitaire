@@ -19,6 +19,15 @@ describe("le jour à Paris", () => {
     );
   });
 
+  it("s'écrit en ISO, au jour près", () => {
+    expect(JourDeParis.deGrist(MINUIT_UTC_LE_19_NOVEMBRE).enIso).toBe(
+      "2026-11-19",
+    );
+    expect(JourDeParis.de(new Date("2026-11-18T23:30:00Z")).enIso).toBe(
+      "2026-11-19",
+    );
+  });
+
   it("précède un jour plus tardif, et pas lui-même", () => {
     const le18 = JourDeParis.de(new Date("2026-11-18T12:00:00Z"));
     const le19 = JourDeParis.deGrist(MINUIT_UTC_LE_19_NOVEMBRE);

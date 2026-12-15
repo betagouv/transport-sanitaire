@@ -9,7 +9,12 @@ export type AppOptions = {
 };
 
 export function creerApp(
-  { referentiel, journalController, journalReadingController }: Container,
+  {
+    referentiel,
+    journalController,
+    journalReadingController,
+    diffusionsReadingController,
+  }: Container,
   { dossierDist, writeLimits }: AppOptions = {},
 ): Express {
   const app = express();
@@ -21,6 +26,9 @@ export function creerApp(
   app.use("/api", journalController.routes());
   if (journalReadingController) {
     app.use("/api", journalReadingController.routes());
+  }
+  if (diffusionsReadingController) {
+    app.use("/api", diffusionsReadingController.routes());
   }
   app.use("/api", (_req, res) => {
     res.status(404).json({ error: "route inconnue" });

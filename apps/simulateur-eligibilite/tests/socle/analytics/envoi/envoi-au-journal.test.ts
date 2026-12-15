@@ -60,6 +60,8 @@ async function serveurSature(refus: number, journal: MemoryJournal) {
         journalReadToken: undefined,
         environment: "test",
         build: BUILD,
+        etablissementsDiffuses: undefined,
+        daterLesPremieresSimulations: false,
       }),
     ),
   );

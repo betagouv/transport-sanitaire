@@ -3,6 +3,7 @@ import type { AddressInfo } from "node:net";
 import type { WriteLimits } from "../../../server/api-guard.middleware.ts";
 import { creerApp } from "../../../server/app.ts";
 import { createContainer } from "../../../server/container.ts";
+import type { EtablissementsDiffuses } from "../../../server/diffusion/etablissements-diffuses.port.ts";
 import type { Journal } from "../../../server/journal/journal.port.ts";
 import type { JournalPages } from "../../../server/journal/journal-pages.port.ts";
 import { MemoryJournal } from "../../../server/journal/memory-journal.adapter.ts";
@@ -17,10 +18,14 @@ export async function demarrer(
   {
     journal = new MemoryJournal(),
     journalReadToken,
+    etablissementsDiffuses,
+    daterLesPremieresSimulations = false,
     writeLimits,
   }: {
     journal?: Journal & JournalPages & StartedSimulations;
     journalReadToken?: string;
+    etablissementsDiffuses?: EtablissementsDiffuses;
+    daterLesPremieresSimulations?: boolean;
     writeLimits?: WriteLimits;
   } = {},
 ): Promise<AppDeTest> {
@@ -31,6 +36,8 @@ export async function demarrer(
       journalReadToken,
       environment: "test",
       build: BUILD,
+      etablissementsDiffuses,
+      daterLesPremieresSimulations,
     }),
     { writeLimits },
   );

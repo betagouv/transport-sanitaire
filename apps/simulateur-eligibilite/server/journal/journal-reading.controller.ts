@@ -1,17 +1,17 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import express, { type Request, type Response, type Router } from "express";
 import { z } from "zod";
+import type { JetonDeLecture } from "./jeton-de-lecture.vo.ts";
 import type { JournalEntry } from "./journal-entry.entity.ts";
 import type { JournalPage } from "./journal-pages.port.ts";
 import { MAX_PAGE_SIZE, type ReadAPage } from "./read-a-page.usecase.ts";
 
 export class JournalReadingController {
   readonly #readAPage: ReadAPage;
-  readonly #token: Buffer;
+  readonly #jeton: JetonDeLecture;
 
-  constructor(readAPage: ReadAPage, token: string) {
+  constructor(readAPage: ReadAPage, jeton: JetonDeLecture) {
     this.#readAPage = readAPage;
-    this.#token = digest(token);
+    this.#jeton = jeton;
   }
 
   routes(): Router {
@@ -21,7 +21,7 @@ export class JournalReadingController {
   }
 
   #read(req: Request, res: Response): void {
-    if (!this.#authorized(req)) {
+    if (!this.#jeton.autorise(req.get("authorization"))) {
       res.status(401).json({ error: "jeton manquant ou invalide" });
       return;
     }
@@ -38,15 +38,6 @@ export class JournalReadingController {
       },
     );
   }
-
-  #authorized(req: Request): boolean {
-    const [scheme, token] = (req.get("authorization") ?? "").split(" ");
-    return (
-      scheme === "Bearer" &&
-      token !== undefined &&
-      timingSafeEqual(digest(token), this.#token)
-    );
-  }
 }
 
 const QUERY = z.object({
@@ -56,10 +47,6 @@ const QUERY = z.object({
     .optional(),
   limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(100),
 });
-
-function digest(token: string): Buffer {
-  return createHash("sha256").update(token).digest();
-}
 
 function bodyOf({ entries, next }: JournalPage) {
   return { entries: entries.map(entryOf), next };
