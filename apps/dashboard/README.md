@@ -93,7 +93,8 @@ Le nombre d’établissements observés reste affiché lorsque la liste datée
 nécessaire au taux d’adoption manque. Dès qu’elle se lit, A01 à A03 prennent
 pour base les établissements déployés dans la période, y compris sans usage,
 parmi ceux que retient la barre de filtres, et le parent technique des cadres
-hors établissement sort de toute la page. Les
+hors établissement sort de toute la page. Les tableaux A08, A09, A11 et A16
+ne signalent le référentiel daté indisponible que si la liste ne se lit pas. Les
 expositions aux questions sont restituées même si l’abandon ne peut pas être
 attribué à une page.
 

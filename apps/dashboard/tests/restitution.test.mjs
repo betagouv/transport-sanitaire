@@ -5,7 +5,7 @@ import express from "express";
 import { Diffusions } from "../server/journal/diffusions.mjs";
 import { restitutionRoutes } from "../server/journal/restitution.routes.mjs";
 
-function demarrage(id, etablissement) {
+function demarrage(id, etablissement, service) {
   const at = "2026-11-18T10:00:00Z";
   const commun = {
     simulation_id: id,
@@ -22,6 +22,7 @@ function demarrage(id, etablissement) {
       sequence: 1,
       type: "simulation_started",
       establishment_id: etablissement,
+      ...(service && { service_id: service }),
     },
     {
       ...commun,
@@ -33,7 +34,7 @@ function demarrage(id, etablissement) {
   ];
 }
 
-async function servirLaRestitution(t, source, diffusions) {
+async function servirLaRestitution(t, source, diffusions, absence = null) {
   const app = express();
   app.use(express.json());
   app.use((_req, res, next) => {
@@ -43,7 +44,7 @@ async function servirLaRestitution(t, source, diffusions) {
   app.use(
     "/api",
     restitutionRoutes({ lire: async () => source }, null, {
-      lire: async () => ({ diffusions, absence: null }),
+      lire: async () => ({ diffusions, absence }),
     }),
   );
   const server = app.listen(0, "127.0.0.1");
@@ -91,4 +92,53 @@ test("la route restreint la base d’adoption à l’établissement filtré", as
   assert.equal(metric("count"), 1);
   assert.equal(metric("denominator"), 1);
   assert.equal(metric("rate"), 100);
+});
+
+function troisDeployes() {
+  return new Diffusions(
+    ["hopital-a", "hopital-b", "hopital-c"].map((establishment_id) => ({
+      establishment_id,
+      date: "2026-11-18",
+    })),
+  );
+}
+
+async function figerLe18(post, filters) {
+  const { snapshot_id } = await post("/snapshots", {
+    page: "establishments",
+    period: { from: "2026-11-18", to: "2026-11-18", timezone: "Europe/Paris" },
+    filters: {
+      establishment_ids: [],
+      service_ids: [],
+      version_ids: [],
+      ...filters,
+    },
+  });
+  return snapshot_id;
+}
+
+test("les tableaux d’établissements ne disent le référentiel daté indisponible que sans la liste", async (t) => {
+  const source = {
+    events: demarrage("a-1", "hopital-a", "urgences-a"),
+    asOf: "2026-11-18T12:00:00Z",
+  };
+  const qualites = async (diffusions, absence) => {
+    const post = await servirLaRestitution(t, source, diffusions, absence);
+    const snapshot_id = await figerLe18(post, {});
+    return Promise.all(
+      ["A08", "A09", "A11", "A16"].map(async (block_id) => {
+        const { meta } = await post("/query", { snapshot_id, block_id });
+        return meta.quality;
+      }),
+    );
+  };
+  for (const quality of await qualites(troisDeployes(), null))
+    assert.doesNotMatch(quality.warnings.join(" "), /référentiel daté/);
+  for (const quality of await qualites(
+    null,
+    "La liste des diffusions ne se lit pas.",
+  )) {
+    assert.equal(quality.status, "partial");
+    assert.match(quality.warnings.join(" "), /référentiel daté/);
+  }
 });

@@ -22,10 +22,12 @@ export function etablissements(cohorte, query, context = {}) {
     const data = tableauDansOrdreDuJournal(cohorte, query, context.references);
     return {
       data,
-      warnings: [
-        referenceManquante +
-          " Seules les lignes observées peuvent être présentées.",
-      ],
+      warnings: diffusions
+        ? []
+        : [
+            referenceManquante +
+              " Seules les lignes observées peuvent être présentées.",
+          ],
     };
   }
   const rows = parcoursEtablissements(cohorte.rows, cohorte.period);
