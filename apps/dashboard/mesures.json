@@ -248,7 +248,7 @@
     "title": "Établissements ayant accédé au simulateur",
     "kind": "kpi",
     "definition": "Établissements distincts ayant affiché P0 pendant la période.",
-    "base": "Établissements référencés dans le périmètre, y compris sans activité.",
+    "base": "Établissements déployés au plus tard le dernier jour de la période, parmi ceux que retient la barre de filtres, y compris sans activité.",
     "filters": "Actif signifie ici ayant accédé à P0 pendant la période étudiée. Référentiel indépendant de l’usage. Présentation validée le 6 novembre : nombre en grand. Ratio et pourcentage en sous-texte"
   },
   {
@@ -257,7 +257,7 @@
     "title": "Établissements avec au moins un résultat d’éligibilité",
     "kind": "kpi",
     "definition": "Établissements avec au moins un R2 dans la cohorte de parcours entrés en P0 pendant la période.",
-    "base": "Même référentiel que A01.",
+    "base": "Même base que A01.",
     "filters": "Cohorte P0 commune à A01–A03. Résultat éventuellement observé après la fin de période, avant as_of. Présentation validée le 6 novembre : nombre en grand. Ratio et pourcentage en sous-texte"
   },
   {
@@ -266,7 +266,7 @@
     "title": "Établissements avec au moins un document préparé vu",
     "kind": "kpi",
     "definition": "Établissements avec au moins un R3 correspondant dans la même cohorte P0.",
-    "base": "Même référentiel que A01.",
+    "base": "Même base que A01.",
     "filters": "Document vu/préparé ne signifie ni signé ni transmis. Présentation validée le 6 novembre : nombre en grand. Ratio et pourcentage en sous-texte"
   },
   {

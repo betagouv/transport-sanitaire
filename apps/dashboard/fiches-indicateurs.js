@@ -134,13 +134,14 @@ export function metricHelp(page, title, {a, b, value, kind}, extra={}) {
       copy = [
         'Nombre et part des établissements ayant '+event+'.',
         avis?'Mesurer la participation au retour d’expérience parmi les établissements exposés au bouton.'
-          :'Mesurer la diffusion de cette étape parmi les établissements référencés.',
-        'Nombre = établissements distincts ayant '+event+'\nPart = ce nombre ÷ '+(avis?'établissements exposés à « Donner mon avis »':'établissements référencés dans le périmètre')+' × 100',
+          :'Mesurer la diffusion de cette étape parmi les établissements où le simulateur a été déployé.',
+        avis?'Nombre = établissements distincts ayant '+event+'\nPart = ce nombre ÷ établissements exposés à « Donner mon avis » × 100'
+          :'Nombre = établissements de la base ayant '+event+' à partir de leur date de déploiement\nBase = établissements déployés au plus tard le dernier jour de la période, parmi ceux que retient la barre de filtres\nPart = ce nombre ÷ base × 100',
         avis?'Si le taux est faible, vérifier la visibilité et l’accès au formulaire d’avis. S’il progresse, examiner aussi le contenu des retours.'
           :'Si la part est faible, identifier les établissements sans usage et les accompagner. Si elle progresse, suivre la fréquence des retours.',
       ];
       example = b ? number(a)+' établissements sur '+number(b)+', soit '+rate(a,b)+', ont '+event+'.' : noBase;
-      precision = active+' Les résultats d’éligibilité et les documents sont suivis sur les mêmes parcours entrés en P0 dans la période. Le référentiel inclut les établissements sans usage.';
+      precision = active+' Les résultats d’éligibilité et les documents sont suivis sur les mêmes parcours entrés en P0 dans la période.'+(avis?'':' La base inclut les établissements déployés sans usage. Sans la liste datée des établissements déployés, la base et la part sont indisponibles.');
     }
   }
   if (page === 4 && !copy) {
