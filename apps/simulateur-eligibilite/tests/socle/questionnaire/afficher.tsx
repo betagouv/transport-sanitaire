@@ -13,12 +13,19 @@ import {
   Preconisation,
   Simulation,
 } from "../../../core/socle/simulation";
-import { RememberedPlacements } from "../../../front/socle/questionnaire";
+import {
+  QuestionIdentifiersProvider,
+  RememberedPlacements,
+} from "../../../front/socle/questionnaire";
 import { QuestionnaireForm } from "../../../front/socle/questionnaire/QuestionnaireForm";
 
 type ApresVerrou = { lockedAnswers?: Answers; cibles?: AnyCibles };
 
-export function afficher(pages: readonly Page[], apresVerrou?: ApresVerrou) {
+export function afficher(
+  pages: readonly Page[],
+  apresVerrou?: ApresVerrou,
+  avecIdentifiants = false,
+) {
   let validees: Answers | undefined;
   let recommencements = 0;
   const core = modeleDe(pages, apresVerrou);
@@ -32,16 +39,18 @@ export function afficher(pages: readonly Page[], apresVerrou?: ApresVerrou) {
       )
     : Simulation.start(core);
   render(
-    <Formulaire
-      core={core}
-      depart={simulation}
-      onComplete={(answers) => {
-        validees = answers;
-      }}
-      onRestart={() => {
-        recommencements += 1;
-      }}
-    />,
+    <QuestionIdentifiersProvider value={avecIdentifiants}>
+      <Formulaire
+        core={core}
+        depart={simulation}
+        onComplete={(answers) => {
+          validees = answers;
+        }}
+        onRestart={() => {
+          recommencements += 1;
+        }}
+      />
+    </QuestionIdentifiersProvider>,
   );
   return {
     user: userEvent.setup(),
