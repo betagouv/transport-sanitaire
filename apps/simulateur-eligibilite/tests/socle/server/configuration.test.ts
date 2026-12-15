@@ -143,3 +143,27 @@ describe("configuration du serveur hors production", () => {
     expect(config.port).toBe(4000);
   });
 });
+
+describe("les dates de première simulation dans Grist", () => {
+  const BASE = "postgres://u:p@db.example:5432/journal";
+  const POSSIBLE = { ...COMPLET, SCALINGO_POSTGRESQL_URL: BASE };
+
+  it("s'écrivent quand la variable vaut 1, avec Grist et le journal", () => {
+    const config = lireConfiguration({
+      ...POSSIBLE,
+      DATER_LES_PREMIERES_SIMULATIONS: "1",
+    });
+    expect(config.daterLesPremieresSimulations).toBe(true);
+  });
+
+  it.each([
+    ["sans la variable", POSSIBLE],
+    [
+      "quand elle vaut autre chose que 1",
+      { ...POSSIBLE, DATER_LES_PREMIERES_SIMULATIONS: "oui" },
+    ],
+    ["sans journal", { ...COMPLET, DATER_LES_PREMIERES_SIMULATIONS: "1" }],
+  ])("ne s'écrivent pas %s", (_, env) => {
+    expect(lireConfiguration(env).daterLesPremieresSimulations).toBe(false);
+  });
+});

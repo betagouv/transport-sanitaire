@@ -12,19 +12,25 @@ export function lireConfiguration(env: Env = process.env): Configuration {
   if (!lu.success) throw new ErreurDeConfiguration(problemesDe(lu.error));
   const variables = lu.data;
   const cleApi = variables.GRIST_API_KEY;
+  const grist =
+    cleApi && variables.GRIST_DOC_URL
+      ? { cleApi, docUrl: variables.GRIST_DOC_URL }
+      : sansGrist();
+  const journal = variables.SCALINGO_POSTGRESQL_URL ?? sansJournal();
   return {
     port: variables.PORT,
-    grist:
-      cleApi && variables.GRIST_DOC_URL
-        ? { cleApi, docUrl: variables.GRIST_DOC_URL }
-        : sansGrist(),
-    journal: variables.SCALINGO_POSTGRESQL_URL ?? sansJournal(),
+    grist,
+    journal,
     journalReadToken: variables.JOURNAL_READ_TOKEN,
     environment: variables.APP,
     build: {
       app_version: versionDeLApp(),
       commit_sha: variables.CONTAINER_VERSION?.slice(0, 7) ?? "inconnu",
     },
+    daterLesPremieresSimulations: datesDemandeesEtPossibles(
+      variables.DATER_LES_PREMIERES_SIMULATIONS,
+      grist !== undefined && journal !== undefined,
+    ),
   };
 }
 
@@ -42,6 +48,7 @@ const VARIABLES = z.object({
     .optional(),
   GRIST_API_KEY: z.string().optional(),
   APP: z.string().default("local"),
+  DATER_LES_PREMIERES_SIMULATIONS: z.string().optional(),
   CONTAINER_VERSION: z
     .string()
     .regex(/^[0-9a-f]{7,40}$/)
@@ -82,6 +89,25 @@ function versionDeLApp(): string {
     version: string;
   };
   return version;
+}
+
+function datesDemandeesEtPossibles(
+  demande: string | undefined,
+  possible: boolean,
+): boolean {
+  if (demande === undefined) return false;
+  if (demande !== "1") {
+    console.warn(
+      `[simulateur] DATER_LES_PREMIERES_SIMULATIONS vaut « ${demande} » au lieu de 1 — dates de première simulation non écrites dans Grist.`,
+    );
+    return false;
+  }
+  if (!possible) {
+    console.warn(
+      "[simulateur] DATER_LES_PREMIERES_SIMULATIONS posée sans Grist ou sans journal — dates de première simulation non écrites.",
+    );
+  }
+  return possible;
 }
 
 function sansJournal(): undefined {

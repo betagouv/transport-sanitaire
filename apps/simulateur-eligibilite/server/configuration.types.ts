@@ -12,4 +12,5 @@ export type Configuration = {
   journalReadToken: string | FonctionnaliteEteinte;
   environment: string;
   build: Build;
+  daterLesPremieresSimulations: boolean;
 };

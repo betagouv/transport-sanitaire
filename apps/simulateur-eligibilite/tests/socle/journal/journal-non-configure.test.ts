@@ -14,6 +14,7 @@ describe("le journal, sans base configurée", () => {
       journalReadToken: undefined,
       environment: "simulateur-staging",
       build: BUILD,
+      daterLesPremieresSimulations: false,
     });
 
     await journal.append(

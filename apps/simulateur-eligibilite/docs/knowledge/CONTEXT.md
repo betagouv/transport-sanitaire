@@ -79,6 +79,13 @@ Celui que le prescripteur déclare au rattachement.
 _Chez l'éditeur_: **faux ami**. Notre établissement y est la « structure »
 (du prescripteur). Son « établissement » est un lieu du trajet.
 
+**Diffusion**:
+La première diffusion effective du simulateur auprès d'au moins un service
+prescripteur d'un établissement, confirmée par l'équipe déploiement. Sa date est
+saisie à la main au référentiel. Un premier test, une saisie libre ou une première
+simulation ne la datent pas.
+_Avoid_: déploiement, pour une date que personne n'a confirmée.
+
 **Lieu de soins**:
 Un lieu du trajet où le patient reçoit ses soins.
 _Chez l'éditeur_: « lieu du soin », l'un des rôles d'un lieu, et

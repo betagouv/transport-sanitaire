@@ -12,7 +12,20 @@ const app = creerApp(container, { dossierDist: dossierDist() });
 
 app.listen(configuration.port, () => {
   console.log(`[simulateur] à l'écoute sur le port ${configuration.port}`);
-  chaqueHeure(() => container.reportAlive.execute(new Date()));
+  chaqueHeure("signe de vie non écrit", () =>
+    container.reportAlive.execute(new Date()),
+  );
+  const dater = container.daterLesPremieresSimulations;
+  if (dater) {
+    chaqueHeure("dates de première simulation non écrites", async () => {
+      const { diffuses, notees } = await dater.execute();
+      if (notees > 0) {
+        console.log(
+          `[simulateur] ${notees} date(s) de première simulation écrite(s) dans Grist, sur ${diffuses} établissement(s) diffusé(s)`,
+        );
+      }
+    });
+  }
 });
 
 function configurationOuArret(): Configuration {
@@ -24,10 +37,10 @@ function configurationOuArret(): Configuration {
   }
 }
 
-function chaqueHeure(action: () => Promise<void>): void {
+function chaqueHeure(echec: string, action: () => Promise<void>): void {
   const lancer = () =>
     action().catch((err: unknown) => {
-      console.error("[simulateur] signe de vie non écrit:", err);
+      console.error(`[simulateur] ${echec}:`, err);
     });
   const prochaineHeure = () => {
     const ms = HEURE - (Date.now() % HEURE);

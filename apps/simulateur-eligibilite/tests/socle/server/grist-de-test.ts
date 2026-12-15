@@ -7,6 +7,7 @@ export type Ligne = { id: number; fields: Record<string, unknown> };
 export type GristDeTest = {
   docUrl: string;
   tables: Record<string, Ligne[]>;
+  miseAJour: Ligne[][];
   close: () => Promise<void>;
 };
 
@@ -14,6 +15,7 @@ export async function demarrerGrist(
   tables: Record<string, Ligne[]>,
 ): Promise<GristDeTest> {
   const app = express();
+  const miseAJour: Ligne[][] = [];
   app.use(express.json());
   app.get("/tables/:table/records", (req, res) => {
     const filtre = String(req.query.filter ?? "");
@@ -32,6 +34,15 @@ export async function demarrerGrist(
     });
     res.json({ records: creees });
   });
+  app.patch("/tables/:table/records", (req, res) => {
+    const { records } = req.body as { records: Ligne[] };
+    miseAJour.push(records);
+    for (const { id, fields } of records) {
+      const ligne = tables[req.params.table]?.find((l) => l.id === id);
+      if (ligne) Object.assign(ligne.fields, fields);
+    }
+    res.end();
+  });
 
   const srv = await new Promise<Server>((resolve) => {
     const s = app.listen(0, () => resolve(s));
@@ -40,6 +51,7 @@ export async function demarrerGrist(
   return {
     docUrl: `http://127.0.0.1:${port}`,
     tables,
+    miseAJour,
     close: () =>
       new Promise<void>((resolve, reject) =>
         srv.close((err) => (err ? reject(err) : resolve())),

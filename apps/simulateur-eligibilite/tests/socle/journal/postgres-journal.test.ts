@@ -179,3 +179,65 @@ describe("journal dans PostgreSQL", () => {
     expect(derniere.next).toBeNull();
   });
 });
+
+describe("les simulations démarrées dans un établissement, dans PostgreSQL", () => {
+  const ENTREE_EN_P1 = { type: "phase_entered", screen: "P1" };
+
+  async function parcours(
+    simulation: string,
+    environnement: string,
+    debut: object,
+    ...suite: object[]
+  ) {
+    for (const [rang, event] of [debut, ...suite].entries()) {
+      await journal.append(
+        new JournalEntry(
+          {
+            ...simulationStarted,
+            simulation_id: simulation,
+            event_id: `${simulation}:${rang + 1}`,
+            sequence: rang + 1,
+            ...event,
+          },
+          "2026-11-20T09:00:00.000Z",
+          environnement,
+          "f30aafe",
+        ),
+      );
+    }
+  }
+
+  it("donne le démarrage et la première arrivée en P1 de chaque simulation", async () => {
+    await parcours(
+      "s-1",
+      "production",
+      { occurred_at: "2026-11-19T10:00:00.000+01:00" },
+      { ...ENTREE_EN_P1, occurred_at: "2026-11-19T10:05:00.000+01:00" },
+      { ...ENTREE_EN_P1, occurred_at: "2026-11-19T10:09:00.000+01:00" },
+    );
+
+    expect(await journal.reachingP1(["e_chu_grenoble"], "production")).toEqual([
+      {
+        establishmentId: "e_chu_grenoble",
+        startedAt: new Date("2026-11-19T09:00:00.000Z"),
+        reachedP1At: new Date("2026-11-19T09:05:00.000Z"),
+      },
+    ]);
+  });
+
+  it("écarte un test, un autre environnement, un autre établissement et une simulation sans P1", async () => {
+    await parcours("s-1", "production", { is_test: true }, ENTREE_EN_P1);
+    await parcours("s-2", "staging", {}, ENTREE_EN_P1);
+    await parcours(
+      "s-3",
+      "production",
+      { establishment_id: "e_autre", service_id: undefined },
+      ENTREE_EN_P1,
+    );
+    await parcours("s-4", "production", {});
+
+    expect(await journal.reachingP1(["e_chu_grenoble"], "production")).toEqual(
+      [],
+    );
+  });
+});

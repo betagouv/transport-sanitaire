@@ -6,6 +6,7 @@ import { createContainer } from "../../../server/container.ts";
 import type { Journal } from "../../../server/journal/journal.port.ts";
 import type { JournalPages } from "../../../server/journal/journal-pages.port.ts";
 import { MemoryJournal } from "../../../server/journal/memory-journal.adapter.ts";
+import type { StartedSimulations } from "../../../server/journal/started-simulations.port.ts";
 import type { Referentiel } from "../../../shared/referentiel.port.ts";
 import { BUILD } from "../journal/evenements.ts";
 
@@ -18,7 +19,7 @@ export async function demarrer(
     journalReadToken,
     writeLimits,
   }: {
-    journal?: Journal & JournalPages;
+    journal?: Journal & JournalPages & StartedSimulations;
     journalReadToken?: string;
     writeLimits?: WriteLimits;
   } = {},
