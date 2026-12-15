@@ -95,8 +95,9 @@ pour base les établissements déployés dans la période, y compris sans usage,
 parmi ceux que retient la barre de filtres, et le parent technique des cadres
 hors établissement sort de toute la page. Les tableaux A08, A09, A11 et A16
 ne signalent le référentiel daté indisponible que si la liste ne se lit pas.
-A08 et A16 donnent alors une ligne à zéro, sans service, à chaque établissement
-déployé de la base d’adoption qui n’a aucune simulation dans la période. Les
+Quand elle se lit, A08 et A16 donnent une ligne à zéro, sans service, à chaque
+établissement déployé de la base d’adoption qui n’a aucune simulation dans la
+période. Les
 expositions aux questions sont restituées même si l’abandon ne peut pas être
 attribué à une page.
 
