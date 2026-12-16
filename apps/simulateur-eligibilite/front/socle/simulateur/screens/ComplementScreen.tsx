@@ -97,7 +97,7 @@ function useReviewBeforeTheCerfa(
   bound: BoundCerfa | null,
   simulation: Simulation,
 ): { wanted: boolean; closingOf: ClosingOf } {
-  const texts = useStrictTextsReview(bound?.cerfa ?? null, simulation);
+  const texts = useStrictTextsReview(bound?.cerfa ?? null);
   const closingOf: ClosingOf = (draft) => {
     const validated = simulation.validate(draft);
     if (validated.stage.name !== "cerfa") return undefined;

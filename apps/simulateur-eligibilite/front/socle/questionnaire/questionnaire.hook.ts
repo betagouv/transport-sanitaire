@@ -137,11 +137,15 @@ function read(
 ): View {
   const { page } = simulation;
   const questions = simulation.questionsOn(page, draft);
-  const hasPendingQuestions = questions.some(
-    (question) =>
-      !question.isFilledBy(draft[question.id]) ||
-      counting.of(question.id, draft[question.id]).errors.length > 0,
-  );
+  const hasPendingQuestions = questions.some((question) => {
+    const answer = draft[question.id];
+    const counter = counting.of(question.id, answer);
+    return (
+      !question.isFilledBy(answer) ||
+      counter.pending ||
+      counter.errors.length > 0
+    );
+  });
   const hasInconsistencies = questions.some(
     (question) => !question.isAnsweredBy(draft[question.id]),
   );

@@ -119,6 +119,21 @@ describe("le texte médical, quand sa source change après le second résultat",
   ] as const;
   const DISTANCE = { name: /^Justification médicale du lieu de soins éloigné/ };
 
+  it.each(["Texte réécrit.", ""])(
+    "conserve la saisie %j pendant un aller-retour dans le complément",
+    async (texte) => {
+      const user = await jusquAuTexteMedical(...DAP);
+      const champ = screen.getByRole("textbox", CHAMP);
+      await compteurDe(champ);
+      await user.clear(champ);
+      if (texte) await user.type(champ, texte);
+
+      await changerLaJustification(user, "Centre expert de Lyon");
+
+      expect(screen.getByRole("textbox", CHAMP)).toHaveValue(texte);
+    },
+  );
+
   it("réécrit par le prescripteur, reste tel quel jusqu'au document exporté", async () => {
     const user = await jusquAuTexteMedical(...DAP);
     const champ = screen.getByRole("textbox", CHAMP);

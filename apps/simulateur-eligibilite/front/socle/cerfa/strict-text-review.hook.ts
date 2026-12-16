@@ -28,17 +28,13 @@ type Review = {
   readonly of: (dto: CerfaDto, accepted: Texts) => StrictTextsReview | NoReview;
 };
 
-export function useStrictTextsReview(
-  cerfa: Cerfa<CerfaDto> | null,
-  on: unknown,
-): Review {
+export function useStrictTextsReview(cerfa: Cerfa<CerfaDto> | null): Review {
   const entries = cerfa ? reviewedIn(cerfa) : [];
   const { measure, failed, retry } = useMeasureAttempt(
     cerfa,
     entries.length > 0,
   );
-  const [saved, setSaved] = useState<{ on: unknown; typed: Texts }>();
-  const typed = saved && saved.on === on ? saved.typed : {};
+  const [typed, setTyped] = useState<Texts>({});
   const of: Review["of"] = (dto, accepted) => {
     if (entries.length === 0) return undefined;
     const texts = entries.map(({ entry, review }) => {
@@ -51,7 +47,7 @@ export function useStrictTextsReview(
         measured: measure?.(entry, text),
         onRetry: failed ? retry : undefined,
         onEdit: (edited: string) =>
-          setSaved({ on, typed: { ...typed, [entry]: edited } }),
+          setTyped((previous) => ({ ...previous, [entry]: edited })),
       };
     });
     const blocked = texts.some(({ measured }) => !measured?.fits);

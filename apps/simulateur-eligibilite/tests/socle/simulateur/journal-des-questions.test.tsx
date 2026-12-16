@@ -168,6 +168,11 @@ describe("le journal des questions", () => {
     const avant = envoyes.length;
 
     await user.click(bouton("Compléter la commande"));
+    expect(
+      duType(envoyes.slice(avant), "phase_boundary_displayed"),
+    ).toContainEqual(
+      expect.objectContaining({ screen: "P3", boundary: "last" }),
+    );
     await user.type(screen.getByRole("spinbutton", QUANTITE), "2");
     await user.click(bouton("Terminer"));
     await screen.findByRole("button", { name: "Imprimer le bon de commande" });

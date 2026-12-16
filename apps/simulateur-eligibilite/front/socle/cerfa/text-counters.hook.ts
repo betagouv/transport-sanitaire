@@ -1,12 +1,14 @@
 import type { CerfaDto } from "../../../core/socle/cerfa";
 import type { Cerfa } from "./cerfa.types";
-import { useMeasure } from "./measure.hook";
+import { useMeasureAttempt } from "./measure.hook";
 import { StrictEntriesService } from "./strict-entries.service";
 import { StrictVerdict } from "./strict-verdict.vo";
 
 type TextCounter = {
-  readonly text: string;
+  readonly text?: string;
   readonly error?: string;
+  readonly pending?: boolean;
+  readonly retry?: () => void;
 };
 
 type NoCounter = undefined;
@@ -20,10 +22,21 @@ export function useTextCounters(
   const entries = cerfa ? StrictEntriesService.of(cerfa) : [];
   const counted = (question: string) =>
     entries.find(({ entry }) => entry === measured[question]);
-  const measure = useMeasure(cerfa, Object.keys(measured).some(counted));
+  const { measure, failed, retry } = useMeasureAttempt(
+    cerfa,
+    Object.keys(measured).some(counted),
+  );
   return (question, text) => {
     const found = counted(question);
-    if (!found || !measure) return undefined;
+    if (!found) return undefined;
+    if (!measure)
+      return failed
+        ? {
+            error:
+              "Un problème technique empêche de continuer. Votre texte est conservé.",
+            retry,
+          }
+        : { pending: true };
     const measuredText = measure(found.entry, text);
     const strict = { ...found.strict, requiredMessage: undefined };
     return {

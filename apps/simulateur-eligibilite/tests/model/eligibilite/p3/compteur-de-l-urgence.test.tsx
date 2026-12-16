@@ -1,5 +1,5 @@
 import { screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { SEEDS } from "../../../../core/models/eligibilite/seeds-catalogue";
 import { model } from "../../../../front/models/eligibilite";
 import { RattachementSessionService } from "../../../../front/socle/rattachement";
@@ -18,6 +18,31 @@ const COMPTEUR = /^(\d+) \/ (\d+) caractères$/;
 beforeEach(() => RattachementSessionService.ranger(null));
 
 describe("la précision de l'urgence, en P3", () => {
+  it("attend la mesure puis permet de la relancer sans perdre la précision", async () => {
+    const cerfa = casDUsageDuCerfa();
+    let echouer: (cause: Error) => void = () => {};
+    const tentative = new Promise<never>((_, reject) => {
+      echouer = reject;
+    });
+    vi.spyOn(cerfa.measureTheStrictTexts, "execute").mockReturnValueOnce(
+      tentative,
+    );
+    const user = await jusquAQ35(cerfa);
+    const champ = screen.getByRole("textbox", Q3_5);
+    const suivant = screen.getByRole("button", { name: "Suivant" });
+    await user.type(champ, "Douleur thoracique");
+    expect(suivant).toBeDisabled();
+
+    echouer(new Error("Gabarit indisponible"));
+    const reessayer = await screen.findByRole("button", { name: "Réessayer" });
+    expect(suivant).toBeDisabled();
+    await user.click(reessayer);
+
+    await compteur();
+    expect(champ).toHaveValue("Douleur thoracique");
+    expect(suivant).toBeEnabled();
+  });
+
   it("compte ce qui est saisi contre le maximum mesuré sur la DAP", async () => {
     const user = await jusquAQ35();
     const champ = screen.getByRole("textbox", Q3_5);
@@ -75,11 +100,11 @@ describe("la précision de l'urgence, en P3", () => {
 
 const SEED = SEEDS.filter(({ id }) => id === "issue-dap-urgence-attestee");
 
-async function jusquAQ35() {
+async function jusquAQ35(cerfa = casDUsageDuCerfa()) {
   const user = await ouvrirLeSimulateur({
     modele: MODELE_AUX_GABARITS_DU_DISQUE,
     seeds: SEED,
-    cerfa: casDUsageDuCerfa(),
+    cerfa,
   });
   await user.click(await screen.findByRole("button", { name: "Seeds" }));
   await user.click(
