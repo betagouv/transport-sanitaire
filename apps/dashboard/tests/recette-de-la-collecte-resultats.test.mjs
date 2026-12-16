@@ -33,6 +33,45 @@ function lignesAvantInvalidation() {
   ];
 }
 
+test("distingue les six clôtures dans le détail des abandons", () => {
+  const [debut, entree, choix, r2, r3] = lignesAvantInvalidation();
+  const invalidation = [5, "result_invalidated", { revision: "A" }];
+  const documentSeul = [
+    5,
+    "document_invalidated",
+    { revision: "A", document_revision: "drB" },
+  ];
+  const cas = [
+    { suite: [], attendu: [0, 0, 1, 0, 0, 0] },
+    { suite: [r2], attendu: [0, 1, 0, 1, 1, 1] },
+    { suite: [r2, invalidation], attendu: [1, 1, 0, 0, 0, 1] },
+    { suite: [r2, r3, invalidation], attendu: [1, 1, 0, 0, 0, 1] },
+    { suite: [r2, r3, documentSeul], attendu: [0, 1, 0, 1, 1, 1] },
+    {
+      suite: [r2, invalidation, resultat(6, { revision: "B" })],
+      attendu: [0, 1, 0, 1, 1, 1],
+    },
+  ];
+  for (const { suite, attendu } of cas) {
+    const journal = evenements("cloture", [debut, entree, choix, ...suite]);
+    const cycle = reduceLifecycle([...journal, journal.at(-1)], { now: asOf });
+    const { cards, abandonDetails } = simulationCards(cycle);
+    const carte = (id) => cards.find((candidate) => candidate.id === id);
+    assert.deepEqual(
+      [
+        abandonDetails.afterResultInvalidation,
+        carte("S03").count,
+        carte("S04").count,
+        carte("S05").count,
+        carte("S05").denominator,
+        carte("S06").count,
+      ],
+      attendu,
+    );
+    assert.equal(abandonDetails.total, 1);
+  }
+});
+
 function journalAvantInvalidation() {
   return evenements("revisions", lignesAvantInvalidation());
 }
