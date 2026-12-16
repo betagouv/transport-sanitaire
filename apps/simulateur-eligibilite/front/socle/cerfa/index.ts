@@ -40,7 +40,6 @@ export {
 export { PdfFileName } from "./pdf/pdf-file-name.vo";
 export { PdfLibCerfaAdapter } from "./pdf-lib/pdf-lib-cerfa.adapter";
 export { StrictTextReview } from "./StrictTextReview";
-export type { StrictTextEdits } from "./StrictTexts";
 export { useStrictTextsReview } from "./strict-text-review.hook";
 export { templateAt } from "./template.client";
 export { useTextCounters } from "./text-counters.hook";

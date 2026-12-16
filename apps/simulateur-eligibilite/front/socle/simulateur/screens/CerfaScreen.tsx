@@ -14,7 +14,6 @@ import {
   type GeneratedCerfa,
   PdfFileName,
   type PdfSignals,
-  type StrictTextEdits,
 } from "../../cerfa";
 
 import type { CerfaInput, Model } from "../../model.types";
@@ -59,7 +58,7 @@ export function CerfaScreen({
         input={{ reading, completedAt }}
         actions={{ onReopen: goBack, onRestart }}
         feedback={feedbackOf(model, context)}
-        edits={editsOf(simulation, onChange, () => titleRef.current?.focus())}
+        acceptedTexts={simulation.edits.accepted}
         prepared={prepared}
         onPrepared={setReady}
       />
@@ -105,24 +104,6 @@ function arrivesReady(
   );
 }
 
-function editsOf(
-  simulation: Simulation,
-  onChange: (next: Simulation) => void,
-  onValidated: () => void,
-): Edits {
-  const { edits } = simulation;
-  return {
-    drafts: edits.drafts,
-    accepted: edits.accepted,
-    onEdit: (entry, text) =>
-      onChange(simulation.withEdits(edits.draft(entry, text))),
-    onValidate: (entry) => {
-      onChange(simulation.withEdits(edits.accept(entry)));
-      onValidated();
-    },
-  };
-}
-
 type CerfaProps = {
   model: Model;
   context: Context;
@@ -130,13 +111,10 @@ type CerfaProps = {
   input: CerfaInput;
   actions: CerfaActionsProps;
   feedback: FeedbackOffer | null;
-  edits: Edits;
+  acceptedTexts: Readonly<Record<string, string>>;
   prepared: GeneratedCerfa | undefined;
   onPrepared: (prepared: boolean) => void;
 };
-
-type Edits = StrictTextEdits & { readonly accepted: Texts };
-type Texts = Readonly<Record<string, string>>;
 
 function Cerfa({
   model,
@@ -145,7 +123,7 @@ function Cerfa({
   input,
   actions,
   feedback,
-  edits,
+  acceptedTexts,
   prepared,
   onPrepared,
 }: CerfaProps) {
@@ -159,14 +137,13 @@ function Cerfa({
         <CerfaActions {...actions} feedback={null} />
       </>
     );
-  const dto = BoundCerfaService.dtoOf(bound, context, edits.accepted);
+  const dto = BoundCerfaService.dtoOf(bound, context, acceptedTexts);
   const file = new PdfFileName(bound.cerfa.fileName, input.completedAt).value;
   return (
     <CerfaDocument
-      key={JSON.stringify(edits.accepted)}
+      key={JSON.stringify(acceptedTexts)}
       cerfa={bound.cerfa}
       dto={dto}
-      edits={edits}
       prepared={prepared}
       date={input.completedAt}
       printLabel={printLabel}
