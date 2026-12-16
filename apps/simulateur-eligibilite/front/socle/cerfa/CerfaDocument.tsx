@@ -68,13 +68,7 @@ export function CerfaDocument<Dto extends CerfaDto>({
     <div className="fr-mb-4w fr-no-print">
       <Generation settled={settled} text={editing ? null : text} />
       {above?.(ready)}
-      {edits && (
-        <StrictTexts
-          cerfa={cerfa}
-          editors={editorsOf(cerfa, dto, edits.drafts, overflowing)}
-          edits={edits}
-        />
-      )}
+      {edits && textEditors(cerfa, dto, edits, overflowing)}
       <PdfActions
         onAction={editing || !settled ? undefined : onAction}
         suspended={editing}
@@ -86,6 +80,16 @@ export function CerfaDocument<Dto extends CerfaDto>({
         (generated && (edits || ready) && <CerfaPreview pdf={generated.pdf} />)}
     </div>
   );
+}
+
+function textEditors<Dto extends CerfaDto>(
+  cerfa: Cerfa<Dto>,
+  dto: Dto,
+  edits: StrictTextEdits,
+  overflowing: NonNullable<Prepared>["overflowing"],
+) {
+  const editors = editorsOf(cerfa, dto, edits.drafts, overflowing);
+  return <StrictTexts cerfa={cerfa} editors={editors} edits={edits} />;
 }
 
 function useAct(signal: PdfSignals, fileName: string) {
