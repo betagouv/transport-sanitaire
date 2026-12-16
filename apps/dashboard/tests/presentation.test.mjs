@@ -5,8 +5,20 @@ import { localToday, rangeForPreset } from "../periode.js";
 import {
   blocsDePage,
   cartesSimulations,
+  detailAbandonsApresInvalidation,
   lignesDuTableau,
 } from "../presentation.js";
+
+test("distingue sous P09 un effectif nul d’une couverture indisponible", () => {
+  const libelle =
+    "Simulations clôturées après invalidation du résultat, sans nouveau résultat";
+  assert.equal(detailAbandonsApresInvalidation(0), `${libelle} : 0`);
+  assert.equal(detailAbandonsApresInvalidation(2), `${libelle} : 2`);
+  assert.equal(
+    detailAbandonsApresInvalidation(null),
+    `${libelle} : Indisponible`,
+  );
+});
 
 test("présente trois cartes dans l’ordre de la maquette puis la courbe", async () => {
   const contenu = await readFile(

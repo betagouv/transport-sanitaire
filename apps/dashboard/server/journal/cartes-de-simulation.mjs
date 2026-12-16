@@ -4,7 +4,10 @@ export function simulationCards(result) {
   const rows = result.rows.filter((s) => s.p1At !== null);
   const parts = partsDesCartes(rows);
   return {
-    abandonDetails: { afterResultInvalidation: parts.afterInvalidation },
+    abandonDetails: {
+      total: rows.filter((s) => s.status === "abandoned").length,
+      afterResultInvalidation: parts.afterInvalidation,
+    },
     cards: cartesDeSimulation(rows, parts),
     successParts: { A: parts.A, B: parts.B, C: parts.C },
     quality: {

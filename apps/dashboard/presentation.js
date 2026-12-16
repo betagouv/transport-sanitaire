@@ -49,7 +49,7 @@ export const tableaux = {
   P09:['questions',{page:'Question affichée',exposures:'Expositions',stops:'Arrêts sans réponse',rate:'Taux d’arrêt'}]
 };
 
-export function sousTitreBloc(id, data, filtres, invalidations) {
+export function sousTitreBloc(id, data, filtres) {
  if (id === 'ID07') return 'Une simulation peut présenter plusieurs motifs.';
  if (['A14','A15'].includes(id)) return 'Parmi les établissements ayant initié une simulation en P1.';
  if (['A08','A09','A11','A16'].includes(id)) {
@@ -61,7 +61,10 @@ export function sousTitreBloc(id, data, filtres, invalidations) {
   return n.complete+' versions mesurées sur '+n.requested+' · '+(n.requested-n.complete)+' mesure(s) incomplète(s)';
  }
  if (['P07','P08'].includes(id)) return 'Simulations distinctes · Conversion depuis la première étape affichée';
- if (id === 'P09') return 'Expositions observées, triées par volume. L’attribution d’un abandon à une question est indisponible.'+
-  (invalidations == null ? '' : ' '+invalidations+' abandon(s) après invalidation du R2.');
+ if (id === 'P09') return 'Expositions observées, triées par volume. L’attribution d’un abandon à une question est indisponible.';
  return '';
+}
+
+export function detailAbandonsApresInvalidation(effectif) {
+ return 'Simulations clôturées après invalidation du résultat, sans nouveau résultat : '+(effectif ?? 'Indisponible');
 }

@@ -56,5 +56,22 @@ export function measures(events,{asOf,from,to,includeTests=false,coverage,accept
   }
   for (const card of cards.cards) build(card.id,card.count,card.denominator,coverage.cycle);
   for (const [id,[n,d]] of Object.entries(counts)) build(id,n,d,coverage.cycle && coverage.sheet);
-  return {data:result,abandonDetails:{afterResultInvalidation:coverage.cycle?value(cards.abandonDetails.afterResultInvalidation,'count'):absent('count','coverage_missing')},quality:cards.quality};
+  const abandonDetails = Object.fromEntries(
+    Object.entries(cards.abandonDetails).map(([key, count]) => [
+      key,
+      coverage.cycle ? value(count, 'count') : absent('count', 'coverage_missing'),
+    ]),
+  );
+  return {
+    data: result,
+    abandonDetails: {
+      ...abandonDetails,
+      calculation: {
+        version: 'abandon-details/1',
+        cycle_version: lifecycle.version,
+        closure_rule: lifecycle.regle,
+      },
+    },
+    quality: cards.quality,
+  };
 }

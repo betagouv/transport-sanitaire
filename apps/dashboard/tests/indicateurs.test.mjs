@@ -53,6 +53,11 @@ test("rattache les fiches et les documents à la révision retenue", async () =>
     [1, 2, 50],
   );
   assert.equal(abandon.afterResultInvalidation.value, 1);
+  assert.deepEqual(abandon.calculation, {
+    version: "abandon-details/1",
+    cycle_version: "10.2.3",
+    closure_rule: { id: "R12/2", seuil_minutes: 30 },
+  });
   assert.equal(values.P02.metrics[0].cell.value, 6);
   assert.equal(values.S01.metrics[0].cell.value, 7);
 });
