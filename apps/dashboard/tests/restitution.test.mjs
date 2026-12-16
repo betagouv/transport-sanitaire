@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import express from "express";
 import { Diffusions } from "../server/journal/diffusions.mjs";
@@ -130,9 +131,9 @@ function troisDeployes() {
   );
 }
 
-async function figerLe18(post, filters) {
+async function figerLe18(post, filters, page = "establishments") {
   const { snapshot_id } = await post("/snapshots", {
-    page: "establishments",
+    page,
     period: { from: "2026-11-18", to: "2026-11-18", timezone: "Europe/Paris" },
     filters: {
       establishment_ids: [],
@@ -143,6 +144,33 @@ async function figerLe18(post, filters) {
   });
   return snapshot_id;
 }
+
+test("P09 expose l’effectif filtré et la version de son calcul", async (t) => {
+  const texte = await readFile(
+    new URL("./temoins/parcours.ndjson", import.meta.url),
+    "utf8",
+  );
+  const parcours = texte
+    .trim()
+    .split("\n")
+    .map((ligne) => JSON.parse(ligne));
+  const abandon = parcours.filter((e) => e.simulation_id === "invalidation");
+  const observables = abandon.map((e) => ({
+    ...e,
+    is_test: false,
+    model_version: e.version,
+    received_at: e.occurred_at,
+  }));
+  const post = await servirLaRestitution(t, journalCouvert(observables));
+  const snapshot_id = await figerLe18(
+    post,
+    { intention: "eligibility_document" },
+    "product_paths",
+  );
+  const { meta } = await post("/query", { snapshot_id, block_id: "P09" });
+  assert.equal(meta.abandonDetails.afterResultInvalidation.value, 1);
+  assert.equal(meta.abandonDetails.calculation.version, "abandon-details/1");
+});
 
 test("la route restreint la base d’adoption aux établissements des services filtrés", async (t) => {
   const source = {
