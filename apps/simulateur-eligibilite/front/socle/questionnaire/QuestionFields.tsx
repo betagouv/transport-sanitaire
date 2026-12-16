@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { AskedQuestion } from "../../../core/socle/questionnaire-engine";
 
-import { ConditionalPanel } from "../ui";
+import { ConditionalPanel, SecondaryButton } from "../ui";
 import { usePanelAnnouncement } from "./announce-a-panel.hook";
 import { CountATextService, type CounterOf } from "./count-a-text.service";
 import { QuestionField } from "./QuestionField";
@@ -71,10 +71,20 @@ function controlOf(
         counter={counter.text}
         onChange={(answer) => questionnaire.answer(question.id, answer)}
         below={below}
-        after={<RevisitLinks links={links} onOpen={questionnaire.revisit} />}
+        after={recoveryOf(counter.retry, links, questionnaire.revisit)}
       />
     );
   };
+}
+
+function recoveryOf(
+  retry: (() => void) | undefined,
+  links: readonly RevisitLink[],
+  onOpen: (question: string) => void,
+) {
+  if (retry)
+    return <SecondaryButton onClick={retry}>Réessayer</SecondaryButton>;
+  return <RevisitLinks links={links} onOpen={onOpen} />;
 }
 
 function panelOf(fields: readonly ReactNode[]): ReactNode {
