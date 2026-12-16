@@ -34,12 +34,6 @@ type Props<Dto extends CerfaDto> = {
   prepared?: Prepared;
 };
 
-const NO_EDITS: StrictTextEdits = {
-  drafts: {},
-  onEdit: () => {},
-  onValidate: () => {},
-};
-
 export function CerfaDocument<Dto extends CerfaDto>({
   cerfa,
   dto,
@@ -53,15 +47,15 @@ export function CerfaDocument<Dto extends CerfaDto>({
   onFailure,
   onWithdrawn,
   signals = {},
-  edits = NO_EDITS,
+  edits,
   prepared,
 }: Props<Dto>) {
-  const preview = Object.keys(edits.drafts).length > 0;
+  const preview = edits !== undefined && Object.keys(edits.drafts).length > 0;
   const downloadable = useDownloadablePdf(cerfa, dto, preview, prepared);
   const { settled, retry, awaited } = downloadable;
   const generated = settled?.status === "ready" ? settled : undefined;
-  const editors = editorsOf(cerfa, dto, edits.drafts, generated?.overflowing);
-  const editing = preview || editors.length > 0;
+  const overflowing = generated?.overflowing ?? [];
+  const editing = preview || overflowing.length > 0;
   useSignals(editing ? undefined : settled, { onReady, onFailure });
   const ready = generated !== undefined && !editing;
   const signal = ready ? signals : {};
@@ -74,7 +68,13 @@ export function CerfaDocument<Dto extends CerfaDto>({
     <div className="fr-mb-4w fr-no-print">
       <Generation settled={settled} text={editing ? null : text} />
       {above?.(ready)}
-      <StrictTexts cerfa={cerfa} editors={editors} edits={edits} />
+      {edits && (
+        <StrictTexts
+          cerfa={cerfa}
+          editors={editorsOf(cerfa, dto, edits.drafts, overflowing)}
+          edits={edits}
+        />
+      )}
       <PdfActions
         onAction={editing || !settled ? undefined : onAction}
         suspended={editing}
@@ -82,7 +82,8 @@ export function CerfaDocument<Dto extends CerfaDto>({
         downloadLabel={downloadLabel}
         signals={signal}
       />
-      {standIn ?? (generated && <CerfaPreview pdf={generated.pdf} />)}
+      {standIn ??
+        (generated && (edits || ready) && <CerfaPreview pdf={generated.pdf} />)}
     </div>
   );
 }
