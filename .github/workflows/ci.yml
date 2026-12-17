@@ -140,6 +140,25 @@ jobs:
       - name: build
         run: pnpm --filter dashboard build
 
+  adresse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: lint
+        run: pnpm --filter adresse lint
+      - name: typecheck
+        run: pnpm --filter adresse typecheck
+      - name: test
+        run: pnpm --filter adresse test
+      - name: build
+        run: pnpm --filter adresse build
+
   # L'audit ne se scope pas : `pnpm audit` lit le lock, et le lock est unique au
   # dépôt depuis le passage en workspace. Le répéter dans chaque job
   # auditerait plusieurs fois la même chose en laissant croire le contraire. Il a

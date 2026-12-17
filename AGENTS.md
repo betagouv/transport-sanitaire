@@ -27,6 +27,7 @@ racine, et un seul `pnpm-lock.yaml`. Le toolchain (Node, pnpm, `gh`) vient de
 | [`apps/datahub`](apps/datahub/README.md) | L'ETL qui calcule la part des trajets réalisés via les plateformes. Code public, **données et fournisseurs privés**. |
 | [`apps/cli`](apps/cli/README.md) | `tsp`, la CLI du dépôt. Sans dépendance d'exécution, **sans tests**. |
 | [`apps/dashboard`](apps/dashboard/README.md) | Le tableau de bord. Une coquille Vite, déployée par `DEPLOY_APP=dashboard`. |
+| [`apps/adresse`](apps/adresse/README.md) | L'expérimentation sur le référentiel des adresses. Front Vite, serveur Express et PostgreSQL, déployés par `DEPLOY_APP=adresse`. |
 
 Avant de toucher à une app, lis son `README.md` et, si elle en a un, son `AGENTS.md`.
 
