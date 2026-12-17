@@ -33,9 +33,10 @@ publiée fait un lien mort en production.
 
 ## Ce qui part en production
 
-`main` part en préprod à chaque fusion : Scalingo y déploie les apps de
-recette, sans action manuelle. **La production ne suit aucune branche.** Elle se
-déploie par le tag d'une app, et ne déploie que cette app
+Scalingo déploie automatiquement `main` sur le staging du simulateur à chaque
+fusion. Le dashboard n'a pas de staging. Le staging n'a pas de journal des
+parcours : ce qui en dépend se vérifie en production. **La production ne suit
+aucune branche.** Elle se déploie par le tag d'une app, et ne déploie que cette app
 ([ADR-0012](../adr/0012-la-production-se-deploie-par-le-tag-d-une-app.md)).
 Une livraison suit donc cet ordre :
 
@@ -159,14 +160,29 @@ en est à sa première livraison : son périmètre est toute son histoire, et le
 commandes qui citent `${APP}@${PRECEDENTE}..origin/main` s'écrivent
 `origin/main` seul.
 
-### 1. Recetter en préprod
+### 1. Vérifier le périmètre et les tags Notion
 
-`main` est déployée en préprod à chaque fusion. Ce qui va être livré s'y essaie
-avant d'écrire la livraison : le tag emmène en production tout ce que `main`
-porte pour l'app.
+Le tag Git emmène en production tout ce que `main` porte pour l'app. Avant
+d'écrire la livraison, recoupe les commits depuis le dernier tag livré avec
+leurs tickets dans `[BDD] Tasks`. La recette technique de la PR précède la
+validation fonctionnelle par le produit.
 
-Une app sans préprod ne peut pas être recettée ainsi : dis-le au relecteur
-avant de continuer, et écris-le dans le corps du commit de livraison.
+| App | Validation fonctionnelle | Tags dans Notion |
+|---|---|---|
+| Simulateur | En staging, déployé automatiquement depuis `main`. Vérifier que le déploiement contient le périmètre à valider. | `À valider en staging` tant que le produit n'a pas validé. Après son accord consigné dans le ticket (version ou SHA, verdict et écarts éventuels), remplacer ce tag par `🚀 Ready to MEP` si aucun bloquant ne reste. Un ticket en attente de cette validation bloque la livraison de son périmètre. |
+| Dashboard | En production, après le déploiement. Avant livraison, vérifier la recette technique en local et identifier qui fera la validation produit. | `À valider en production` dès que le changement est sur `main` et jusqu'à l'accord du produit. Ce tag ne bloque pas la livraison du dashboard. Ajouter `🚀 Ready to MEP` si la recette technique est terminée et qu'aucun bloquant ne reste. |
+
+Un ticket qui touche les deux apps peut porter les deux tags d'attente. Note
+dans son journal à quelle app s'appliquent chaque verdict et `🚀 Ready to MEP`.
+Le tag de validation du dashboard ne bloque pas la livraison du simulateur,
+et l'accord pour une app ne vaut pas pour l'autre. Trace à part les contrôles
+techniques qui nécessitent les données ou la configuration de production.
+
+Juste avant de publier la release, relis les tickets pour le SHA qui sera livré,
+y compris ceux ajoutés pendant la PR de livraison. Un tag seul ne remplace ni
+la preuve de recette ni le verdict produit attendu.
+
+Pour les autres apps, suis les conditions de recette définies dans leur ticket.
 
 ### 2. Lister le périmètre
 
@@ -273,6 +289,13 @@ production et vérifie qu'elle sert la nouvelle version :
 | simulateur | le pied de page annonce la version et le sha déployé, et le lien de la version ouvre la release |
 | dashboard | la page de connexion répond, et une session ouverte affiche les pages |
 | adresse | la page d'accueil s'affiche et `/api/sante` répond 200 |
+
+Pour le dashboard, transmets au produit le lien, la version déployée et les
+scénarios à vérifier. Garde `À valider en production` jusqu'au verdict favorable
+consigné dans le ticket. Retire `🚀 Ready to MEP` pour le périmètre déployé.
+Si le produit relève un écart, garde le tag d'attente et note le correctif ou
+l'arbitrage attendu. Un ticket multi-app reste ouvert tant qu'une validation ou
+une livraison de son périmètre manque.
 
 Revenir en arrière, c'est relancer le workflow avec le tag précédent :
 

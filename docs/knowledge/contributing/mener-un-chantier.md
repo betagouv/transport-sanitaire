@@ -285,7 +285,14 @@ d'orchestre retire le tag, écrit la raison au journal, et l'étape reprend.
   `Doing (dev)` jusqu'à la relecture de sa propre PR.
 - **L'attente finie**, le chef d'orchestre retire `🛑 Blocked` et
   `⏸️ En attente d'un retour`, et l'étape reprend.
-- `Prod / Done` appartient à la livraison ([`livraisons.md`](livraisons.md)).
+- Après la fusion, le chef d'orchestre pose `À valider en staging` pour le
+  simulateur et `À valider en production` pour le dashboard. Le produit valide
+  le simulateur sur le staging déployé depuis `main`, avant livraison, et le
+  dashboard après livraison. Ces tags suivent la validation fonctionnelle,
+  distincte de la recette technique du testeur.
+- `🚀 Ready to MEP` signale un périmètre livrable selon les conditions de son app.
+  `Prod / Done` appartient à la livraison et à la clôture des validations
+  attendues ([`livraisons.md`](livraisons.md)).
 
 ## La fin
 

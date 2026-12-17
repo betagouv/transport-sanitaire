@@ -19,3 +19,10 @@ dépôt. Lis-la avant d'agir, puis suis-la.
 Suis les six étapes de « Livrer, pas à pas » dans l'ordre. Deux d'entre elles
 attendent le relecteur : le numéro de version, puis la fusion de la PR de
 livraison.
+
+Consulte les tags des tickets dans `[BDD] Tasks` avant de préparer la livraison
+et relis-les pour le SHA final avant de publier la release. Pour le simulateur,
+attends le verdict favorable du produit en staging (`À valider en staging`
+puis `🚀 Ready to MEP`). Pour le dashboard, garde `À valider en production`
+après le déploiement jusqu'au verdict du produit ; cette attente ne bloque pas
+la release. Applique les règles par app de `livraisons.md` aux tickets mixtes.
