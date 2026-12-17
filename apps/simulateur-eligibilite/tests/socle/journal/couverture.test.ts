@@ -2,6 +2,7 @@
 
 import { PGlite } from "@electric-sql/pglite";
 import { afterEach, describe, expect, it } from "vitest";
+import { DiscardingJournal } from "../../../server/journal/discarding-journal.adapter.ts";
 import type { Journal } from "../../../server/journal/journal.port.ts";
 import { MemoryJournal } from "../../../server/journal/memory-journal.adapter.ts";
 import { PostgresJournal } from "../../../server/journal/postgres-journal.adapter.ts";
@@ -114,10 +115,17 @@ describe("la sonde du signe de vie", () => {
   const HEURE = 60 * 60 * 1000;
   const ilYA = (heures: number) => new Date(Date.now() - heures * HEURE);
 
-  async function sonde(journal: MemoryJournal) {
+  async function sonde(journal: MemoryJournal | DiscardingJournal) {
     app = await demarrer(snapshotReferentiel, { journal });
     return getFrom(app.base, "/api/journal/v1/alive");
   }
+
+  it("répond 404 et explique que le journal n'est pas configuré", async () => {
+    expect(await sonde(new DiscardingJournal())).toEqual({
+      status: 404,
+      body: { alive: false, error: "journal non configuré" },
+    });
+  });
 
   it("répond 200 quand le signe de vie de l'heure est écrit", async () => {
     const journal = new MemoryJournal();

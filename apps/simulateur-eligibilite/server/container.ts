@@ -81,7 +81,7 @@ export function createContainer(adapters: Adapters): Container {
         environment,
         build,
       ),
-      new CheckAlive(journal, build, environment),
+      sondeDuJournal(adapters),
     ),
     journalReadingController: lectureDuJournal(journal, jeton),
     diffusionsReadingController: lectureDesDiffusions(
@@ -91,6 +91,16 @@ export function createContainer(adapters: Adapters): Container {
     reportAlive: new ReportAlive(journal, build, environment),
     daterLesPremieresSimulations: traitementHoraire(adapters),
   };
+}
+
+function sondeDuJournal({
+  journal,
+  build,
+  environment,
+}: Adapters): CheckAlive | NonConfigure {
+  return journal instanceof DiscardingJournal
+    ? undefined
+    : new CheckAlive(journal, build, environment);
 }
 
 function jetonDe(
