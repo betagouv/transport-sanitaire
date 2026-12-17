@@ -10,7 +10,7 @@ versions. Il n'y a pas de tag global : chaque app porte sa version dans son
 `package.json` et suit son propre cycle.
 
 C'est la livraison qui appelle un journal, pas la présence d'un `package.json`.
-Le simulateur et le dashboard sont livrés : ce sont les deux apps en
+Le simulateur, le dashboard et adresse sont livrés : ce sont les trois apps en
 production. `cli` porte un numéro sans journal ni tag, et `datahub`, en
 `0.0.0`, tourne sans être livrée.
 
@@ -272,6 +272,7 @@ production et vérifie qu'elle sert la nouvelle version :
 |---|---|
 | simulateur | le pied de page annonce la version et le sha déployé, et le lien de la version ouvre la release |
 | dashboard | la page de connexion répond, et une session ouverte affiche les pages |
+| adresse | la page d'accueil s'affiche et `/api/sante` répond 200 |
 
 Revenir en arrière, c'est relancer le workflow avec le tag précédent :
 
