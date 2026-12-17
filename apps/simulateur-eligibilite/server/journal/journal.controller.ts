@@ -6,11 +6,16 @@ import {
 import type { CheckAlive } from "./check-alive.usecase.ts";
 import type { CollectAnEvent, Collected } from "./collect-an-event.usecase.ts";
 
+type JournalNonConfigure = undefined;
+
 export class JournalController {
   readonly #collectAnEvent: CollectAnEvent;
-  readonly #checkAlive: CheckAlive;
+  readonly #checkAlive: CheckAlive | JournalNonConfigure;
 
-  constructor(collectAnEvent: CollectAnEvent, checkAlive: CheckAlive) {
+  constructor(
+    collectAnEvent: CollectAnEvent,
+    checkAlive: CheckAlive | JournalNonConfigure,
+  ) {
     this.#collectAnEvent = collectAnEvent;
     this.#checkAlive = checkAlive;
   }
@@ -23,6 +28,10 @@ export class JournalController {
   }
 
   #alive(res: Response): void {
+    if (!this.#checkAlive) {
+      res.status(404).json({ alive: false, error: "journal non configuré" });
+      return;
+    }
     this.#checkAlive.execute(new Date()).then(
       (alive) => res.status(alive ? 200 : 503).json({ alive }),
       (err: unknown) => {

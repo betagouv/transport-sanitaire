@@ -321,6 +321,9 @@ fusion. La production se déploie par le tag `simulateur-eligibilite@X.Y.Z`
    chaque heure à la production si le journal porte son signe de vie
    (`GET /api/journal/v1/alive`), et échoue sinon : GitHub prévient par courriel (voir
    [le journal](docs/knowledge/domain/journal-des-parcours.md)).
+   Sans journal configuré, la sonde répond `404` avec `journal non configuré`.
+   Si le journal est configuré mais indisponible ou sans signe de vie récent, elle
+   répond `503`.
 7. **Relire le pied de page en production.** Il annonce la version de l'app et le sha du
    commit livré.
 
