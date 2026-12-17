@@ -34,6 +34,7 @@ jobs:
       SCALINGO_REGION: ${{ vars.SCALINGO_REGION }}
       SCALINGO_APP_SIMULATEUR_ELIGIBILITE: ${{ vars.SCALINGO_APP_SIMULATEUR_ELIGIBILITE }}
       SCALINGO_APP_DASHBOARD: ${{ vars.SCALINGO_APP_DASHBOARD }}
+      SCALINGO_APP_ADRESSE: ${{ vars.SCALINGO_APP_ADRESSE }}
     steps:
       - name: Le tag nomme une app et sa version
         id: cible
@@ -46,6 +47,7 @@ jobs:
           case "$app" in
             simulateur-eligibilite) scalingo=$SCALINGO_APP_SIMULATEUR_ELIGIBILITE ;;
             dashboard) scalingo=$SCALINGO_APP_DASHBOARD ;;
+            adresse) scalingo=$SCALINGO_APP_ADRESSE ;;
             *)
               echo "::error::« $app » n'a pas d'app de production."
               exit 1
