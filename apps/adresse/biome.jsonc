@@ -1,0 +1,27 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "root": false,
+  "extends": ["../../biome.base.jsonc"],
+  "files": {
+    "includes": [
+      "*.ts",
+      "**/*.mjs",
+      "*.json",
+      "*.jsonc",
+      "!**/*.tsbuildinfo",
+      "!dist"
+    ]
+  },
+  "overrides": [
+    {
+      "includes": ["vite.config.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off"
+          }
+        }
+      }
+    }
+  ]
+}
