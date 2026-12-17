@@ -303,8 +303,10 @@ Scalingo construit et sert cette app. La préprod se déploie depuis `main`, à 
 fusion. La production se déploie par le tag `simulateur-eligibilite@X.Y.Z`
 ([`livraisons.md`](../../docs/knowledge/contributing/livraisons.md)).
 
-1. **Recetter en préprod.** Une PR fusionnée dans `main` y part sans action manuelle,
-   une fois la CI verte.
+1. **Faire valider en préprod.** Une PR fusionnée dans `main` y part sans action
+   manuelle, une fois la CI verte. Le produit y valide le changement avant sa
+   livraison ([tags `À valider en staging` et `🚀 Ready to MEP`](../../docs/knowledge/contributing/livraisons.md#1-vérifier-le-périmètre-et-les-tags-notion)).
+   La préprod n'a pas de journal : ce qui en dépend se vérifie en production.
 2. **Publier la release du tag.** Le workflow `.github/workflows/mise-en-production.yml`
    demande alors à Scalingo de déployer ce tag en production, et lui seul. L'app de
    production n'a pas de déploiement automatique.
