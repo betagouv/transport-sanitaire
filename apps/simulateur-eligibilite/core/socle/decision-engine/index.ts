@@ -9,8 +9,9 @@ export class DecisionEngineModule extends Module {
     "première fois qu'on le lit. Les règles donnent ensuite les cibles. " +
     "L'ensemble des cibles est la préconisation. Le graphe de décision montre " +
     "quelles règles relient les faits aux cibles. Un fait à valeurs y a une " +
-    "branche par valeur, puis « rien ». Le moteur de règles est un port. " +
-    "Publicodes en est l'adaptateur.";
+    "branche par valeur, puis « rien ». Un fait déclaré sans effet se prouve " +
+    "par le graphe, en restreignant ses cibles à chaque valeur. Le moteur de " +
+    "règles est un port. Publicodes en est l'adaptateur.";
   readonly components = [
     {
       package: "publicodes",
@@ -32,6 +33,11 @@ export {
   type RuleValue,
 } from "./decision-graph/decision-graph.vo.ts";
 export { Fait } from "./fait/fait.vo.ts";
-export { type FaitDeclare, unFait } from "./fait/fait-declare.vo.ts";
+export {
+  type FaitDeclare,
+  type FaitSansEffet,
+  unFait,
+  unFaitSansEffet,
+} from "./fait/fait-declare.vo.ts";
 export { uneRegle } from "./fait/regle-de-fait.vo.ts";
 export { FaitCatalogue } from "./fait-catalogue.service.ts";

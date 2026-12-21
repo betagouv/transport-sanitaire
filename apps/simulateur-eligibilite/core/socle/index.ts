@@ -69,8 +69,10 @@ export {
   Fait,
   FaitCatalogue,
   type FaitDeclare,
+  type FaitSansEffet,
   uneRegle,
   unFait,
+  unFaitSansEffet,
 } from "./decision-engine/index.ts";
 
 export { CoreModelFactory } from "./model.factory.ts";

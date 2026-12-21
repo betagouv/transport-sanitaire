@@ -14,12 +14,23 @@ qu'un adaptateur publicodes n'entre pas par l'index de son module
 
 `publicodes-decision-engine.adapter.ts` — publicodes refuse `undefined`, et une
 clé absente laisse indéfini ce qui en dépend ; changer de situation efface ce
-qu'il avait calculé, d'où le moteur gardé et le cache par situation.
+qu'il avait calculé, d'où le moteur gardé et le cache par situation. Une chaîne
+passe à la situation citée entre apostrophes, comme l'attend publicodes.
 
 `publicodes-graph-compiler.adapter.ts` — « et » et « ou » suivent publicodes : un
 fait absent les laisse indéfinis tant que rien ne conclut, et `null` vaut « non »
 dans « et ». Une référence à `$SITUATION` ne vaut rien : seuls les faits en
 reçoivent.
+
+`domaines-des-faits.service.ts` — un fait comparé par `=` ou `!=` à une chaîne
+constante est un fait à valeurs ; son domaine est l'ensemble trié de ces chaînes.
+Le compilateur refuse qu'un même fait soit lu aussi comme un booléen.
+
+`fait-catalogue.service.ts` — un fait déclaré `unFaitSansEffet` se calcule en
+second temps : le graphe restreint aux faits établis fixe les cibles nommées à
+chaque valeur du domaine, et le fait vaut oui si toutes mènent au même nœud. Sinon,
+ou quand le fait à valeurs est établi, il est omis, jamais « non ». Le cache suit
+le jeu de faits figés. Voir ADR-0045.
 
 ## `core/socle/questionnaire-engine/answers/`
 

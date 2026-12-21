@@ -248,6 +248,24 @@ Ce que les réponses validées établissent, sous le nom que lui donne l'éditeu
 fait inconnu ne vaut jamais « non ».
 _Chez l'éditeur_: « fait », le même mot.
 
+**Fait à valeurs**:
+Un fait qui vaut une chaîne parmi un domaine fermé de valeurs comparées dans les
+règles, plutôt qu'oui ou non. Dans le graphe de décision, il a une branche par
+valeur de son domaine, puis « rien ».
+_Chez l'éditeur_: aucun mot.
+
+**Absence d'effet prouvée**:
+Un fait que le socle calcule d'après le graphe : oui quand toutes les valeurs
+encore possibles d'un fait à valeurs mènent à la même décision ; à défaut, omis,
+jamais « non ».
+_Chez l'éditeur_: `fait_htnm_couple_sans_effet_prouve`, sans mot pour le principe.
+
+**Couple de lieux**:
+Les deux extrémités d'un trajet lié à un HTNM hors Engagement maternité :
+domicile ↔ HTNM, HTNM ↔ lieu de soins, ou un autre trajet. Il n'est pas orienté :
+le sens se recueille en P3 quand il manque.
+_Chez l'éditeur_: « couple de lieux », le même mot.
+
 **Provenance**:
 Ce qui établit un fait : la réponse qui le donne, ou la raison qui le rend sans
 objet.

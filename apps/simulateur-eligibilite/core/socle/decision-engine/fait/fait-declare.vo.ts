@@ -14,19 +14,39 @@ import {
   regles,
 } from "./regle-de-fait.vo.ts";
 
+export type FaitSansEffet = {
+  readonly fait: string;
+  readonly cibles: readonly string[];
+};
+
 export class FaitDeclare<Nom extends string, Of> {
   readonly nom: Nom;
   readonly reading: Reading<Of>;
+  readonly sansEffet: FaitSansEffet | undefined;
 
-  constructor(nom: Nom, reading: Reading<Of>) {
+  constructor(nom: Nom, reading: Reading<Of>, sansEffet?: FaitSansEffet) {
     this.nom = nom;
     this.reading = reading;
+    this.sansEffet = sansEffet;
     Object.freeze(this);
   }
 }
 
 export function unFait<Nom extends string>(nom: Nom): FaitEnCours<Nom> {
   return new FaitEnCours(nom, []);
+}
+
+export function unFaitSansEffet<Nom extends string>(
+  nom: Nom,
+  sansEffet: FaitSansEffet,
+): FaitDeclare<Nom, Fait> {
+  return new FaitDeclare(
+    nom,
+    new Reading(Reads.none(), () =>
+      Fait.inconnu("La preuve se calcule par le graphe."),
+    ),
+    sansEffet,
+  );
 }
 
 class FaitEnCours<Nom extends string> {

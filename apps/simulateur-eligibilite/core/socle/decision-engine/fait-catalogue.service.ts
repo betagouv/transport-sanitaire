@@ -1,8 +1,12 @@
 import { Reads, type ValidatedAnswers } from "../questionnaire-engine/index.ts";
-
+import type {
+  DecisionGraphData,
+  FaitValue,
+} from "./decision-graph/decision-graph.vo.ts";
 import { Fait } from "./fait/fait.vo.ts";
 import { FaitContext } from "./fait/fait-context.vo.ts";
-import type { FaitDeclare } from "./fait/fait-declare.vo.ts";
+import type { FaitDeclare, FaitSansEffet } from "./fait/fait-declare.vo.ts";
+import { PreuveSansEffet } from "./fait/preuve-sans-effet.service.ts";
 
 export type FaitsDeclares<Faits> = readonly {
   readonly [Nom in keyof Faits & string]: FaitDeclare<Nom, Faits[Nom]>;
@@ -11,14 +15,19 @@ export type FaitsDeclares<Faits> = readonly {
 export class FaitCatalogue<Faits extends object> {
   readonly #names: readonly (keyof Faits & string)[];
   readonly #declares: ReadonlyMap<string, FaitDeclare<string, unknown>>;
+  readonly #graph: DecisionGraphData | undefined;
+  readonly #preuve: PreuveSansEffet | undefined;
   readonly #computing: string[] = [];
 
   constructor(
     names: readonly (keyof Faits & string)[],
     declares: FaitsDeclares<Faits>,
+    graph?: DecisionGraphData,
   ) {
     this.#names = names;
     this.#declares = indexed(names, declares);
+    this.#graph = graph;
+    this.#preuve = graph ? PreuveSansEffet.of(graph) : undefined;
   }
 
   get reads(): ReadonlyMap<keyof Faits & string, Reads> {
@@ -28,13 +37,27 @@ export class FaitCatalogue<Faits extends object> {
   readsWith(
     imposed: Partial<Record<keyof Faits & string, Reads>>,
   ): ReadonlyMap<keyof Faits & string, Reads> {
+    const directs = new Map(
+      this.#names.map((name) => {
+        const declare = this.#declares.get(name);
+        return [
+          name,
+          declare?.sansEffet
+            ? Reads.none()
+            : Reads.union(
+                declare?.reading.reads ?? Reads.none(),
+                imposed[name] ?? Reads.none(),
+              ),
+        ] as const;
+      }),
+    );
+    const tousLesFaits = Reads.union(...directs.values());
     return new Map(
       this.#names.map((name) => [
         name,
-        Reads.union(
-          this.#declares.get(name)?.reading.reads ?? Reads.none(),
-          imposed[name] ?? Reads.none(),
-        ),
+        this.#declares.get(name)?.sansEffet
+          ? tousLesFaits
+          : (directs.get(name) ?? Reads.none()),
       ]),
     );
   }
@@ -70,10 +93,39 @@ export class FaitCatalogue<Faits extends object> {
       );
     computing.push(declare.nom);
     try {
-      return declare.reading.in(context);
+      return declare.sansEffet
+        ? this.#sansEffet(declare, declare.sansEffet, context)
+        : declare.reading.in(context);
     } finally {
       computing.pop();
     }
+  }
+
+  #sansEffet(
+    declare: FaitDeclare<string, unknown>,
+    sansEffet: FaitSansEffet,
+    context: FaitContext,
+  ): Fait {
+    const preuve = this.#preuve;
+    if (!preuve) {
+      throw new Error(
+        `Le fait « ${declare.nom} » se prouve par le graphe, absent du catalogue.`,
+      );
+    }
+    const valeur = context.fait(sansEffet.fait) as Fait | undefined;
+    if (valeur?.value !== undefined) {
+      return Fait.inconnu(
+        `Le fait « ${sansEffet.fait} » est établi : aucune preuve n'est nécessaire.`,
+      );
+    }
+    const etablis: Record<string, FaitValue> = {};
+    for (const nom of this.#graph?.faits ?? []) {
+      if (nom === sansEffet.fait || nom === declare.nom) continue;
+      const fait = context.fait(nom) as Fait | undefined;
+      const v = fait?.value;
+      if (typeof v === "boolean" || typeof v === "string") etablis[nom] = v;
+    }
+    return preuve.preuve(declare.nom, sansEffet, etablis);
   }
 }
 
