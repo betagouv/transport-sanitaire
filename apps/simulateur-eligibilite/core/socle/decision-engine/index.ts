@@ -35,7 +35,6 @@ export {
 export { Fait } from "./fait/fait.vo.ts";
 export {
   type FaitDeclare,
-  type FaitSansEffet,
   unFait,
   unFaitSansEffet,
 } from "./fait/fait-declare.vo.ts";

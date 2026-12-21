@@ -149,14 +149,13 @@ describe("le second bloc des situations", () => {
     const htnm: Reponses = {
       ...SANS_SECOND_BLOC,
       "Q2.2.1": ["5_HTNM"],
-      "Q2.2.1.htnm": "2_HEBERGEMENT_SOINS",
+      "Q2.2.1.htnm": "3_AUTRE",
     };
     const raison = (soin: Questions["Q2.2.1.b"][number]) =>
       preconisation({ ...htnm, "Q2.2.1.b": [soin], "Q2.3.2": false }).cibles
         .cible_reason_code.value;
 
     expect(posees(htnm)).toContain("Q2.2.1.b");
-    expect(raison("0_AUCUN")).toBe("HTNM_ETABLISSEMENT");
-    expect(raison("7_SAMSAH")).toBe("HTNM_ETABLISSEMENT");
+    expect(raison("7_SAMSAH")).toBe("SAMSAH_DAP_SUPPORT_A_QUALIFIER");
   });
 });

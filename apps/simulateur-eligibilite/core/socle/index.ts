@@ -69,7 +69,6 @@ export {
   Fait,
   FaitCatalogue,
   type FaitDeclare,
-  type FaitSansEffet,
   uneRegle,
   unFait,
   unFaitSansEffet,

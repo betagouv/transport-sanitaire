@@ -25,6 +25,7 @@ const INVENTAIRE: Readonly<Record<string, Ligne>> = {
   "Q2.2.1": { autonome: ["Q2.2.1"] },
   "Q2.2.1.a": { sous: ["Q2.2.1:1_HOSPITALISATION"], questions: ["Q2.2.1.a"] },
   "Q2.2.1.b": { autonome: ["Q2.2.1.b"] },
+  "Q2.2.1.htnm": { sous: ["Q2.2.1:5_HTNM"], questions: ["Q2.2.1.htnm"] },
   "Q2.2.2": HORS_P2,
   "Q2.2.3": HORS_P2,
   "Q2.2.4": { autonome: ["Q2.2.4"] },
@@ -135,8 +136,8 @@ const EN_PLUS: Readonly<Record<string, Ligne>> = {
 };
 
 describe("l'inventaire des panneaux", () => {
-  it("a ses 63 lignes", () => {
-    expect(Object.keys(INVENTAIRE)).toHaveLength(63);
+  it("a ses 64 lignes", () => {
+    expect(Object.keys(INVENTAIRE)).toHaveLength(64);
   });
 
   it("pose chaque question conditionnelle sous les réponses qu'il nomme", () => {

@@ -9,6 +9,7 @@ const DEPENDANCES: Record<string, readonly Dependance[]> = {
   "Q1.4": ["Q1.1"],
   "Q2.1.f": [["Q1.3", SEANCES]],
   "Q2.1.g": ["Q2.1"],
+  "Q2.2.1.htnm": [["Q2.2.1", ["5_HTNM"]]],
   "Q2.2.1.indication": ["Q1.1", "Q1.2", "Q1.3"],
   "Q2.2.4": ["Q1.1", "Q1.2", "Q1.3"],
   "Q2.2.1.b": ["Q2.2.1"],

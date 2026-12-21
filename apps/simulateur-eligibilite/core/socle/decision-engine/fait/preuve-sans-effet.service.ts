@@ -44,40 +44,62 @@ export class PreuveSansEffet {
     declare: FaitSansEffet,
     etablis: Readonly<Record<string, FaitValue>>,
   ): Fait {
-    const domaine = this.#data.domaines?.[declare.fait];
+    const domaine = this.#domaine(declare.fait);
+    const racines = this.#racines(declare.cibles);
+    const fixed = this.#fixes(etablis);
+    const fait = this.#rang(declare.fait);
+    const [premiere, ...autres] = domaine as [string, ...string[]];
+    const attendu = this.#restreindre(racines, fixed, fait, premiere);
+    return this.#compare(declare.fait, racines, fixed, fait, autres, attendu);
+  }
+
+  #compare(
+    nom: string,
+    racines: readonly number[],
+    fixed: ReadonlyMap<number, FaitValue>,
+    fait: number,
+    autres: readonly string[],
+    attendu: readonly number[],
+  ): Fait {
+    for (const valeur of autres) {
+      const obtenu = this.#restreindre(racines, fixed, fait, valeur);
+      if (obtenu.some((id, rank) => id !== attendu[rank])) {
+        return Fait.inconnu(
+          `Les valeurs de « ${nom} » ne mènent pas toutes au même résultat.`,
+        );
+      }
+    }
+    return Fait.oui(
+      `Toutes les valeurs de « ${nom} » mènent au même résultat.`,
+    );
+  }
+
+  #domaine(fait: string): readonly string[] {
+    const domaine = this.#data.domaines?.[fait];
     if (!domaine || domaine.length === 0) {
       throw new Error(
-        `Le graphe ne porte pas les valeurs du fait « ${declare.fait} ».`,
+        `Le graphe ne porte pas les valeurs du fait « ${fait} ».`,
       );
     }
-    const racines = declare.cibles.map((cible) => {
+    return domaine;
+  }
+
+  #racines(cibles: readonly string[]): readonly number[] {
+    return cibles.map((cible) => {
       const id = this.#data.rules[cible];
       if (id === undefined) {
         throw new Error(`Le graphe ne calcule pas la cible « ${cible} ».`);
       }
       return id;
     });
-    const fixed = this.#fixes(etablis);
-    const fait = this.#data.faits.indexOf(declare.fait);
-    if (fait < 0) {
-      throw new Error(`Le graphe ne connaît pas le fait « ${declare.fait} ».`);
+  }
+
+  #rang(fait: string): number {
+    const rang = this.#data.faits.indexOf(fait);
+    if (rang < 0) {
+      throw new Error(`Le graphe ne connaît pas le fait « ${fait} ».`);
     }
-    const [premiere, ...autres] = domaine;
-    if (premiere === undefined) {
-      throw new Error(`Le fait « ${declare.fait} » n'a aucune valeur.`);
-    }
-    const attendu = this.#restreindre(racines, fixed, fait, premiere);
-    for (const valeur of autres) {
-      const obtenu = this.#restreindre(racines, fixed, fait, valeur);
-      if (obtenu.some((id, rank) => id !== attendu[rank])) {
-        return Fait.inconnu(
-          `Les valeurs de « ${declare.fait} » ne mènent pas toutes au même résultat.`,
-        );
-      }
-    }
-    return Fait.oui(
-      `Toutes les valeurs de « ${declare.fait} » mènent au même résultat.`,
-    );
+    return rang;
   }
 
   #fixes(
