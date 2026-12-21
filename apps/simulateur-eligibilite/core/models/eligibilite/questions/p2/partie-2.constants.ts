@@ -5,6 +5,7 @@ import { Q2_2_1, Q2_2_1_B } from "./questions/q2-2-1.question.ts";
 import { Q2_2_1_A } from "./questions/q2-2-1-a.question.ts";
 import { Q2_2_1_CADRE } from "./questions/q2-2-1-cadre.question.ts";
 import { Q2_2_1_INDICATION } from "./questions/q2-2-1-indication.question.ts";
+import { Q2_2_4 } from "./questions/q2-2-4.question.ts";
 import { Q2_2_5 } from "./questions/q2-2-5.question.ts";
 import { Q2_3_1 } from "./questions/q2-3-1.question.ts";
 import { Q2_3_1_FINALITE } from "./questions/q2-3-1-finalite.question.ts";
@@ -81,6 +82,7 @@ export const P2 = {
         Q2_3_1_FINALITE.unlessAskedBefore(),
         Q2_3_4.unlessAskedBefore(),
       ),
+      page("P2/reconnaissance-du-mineur", Q2_2_4),
     ].map((suivante) => suivante.appliesWhen(dansLeCircuit)),
   ],
 };

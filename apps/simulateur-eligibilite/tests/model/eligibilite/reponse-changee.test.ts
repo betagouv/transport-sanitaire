@@ -108,11 +108,16 @@ describe("une réponse changée en P1 (COR-23)", () => {
   const q13 = (...cas: string[]) =>
     effaceesPar("Q1.3", cas, { ...TOUT, "Q1.3": [CHIMIO, RADIO] });
   it("d'autres séances effacent aussi Q2.1.f, et gardent le motif", () => {
-    expect(q13(CHIMIO, "5_DIALYSE")).toEqual(["Q2.1.f", "Q2.2.1.indication"]);
+    expect(q13(CHIMIO, "5_DIALYSE")).toEqual([
+      "Q2.1.f",
+      "Q2.2.1.indication",
+      "Q2.2.4",
+    ]);
   });
   it("les mêmes séances, avec un accident en plus, gardent Q2.1.f", () => {
     expect(q13(CHIMIO, RADIO, "9_ACCIDENT_TIERS")).toEqual([
       "Q2.2.1.indication",
+      "Q2.2.4",
     ]);
   });
 });

@@ -59,6 +59,7 @@ describe("Q2.1, le motif du déplacement", () => {
         "Q1.3.b": "1_LIEN_DIRECT",
       },
     ],
+    ["un mineur en soins continus", assis(["8_MINEUR_SOINS_CONTINUS"])],
   ] as const)("se pose pour %s", (_, reponses) => {
     expect(ids(reponses)).toContain("Q2.1");
   });
@@ -83,7 +84,6 @@ describe("Q2.1, le motif du déplacement", () => {
         "Q1.3.b": "1_LIEN_DIRECT",
       },
     ],
-    ["un mineur en soins continus", assis(["8_MINEUR_SOINS_CONTINUS"])],
   ] as const)("ne se pose pas quand P1 prouve un motif : %s", (_, reponses) => {
     expect(ids(reponses)).not.toContain("Q2.1");
   });

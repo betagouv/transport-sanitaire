@@ -18,12 +18,20 @@ const BESOIN: Reponses = {
   "Q2.3.1": "1_CINQUANTE_KM_OU_MOINS",
   "Q2.3.2": false,
 };
+const RECONNU = {
+  "Q2.1": "1_CONSULTATION",
+  "Q2.2.4": "1_OUI",
+} as const;
+const reconnaissance = (cas: Reponses["Q1.3"]) =>
+  cas?.includes("8_MINEUR_SOINS_CONTINUS") ? RECONNU : {};
+
 const AVEC_UN_PROFESSIONNEL = (cas: Reponses["Q1.3"]): Reponses => ({
   ...BESOIN,
   "Q1.1": "3_AVEC_UN_PROFESSIONNEL",
   "Q1.2": ["1_PAS_AUTONOME"],
   "Q1.3": cas,
   ...lienAld(cas),
+  ...reconnaissance(cas),
 });
 const AVEC_UN_PROCHE = (
   cas: Reponses["Q1.3"],
@@ -34,6 +42,7 @@ const AVEC_UN_PROCHE = (
   "Q1.3": cas,
   ...lienAld(cas),
   "Q1.4": trajet,
+  ...reconnaissance(cas),
 });
 
 const fiche = (reponses: Reponses): TexteDeLaFichePositive | undefined => {
@@ -194,7 +203,6 @@ const demande = (reponses: Reponses) => {
 const DISTANCE =
   "La prise en charge de votre transport nécessite l’accord préalable de l’Assurance Maladie car le trajet dépasse 150 km.";
 const ALD_DAP = `Les soins à l’origine de ce déplacement sont liés à votre maladie de longue durée reconnue par l’Assurance Maladie. Votre état de santé a aussi été pris en compte. ${DISTANCE}`;
-const MINEUR_DAP = `Les soins à l’origine de ce déplacement sont liés à votre maladie de longue durée reconnue par l’Assurance Maladie. Votre besoin de soins continus pendant plus de six mois est reconnu par l’Assurance Maladie. Votre état de santé a aussi été pris en compte. ${DISTANCE}`;
 
 describe("les mêmes patients à plus de 150 km : l'accord préalable", () => {
   it.each([
@@ -202,7 +210,7 @@ describe("les mêmes patients à plus de 150 km : l'accord préalable", () => {
     [
       "mineur-sans-ald",
       AVEC_UN_PROFESSIONNEL(["8_MINEUR_SOINS_CONTINUS"]),
-      MINEUR_DAP,
+      DISTANCE,
     ],
     [
       "ald-et-mineur",
