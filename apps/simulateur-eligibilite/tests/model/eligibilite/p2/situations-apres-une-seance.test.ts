@@ -136,6 +136,22 @@ describe("Q2.2.1 après une séance établie", () => {
     expect(read.validated.toJSON()["Q2.2.1"]?.answer).toEqual(["0_AUCUNE"]);
   });
 
+  it("une ancienne valeur groupée maternité ne vaut ni 14 ni 15", () => {
+    const vieille: Reponses = {
+      ...seance(["3_CHIMIOTHERAPIE"]),
+      "Q2.2.1": ["4_MATERNITE_ELOIGNEE" as never],
+    };
+    const avecAucune: Reponses = {
+      ...vieille,
+      "Q2.2.1": ["4_MATERNITE_ELOIGNEE", "0_AUCUNE"] as never,
+    };
+
+    expect(lue(vieille).validated.toJSON()["Q2.2.1"]?.answer).toBeUndefined();
+    expect(faits(vieille).fait_dap_maternite.value).not.toBe(true);
+    expect(faits(avecAucune).fait_dap_maternite.value).not.toBe(true);
+    expect(posees(avecAucune, "P2/branche")).not.toContain("Q2.14.eloignement");
+  });
+
   it("action fermée, 14 cochée n'est pas retenue", () => {
     const reponses = {
       ...seance(["3_CHIMIOTHERAPIE"]),
