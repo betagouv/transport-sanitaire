@@ -138,7 +138,7 @@ function archiver(s, resumedAt) {
     unfinished: !aReussi(etatVisible(s)),
   });
   s.closed = null;
-  delete s.etatALaCloture;
+  if (resumedAt !== null) delete s.etatALaCloture;
 }
 
 function clore(s, e, t) {
