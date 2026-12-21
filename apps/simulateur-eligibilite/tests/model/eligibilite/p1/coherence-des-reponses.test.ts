@@ -109,6 +109,21 @@ describe("le retour en P1", () => {
   const faits = (reponses: Reponses) =>
     new EstablishAPreconisation(model).execute(reponses).faits as Faits;
 
+  it("la case de corpulence porte le libellé des deux seuils", () => {
+    const page = pages.find((candidate) => candidate.id === "P1/3");
+    const q13 =
+      page &&
+      new Questionnaire(pages)
+        .readWith(AMBULANCE)
+        .questionsOn(page)
+        .find(({ id }) => id === "Q1.3");
+    expect(
+      q13?.kind === "multiple choice" &&
+        q13.possibleAnswers.find(({ value }) => value === "1_FORTE_CORPULENCE")
+          ?.label,
+    ).toBe("Le patient pèse au moins 110 kg et présente un IMC ≥ 30.");
+  });
+
   it("au retrait du brancard, efface la corpulence et garde l'ALD et le mineur", () => {
     const sansBrancard = { ...AMBULANCE, "Q1.2": ["1_PAS_AUTONOME"] };
     expect(

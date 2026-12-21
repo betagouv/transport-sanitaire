@@ -40,7 +40,8 @@ export const Q1_3 = question
     "Avant d’établir le mode de transport adéquat, sélectionnez les éventuels cas particuliers concernant le patient.",
   )
   .possibleAnswers({
-    "1_FORTE_CORPULENCE": "Présente une forte corpulence (plus de 150 kg).",
+    "1_FORTE_CORPULENCE":
+      "Le patient pèse au moins 110 kg et présente un IMC ≥ 30.",
     "2_ALD":
       "Le patient est en Affection Longue Durée (ALD) exonérante reconnue.",
     "3_CHIMIOTHERAPIE": "Ce déplacement concerne une séance de chimiothérapie.",
@@ -62,6 +63,22 @@ export const Q1_3 = question
   .possibleAnswer("6_PARTAGE_INCOMPATIBLE", (possibleAnswer) =>
     possibleAnswer.offeredWhen(unModePartageable),
   );
+
+export const Q1_3_BARIATRIQUE = question
+  .singleChoice(
+    "Q1.3.bariatrique",
+    "Précisez la situation clinique du patient :",
+  )
+  .possibleAnswers({
+    "1_NIVEAU_1": "Poids d’au moins 110 kg et strictement inférieur à 240 kg.",
+    "2_NIVEAU_2": "Poids supérieur ou égal à 240 kg.",
+  })
+  .optional()
+  .clearable()
+  .appliesWhen(given.question(Q1_3).answer().checked("1_FORTE_CORPULENCE"))
+  .shownUnder(Q1_3, "1_FORTE_CORPULENCE")
+  .dropsItsAnchorWhenUnanswered()
+  .trackedAsItsAnchor();
 
 export const Q1_3_B = question
   .singleChoice(

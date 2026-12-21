@@ -148,7 +148,13 @@ function Ecran({ fields }: { fields: Fiche["fields"] }) {
         edits={{
           drafts: edits.drafts,
           onEdit: (entry, text) => setEdits((now) => now.draft(entry, text)),
-          onValidate: (entry) => setEdits((now) => now.accept(entry)),
+          onValidate: (entry) =>
+            setEdits((now) =>
+              now.accept(
+                entry,
+                String(fields[entry as keyof typeof fields] ?? ""),
+              ),
+            ),
         }}
       />
     </CerfaUseCasesProvider>

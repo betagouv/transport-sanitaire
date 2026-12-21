@@ -143,10 +143,7 @@ describe("une chaîne passée au moteur", () => {
   it("reste incalculable pour un fait omis", () => {
     expect(
       moteurDeLettre
-        .cible(
-          { fait_lettre: Fait.inconnu<"a" | "b">("omis") },
-          "cible_lettre",
-        )
+        .cible({ fait_lettre: Fait.inconnu<"a" | "b">("omis") }, "cible_lettre")
         .isInconnue(),
     ).toBe(true);
   });

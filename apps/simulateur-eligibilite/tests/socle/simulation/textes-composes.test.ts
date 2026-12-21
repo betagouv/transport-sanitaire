@@ -14,6 +14,7 @@ describe("un texte composé de parties saisies", () => {
     expect(edits.accepted).toEqual({ identite: "Le Goff Anne-Claire" });
     expect(edits.drafts).toEqual({});
     expect(edits.partsOf("identite")).toEqual(parts);
+    expect(edits.basisOf("identite")).toBe("Le Goff Anne-Claire");
   });
 
   it("remplace les parties et le texte accepté à la correction", () => {
@@ -32,10 +33,13 @@ describe("un texte composé de parties saisies", () => {
       ...parts,
       usage: "Martin",
     });
+    expect(edited.basisOf("identite")).toBe("Le Goff Martin Anne-Claire");
   });
 
   it("nomme l'absence de parties d'une entrée qui n'en porte pas", () => {
-    const edits = TextEdits.none().draft("motif", "Bilan").accept("motif");
+    const edits = TextEdits.none()
+      .draft("motif", "Bilan")
+      .accept("motif", "Bilan composé");
 
     expect(edits.partsOf("motif")).toBeUndefined();
   });

@@ -115,6 +115,34 @@ describe("la PMT d'une dialyse", () => {
   });
 });
 
+describe("la PMT en ambulance bariatrique", () => {
+  const PMT_AMBULANCE: Reponses = {
+    ...PMT,
+    "Q1.2": ["8_BRANCARDAGE"],
+    "Q1.3": ["1_FORTE_CORPULENCE", "5_DIALYSE"],
+    "Q1.3.a": "1_OUI",
+  };
+
+  it.each([
+    ["1_NIVEAU_1", "transport bariatrique de niveau 1"],
+    ["2_NIVEAU_2", "transport bariatrique de niveau 2"],
+  ] as const)(
+    "%s : une seule mention dans comm évent, page 3 du volet 1",
+    async (tranche, mention) => {
+      const pdf = await rempli({
+        ...PMT_AMBULANCE,
+        "Q1.3.bariatrique": tranche,
+      });
+      const champ = await textsIn(await gabarit("S3138g"), pdf, "comm évent");
+
+      expect(champ.join(" ")).toContain(mention);
+      expect(champ.join(" ").split(mention)).toHaveLength(2);
+      expect((await textsOn(pdf, 3)).join(" ")).toContain(mention);
+      expect((await textsOn(pdf, 4)).join(" ")).not.toContain(mention);
+    },
+  );
+});
+
 describe("l'adresse du bénéficiaire sur la PMT", () => {
   it("écrit l'adresse du domicile dans « adresse », sur les deux volets", async () => {
     const pdf = await rempli(PMT);

@@ -82,7 +82,7 @@ export function useQuestionnaire({
   const view = read(simulation, draft, focus, new CountATextService(counterOf));
   const tracking = useQuestionnaireTracking({
     simulation,
-    questions: view.questions.map(({ id }) => id),
+    questions: [...new Set(view.questions.map(({ trackedAs }) => trackedAs))],
     counted,
     resumed: Object.keys(simulation.answers).length > 0,
   });
@@ -169,6 +169,45 @@ function read(
   };
 }
 
+function goNext({
+  simulation,
+  view,
+  tracking,
+  setDraft,
+  move,
+  check,
+  closing,
+}: Context): void {
+  if (view.hasPendingQuestions || closing?.blocked) return;
+  if (view.hasInconsistencies) {
+    check();
+    return;
+  }
+  const settled = simulation.settledDraft(view.draft);
+  if (settled !== view.draft) setDraft(settled);
+  const pending = simulation
+    .questionsOn(view.page, settled)
+    .some((question) => !question.isFilledBy(settled[question.id]));
+  if (pending) {
+    check();
+    return;
+  }
+  const validated = simulation.validate(settled);
+  const next = closing ? closing.commit(validated) : validated;
+  if (next.stage.name !== simulation.stage.name) {
+    tracking.questionnaireCompleted(next);
+  } else if (simulation.correcting) {
+    tracking.answerCorrected(next);
+  } else {
+    tracking.stepPassed(next);
+  }
+  move(next);
+}
+
+function trackedAsOf(questions: readonly AskedQuestion[], id: string): string {
+  return questions.find((question) => question.id === id)?.trackedAs ?? id;
+}
+
 function withRemembered(handlers: Actions, remember: () => void): Actions {
   return {
     ...handlers,
@@ -202,25 +241,13 @@ function actions({
   return {
     answer: (id, answer) => {
       setDraft(simulation.answerOnPage(view.draft, id, answer));
-      tracking.answered(id);
+      tracking.answered(trackedAsOf(view.questions, id));
     },
     reveal: (question, action, open) => {
       setDraft(DraftAnAnswerService.reveal(view.draft, question, action, open));
     },
-    next: () => {
-      if (view.hasPendingQuestions || closing?.blocked) return;
-      if (view.hasInconsistencies) return check();
-      const validated = simulation.validate(view.draft);
-      const next = closing ? closing.commit(validated) : validated;
-      if (next.stage.name !== simulation.stage.name) {
-        tracking.questionnaireCompleted(next);
-      } else if (simulation.correcting) {
-        tracking.answerCorrected(next);
-      } else {
-        tracking.stepPassed(next);
-      }
-      move(next);
-    },
+    next: () =>
+      goNext({ simulation, view, tracking, setDraft, move, check, closing }),
     back: () => move(simulation.back()),
     revisit: (question) => {
       const revisited = simulation.revisit(question, view.draft);

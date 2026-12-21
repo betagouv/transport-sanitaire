@@ -75,7 +75,13 @@ export const FAITS = [
   "fait_type_dialyse_non_verifiable",
 ] as const;
 
-export type Faits = Readonly<Record<(typeof FAITS)[number], Fait>>;
+export type NiveauBariatrique = "niveau_1" | "niveau_2";
+
+export type Faits = {
+  readonly [Nom in (typeof FAITS)[number]]: Nom extends "fait_niveau_bariatrique_declare"
+    ? Fait<NiveauBariatrique>
+    : Fait;
+};
 
 export const PAS_ENCORE_ETABLI = "Aucune question posée ne l'établit encore.";
 

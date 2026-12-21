@@ -11,9 +11,17 @@ import {
   LONGUE_DISTANCE,
   motif,
   PRECISION_DIALYSE,
+  SANS_URGENCE,
   URGENCE,
 } from "./demandes-du-test";
-import { dapSansUrgence, dapUrgence } from "./fiches-du-test";
+import {
+  badges,
+  carteRetenue,
+  dapSansUrgence,
+  dapUrgence,
+  NIVEAU_1,
+  NIVEAU_2,
+} from "./fiches-du-test";
 
 const DIALYSE_ET_150_KM =
   "Votre déplacement est lié à une séance de dialyse, prise en compte comme une hospitalisation.";
@@ -114,6 +122,50 @@ describe("la justification suit l'ensemble exact des motifs établis", () => {
     expect(
       demande({ cible_dap_motif_longue_distance: false })?.raison,
     ).toBeUndefined();
+  });
+});
+
+describe("l'équipement bariatrique d'une ambulance", () => {
+  const AMBULANCE_BARIATRIQUE = {
+    cible_mode_id: "AMBULANCE",
+    cible_mode_ambulance: true,
+    cible_ambulance_equipement_bariatrique: true,
+  } as const;
+
+  it.each([SANS_URGENCE, URGENCE] as const)(
+    "%s : avec un niveau 1, le badge et la phrase d'équipement",
+    (issue) => {
+      const texte = demande(
+        AMBULANCE_BARIATRIQUE,
+        { criteres: [8], faits: NIVEAU_1 },
+        issue,
+      );
+      expect(badges(texte)).toEqual([
+        "Transport bariatrique de niveau 1",
+        "Brancardage ou portage nécessaire",
+      ]);
+      expect(carteRetenue(texte)?.texte).toContain(
+        "L’ambulance doit disposer d’un équipement adapté à votre corpulence.",
+      );
+    },
+  );
+
+  it("avec un niveau 2, le badge de niveau 2", () => {
+    const texte = demande(
+      AMBULANCE_BARIATRIQUE,
+      { criteres: [8], faits: NIVEAU_2 },
+      SANS_URGENCE,
+    );
+    expect(badges(texte)).toContain("Transport bariatrique de niveau 2");
+  });
+
+  it("sans niveau retenu : ni badge ni phrase d'équipement", () => {
+    const texte = demande(
+      { cible_mode_id: "AMBULANCE", cible_mode_ambulance: true },
+      { criteres: [8] },
+      URGENCE,
+    );
+    expect(JSON.stringify(texte)).not.toMatch(/bariatrique|équipement adapté/);
   });
 });
 

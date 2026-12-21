@@ -17,6 +17,7 @@ export type AskedSingleChoiceData = AskedCommonData & {
   readonly possibleAnswers: readonly OfferedPossibleAnswer[];
   readonly dropdown?: boolean;
   readonly boldLabels?: boolean;
+  readonly clearable?: boolean;
 };
 
 export class AskedSingleChoice extends AskedCommon {
@@ -24,12 +25,14 @@ export class AskedSingleChoice extends AskedCommon {
   readonly possibleAnswers: readonly OfferedPossibleAnswer[];
   readonly dropdown: boolean;
   readonly boldLabels: boolean;
+  readonly clearable: boolean;
 
   constructor(data: AskedSingleChoiceData) {
     super(data);
     this.possibleAnswers = data.possibleAnswers;
     this.dropdown = data.dropdown ?? false;
     this.boldLabels = data.boldLabels ?? false;
+    this.clearable = data.clearable ?? false;
   }
 
   override kept(answer: Answer | Unanswered): Answer | Unanswered {

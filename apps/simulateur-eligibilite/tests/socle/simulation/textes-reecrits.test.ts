@@ -15,7 +15,7 @@ const surLeCerfa = () =>
 describe("un texte réécrit", () => {
   it("garde son brouillon, puis le texte validé, sans le brouillon", () => {
     const brouillon = TextEdits.none().draft("motif", "Bilan");
-    const valide = brouillon.accept("motif");
+    const valide = brouillon.accept("motif", "Bilan composé");
 
     expect(brouillon.drafts).toEqual({ motif: "Bilan" });
     expect(brouillon.accepted).toEqual({});
@@ -23,8 +23,23 @@ describe("un texte réécrit", () => {
     expect(valide.accepted).toEqual({ motif: "Bilan" });
   });
 
+  it("garde la base à chaque retouche", () => {
+    const premiere = TextEdits.none()
+      .draft("motif", "Bilan")
+      .accept("motif", "Bilan composé");
+    const seconde = premiere
+      .draft("motif", "Bilan corrigé")
+      .accept("motif", "Autre composition");
+
+    expect(premiere.basisOf("motif")).toBe("Bilan composé");
+    expect(seconde.basisOf("motif")).toBe("Autre composition");
+    expect(TextEdits.none().basisOf("motif")).toBeUndefined();
+  });
+
   it("garde un texte vidé, validé tel quel", () => {
-    const edits = TextEdits.none().draft("motif", "").accept("motif");
+    const edits = TextEdits.none()
+      .draft("motif", "")
+      .accept("motif", "Bilan composé");
 
     expect(edits.accepted).toEqual({ motif: "" });
   });
@@ -37,7 +52,9 @@ describe("un texte réécrit", () => {
 });
 
 describe("la simulation qui porte des textes réécrits", () => {
-  const edits = TextEdits.none().draft("motif", "Bilan").accept("motif");
+  const edits = TextEdits.none()
+    .draft("motif", "Bilan")
+    .accept("motif", "Bilan composé");
 
   it("les garde en revenant au complément, puis au cerfa", () => {
     const cerfa = surLeCerfa().withEdits(edits);

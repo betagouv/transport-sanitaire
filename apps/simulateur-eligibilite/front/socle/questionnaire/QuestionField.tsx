@@ -181,6 +181,7 @@ function SingleChoiceField(props: FieldProps & { question: SingleChoice }) {
     <RadioField
       {...common(props)}
       boldLabels={question.boldLabels}
+      clearable={question.clearable}
       options={question.possibleAnswers.map((possibleAnswer) => ({
         ...possibleAnswer,
         below: possibleAnswer.value === value && props.below?.(value),

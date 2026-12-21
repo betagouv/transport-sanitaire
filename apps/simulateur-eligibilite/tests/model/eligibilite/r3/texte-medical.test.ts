@@ -81,12 +81,6 @@ describe("l'autonomie et le mode", () => {
 
     expect(texte(reponses).elements_medicaux).toBe(`${SEANCE}.`);
   });
-
-  it("n'écrit pas l'équipement bariatrique", () => {
-    const cibles = { cible_ambulance_equipement_bariatrique: true };
-
-    expect(texte(PMT, cibles).elements_medicaux).toBe(`${SEANCE}.`);
-  });
 });
 
 describe("les compléments", () => {

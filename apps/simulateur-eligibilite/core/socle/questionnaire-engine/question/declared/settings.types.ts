@@ -21,6 +21,8 @@ export type CommonSettings<Questions extends AnyQuestions, Cibles, Faits> = {
   readonly alwaysAsked?: boolean;
   readonly offersOnlyWhatMatters?: true;
   readonly laterPlace?: boolean;
+  readonly dropsItsAnchorWhenUnanswered?: boolean;
+  readonly trackedAsItsAnchor?: boolean;
   readonly under?: Anchors;
   labelFrom?(context: QuestionContext<Questions, Cibles, Faits>): string;
   hintFrom?(context: QuestionContext<Questions, Cibles, Faits>): string;

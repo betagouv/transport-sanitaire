@@ -10,7 +10,11 @@ function reponsesDe(id: string): Reponses {
 }
 
 function journalDe(id: string) {
-  return luDe(CODES_DU_RESULTAT, reponsesDe(id));
+  return journalDeReponses(reponsesDe(id));
+}
+
+function journalDeReponses(reponses: Reponses) {
+  return luDe(CODES_DU_RESULTAT, reponses);
 }
 
 function compositionDe(reponses: Reponses) {
@@ -109,6 +113,26 @@ describe("le journal du premier résultat, sur la seed de chaque issue", () => {
 });
 
 describe("la composition du transport dans le journal", () => {
+  it("garde la catégorie ambulance pour un patient bariatrique, sans le niveau", () => {
+    const reponses: Reponses = {
+      ...reponsesDe("issue-pmt"),
+      "Q1.2": ["8_BRANCARDAGE"],
+      "Q1.3": ["1_FORTE_CORPULENCE", "5_DIALYSE"],
+      "Q1.3.a": "1_OUI",
+      "Q1.3.bariatrique": "1_NIVEAU_1",
+    };
+
+    expect(journalDeReponses(reponses)).toEqual({
+      issue: "ISSUE_PMT",
+      mode: "AMBULANCE",
+      transportComposition: "terrestrial_only",
+      reasonCodes: ["MOTIF_QUALIFIE"],
+      support: "S3138g",
+    });
+    expect(JSON.stringify(journalDeReponses(reponses))).not.toMatch(
+      /bariatrique|niveau/,
+    );
+  });
   it.each([
     ["un trajet terrestre seul", "issue-pmt", "terrestrial_only", "TAP"],
     [

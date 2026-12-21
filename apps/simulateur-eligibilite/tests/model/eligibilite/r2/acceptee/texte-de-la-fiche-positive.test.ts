@@ -7,6 +7,7 @@ import {
   carteDuCatalogue,
   carteRetenue,
   fiche,
+  NIVEAU_1,
   NON_PARTAGE,
   PARTAGE,
   pmt,
@@ -173,14 +174,15 @@ describe("la carte de la situation du patient", () => {
     );
   });
 
-  it("ambulance bariatrique : la carte de la corpulence", () => {
+  it("ambulance bariatrique : la carte de la corpulence, sans la phrase d'équipement sur la PMT", () => {
     const texte = fiche(
       { ...AMBULANCE, cible_ambulance_equipement_bariatrique: true },
-      { criteres: [7, 9] },
+      { criteres: [7, 9], faits: NIVEAU_1 },
     );
     expect(carteRetenue(texte)?.texte).toBe(
       carteDuCatalogue("C-AMB-CORPULENCE-7-9"),
     );
+    expect(carteRetenue(texte)?.texte).not.toContain("équipement adapté");
   });
 
   it("ambulance : les critères 1 à 5 de Q1.2 ne comptent pas", () => {
@@ -241,9 +243,25 @@ describe("les badges des besoins à signaler", () => {
     ]);
   });
 
-  it.todo(
-    "Bariatrique · ambulance avec fauteuil et corpulence, critères 7 et 8",
-  );
+  it("Bariatrique · ambulance avec fauteuil et corpulence, critères 7 et 8", () => {
+    expect(
+      badges(
+        fiche(
+          {
+            ...AMBULANCE,
+            cible_fauteuil_roulant: true,
+            cible_ambulance_equipement_bariatrique: true,
+          },
+          { criteres: [7, 8], faits: NIVEAU_1 },
+        ),
+      ),
+    ).toEqual([
+      "Utilisation d’un fauteuil roulant",
+      "Transport bariatrique de niveau 1",
+      "Position allongée ou demi-assise nécessaire",
+      "Brancardage ou portage nécessaire",
+    ]);
+  });
 
   it("ambulance : le non-partage et les critères 1 à 5 n'y sont pas", () => {
     expect(

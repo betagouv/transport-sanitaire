@@ -118,6 +118,7 @@ describe("les cibles et les faits que les résultats lisent", () => {
       "fait_mineur_soins_prolonges_reconnus",
       "fait_motif_pension",
       "fait_motif_samsah",
+      "fait_niveau_bariatrique_declare",
       "fait_permission",
       "fait_permission_charge_patient",
       "fait_permission_mineur_admissible",
@@ -132,6 +133,7 @@ describe("les cibles et les faits que les résultats lisent", () => {
     expect([...cibles].sort()).toEqual([
       "cible_ald_juridiquement_qualifiante_3_ou_4_degres",
       "cible_ambulance_brancardage_portage",
+      "cible_ambulance_equipement_bariatrique",
       "cible_ambulance_isolement_asepsie",
       "cible_ambulance_oxygene",
       "cible_ambulance_position_allongee_demi_assise",
@@ -157,7 +159,10 @@ describe("les cibles et les faits que les résultats lisent", () => {
       "cible_urgence_attestee",
       "cible_urgence_autre",
     ]);
-    expect([...faits].sort()).toEqual(["fait_htnm_hors_maternite"]);
+    expect([...faits].sort()).toEqual([
+      "fait_htnm_hors_maternite",
+      "fait_niveau_bariatrique_declare",
+    ]);
   });
 });
 

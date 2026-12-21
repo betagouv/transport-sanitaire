@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   AMBULANCE_NECESSAIRE,
+  badges,
+  carteRetenue,
   fiche,
+  NIVEAU_1,
+  NIVEAU_2,
   puces,
   s3141,
   TAP,
@@ -65,6 +69,41 @@ describe("la permission de sortie (S3141, Q2.8.5)", () => {
     const texte = fiche(TAP, {}, "ISSUE_S3141");
     expect(texte?.raison).toBeUndefined();
     expect(JSON.stringify(texte)).not.toContain("au titre d");
+  });
+
+  it("avec un niveau 1 en ambulance, le badge et la phrase d'équipement", () => {
+    const texte = fiche(
+      {
+        ...AMBULANCE_NECESSAIRE,
+        cible_ambulance_equipement_bariatrique: true,
+      },
+      { criteres: [8], faits: NIVEAU_1 },
+      "ISSUE_S3141",
+    );
+    expect(badges(texte)).toEqual([
+      "Transport bariatrique de niveau 1",
+      "Brancardage ou portage nécessaire",
+    ]);
+    expect(carteRetenue(texte)?.texte).toContain(
+      "L’ambulance doit disposer d’un équipement adapté à votre corpulence.",
+    );
+  });
+
+  it("avec un niveau 2 en ambulance, le badge de niveau 2", () => {
+    const texte = fiche(
+      {
+        ...AMBULANCE_NECESSAIRE,
+        cible_ambulance_equipement_bariatrique: true,
+      },
+      { criteres: [8], faits: NIVEAU_2 },
+      "ISSUE_S3141",
+    );
+    expect(badges(texte)).toContain("Transport bariatrique de niveau 2");
+  });
+
+  it("sans niveau retenu, ni badge ni phrase d'équipement", () => {
+    const texte = fiche(AMBULANCE_NECESSAIRE, { criteres: [8] }, "ISSUE_S3141");
+    expect(JSON.stringify(texte)).not.toMatch(/bariatrique|équipement adapté/);
   });
 
   it("ne reprend ni le contexte du soin ni les motifs de la prescription médicale", () => {

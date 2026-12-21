@@ -6,6 +6,7 @@ import {
   Q1_3_A,
   Q1_3_ACCIDENT_TIERS_DATE,
   Q1_3_B,
+  Q1_3_BARIATRIQUE,
 } from "./questions/q1-3.question.ts";
 import { Q1_4 } from "./questions/q1-4.question.ts";
 
@@ -15,7 +16,14 @@ export const P1 = {
   pages: [
     page("P1/1", Q1_1),
     page("P1/2", Q1_2),
-    page("P1/3", Q1_3, Q1_3_B, Q1_3_ACCIDENT_TIERS_DATE, Q1_3_A),
+    page(
+      "P1/3",
+      Q1_3,
+      Q1_3_BARIATRIQUE,
+      Q1_3_B,
+      Q1_3_ACCIDENT_TIERS_DATE,
+      Q1_3_A,
+    ),
     page("P1/4", Q1_4),
   ],
 };

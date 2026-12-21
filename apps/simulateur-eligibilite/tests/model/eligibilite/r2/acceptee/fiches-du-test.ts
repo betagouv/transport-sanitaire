@@ -4,6 +4,7 @@ import { TexteAcceptee } from "../../../../../core/models/eligibilite/r2/accepte
 import type { TexteDeLaFichePositive } from "../../../../../core/models/eligibilite/r2/acceptee/texte.types";
 import { R2 } from "../../../../../core/models/eligibilite/r2/r2.service";
 import type { Trace } from "../../../../../core/models/eligibilite/r2/r2.types";
+import { Fait } from "../../../../../core/socle";
 import { trace, type ValeursDesCibles } from "../traces-du-prescripteur";
 
 export const catalogue = await R2.catalogue();
@@ -77,4 +78,17 @@ export const AMBULANCE = { cible_mode_id: "AMBULANCE" } as const;
 export const AMBULANCE_NECESSAIRE = {
   ...AMBULANCE,
   cible_mode_ambulance: true,
+} as const;
+
+export const NIVEAU_1 = {
+  fait_niveau_bariatrique_declare: Fait.valant<"niveau_1" | "niveau_2">(
+    "niveau_1",
+    "test",
+  ),
+} as const;
+export const NIVEAU_2 = {
+  fait_niveau_bariatrique_declare: Fait.valant<"niveau_1" | "niveau_2">(
+    "niveau_2",
+    "test",
+  ),
 } as const;

@@ -117,6 +117,47 @@ describe("la DAP d'une dialyse à plus de 150 km", () => {
   });
 });
 
+describe("la DAP en ambulance bariatrique", () => {
+  const { "Q3.4.distance": _distance, ...DAP_SANS_DISTANCE } = DAP;
+  const DAP_AMBULANCE: Reponses = {
+    ...DAP_SANS_DISTANCE,
+    "Q1.2": ["8_BRANCARDAGE"],
+    "Q1.3": ["1_FORTE_CORPULENCE", "5_DIALYSE"],
+    "Q1.3.a": "1_OUI",
+  };
+
+  it.each([
+    [
+      "sans urgence",
+      "2_NON",
+      "1_NIVEAU_1",
+      "transport bariatrique de niveau 1",
+    ],
+    [
+      "avec urgence",
+      "1_OUI",
+      "2_NIVEAU_2",
+      "transport bariatrique de niveau 2",
+    ],
+  ] as const)(
+    "%s, %s : une seule mention dans elmedic, page 2 du volet 1",
+    async (_urgence, urgence, tranche, mention) => {
+      const pdf = await rempli({
+        ...DAP_AMBULANCE,
+        "Q2.3.4": urgence,
+        "Q1.3.bariatrique": tranche,
+      });
+      const champ = await textsIn(await gabarit("S3139h"), pdf, "elmedic");
+
+      expect(champ.join(" ")).toContain(mention);
+      expect(champ.join(" ").split(mention)).toHaveLength(2);
+      expect((await textsOn(pdf, 2)).join(" ")).toContain(mention);
+      for (const page of [3, 4])
+        expect((await textsOn(pdf, page)).join(" ")).not.toContain(mention);
+    },
+  );
+});
+
 describe("l'adresse du bénéficiaire sur la DAP", () => {
   it("écrit l'adresse du domicile dans « ad », sur les trois volets", async () => {
     const pdf = await rempli(DAP);

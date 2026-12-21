@@ -1,6 +1,7 @@
 import { GuardReadingService } from "../../conditions/guard-reading.service.ts";
 import type { Condition, Reading, Text } from "../../conditions/reading.vo.ts";
 import { Reads } from "../../conditions/reads.vo.ts";
+import { QuestionnaireDeclarationError } from "../../questionnaire-declaration.error.ts";
 import type { AskedCommonData, Revisit } from "../asked/common.vo.ts";
 import type { QuestionContext, SeenAnswers } from "../asked/context.vo.ts";
 import type { AskedQuestion } from "../asked/question.vo.ts";
@@ -98,6 +99,18 @@ export abstract class DeclaredQuestion<
 
   get places(): Anchors["places"] {
     return this.settings.under?.places ?? [];
+  }
+
+  dropsItsAnchorWhenUnanswered(): this {
+    if (this.places.length === 0)
+      throw new QuestionnaireDeclarationError(
+        `${this.id} ne s'affiche sous aucune case : elle ne peut pas retirer de case.`,
+      );
+    return this.withSettings({ dropsItsAnchorWhenUnanswered: true });
+  }
+
+  trackedAsItsAnchor(): this {
+    return this.withSettings({ trackedAsItsAnchor: true });
   }
 
   alwaysAsked(): this {
@@ -201,6 +214,7 @@ export abstract class DeclaredQuestion<
   ): AskedCommonData {
     const { settings } = this;
     const { messages, revisits } = settings.inconsistencies.in(earlier);
+    const under = settings.under?.in(context);
     return {
       id: settings.id,
       label: settings.labelFrom?.(context) ?? settings.label,
@@ -208,7 +222,13 @@ export abstract class DeclaredQuestion<
       reminder: settings.reminderFrom?.(context) ?? settings.reminder,
       optional:
         settings.optional === true && !settings.requiredWhen?.in(earlier),
-      under: settings.under?.in(context),
+      under,
+      dropsItsAnchorWhenUnanswered:
+        settings.dropsItsAnchorWhenUnanswered === true,
+      trackedAs:
+        settings.trackedAsItsAnchor && under?.[0]
+          ? under[0].question
+          : settings.id,
       inconsistencies: messages,
       revisits,
     };

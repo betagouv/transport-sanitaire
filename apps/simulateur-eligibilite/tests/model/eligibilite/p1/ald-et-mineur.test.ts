@@ -174,6 +174,18 @@ describe("Q1.3 à l'écran", () => {
     );
   });
 
+  it("porte le libellé du seuil bariatrique", () => {
+    const brancard: Reponses = {
+      ...CLINIQUE(["7_AUCUNE"]),
+      "Q1.2": ["8_BRANCARDAGE"],
+    };
+    expect(
+      q13(brancard)?.possibleAnswers.find(
+        ({ value }) => value === "1_FORTE_CORPULENCE",
+      )?.label,
+    ).toBe("Le patient pèse au moins 110 kg et présente un IMC ≥ 30.");
+  });
+
   it("ne pose que le lien Q1.3.b de plus pour une ALD en ambulance", () => {
     const ambulance = (cas: Cas): Reponses => ({
       ...CLINIQUE(cas),

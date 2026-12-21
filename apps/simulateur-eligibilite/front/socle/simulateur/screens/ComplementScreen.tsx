@@ -108,7 +108,7 @@ function useComplementClosing(
     if (validated.stage.name !== "cerfa" || !bound) return undefined;
     const context = validated.resultContext(validated.stage.completedAt);
     const dto = CerfaDtoService.from(bound.mapping, context);
-    const reviewed = texts.of(dto, validated.edits.accepted);
+    const reviewed = texts.of(dto, validated.edits);
     const identity = typed.of(validated.edits);
     if (!reviewed && !identity) return undefined;
     return {
@@ -155,9 +155,12 @@ function committingTheTexts(
   validated: Simulation,
 ): Simulation {
   return validated.withEdits(
-    Object.entries(reviewed.typed).reduce(
-      (edits, [entry, text]) => edits.draft(entry, text).accept(entry),
-      validated.edits,
-    ),
+    reviewed.texts
+      .filter(({ entry }) => reviewed.typed[entry] !== undefined)
+      .reduce(
+        (edits, { entry, text, composed }) =>
+          edits.draft(entry, text).accept(entry, composed),
+        validated.edits,
+      ),
   );
 }

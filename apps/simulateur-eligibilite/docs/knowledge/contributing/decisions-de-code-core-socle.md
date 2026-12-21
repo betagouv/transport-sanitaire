@@ -14,7 +14,8 @@ qu'un adaptateur publicodes n'entre pas par l'index de son module
 
 `publicodes-decision-engine.adapter.ts` — publicodes refuse `undefined`, et une
 clé absente laisse indéfini ce qui en dépend ; changer de situation efface ce
-qu'il avait calculé, d'où le moteur gardé et le cache par situation.
+qu'il avait calculé, d'où le moteur gardé et le cache par situation. Une chaîne
+passe au moteur entre apostrophes ; un nombre ou un booléen reste inchangé.
 
 `publicodes-graph-compiler.adapter.ts` — « et » et « ou » suivent publicodes : un
 fait absent les laisse indéfinis tant que rien ne conclut, et `null` vaut « non »
@@ -25,6 +26,23 @@ reçoivent.
 
 `given-answers.vo.ts` — la carte des réponses vit dans une weak map, hors de la
 classe : un champ privé TypeScript se lirait encore par `given["answers"]`.
+
+## `core/socle/questionnaire-engine/question/declared/question.vo.ts`
+
+Trois déclarations ajoutent un geste du socle : `.dropsItsAnchorWhenUnanswered()`
+fait retirer la case de la parente quand la sous-question reste sans réponse à
+« Suivant », `.clearable()` rend un choix unique effaçable, et
+`.trackedAsItsAnchor()` suit la sous-question sous l'identifiant de sa parente.
+
+`answered-questionnaire.vo.ts` — `settle` applique ces retraits au début de
+`commit` et de `restore`, puis ne garde que ce qui s'applique. Une parente vidée
+reste sans réponse : son obligation joue, « Aucune » n'est jamais cochée.
+
+## `core/socle/simulation/text-edits.vo.ts`
+
+`accept` et `type` gardent le texte composé au moment de la retouche :
+`basisOf` le rend pour comparer une mention avant et après un changement de
+niveau.
 
 ## `core/socle/questionnaire-engine/question/asked/question.vo.ts`
 
