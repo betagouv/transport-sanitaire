@@ -20,7 +20,7 @@ export const faitsDe = (valeurs: Changements) =>
       fait,
       etabliPar(value, "oracle de l'éditeur"),
     ]),
-  ) as Faits;
+  ) as unknown as Faits;
 
 function etabliPar(value: boolean | undefined, provenance: string): Fait {
   if (value === undefined) return Fait.inconnu(provenance);

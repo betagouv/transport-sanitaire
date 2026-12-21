@@ -6,18 +6,29 @@ import {
   isTest,
   type RuleValue,
 } from "./decision-graph/decision-graph.vo.ts";
+import { DomainesDesFaits } from "./domaines-des-faits.service.ts";
 import type { Rules } from "./publicodes-decision-engine.adapter.ts";
 
 export class PublicodesGraphCompiler {
-  readonly #graph = new DecisionDiagram();
   readonly #compiled = new Map<string, number>();
   readonly #rules: ParsedRules<string>;
   readonly #faits: readonly string[];
+  readonly #domaines: ReadonlyMap<string, readonly string[]>;
+  readonly #graph: DecisionDiagram;
 
   constructor(rules: Rules) {
     this.#rules = new Engine(rules).getParsedRules();
     this.#faits = Object.keys(this.#rules).filter((name) =>
       isFait(this.#rules, name),
+    );
+    this.#domaines = DomainesDesFaits.de(this.#rules, this.#faits);
+    this.#graph = new DecisionDiagram(
+      new Map(
+        [...this.#domaines].map(([nom, valeurs]) => [
+          this.#faits.indexOf(nom),
+          valeurs,
+        ]),
+      ),
     );
   }
 
@@ -25,12 +36,24 @@ export class PublicodesGraphCompiler {
     const roots = Object.keys(this.#rules)
       .filter((name) => !this.#faits.includes(name))
       .map((name) => [name, this.#rule(name)] as const);
-    return reachableFrom(roots, this.#faits, this.#graph.nodes);
+    const donnees = reachableFrom(roots, this.#faits, this.#graph.nodes);
+    if (this.#domaines.size === 0) return donnees;
+    return {
+      ...donnees,
+      domaines: Object.fromEntries(
+        [...this.#domaines].sort(([a], [b]) => a.localeCompare(b)),
+      ),
+    };
   }
 
   #rule(name: string): number {
     const fait = this.#faits.indexOf(name);
-    if (fait >= 0) return this.#graph.fait(fait);
+    if (fait >= 0) {
+      const domaine = this.#domaines.get(name);
+      return domaine
+        ? this.#graph.faitValeur(fait, domaine)
+        : this.#graph.fait(fait);
+    }
     if (name.endsWith(" . $SITUATION")) return this.#graph.leaf(undefined);
     const known = this.#compiled.get(name);
     if (known !== undefined) return known;
@@ -158,9 +181,7 @@ function reachableFrom(
     rules: Object.fromEntries(roots.map(([name, id]) => [name, at(id)])),
     nodes: kept.map((id) => {
       const node = nodes[id] as GraphNode;
-      return isTest(node)
-        ? [node[0], at(node[1]), at(node[2]), at(node[3])]
-        : node;
+      return isTest(node) ? [node[0], ...node.slice(1).map(at)] : node;
     }),
   };
 }

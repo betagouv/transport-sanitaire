@@ -67,6 +67,29 @@ describe("le graphe restreint", () => {
     const sansPluie = diagramme.restrict(sortie, new Map([[PLUIE, false]]));
     expect(diagramme.testedFaits(sansPluie)).toEqual(new Set([VENT, FROID]));
   });
+
+  it("restreint un fait à valeurs à une de ses valeurs", () => {
+    const regles = {
+      fait_couple: { titre: "Couple" },
+      cible_interne: { valeur: "fait_couple = 'hebergement_soins'" },
+      cible_autre: { valeur: "fait_couple = 'autre'" },
+      cible_domicile: { valeur: "fait_couple != 'domicile_hebergement'" },
+    };
+    const donnees = new PublicodesGraphCompiler(regles).compile();
+    const diagramme = DecisionDiagram.of(donnees);
+    const couple = donnees.faits.indexOf("fait_couple");
+    const interne = donnees.rules.cible_interne as number;
+    const sansCouple = diagramme.restrict(interne, new Map());
+    expect(diagramme.testedFaits(sansCouple)).toEqual(new Set([couple]));
+    const soins = diagramme.restrict(
+      interne,
+      new Map([[couple, "hebergement_soins"]]),
+    );
+    expect(diagramme.testedFaits(soins)).toEqual(new Set());
+    expect(graphe(diagramme, soins).valueOf("racine", {})).toBe(true);
+    const autre = diagramme.restrict(interne, new Map([[couple, "autre"]]));
+    expect(graphe(diagramme, autre).valueOf("racine", {})).toBe(false);
+  });
 });
 
 function graphe(diagramme: DecisionDiagram, racine: number): DecisionGraph {

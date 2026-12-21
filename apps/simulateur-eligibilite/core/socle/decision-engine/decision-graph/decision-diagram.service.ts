@@ -1,4 +1,5 @@
 import {
+  branchOf,
   type DecisionGraphData,
   type FaitValue,
   type GraphNode,
@@ -10,11 +11,21 @@ export type FixedFaits = ReadonlyMap<number, FaitValue>;
 
 export class DecisionDiagram {
   readonly nodes: GraphNode[] = [];
+  readonly #domaines: ReadonlyMap<number, readonly string[]>;
   readonly #unique = new Map<string, number>();
   readonly #memo = new Map<string, number>();
 
+  constructor(domaines: ReadonlyMap<number, readonly string[]> = new Map()) {
+    this.#domaines = domaines;
+  }
+
   static of(data: DecisionGraphData): DecisionDiagram {
-    const diagram = new DecisionDiagram();
+    const domaines = new Map<number, readonly string[]>();
+    for (const [nom, valeurs] of Object.entries(data.domaines ?? {})) {
+      const fait = data.faits.indexOf(nom);
+      if (fait >= 0) domaines.set(fait, valeurs);
+    }
+    const diagram = new DecisionDiagram(domaines);
     for (const node of data.nodes) {
       if (isTest(node)) diagram.#test(node[0], node.slice(1));
       else diagram.leaf(node.value);
@@ -31,8 +42,18 @@ export class DecisionDiagram {
   }
 
   fait(fait: number): number {
-    const kids = [this.leaf(true), this.leaf(false), this.leaf(undefined)];
-    return this.#test(fait, kids);
+    return this.#test(fait, [
+      this.leaf(true),
+      this.leaf(false),
+      this.leaf(undefined),
+    ]);
+  }
+
+  faitValeur(fait: number, valeurs: readonly string[]): number {
+    return this.#test(fait, [
+      ...valeurs.map((valeur) => this.leaf(valeur)),
+      this.leaf(undefined),
+    ]);
   }
 
   apply(
@@ -48,7 +69,7 @@ export class DecisionDiagram {
     const result =
       tested.length === 0
         ? this.leaf(combine(...nodes.map((node) => (node as Leaf).value)))
-        : this.#branch(operation, combine, ids, Math.min(...tested));
+        : this.#branch(operation, combine, ids, nodes, Math.min(...tested));
     this.#memo.set(key, result);
     return result;
   }
@@ -82,7 +103,7 @@ export class DecisionDiagram {
       seen.add(next);
       const node = this.#at(next);
       see(node);
-      if (isTest(node)) pending.push(node[1], node[2], node[3]);
+      if (isTest(node)) pending.push(...node.slice(1));
     }
   }
 
@@ -90,16 +111,22 @@ export class DecisionDiagram {
     operation: string,
     combine: (...values: RuleValue[]) => RuleValue,
     ids: readonly number[],
+    nodes: readonly GraphNode[],
     fait: number,
   ): number {
-    const kids = [1, 2, 3].map((answer) =>
+    const branched = nodes.find(
+      (node): node is Extract<GraphNode, readonly unknown[]> =>
+        isTest(node) && node[0] === fait,
+    );
+    const count = (branched?.length ?? 4) - 1;
+    const kids = Array.from({ length: count }, (_, answer) =>
       this.apply(
         operation,
         combine,
         ids.map((id) => {
           const node = this.#at(id);
           return isTest(node) && node[0] === fait
-            ? (node[answer] as number)
+            ? (node[answer + 1] as number)
             : id;
         }),
       ),
@@ -118,7 +145,13 @@ export class DecisionDiagram {
     if (done !== undefined) return done;
     const [fait, ...kids] = node;
     const result = fixed.has(fait)
-      ? this.#restricted(kids[answerOf(fixed.get(fait))], fixed, known)
+      ? this.#restricted(
+          kids[
+            branchOf(kids.length, fixed.get(fait), this.#domaines.get(fait))
+          ] as number,
+          fixed,
+          known,
+        )
       : this.#test(
           fait,
           kids.map((kid) => this.#restricted(kid, fixed, known)),
@@ -127,17 +160,12 @@ export class DecisionDiagram {
     return result;
   }
 
-  #test(fait: number, [oui, non, rien]: readonly number[]): number {
-    if (oui === undefined || non === undefined || rien === undefined) {
-      throw new Error("Un fait testé mène à trois nœuds.");
+  #test(fait: number, kids: readonly number[]): number {
+    if (kids.length < 2) {
+      throw new Error("Un fait testé mène à ses branches, puis à « rien ».");
     }
-    if (oui === non && non === rien) return oui;
-    return this.#intern(`?${fait}:${oui},${non},${rien}`, () => [
-      fait,
-      oui,
-      non,
-      rien,
-    ]);
+    if (kids.every((kid) => kid === kids[0])) return kids[0] as number;
+    return this.#intern(`?${fait}:${kids.join(",")}`, () => [fait, ...kids]);
   }
 
   #at(id: number): GraphNode {
@@ -156,8 +184,3 @@ export class DecisionDiagram {
 }
 
 type Leaf = { readonly value?: RuleValue };
-
-function answerOf(value: FaitValue): 0 | 1 | 2 {
-  if (value === true) return 0;
-  return value === false ? 1 : 2;
-}

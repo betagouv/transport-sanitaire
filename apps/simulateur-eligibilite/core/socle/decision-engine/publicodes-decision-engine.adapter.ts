@@ -112,6 +112,7 @@ function faitsEtablis(faits: AnyFaits) {
 }
 
 function asRuleValue(value: boolean | number | string): string | number {
-  if (typeof value !== "boolean") return value;
-  return value ? "oui" : "non";
+  if (typeof value === "boolean") return value ? "oui" : "non";
+  if (typeof value === "string") return `'${value}'`;
+  return value;
 }

@@ -8,8 +8,9 @@ export class DecisionEngineModule extends Module {
     "déclare chaque fait une seule fois. Le catalogue calcule un fait la " +
     "première fois qu'on le lit. Les règles donnent ensuite les cibles. " +
     "L'ensemble des cibles est la préconisation. Le graphe de décision montre " +
-    "quelles règles relient les faits aux cibles. Le moteur de règles est un " +
-    "port. Publicodes en est l'adaptateur.";
+    "quelles règles relient les faits aux cibles. Un fait à valeurs y a une " +
+    "branche par valeur, puis « rien ». Le moteur de règles est un port. " +
+    "Publicodes en est l'adaptateur.";
   readonly components = [
     {
       package: "publicodes",

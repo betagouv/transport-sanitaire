@@ -19,6 +19,6 @@ export class CiblesDeLaCommande {
 }
 
 type MiseEnGarde = DecisionEngine<
-  Pick<Faits, "lait" | "citron">,
-  Pick<Cibles, "lait_tourne">
+  Pick<Faits, "boisson_choisie" | "lait" | "citron">,
+  Pick<Cibles, "boisson_chaude" | "lait_tourne">
 >;

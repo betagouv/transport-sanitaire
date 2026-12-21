@@ -75,7 +75,13 @@ export const FAITS = [
   "fait_type_dialyse_non_verifiable",
 ] as const;
 
-export type Faits = Readonly<Record<(typeof FAITS)[number], Fait>>;
+type FaitAValeur = "fait_htnm_couple_lieux";
+
+export type Faits = Readonly<
+  Record<Exclude<(typeof FAITS)[number], FaitAValeur>, Fait> & {
+    [Nom in FaitAValeur]: Fait<string>;
+  }
+>;
 
 export const PAS_ENCORE_ETABLI = "Aucune question posée ne l'établit encore.";
 

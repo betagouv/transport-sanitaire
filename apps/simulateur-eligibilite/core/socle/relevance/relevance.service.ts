@@ -269,5 +269,7 @@ export class Relevance implements QuestionRelevance {
 
 function faitValue(fait: unknown): FaitValue {
   const value = (fait as { value?: unknown } | undefined)?.value;
-  return typeof value === "boolean" ? value : undefined;
+  return typeof value === "boolean" || typeof value === "string"
+    ? value
+    : undefined;
 }
