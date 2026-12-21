@@ -40,7 +40,7 @@ const CELLULES = [
 ];
 
 const IDENTITES = [
-  ...["beneficiaire_nom_prenom", "beneficiaire_nir", "beneficiaire_naissance"],
+  ...["beneficiaire_nir", "beneficiaire_naissance"],
   ...["organisme", "assure_nom_prenom", "assure_nir"],
   ...["prescripteur_nom_prenom", "prescripteur_rpps", "structure_nom"],
   ...["structure_adresse", "structure_identifiant"],

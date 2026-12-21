@@ -126,6 +126,16 @@ describe("les boutons du modèle de l'éditeur", () => {
     await user.click(screen.getByRole("button", { name: "Suivant" }));
     await user.click(await screen.findByLabelText("Non"));
     await user.click(await screen.findByLabelText(/^Non, aucun autre cas/));
+    await user.type(
+      await screen.findByLabelText(
+        "Nom de naissance de la personne transportée",
+      ),
+      "Le Goff",
+    );
+    await user.type(
+      await screen.findByLabelText("Prénom de la personne transportée"),
+      "Anne-Claire",
+    );
     await user.click(screen.getByRole("button", { name: "Suivant" }));
 
     expect(

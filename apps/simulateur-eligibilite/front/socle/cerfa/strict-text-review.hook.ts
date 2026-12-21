@@ -15,7 +15,7 @@ type ReviewedText = {
   readonly onEdit: (text: string) => void;
 };
 
-type StrictTextsReview = {
+export type StrictTextsReview = {
   readonly texts: readonly ReviewedText[];
   readonly blocked: boolean;
   readonly typed: Texts;

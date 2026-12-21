@@ -58,6 +58,7 @@ export {
   cerfaUseCases,
   PdfLibCerfaAdapter,
   type StrictOptions,
+  type TypedText,
   templateAt,
 } from "./cerfa";
 export { VERSION_APP } from "./deployed-version";

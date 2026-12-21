@@ -5,6 +5,7 @@ import type {
   StrictOptions,
   StrictTextBinding,
   TextBinding,
+  TypedText,
 } from "./cerfa.types";
 
 export class CerfaFactory {
@@ -17,6 +18,14 @@ export class CerfaFactory {
 
   static date(field: string): TextBinding {
     return { field, date: true };
+  }
+
+  static typedText(
+    field: string,
+    typed: TypedText,
+    options: Omit<TextBinding, "field" | "typed"> = {},
+  ): TextBinding {
+    return { field, typed, ...options };
   }
 
   static strictText(

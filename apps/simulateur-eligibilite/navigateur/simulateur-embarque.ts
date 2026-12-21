@@ -87,6 +87,8 @@ export async function jusquAuSecondResultat(simulateur: FrameLocator) {
   await choisirSousLeLibelleDSFR(
     simulateur.getByRole("checkbox", { name: /^Non, aucun autre cas/ }),
   );
+  await champ(/^Nom de naissance de la personne transportée/).fill("Le Goff");
+  await champ(/^Prénom de la personne transportée/).fill("Anne-Claire");
   await suivant(simulateur);
 }
 

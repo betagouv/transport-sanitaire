@@ -2,7 +2,7 @@
 
 # Cerfa à l'écran
 
-Décrit un formulaire cerfa, le relie aux réponses et le génère en PDF. Un texte trop long pour sa case se mesure avant la génération, et se relit avant le document quand le cerfa le demande. Les boutons téléchargent le PDF.
+Décrit un formulaire cerfa, le relie aux réponses et le génère en PDF. Un texte trop long pour sa case se mesure avant la génération, et se relit avant le document quand le cerfa le demande. Les champs tapés par le prescripteur en fin de complément, comme l'identité du bénéficiaire, se saisissent avant le document. Les boutons téléchargent le PDF.
 
 ## Schéma
 

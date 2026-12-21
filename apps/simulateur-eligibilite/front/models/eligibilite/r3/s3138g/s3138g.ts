@@ -6,6 +6,7 @@ import {
   templateAt,
 } from "../../../../socle";
 import gabarit from "../gabarits/S3138g.pdf?url";
+import { IDENTITE_DU_PATIENT } from "../rubriques/identite";
 import {
   LIBELLE_DU_TEXTE_MEDICAL,
   TEXTE_MEDICAL_RELU,
@@ -15,7 +16,8 @@ import {
   PRECISION_STRICTE,
 } from "../rubriques/urgence";
 
-const { at, box, date, strictText, text, strictDrawing } = CerfaFactory;
+const { at, box, date, strictText, text, strictDrawing, typedText } =
+  CerfaFactory;
 
 export const S3138G: Cerfa<DtoS3138g> = {
   template: templateAt(gabarit),
@@ -23,6 +25,11 @@ export const S3138G: Cerfa<DtoS3138g> = {
   fields: {
     tiers_oui: box("oui", "OUI"),
     tiers_non: box("non", "NON"),
+    beneficiaire_nom_prenom: typedText(
+      "N et P bénéficiaire",
+      IDENTITE_DU_PATIENT,
+      { beyondMaxLength: true },
+    ),
     beneficiaire_adresse: text("adresse"),
     tiers_date: date("date accident"),
     hospitalisation: box("entré sortie hosp", "NON"),
@@ -95,6 +102,7 @@ export const S3138G: Cerfa<DtoS3138g> = {
     ),
   },
   typographicIds: {
+    beneficiaire_nom_prenom: "S3138g.beneficiaire_nom_prenom",
     beneficiaire_adresse: "S3138g.beneficiaire_adresse",
     tiers_date: "S3138g.tiers_date",
     atmp_date: "S3138g.atmp_date",

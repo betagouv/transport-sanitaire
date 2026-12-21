@@ -207,7 +207,17 @@ async function jusquAuTexteMedical(
   );
   await user.click(await screen.findByRole("button", { name: completer }));
   await completerP3(user, () => screen.queryByRole("textbox", CHAMP) !== null);
+  await remplirIdentite(user);
   return user;
+}
+
+async function remplirIdentite(user: User) {
+  const champ = (nom: string) => screen.getByRole("textbox", { name: nom });
+  await user.type(
+    champ("Nom de naissance de la personne transportée"),
+    "Le Goff",
+  );
+  await user.type(champ("Prénom de la personne transportée"), "Anne-Claire");
 }
 
 async function compteurDe(champ: HTMLElement): Promise<[number, number]> {

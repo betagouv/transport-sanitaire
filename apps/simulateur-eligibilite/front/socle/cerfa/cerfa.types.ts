@@ -18,6 +18,20 @@ export type TextBinding = {
   readonly singleLine?: boolean;
   readonly date?: boolean;
   readonly beyondMaxLength?: boolean;
+  readonly typed?: TypedText;
+};
+
+export type TypedText = {
+  readonly title: string;
+  readonly hint: string;
+  readonly parts: readonly TypedPart[];
+  readonly writtenAs: readonly string[];
+};
+
+export type TypedPart = {
+  readonly name: string;
+  readonly label: string;
+  readonly missing?: string;
 };
 
 export type StrictTextBinding = {
