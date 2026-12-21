@@ -7,6 +7,7 @@ import { DOCUMENTS as CERFAS } from "../documents-lies";
 import { gabarit } from "./reponses-du-cerfa";
 
 const COMMUNS = [
+  "beneficiaire_nom_prenom",
   "beneficiaire_adresse",
   "tiers_date",
   "nombre",
@@ -45,7 +46,7 @@ const DOCUMENTS = [
 ] as const;
 
 const CHAMPS_SANS_SOURCE_FIABLE = [
-  /\.beneficiaire_(nom_prenom|nir|naissance)$/,
+  /\.beneficiaire_(nir|naissance)$/,
   /\.organisme$/,
   /\.assure_/,
   /\.prescripteur_/,

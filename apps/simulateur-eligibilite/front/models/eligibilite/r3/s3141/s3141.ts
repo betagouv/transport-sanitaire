@@ -6,8 +6,9 @@ import {
   templateAt,
 } from "../../../../socle";
 import gabarit from "../gabarits/S3141.pdf?url";
+import { IDENTITE_DE_L_ENFANT } from "../rubriques/identite";
 
-const { box, date, text } = CerfaFactory;
+const { box, date, text, typedText } = CerfaFactory;
 
 export const S3141: Cerfa<DtoS3141> = {
   template: templateAt(gabarit),
@@ -15,6 +16,7 @@ export const S3141: Cerfa<DtoS3141> = {
   fields: {
     tiers_oui: box("rct", "non"),
     tiers_non: box("rct", "Oui"),
+    beneficiaire_nom_prenom: typedText("nom ben", IDENTITE_DE_L_ENFANT),
     beneficiaire_adresse: text("adress ben"),
     tiers_date: date("date acc"),
     debut_hospitalisation: date("date deb hosp"),
@@ -47,6 +49,7 @@ export const S3141: Cerfa<DtoS3141> = {
   },
   drawings: {},
   typographicIds: {
+    beneficiaire_nom_prenom: "S3141.beneficiaire_nom_prenom",
     beneficiaire_adresse: "S3141.beneficiaire_adresse",
     tiers_date: "S3141.tiers_date",
     debut_hospitalisation: "S3141.debut_hospitalisation",

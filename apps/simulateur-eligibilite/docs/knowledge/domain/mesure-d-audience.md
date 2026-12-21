@@ -37,6 +37,13 @@ Deux canaux portent ces mesures :
 Aucune donnée patient, aucune donnée nominative, aucun contenu de champ libre
 et aucune valeur de réponse ne part, ni vers Matomo ni vers le journal.
 
+L'identité du bénéficiaire saisie en fin de complément — nom de naissance,
+prénom, nom d'usage — ne part jamais : elle reste dans la mémoire de l'onglet.
+Seule la taille imprimée de sa cellule figure dans
+`document_typography_measured`, sous son identifiant typographique, sans
+valeur ni longueur de texte. Une correction d'identité ouvre la version
+suivante du document par les événements existants.
+
 Ce qui part :
 
 - les ids de l'établissement et du service du référentiel ;

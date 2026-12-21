@@ -168,6 +168,14 @@ rechargement : voir
 [`domain/perimetre-d-une-simulation.md`](domain/perimetre-d-une-simulation.md).
 _Chez l'éditeur_: « simulation ». Sa « révision » n'a pas d'équivalent chez nous.
 
+**Identité du bénéficiaire**:
+Le nom de naissance, le prénom et le nom d'usage éventuel de la personne
+transportée, saisis en fin de complément sur les supports qui préparent un cerfa.
+Ce n'est pas une réponse du questionnaire : elle reste dans la mémoire de
+l'onglet, ne part ni au serveur, ni au journal, ni à la mesure d'audience, et
+s'efface à une nouvelle simulation.
+_Avoid_: identité de l'assuré, réservé au cadre distinct du cerfa.
+
 **Clôture**:
 La fin d'une simulation, datée au journal. « Faire une nouvelle simulation » en
 envoie une, de motif `new_simulation`, avec `lifecycle_version`, la version du

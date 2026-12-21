@@ -46,6 +46,7 @@ const SANS_ROLE = [
   "front/models/eligibilite/codes-du-resultat.ts",
   "front/models/eligibilite/indicateur-ald.ts",
   "front/models/eligibilite/r3/documents.ts",
+  "front/models/eligibilite/r3/rubriques/identite.ts",
   "front/models/eligibilite/r3/rubriques/texte-medical.ts",
   "front/models/eligibilite/r3/rubriques/urgence.ts",
   "front/models/eligibilite/r3/s3138g/s3138g.ts",

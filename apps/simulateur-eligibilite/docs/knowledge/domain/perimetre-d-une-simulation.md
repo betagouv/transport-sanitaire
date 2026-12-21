@@ -23,7 +23,7 @@ Une simulation porte un seul patient et un seul trajet :
 | Où | Ce qui y est | Combien de temps |
 |---|---|---|
 | la mémoire de l'onglet | le rattachement : l'établissement et le service | jusqu'au rechargement |
-| la mémoire de l'onglet | la simulation : les réponses validées, le brouillon de la page ouverte, l'étape, la préconisation figée au verrou, les textes relus, le PDF | jusqu'à « Faire une nouvelle simulation » ou au rechargement |
+| la mémoire de l'onglet | la simulation : les réponses validées, le brouillon de la page ouverte, l'étape, la préconisation figée au verrou, les textes relus, l'identité du bénéficiaire, le PDF | jusqu'à « Faire une nouvelle simulation » ou au rechargement |
 | l'adresse de la page | le rang de la page ouverte, jamais une réponse | jusqu'au rechargement, qui repart au début |
 | le navigateur | rien : ni `localStorage`, ni `sessionStorage`, ni cookie, ni IndexedDB | |
 | le serveur | le journal des parcours, en écriture seule : l'app ne le relit jamais | voir [`journal-des-parcours.md`](journal-des-parcours.md) |
@@ -36,7 +36,7 @@ saisi, ni document.
 | Geste | Ce qui reste | Ce qui part |
 |---|---|---|
 | un rechargement | rien | tout, le rattachement compris : il se redemande |
-| « Faire une nouvelle simulation » | l'établissement et le service | les réponses, le brouillon, la préconisation, les textes relus, le PDF ; l'ancienne simulation se ferme au journal |
+| « Faire une nouvelle simulation » | l'établissement et le service | les réponses, le brouillon, la préconisation, les textes relus, l'identité du bénéficiaire, le PDF ; l'ancienne simulation se ferme au journal |
 | une réponse de P1 ou de P2 corrigée | les réponses indépendantes, encore posées, dont la valeur est encore proposée | les réponses qui en dépendent, celles qui ne se posent plus, le premier résultat, le complément et le document d'avant |
 | une saisie du complément corrigée | la préconisation figée | le document d'avant : il se régénère avant de s'afficher |
 
