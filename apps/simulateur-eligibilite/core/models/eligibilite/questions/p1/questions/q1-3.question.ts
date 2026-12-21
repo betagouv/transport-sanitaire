@@ -51,7 +51,7 @@ export const Q1_3 = question
       "L’état de santé du patient n’est pas compatible avec un transport partagé.",
     "7_AUCUNE": "Aucune de ces situations.",
     "8_MINEUR_SOINS_CONTINUS":
-      "Le patient a moins de 18 ans et le service médical de l’Assurance Maladie a reconnu qu’il nécessite des soins continus pendant plus de six mois, en lien avec ce déplacement.",
+      "Le patient a moins de 18 ans et ce déplacement est lié à des soins continus dont la durée totale prévue dépasse six mois.",
     "9_ACCIDENT_TIERS":
       "Ce déplacement est en rapport avec un accident causé par un tiers.",
   })

@@ -54,14 +54,14 @@ describe("les cas Q1.3 de l'éditeur", () => {
       CLINIQUE(["8_MINEUR_SOINS_CONTINUS"]),
       false,
       undefined,
-      true,
+      undefined,
     ],
     [
       "ald-et-mineur",
       CLINIQUE(["2_ALD", "8_MINEUR_SOINS_CONTINUS"]),
       true,
       true,
-      true,
+      undefined,
     ],
     [
       "sans-deficience",
@@ -77,14 +77,14 @@ describe("les cas Q1.3 de l'éditeur", () => {
       PROCHE(["8_MINEUR_SOINS_CONTINUS"]),
       false,
       undefined,
-      true,
+      undefined,
     ],
     [
       "proche-ald-mineur-confirmes",
       PROCHE(["2_ALD", "8_MINEUR_SOINS_CONTINUS"]),
       true,
       true,
-      true,
+      undefined,
     ],
   ] as const)("%s", (_id, reponses, liee, exonerante, mineur) => {
     const etabli = faits(reponses);

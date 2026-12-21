@@ -24,8 +24,8 @@ const EN_ATTENTE = SCENARIOS.flatMap((scenario) => {
 const ACTIFS = SCENARIOS.filter(({ id }) => carteDe(id) === undefined);
 
 describe("les scénarios de démonstration de l'éditeur", () => {
-  it("sont les 128 actifs de son paquet", () => {
-    expect(SCENARIOS).toHaveLength(128);
+  it("sont les 129 actifs de son paquet", () => {
+    expect(SCENARIOS).toHaveLength(129);
   });
 
   for (const [id, carte] of EN_ATTENTE) it.todo(`${carte} · ${id}`);

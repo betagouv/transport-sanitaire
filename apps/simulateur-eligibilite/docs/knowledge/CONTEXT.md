@@ -144,6 +144,14 @@ _Chez l'éditeur_: « niveau bariatrique déclaré », valeur `niveau_1` ou `niv
 Le choix unique sous la case de Q1.3 qui distingue le poids d'au moins 110 kg et strictement inférieur à 240 kg (niveau 1) du poids supérieur ou égal à 240 kg (niveau 2), sans saisie de mesure.
 _Chez l'éditeur_: « tranche de poids ».
 
+**Reconnaissance des soins prolongés du mineur**:
+L'avis du service médical de l'Assurance Maladie qui reconnaît qu'un enfant a
+besoin de soins continus pendant plus de six mois. Distinct de la situation de
+l'enfant que déclare la case 8 de Q1.3 : la case dit le besoin de soins lié au
+déplacement, la reconnaissance est une preuve séparée, posée en Q2.2.4 quand
+elle reste décisive.
+_Chez l'éditeur_: « reconnaissance par le service médical ».
+
 **Brouillon**:
 Ce qui est saisi sur une page avant « Suivant ». Une saisie ne compte qu'une
 fois la page validée.
