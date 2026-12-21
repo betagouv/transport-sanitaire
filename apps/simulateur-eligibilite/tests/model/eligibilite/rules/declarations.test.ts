@@ -126,7 +126,7 @@ describe("les réponses possibles déclarées", () => {
     (_, possibleAnswers) => {
       expect(
         Object.keys(possibleAnswers).filter(
-          (slug) => !/^\d+_[A-Z][A-Z_]*$/.test(slug),
+          (slug) => !/^\d+_[A-Z][A-Z0-9_]*$/.test(slug),
         ),
         "Le numéro seul ne dit rien à la lecture : le slug le fait suivre " +
           "de ce que l'option veut dire, en majuscules.",

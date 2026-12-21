@@ -70,16 +70,21 @@ export class DeclaredSingleChoice<
     return this.withOwn({ boldLabels: true });
   }
 
+  clearable(): this {
+    return this.withOwn({ clearable: true });
+  }
+
   protected override askedWith(
     common: AskedCommonData,
     context: QuestionContext<Questions, Cibles, Faits>,
   ) {
-    const { possibleAnswers, dropdown, boldLabels } = this.own;
+    const { possibleAnswers, dropdown, boldLabels, clearable } = this.own;
     return new AskedSingleChoice({
       ...common,
       kind: this.kind,
       dropdown,
       boldLabels,
+      clearable,
       possibleAnswers: possibleAnswers.offeredIn(context),
     });
   }
@@ -208,6 +213,7 @@ export type SingleOwn<Questions extends AnyQuestions, Cibles, Faits> = {
   readonly possibleAnswers: DeclaredPossibleAnswers<Questions, Cibles, Faits>;
   readonly dropdown?: boolean;
   readonly boldLabels?: boolean;
+  readonly clearable?: boolean;
 };
 
 export type MultipleOwn<Questions extends AnyQuestions, Cibles, Faits> = {

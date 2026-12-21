@@ -30,14 +30,16 @@ type Scenario = {
 
 const SCENARIOS = FIXTURE.scenarios as readonly Scenario[];
 
+type FaitsDeScenario = Readonly<
+  Record<string, boolean | string | null | undefined>
+>;
+
 const FAITS = new Map<
   string,
-  Readonly<Record<string, boolean | null | undefined>>
+  Readonly<Record<string, boolean | string | null | undefined>>
 >(DEMONSTRATION.scenarios.map(({ id, faits }) => [id, faits]));
 
-function carteDe({ id, template }: Scenario): string | undefined {
-  if (id.endsWith("-bari") && template === "patient-positive")
-    return "Bariatrique";
+function carteDe({ id }: Scenario): string | undefined {
   if (id === "ISSUE_CAISSE--centre15") return "Article 80";
   if (id === "ISSUE_CAISSE--htnm") return "HTNM";
   if (id === "ISSUE_CAISSE--maternite-urgence") return "Engagement maternité";
@@ -102,7 +104,7 @@ function traceDe(scenario: Scenario): Trace {
 }
 
 function changementsDe(id: string): Changements {
-  const faits = FAITS.get(id);
+  const faits = FAITS.get(id) as FaitsDeScenario | undefined;
   if (!faits) throw new Error(`Scénario sans faits : ${id}`);
   return Object.fromEntries(
     Object.entries(faits).map(([fait, value]) => [fait, value ?? undefined]),

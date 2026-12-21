@@ -1,4 +1,4 @@
-import { type ComponentProps, Fragment, type ReactNode } from "react";
+import { type ComponentProps, Fragment, type ReactNode, useRef } from "react";
 import { type Help, PossibleAnswerHelp } from "./PossibleAnswerHelp";
 import "./checkbox-card.css";
 import "./choice-fieldset.css";
@@ -26,14 +26,19 @@ type Props = {
   message?: Message;
   lead?: boolean;
   boldLabels?: boolean;
+  clearable?: boolean;
+  onClear?: () => void;
 };
 
 export function ChoiceFieldset(props: Props) {
-  const { id, message } = props;
+  const { id, message, onClear } = props;
   const error = message?.state === "error";
+  const fieldset = useRef<HTMLFieldSetElement>(null);
   return (
     <fieldset
+      ref={fieldset}
       id={id}
+      tabIndex={props.clearable ? -1 : undefined}
       className={`fr-fieldset socle-choice-fieldset${error ? " fr-fieldset--error" : ""}`}
       aria-labelledby={`${id}-legend ${id}-messages`}
     >
@@ -43,18 +48,52 @@ export function ChoiceFieldset(props: Props) {
           <ChoiceInput key={choice.value} {...props} choice={choice} />
         ))}
       </div>
-      <div
-        className="fr-messages-group"
-        id={`${id}-messages`}
-        aria-live={error ? "assertive" : "polite"}
-      >
-        {message?.texts.map((text) => (
-          <p key={text} className={`fr-message fr-message--${message.state}`}>
-            {text}
-          </p>
-        ))}
-      </div>
+      {onClear && (
+        <ClearChoice
+          onClick={() => {
+            onClear();
+            fieldset.current?.focus();
+          }}
+        />
+      )}
+      <Messages id={id} message={message} error={error} />
     </fieldset>
+  );
+}
+
+function ClearChoice({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      className="fr-btn fr-btn--tertiary-no-outline"
+      onClick={onClick}
+    >
+      Effacer le choix
+    </button>
+  );
+}
+
+function Messages({
+  id,
+  message,
+  error,
+}: {
+  id: string;
+  message: Message | undefined;
+  error: boolean;
+}) {
+  return (
+    <div
+      className="fr-messages-group"
+      id={`${id}-messages`}
+      aria-live={error ? "assertive" : "polite"}
+    >
+      {message?.texts.map((text) => (
+        <p key={text} className={`fr-message fr-message--${message.state}`}>
+          {text}
+        </p>
+      ))}
+    </div>
   );
 }
 

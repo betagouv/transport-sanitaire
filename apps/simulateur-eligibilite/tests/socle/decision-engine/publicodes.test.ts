@@ -109,6 +109,46 @@ describe("le moteur de décision publicodes", () => {
   });
 });
 
+type FaitsDeLettre = {
+  fait_lettre: Fait<"a" | "b">;
+};
+type CiblesDeLettre = {
+  cible_lettre: Cible<boolean>;
+};
+
+const REGLES_DE_LETTRE = {
+  fait_lettre: { titre: "Une lettre" },
+  cible_lettre: { valeur: "fait_lettre = 'a'" },
+};
+
+const moteurDeLettre = new PublicodesDecisionEngine<
+  FaitsDeLettre,
+  CiblesDeLettre
+>(REGLES_DE_LETTRE, ["cible_lettre"]);
+
+describe("une chaîne passée au moteur", () => {
+  it("se cite entre apostrophes : « a » vaut oui, « b » non", () => {
+    expect(
+      moteurDeLettre
+        .cible({ fait_lettre: Fait.valant("a", "dit") }, "cible_lettre")
+        .isOui(),
+    ).toBe(true);
+    expect(
+      moteurDeLettre
+        .cible({ fait_lettre: Fait.valant("b", "dit") }, "cible_lettre")
+        .isNon(),
+    ).toBe(true);
+  });
+
+  it("reste incalculable pour un fait omis", () => {
+    expect(
+      moteurDeLettre
+        .cible({ fait_lettre: Fait.inconnu<"a" | "b">("omis") }, "cible_lettre")
+        .isInconnue(),
+    ).toBe(true);
+  });
+});
+
 describe("un fait absent", () => {
   it("laisse inconnue la cible qui en dépend", () => {
     expect(

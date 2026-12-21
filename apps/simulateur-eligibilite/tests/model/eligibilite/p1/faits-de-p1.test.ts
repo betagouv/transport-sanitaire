@@ -105,6 +105,38 @@ describe("les cas particuliers (Q1.3)", () => {
   });
 });
 
+describe("le niveau bariatrique déclaré (Q1.3.bariatrique)", () => {
+  const BRANCARD = ["8_BRANCARDAGE"] as const;
+  const corpulence = (tranche?: Questions["Q1.3.bariatrique"]) =>
+    avec(
+      BRANCARD,
+      ["1_FORTE_CORPULENCE"],
+      tranche === undefined ? {} : { "Q1.3.bariatrique": tranche },
+    );
+
+  it.each([
+    ["niveau 1", "1_NIVEAU_1"],
+    ["niveau 2", "2_NIVEAU_2"],
+  ] as const)("%s", (_libelle, tranche) => {
+    expect(valeur("fait_niveau_bariatrique_declare", corpulence(tranche))).toBe(
+      tranche === "1_NIVEAU_1" ? "niveau_1" : "niveau_2",
+    );
+  });
+
+  it("reste omis sans tranche", () => {
+    expect(
+      valeur("fait_niveau_bariatrique_declare", corpulence()),
+    ).toBeUndefined();
+  });
+
+  it("ne reprend pas l'ancien fait bariatrique", () => {
+    expect(valeur("fait_bariatrique", corpulence())).toBe(true);
+    expect(
+      valeur("fait_niveau_bariatrique_declare", corpulence()),
+    ).toBeUndefined();
+  });
+});
+
 describe("les séances (Q1.3, Q1.3.a)", () => {
   const BRANCARD = ["8_BRANCARDAGE"] as const;
   const dialyse = (precision: Questions["Q1.3.a"]) =>

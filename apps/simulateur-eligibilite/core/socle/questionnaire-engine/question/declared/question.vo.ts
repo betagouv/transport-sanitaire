@@ -1,7 +1,12 @@
 import { GuardReadingService } from "../../conditions/guard-reading.service.ts";
 import type { Condition, Reading, Text } from "../../conditions/reading.vo.ts";
 import { Reads } from "../../conditions/reads.vo.ts";
-import type { AskedCommonData, Revisit } from "../asked/common.vo.ts";
+import { QuestionnaireDeclarationError } from "../../questionnaire-declaration.error.ts";
+import type {
+  AskedCommonData,
+  Revisit,
+  ShownUnder,
+} from "../asked/common.vo.ts";
 import type { QuestionContext, SeenAnswers } from "../asked/context.vo.ts";
 import type { AskedQuestion } from "../asked/question.vo.ts";
 import { Dependency, type DependsOn } from "../dependency.vo.ts";
@@ -98,6 +103,16 @@ export abstract class DeclaredQuestion<
 
   get places(): Anchors["places"] {
     return this.settings.under?.places ?? [];
+  }
+
+  dropsItsAnchorWhenUnanswered(): this {
+    placeUnderACase(this.id, this.places, "retirer de case");
+    return this.withSettings({ dropsItsAnchorWhenUnanswered: true });
+  }
+
+  trackedAsItsAnchor(): this {
+    placeUnderACase(this.id, this.places, "suivre sa parente");
+    return this.withSettings({ trackedAsItsAnchor: true });
   }
 
   alwaysAsked(): this {
@@ -201,6 +216,7 @@ export abstract class DeclaredQuestion<
   ): AskedCommonData {
     const { settings } = this;
     const { messages, revisits } = settings.inconsistencies.in(earlier);
+    const under = settings.under?.in(context);
     return {
       id: settings.id,
       label: settings.labelFrom?.(context) ?? settings.label,
@@ -208,7 +224,13 @@ export abstract class DeclaredQuestion<
       reminder: settings.reminderFrom?.(context) ?? settings.reminder,
       optional:
         settings.optional === true && !settings.requiredWhen?.in(earlier),
-      under: settings.under?.in(context),
+      showsOptionalMention: settings.dropsItsAnchorWhenUnanswered !== true,
+      under,
+      dropsItsAnchorWhenUnanswered:
+        settings.dropsItsAnchorWhenUnanswered === true,
+      trackedAs: settings.trackedAsItsAnchor
+        ? placeUnderACase(settings.id, under, "suivre sa parente").question
+        : settings.id,
       inconsistencies: messages,
       revisits,
     };
@@ -219,4 +241,17 @@ export abstract class DeclaredQuestion<
   ) {
     return this.rebuilt({ ...this.settings, ...changes }, this.own);
   }
+}
+
+function placeUnderACase(
+  id: string,
+  places: readonly ShownUnder[] | undefined,
+  action: string,
+): ShownUnder {
+  const [place] = places ?? [];
+  if (!place)
+    throw new QuestionnaireDeclarationError(
+      `${id} ne s'affiche sous aucune case : elle ne peut pas ${action}.`,
+    );
+  return place;
 }

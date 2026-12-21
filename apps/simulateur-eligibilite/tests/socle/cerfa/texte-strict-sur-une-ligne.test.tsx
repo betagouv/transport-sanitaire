@@ -141,7 +141,7 @@ function Ecran({ note }: { note: string }) {
         edits={{
           drafts: edits.drafts,
           onEdit: (entry, text) => setEdits((now) => now.draft(entry, text)),
-          onValidate: (entry) => setEdits((now) => now.accept(entry)),
+          onValidate: (entry) => setEdits((now) => now.accept(entry, note)),
         }}
       />
     </CerfaUseCasesProvider>

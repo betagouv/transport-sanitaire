@@ -9,6 +9,7 @@ const PORTENT_SUR_LE_PDF = [
   "tests/model/eligibilite/p3/identite-du-beneficiaire-confidentialite.test.tsx",
   "tests/model/eligibilite/p3/identite-du-beneficiaire-navigation.test.tsx",
   "tests/model/eligibilite/p3/identite-du-beneficiaire.ts",
+  "tests/model/eligibilite/p3/relecture-du-texte-bariatrique.test.tsx",
   "tests/model/eligibilite/p3/relecture-du-texte-medical.test.tsx",
   "tests/model/eligibilite/r3/cellule-medicale.test.ts",
   "tests/model/eligibilite/r3/identite-reportee.test.ts",

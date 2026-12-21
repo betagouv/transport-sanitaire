@@ -109,7 +109,17 @@ Ce groupe est écrit ici et non avec le composant du DSFR : celui-ci range tout 
 contenu d'une option dans son libellé, or l'aide d'une option se rend juste sous
 elle et un bouton n'a pas sa place dans un libellé. L'aide est sœur de l'option
 et non son enfant, parce que le DSFR espace les options d'après leur rang dans le
-groupe.
+groupe. Une radio ne se décoche pas : un choix effaçable ajoute sous les options
+un bouton « Effacer le choix », visible seulement avec une réponse, qui vide la
+réponse et rend le focus au groupe.
+
+## apps/simulateur-eligibilite/front/socle/cerfa/StrictTextReview.tsx
+
+Le message déclaré par `watched` s'affiche sous le champ quand le texte est
+accepté, pas retouché depuis, et que la mention trouvée dans sa base diffère de
+celle du texte composé. Il disparaît dès que le prescripteur retouche ou si le
+niveau revient à sa valeur précédente ; il ne bloque pas « Suivant » et reste
+hors du PDF.
 
 ## apps/simulateur-eligibilite/front/socle/ui/DateField.tsx
 

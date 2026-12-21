@@ -93,6 +93,10 @@ export class Simulation {
     return shown.questionsOn(page);
   }
 
+  settledDraft(draft: Answers): Answers {
+    return this.#reading.settle(this.page, draft);
+  }
+
   answerOnPage(draft: Answers, id: string, answer?: Answer): Answers {
     return this.#reading.answerOn(this.page, draft, id, answer);
   }

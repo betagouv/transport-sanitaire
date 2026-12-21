@@ -162,6 +162,38 @@ describe("le premier bloc des situations changé (cas « Contextes »)", () => {
   });
 });
 
+describe("le niveau bariatrique et les critères d'ambulance", () => {
+  const niveau = (criteres: Questions["Q1.2"]): Reponses => ({
+    ...SEUL,
+    "Q1.1": "3_AVEC_UN_PROFESSIONNEL",
+    "Q1.2": criteres,
+    "Q1.3": ["1_FORTE_CORPULENCE"],
+    "Q1.3.bariatrique": "1_NIVEAU_1",
+  });
+  const validerLesAides = (criteres: Questions["Q1.2"]) =>
+    valideeAvec(niveau(["8_BRANCARDAGE"]), "P1/2", { "Q1.2": criteres });
+
+  it("ajouter un critère garde la case et le niveau", () => {
+    const apres = validerLesAides(["8_BRANCARDAGE", "9_SURVEILLANCE"]);
+
+    expect(apres["Q1.3"]).toContain("1_FORTE_CORPULENCE");
+    expect(apres["Q1.3.bariatrique"]).toBe("1_NIVEAU_1");
+  });
+
+  it("échanger un critère garde la case et le niveau", () => {
+    const apres = validerLesAides(["7_ALLONGE"]);
+
+    expect(apres["Q1.3"]).toContain("1_FORTE_CORPULENCE");
+    expect(apres["Q1.3.bariatrique"]).toBe("1_NIVEAU_1");
+  });
+
+  it("retirer le dernier critère efface le niveau", () => {
+    const apres = validerLesAides(["1_PAS_AUTONOME"]);
+
+    expect(apres).not.toHaveProperty("Q1.3.bariatrique");
+  });
+});
+
 describe("la distance changée (cas « Distance/ligne »)", () => {
   const EN_SERIE: Reponses = {
     ...SEUL,

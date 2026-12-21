@@ -146,6 +146,23 @@ describe("l'oracle de l'éditeur", () => {
   });
 });
 
+describe("la cible de l'équipement bariatrique", () => {
+  it("vaut pour chaque niveau déclaré, seulement en ambulance", () => {
+    const cible = (faits: Changements) =>
+      preconiser(faits).cible_ambulance_equipement_bariatrique;
+    expect([
+      cible({ ...BRANCARD, fait_niveau_bariatrique_declare: "niveau_1" }),
+      cible({ ...BRANCARD, fait_niveau_bariatrique_declare: "niveau_2" }),
+      cible(BRANCARD),
+      cible({
+        fait_autonomie_professionnel: true,
+        fait_critere_tap: true,
+        fait_niveau_bariatrique_declare: "niveau_1",
+      }),
+    ]).toEqual([true, true, false, false]);
+  });
+});
+
 describe("les frontières", () => {
   it("une ALD inconnue n'empêche pas l'ambulance", () => {
     expect(

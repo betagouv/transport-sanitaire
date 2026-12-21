@@ -6,13 +6,20 @@ import {
 } from "../../../../core/models/eligibilite/faits/noms.constants";
 import { Cible, Fait } from "../../../../core/socle";
 
-export type Changements = Partial<Record<keyof Faits, boolean | undefined>>;
+export type Changements = Partial<
+  Record<keyof Faits, boolean | string | undefined>
+>;
 export type Issue = NonNullable<Cibles["cible_issue_id"]["value"]>;
 
 export const ABSENTS = Object.fromEntries(
   FAITS.map((fait) => [fait, undefined]),
 );
-const TOUS_NON = Object.fromEntries(FAITS.map((fait) => [fait, false]));
+const TOUS_NON = Object.fromEntries(
+  FAITS.map((fait) => [
+    fait,
+    fait === "fait_niveau_bariatrique_declare" ? undefined : false,
+  ]),
+);
 
 export const faitsDe = (valeurs: Changements) =>
   Object.fromEntries(
@@ -20,10 +27,15 @@ export const faitsDe = (valeurs: Changements) =>
       fait,
       etabliPar(value, "oracle de l'éditeur"),
     ]),
-  ) as Faits;
+  ) as unknown as Faits;
 
-function etabliPar(value: boolean | undefined, provenance: string): Fait {
+function etabliPar(
+  value: boolean | string | undefined,
+  provenance: string,
+): Fait {
   if (value === undefined) return Fait.inconnu(provenance);
+  if (typeof value === "string")
+    return Fait.valant(value, provenance) as unknown as Fait;
   return value ? Fait.oui(provenance) : Fait.non(provenance);
 }
 

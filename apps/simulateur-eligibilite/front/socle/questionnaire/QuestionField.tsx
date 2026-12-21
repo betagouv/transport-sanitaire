@@ -52,7 +52,10 @@ export function QuestionField(props: Props) {
       <Reminder reminder={props.question.reminder} />
       {render({
         ...props,
-        label: LabelAQuestionService.displayedLabel(label, question.optional),
+        label: LabelAQuestionService.displayedLabel(
+          label,
+          question.optional && question.showsOptionalMention,
+        ),
       })}
       {props.after}
     </div>
@@ -181,6 +184,7 @@ function SingleChoiceField(props: FieldProps & { question: SingleChoice }) {
     <RadioField
       {...common(props)}
       boldLabels={question.boldLabels}
+      clearable={question.clearable}
       options={question.possibleAnswers.map((possibleAnswer) => ({
         ...possibleAnswer,
         below: possibleAnswer.value === value && props.below?.(value),

@@ -4,6 +4,7 @@ import type { StrictMeasure, StrictReview } from "./cerfa.types";
 type Props = {
   readonly review: StrictReview;
   readonly text: string;
+  readonly notice?: string;
   readonly measured: StrictMeasure | undefined;
   readonly onRetry: (() => void) | undefined;
   readonly onEdit: (text: string) => void;
@@ -15,12 +16,13 @@ const UNMEASURED =
 export function StrictTextReview({
   review,
   text,
+  notice,
   measured,
   onRetry,
   onEdit,
 }: Props) {
   const id = useId();
-  const [said, counter] = [`${id}-phrase`, `${id}-compteur`];
+  const ids = idsOf(id);
   const overflowing = measured !== undefined && !measured.fits;
   const sentence = onRetry ? UNMEASURED : sentenceOf(review, text, overflowing);
   const wrong = overflowing || onRetry !== undefined;
@@ -28,6 +30,43 @@ export function StrictTextReview({
     <div
       className={`fr-input-group${overflowing ? " fr-input-group--error" : ""}`}
     >
+      <Field
+        id={id}
+        ids={ids}
+        {...{ review, text, notice, measured, onEdit, overflowing }}
+      />
+      <Said ids={ids} {...{ sentence, wrong, text, measured }} />
+      {onRetry && <Retry onRetry={onRetry} />}
+    </div>
+  );
+}
+
+function idsOf(id: string) {
+  return {
+    said: `${id}-phrase`,
+    counter: `${id}-compteur`,
+    hint: `${id}-avis`,
+  };
+}
+
+type Ids = ReturnType<typeof idsOf>;
+
+function Field({
+  id,
+  ids,
+  review,
+  text,
+  notice,
+  measured,
+  onEdit,
+  overflowing,
+}: Omit<Props, "onRetry"> & {
+  id: string;
+  ids: Ids;
+  overflowing: boolean;
+}) {
+  return (
+    <>
       <label className="fr-label" htmlFor={id}>
         {review.label}
       </label>
@@ -37,12 +76,35 @@ export function StrictTextReview({
         rows={4}
         value={text}
         aria-invalid={overflowing}
-        aria-describedby={measured ? `${said} ${counter}` : said}
+        aria-describedby={describedBy({ ids, notice, measured })}
         onChange={(event) => onEdit(event.target.value)}
       />
-      <Said ids={{ said, counter }} {...{ sentence, wrong, text, measured }} />
-      {onRetry && <Retry onRetry={onRetry} />}
-    </div>
+      <Notice id={ids.hint} notice={notice} />
+    </>
+  );
+}
+
+function describedBy({
+  ids: { said, counter, hint },
+  notice,
+  measured,
+}: {
+  ids: Ids;
+  notice: string | undefined;
+  measured: StrictMeasure | undefined;
+}): string {
+  return [
+    ...(notice ? [hint] : []),
+    ...(measured ? [`${said} ${counter}`] : [said]),
+  ].join(" ");
+}
+
+function Notice({ id, notice }: { id: string; notice: string | undefined }) {
+  if (!notice) return null;
+  return (
+    <p id={id} className="fr-message fr-message--info">
+      {notice}
+    </p>
   );
 }
 
@@ -65,7 +127,7 @@ function Said({
   text,
   measured,
 }: Pick<Props, "text" | "measured"> & {
-  ids: { said: string; counter: string };
+  ids: Ids;
   sentence: string;
   wrong: boolean;
 }) {

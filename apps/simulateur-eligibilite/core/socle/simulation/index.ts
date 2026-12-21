@@ -9,8 +9,9 @@ export class SimulationModule extends Module {
     "l'état : le modèle, les réponses validées, la page ouverte et l'étape en " +
     "cours. Une action ne modifie jamais la simulation : elle en donne une " +
     "nouvelle. Les actions sont valider une page, reculer, rouvrir une réponse " +
-    "et verrouiller. Le module établit aussi la préconisation, donne ce qu'un " +
-    "résultat lit, et évalue une seed.";
+    "et verrouiller. Les textes relus gardent, à chaque retouche, le texte " +
+    "composé qu'ils remplacent. Le module établit aussi la préconisation, " +
+    "donne ce qu'un résultat lit, et évalue une seed.";
   readonly components = [];
   readonly uses = [
     { module: QuestionnaireEngineModule, to: "pose les questions" },

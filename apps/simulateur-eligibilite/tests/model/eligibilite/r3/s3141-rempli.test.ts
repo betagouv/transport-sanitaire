@@ -105,6 +105,21 @@ describe("le tiers sur le S3141", () => {
   });
 });
 
+describe("le S3141 en ambulance bariatrique", () => {
+  it("n'écrit aucune mention bariatrique sur aucun volet", async () => {
+    const reponses: Reponses = {
+      ...PERMISSIONS,
+      "Q1.2": ["8_BRANCARDAGE"],
+      "Q1.3": ["1_FORTE_CORPULENCE"],
+      "Q1.3.bariatrique": "1_NIVEAU_1",
+    };
+    const pdf = await rempli(reponses);
+    const textes = (await drawnOn(pdf)).texts.join(" ");
+
+    expect(textes).not.toMatch(/bariatrique/i);
+  });
+});
+
 describe("le S3141 de plusieurs permissions", () => {
   const ACCIDENT: Reponses = {
     ...PERMISSIONS,

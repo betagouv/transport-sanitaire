@@ -194,6 +194,46 @@ describe("la fiche de la seed issue-dap-trajet-mixte (avec une partie terrestre)
   });
 });
 
+describe("une DAP mixte en ambulance bariatrique", () => {
+  const MIXTE_AMBULANCE: Reponses = {
+    ...(SEEDS.find((candidate) => candidate.id === MIXTE)?.answers as Reponses),
+    "Q1.2": ["8_BRANCARDAGE"],
+    "Q1.3": ["1_FORTE_CORPULENCE", "5_DIALYSE"],
+    "Q1.3.a": "1_OUI",
+    "Q1.3.bariatrique": "1_NIVEAU_1",
+  };
+
+  const afficherAvec = async (reponses: Reponses) => {
+    const resultat = await pageDeR2(lectureDe(reponses));
+    if (!resultat.sheet) throw new Error("Pas de feuille.");
+    render(<SheetViewer sheet={resultat.sheet} />);
+    return resultat.title;
+  };
+
+  it("réserve la précision à la portion terrestre, sans carte véhicule", async () => {
+    await afficherAvec(MIXTE_AMBULANCE);
+
+    expect(
+      fiche().getByText(
+        "Partie terrestre : Ambulance avec équipement bariatrique",
+      ),
+    ).toBeInTheDocument();
+    expect(cartes()).toEqual([]);
+    expect(fiche().queryByRole("list", { name: BESOINS })).toBeNull();
+  });
+
+  it("en ligne seule, ne dit rien de terrestre ni de bariatrique", async () => {
+    await afficherAvec({
+      ...MIXTE_AMBULANCE,
+      "Q2.3.2.terrestre": "2_NON",
+    });
+
+    expect(fiche().queryByText(/^Partie terrestre/)).toBeNull();
+    expect(fiche().queryByText(/bariatrique|équipement adapté/)).toBeNull();
+    expect(cartes()).toEqual([]);
+  });
+});
+
 describe("une demande d'accord préalable sur un trajet terrestre", () => {
   it.each(["issue-dap-sans-urgence", "issue-dap-urgence-attestee"])(
     "%s : garde ses trois cartes, sans préfixe",

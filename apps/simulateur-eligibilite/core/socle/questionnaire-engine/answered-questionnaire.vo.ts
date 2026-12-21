@@ -2,6 +2,7 @@ import { answersOf, GivenAnswers } from "./answers/given-answers.vo.ts";
 import { OpenActions } from "./answers/open-actions.vo.ts";
 import { ValidatedAnswers } from "./answers/validated-answers.vo.ts";
 import { PageCommitService } from "./page-commit.service.ts";
+import type { ShownUnder } from "./question/asked/common.vo.ts";
 import type { AskedQuestion } from "./question/asked/question.vo.ts";
 import type {
   Answer,
@@ -84,11 +85,23 @@ export class AnsweredQuestionnaire<
     return pages[pages.findIndex(({ id }) => id === page.id) + 1];
   }
 
+  settle(page: Page, draft: Answers): Answers {
+    const asked = this.withDraft(page, draft).questionsOn(page);
+    let settled = draft;
+    for (const question of asked) {
+      if (!question.dropsItsAnchorWhenUnanswered) continue;
+      if (question.kept(settled[question.id]) !== undefined) continue;
+      settled = question.under.reduce(dropAnchor, settled);
+    }
+    return this.#onlyApplicable(page, settled);
+  }
+
   commit(page: Page, draft: Answers): Answers {
     const given = answersOf(this.answers);
-    const shown = this.withDraft(page, draft);
+    const settled = this.settle(page, draft);
+    const shown = this.withDraft(page, settled);
     const waiting = shown.#waitingOn(page);
-    const inputs = Object.fromEntries(shown.#inputsOn(page, draft, waiting));
+    const inputs = Object.fromEntries(shown.#inputsOn(page, settled, waiting));
     const committed = this.#pageCommit.commit(given, page, inputs, waiting);
     const read = this.#questionnaire.readWith(
       committed as Answers<Questions>,
@@ -112,10 +125,10 @@ export class AnsweredQuestionnaire<
       ...OpenActions.forPage(answersOf(this.answers), page),
       ...draft,
     };
-    const applicable = this.#onlyApplicable(page, seeded);
-    const asked = this.withDraft(page, applicable).questionsOn(page);
+    const settled = this.settle(page, seeded);
+    const asked = this.withDraft(page, settled).questionsOn(page);
     const restored = Object.fromEntries(
-      Object.entries(applicable).flatMap(([id, answer]) => {
+      Object.entries(settled).flatMap(([id, answer]) => {
         const question = asked.find((candidate) => candidate.id === id);
         const kept = question ? question.kept(answer) : answer;
         return kept === undefined ? [] : [[id, kept]];
@@ -193,4 +206,16 @@ export class AnsweredQuestionnaire<
 
 function isBlank(question: Question, answer: Answer | Unanswered): boolean {
   return answer === undefined || (question.kind === "checkbox" && !answer);
+}
+
+function dropAnchor(draft: Answers, place: ShownUnder): Answers {
+  const answer = draft[place.question];
+  if (place.possibleAnswer === undefined)
+    return answer === true ? { ...draft, [place.question]: false } : draft;
+  if (!Array.isArray(answer) || !answer.includes(place.possibleAnswer))
+    return draft;
+  return {
+    ...draft,
+    [place.question]: answer.filter((value) => value !== place.possibleAnswer),
+  };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { page, QuestionFactory } from "../../../core/socle";
+import { page, QuestionFactory, ReadingFactory } from "../../../core/socle";
 import { Questionnaire } from "../../../core/socle/questionnaire-engine/questionnaire.vo";
 
 type Questions = {
@@ -117,5 +117,101 @@ describe("validation d'une page", () => {
     expect(QUESTIONNAIRE.readWith(REPONSES).commit(SOURCE, {})).toEqual({
       independante: sansSource.independante,
     });
+  });
+});
+
+type QuestionsDeCase = {
+  cas: readonly ("a" | "b" | "c")[];
+  precision: "a" | "b";
+  note: string;
+  accord: boolean;
+  motif: string;
+};
+
+const q = new QuestionFactory<QuestionsDeCase>();
+const g = new ReadingFactory<QuestionsDeCase>();
+
+const CAS = q
+  .multipleChoice("cas", "Quels cas ?")
+  .possibleAnswers({ a: "A", b: "B", c: "C" });
+const PRECISION = q
+  .singleChoice("precision", "Quelle précision ?")
+  .possibleAnswers({ a: "A", b: "B" })
+  .optional()
+  .appliesWhen(g.question("cas").answer().checked("a"))
+  .shownUnder("cas", "a")
+  .dropsItsAnchorWhenUnanswered();
+const ACCORD = q.checkbox("accord", "Accord.");
+const MOTIF = q
+  .text("motif", "Quel motif ?")
+  .optional()
+  .appliesWhen(g.question("accord").answer().is(true))
+  .shownUnder("accord")
+  .dropsItsAnchorWhenUnanswered();
+const PAGE_DE_CASES = page(
+  "cas",
+  CAS,
+  PRECISION,
+  q.text("note", "Une note ?"),
+  ACCORD,
+  MOTIF,
+);
+const QUESTIONNAIRE_DES_CASES = new Questionnaire([PAGE_DE_CASES]);
+
+describe("une case tenue par sa sous-question", () => {
+  it("sans réponse, retire la case et garde les autres réponses", () => {
+    expect(
+      QUESTIONNAIRE_DES_CASES.readWith({}).commit(PAGE_DE_CASES, {
+        cas: ["a", "c"],
+        note: "gardée",
+      }),
+    ).toEqual({ cas: ["c"], note: "gardée" });
+  });
+
+  it("seule case cochée, la parente reste sans réponse", () => {
+    expect(
+      QUESTIONNAIRE_DES_CASES.readWith({}).commit(PAGE_DE_CASES, {
+        cas: ["a"],
+        note: "gardée",
+      }),
+    ).toEqual({ note: "gardée" });
+    expect(
+      QUESTIONNAIRE_DES_CASES.readWith({}).commit(PAGE_DE_CASES, {
+        accord: true,
+        note: "gardée",
+      }),
+    ).toEqual({ accord: false, note: "gardée" });
+  });
+
+  it("avec sa réponse, ne change rien", () => {
+    expect(
+      QUESTIONNAIRE_DES_CASES.readWith({}).commit(PAGE_DE_CASES, {
+        cas: ["a", "c"],
+        precision: "b",
+        note: "gardée",
+      }),
+    ).toEqual({ cas: ["a", "c"], precision: "b", note: "gardée" });
+    expect(
+      QUESTIONNAIRE_DES_CASES.readWith({}).commit(PAGE_DE_CASES, {
+        accord: true,
+        motif: "justifié",
+        note: "gardée",
+      }),
+    ).toEqual({ accord: true, motif: "justifié", note: "gardée" });
+  });
+
+  it("d'anciennes réponses sans sous-réponse se restaurent décochées", () => {
+    expect(
+      QUESTIONNAIRE_DES_CASES.readWith({}).restore(PAGE_DE_CASES, {
+        cas: ["a"],
+        note: "gardée",
+      }),
+    ).toEqual({ note: "gardée" });
+    expect(
+      QUESTIONNAIRE_DES_CASES.readWith({}).restore(PAGE_DE_CASES, {
+        accord: true,
+        note: "gardée",
+      }),
+    ).toEqual({ accord: false, note: "gardée" });
   });
 });

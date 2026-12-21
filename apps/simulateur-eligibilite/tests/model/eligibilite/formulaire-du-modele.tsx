@@ -38,6 +38,13 @@ export function afficherLaPage(
   if (simulation.page.id !== id) {
     throw new Error(`Ces réponses ouvrent ${simulation.page.id}, pas ${id}.`);
   }
+  return afficherLaSimulation(simulation, analytics);
+}
+
+export function afficherLaSimulation(
+  simulation: Simulation,
+  analytics?: AnalyticsUseCases,
+) {
   const formulaire = <Formulaire depart={simulation} onComplete={() => {}} />;
   render(analytics ? avecUnParcours(analytics, formulaire) : formulaire);
   return userEvent.setup();

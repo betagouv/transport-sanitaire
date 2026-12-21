@@ -754,6 +754,7 @@
     {
       "id": "ISSUE_PMT--ambulance-bari",
       "faits": {
+        "fait_niveau_bariatrique_declare": "niveau_1",
         "fait_autonomie_professionnel": true,
         "fait_bariatrique": true,
         "fait_critere_brancard": true,
@@ -830,6 +831,7 @@
     {
       "id": "ISSUE_PMT--ambulance-tpmr-bari",
       "faits": {
+        "fait_niveau_bariatrique_declare": "niveau_1",
         "fait_autonomie_professionnel": true,
         "fait_bariatrique": true,
         "fait_critere_brancard": true,
@@ -1668,6 +1670,7 @@
     {
       "id": "ISSUE_DAP_SANS_URGENCE--ambulance-bari",
       "faits": {
+        "fait_niveau_bariatrique_declare": "niveau_1",
         "fait_autonomie_professionnel": true,
         "fait_bariatrique": true,
         "fait_critere_brancard": true,
@@ -1745,6 +1748,7 @@
     {
       "id": "ISSUE_DAP_SANS_URGENCE--ambulance-tpmr-bari",
       "faits": {
+        "fait_niveau_bariatrique_declare": "niveau_1",
         "fait_autonomie_professionnel": true,
         "fait_bariatrique": true,
         "fait_critere_brancard": true,
@@ -2972,6 +2976,7 @@
     {
       "id": "ISSUE_DAP_URGENCE_ATTESTEE--ambulance-bari",
       "faits": {
+        "fait_niveau_bariatrique_declare": "niveau_1",
         "fait_autonomie_professionnel": true,
         "fait_bariatrique": true,
         "fait_critere_brancard": true,
@@ -3050,6 +3055,7 @@
     {
       "id": "ISSUE_DAP_URGENCE_ATTESTEE--ambulance-tpmr-bari",
       "faits": {
+        "fait_niveau_bariatrique_declare": "niveau_1",
         "fait_autonomie_professionnel": true,
         "fait_bariatrique": true,
         "fait_critere_brancard": true,
@@ -4293,6 +4299,7 @@
     {
       "id": "ISSUE_S3141--ambulance-bari",
       "faits": {
+        "fait_niveau_bariatrique_declare": "niveau_1",
         "fait_autonomie_professionnel": true,
         "fait_bariatrique": true,
         "fait_critere_brancard": true,
@@ -4372,6 +4379,7 @@
     {
       "id": "ISSUE_S3141--ambulance-tpmr-bari",
       "faits": {
+        "fait_niveau_bariatrique_declare": "niveau_1",
         "fait_autonomie_professionnel": true,
         "fait_bariatrique": true,
         "fait_critere_brancard": true,
@@ -5369,6 +5377,7 @@
     {
       "id": "ISSUE_DAP_ETRANGER_A_EXAMINER--ambulance-bari",
       "faits": {
+        "fait_niveau_bariatrique_declare": "niveau_1",
         "fait_autonomie_professionnel": true,
         "fait_bariatrique": true,
         "fait_critere_brancard": true,
@@ -5446,6 +5455,7 @@
     {
       "id": "ISSUE_DAP_ETRANGER_A_EXAMINER--ambulance-tpmr-bari",
       "faits": {
+        "fait_niveau_bariatrique_declare": "niveau_1",
         "fait_autonomie_professionnel": true,
         "fait_bariatrique": true,
         "fait_critere_brancard": true,
@@ -9507,6 +9517,7 @@
     {
       "id": "ISSUE_NON_ELIGIBLE--exclusion-ambulance-bari",
       "faits": {
+        "fait_niveau_bariatrique_declare": "niveau_1",
         "fait_autonomie_professionnel": true,
         "fait_bariatrique": true,
         "fait_critere_brancard": true,
@@ -9582,6 +9593,7 @@
     {
       "id": "ISSUE_NON_ELIGIBLE--exclusion-ambulance-tpmr-bari",
       "faits": {
+        "fait_niveau_bariatrique_declare": "niveau_1",
         "fait_autonomie_professionnel": true,
         "fait_bariatrique": true,
         "fait_critere_brancard": true,

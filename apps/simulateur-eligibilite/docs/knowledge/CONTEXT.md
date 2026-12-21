@@ -136,6 +136,14 @@ Ce que le prescripteur donne à une question. Elle ne compte qu'une fois sa page
 validée.
 _Chez l'éditeur_: « réponse », le même mot.
 
+**Niveau de transport bariatrique**:
+Le niveau 1 ou 2 que donne la tranche de poids déclarée en Q1.3 pour une ambulance médicalement justifiée, quand le patient pèse au moins 110 kg avec un IMC d'au moins 30. Il ne détermine ni le mode, ni l'éligibilité, ni le document, ni le financeur.
+_Chez l'éditeur_: « niveau bariatrique déclaré », valeur `niveau_1` ou `niveau_2`.
+
+**Tranche de poids**:
+Le choix unique sous la case de Q1.3 qui distingue le poids d'au moins 110 kg et strictement inférieur à 240 kg (niveau 1) du poids supérieur ou égal à 240 kg (niveau 2), sans saisie de mesure.
+_Chez l'éditeur_: « tranche de poids ».
+
 **Reconnaissance des soins prolongés du mineur**:
 L'avis du service médical de l'Assurance Maladie qui reconnaît qu'un enfant a
 besoin de soins continus pendant plus de six mois. Distinct de la situation de

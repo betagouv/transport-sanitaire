@@ -9,6 +9,7 @@ import { Q3_2 } from "../../questions/p3/questions/q3-2.question.ts";
 import { Q3_3 } from "../../questions/p3/questions/q3-3.question.ts";
 import { given } from "../../questions/reponses.ts";
 import { LieuxDuCerfa } from "./lieux-du-cerfa.service.ts";
+import { MENTIONS_BARIATRIQUES } from "./mentions-bariatriques.constants.ts";
 import type { Rubrique } from "./rubrique.types.ts";
 
 type AucunSegment = undefined;
@@ -50,6 +51,8 @@ const ENTREES = given.all({
   departHtnm: Q3_2.htnm,
   arriveeHtnm: Q3_3.htnm,
   coordonnees: MATERNITE,
+  bariatrique: given.cible("cible_ambulance_equipement_bariatrique").isOui(),
+  niveauBariatrique: given.fait("fait_niveau_bariatrique_declare"),
 });
 
 export const TEXTE_MEDICAL: Rubrique<TexteMedical> = {
@@ -118,7 +121,15 @@ function complements(entrees: Entrees): readonly string[] {
     ]),
     ...engagementMaternite(entrees),
     ...etablis([[entrees.htnm, CONTRAT.htnm[sensDuHtnm(entrees)]]]),
+    ...mentionBariatrique(entrees),
   ];
+}
+
+function mentionBariatrique(entrees: Entrees): readonly string[] {
+  if (!entrees.bariatrique) return [];
+  const valeur = entrees.niveauBariatrique.value;
+  const mention = valeur && MENTIONS_BARIATRIQUES[valeur];
+  return mention ? [mention] : [];
 }
 
 function engagementMaternite(entrees: Entrees): readonly string[] {

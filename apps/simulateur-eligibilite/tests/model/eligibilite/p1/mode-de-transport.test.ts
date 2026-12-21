@@ -148,6 +148,12 @@ describe("les réponses possibles de Q1.3", () => {
     expect(
       reponsesPossiblesDe("Q1.3", avecUnProfessionnel(["1_PAS_AUTONOME"])),
     ).not.toContain("1_FORTE_CORPULENCE");
+    const q13 = question("Q1.3", BRANCARD);
+    expect(
+      q13?.kind === "multiple choice" &&
+        q13.possibleAnswers.find(({ value }) => value === "1_FORTE_CORPULENCE")
+          ?.label,
+    ).toBe("Le patient pèse au moins 110 kg et présente un IMC ≥ 30.");
   });
 
   it("Q1.3.a ne se pose que si la dialyse est cochée", () => {

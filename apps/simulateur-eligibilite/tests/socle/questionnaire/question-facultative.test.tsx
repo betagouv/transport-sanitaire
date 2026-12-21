@@ -9,6 +9,8 @@ type Questions = {
   avis: "bien" | "mal";
   lieu: "domicile" | "foyer";
   nom: string;
+  cas: readonly "a"[];
+  precision: "un" | "deux";
 };
 
 const question = new QuestionFactory<Questions>();
@@ -36,6 +38,18 @@ const LIEU = page(
   question
     .text("nom", "Nom")
     .requiredWhen(given.question("lieu").answer().is("foyer")),
+);
+
+const TENUE = page(
+  "tenue",
+  question.multipleChoice("cas", "Quels cas ?").possibleAnswers({ a: "Cas A" }),
+  question
+    .singleChoice("precision", "Quelle précision ?")
+    .possibleAnswers({ un: "Un", deux: "Deux" })
+    .optional()
+    .appliesWhen(given.question("cas").answer().checked("a"))
+    .shownUnder("cas", "a")
+    .dropsItsAnchorWhenUnanswered(),
 );
 
 const voie = () => screen.getByRole("textbox", { name: "Numéro et voie" });
@@ -88,6 +102,17 @@ describe("question facultative", () => {
     await user.click(valider());
 
     expect(reponses()).toEqual({});
+  });
+
+  it("ne se dit pas facultative quand sa case tombe avec elle", async () => {
+    const { user } = afficher([TENUE]);
+
+    await user.click(screen.getByRole("checkbox", { name: "Cas A" }));
+
+    expect(
+      screen.getByRole("group", { name: "Quelle précision ?" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/facultatif/)).not.toBeInTheDocument();
   });
 });
 

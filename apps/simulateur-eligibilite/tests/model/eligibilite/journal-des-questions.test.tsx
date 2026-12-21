@@ -19,6 +19,60 @@ const DISTANCE = /^Quelle distance sépare/;
 const URGENCE = /^Ce transport est-il urgent/;
 
 describe("le journal des questions du modèle", () => {
+  const AVANT_Q13 = {
+    "Q0.1": "1_VERIFIER",
+    "Q1.1": "3_AVEC_UN_PROFESSIONNEL",
+    "Q1.2": ["8_BRANCARDAGE"],
+  };
+  const CORPULENCE =
+    /^Le patient pèse au moins 110 kg et présente un IMC ≥ 30\./;
+  const Q13 = /^Avant d’établir le mode de transport/;
+
+  it("cas 23 : le panneau bariatrique ne laisse aucun identifiant ni aucune valeur au journal", async () => {
+    const { analytics, envoyes } = journalDeTest();
+    const user = afficherLaPage("P1/3", AVANT_Q13, analytics);
+    await page(Q13);
+    await cocher(user, CORPULENCE);
+    await page(/^Précisez la situation clinique/);
+    await choisir(user, /^Poids d’au moins 110 kg/);
+    await suivant(user);
+
+    expect(expositions(envoyes).filter(([, page]) => page === "P1/3")).toEqual([
+      ["Q1.3", "P1/3"],
+    ]);
+    expect(
+      envoyes.some(({ question_id }) => question_id?.includes("bariatrique")),
+    ).toBe(false);
+    expect(
+      envoyes
+        .filter(({ type }) => type === "question_interacted")
+        .map(({ question_id }) => question_id),
+    ).toEqual(["Q1.3"]);
+    expect(
+      envoyes
+        .filter(({ type }) => type === "question_validated")
+        .map(({ question_id }) => question_id),
+    ).toEqual(["Q1.3"]);
+    const tout = JSON.stringify(envoyes);
+    expect(tout).not.toMatch(
+      /bariatrique|niveau|tranche|1_FORTE_CORPULENCE|1_NIVEAU_|pèse au moins 110/,
+    );
+  });
+
+  it("cas 23 : sans tranche, Q1.3 seule est exposée", async () => {
+    const { analytics, envoyes } = journalDeTest();
+    const user = afficherLaPage("P1/3", AVANT_Q13, analytics);
+    await page(Q13);
+    await cocher(user, CORPULENCE);
+    await page(/^Précisez la situation clinique/);
+
+    await suivant(user);
+
+    expect(expositions(envoyes)).toEqual([["Q1.3", "P1/3"]]);
+    expect(JSON.stringify(envoyes)).not.toMatch(
+      /bariatrique|niveau|tranche|1_FORTE_CORPULENCE/,
+    );
+  });
   it("les deux pages des contextes portent le nom que leur donne l'éditeur", async () => {
     const { analytics, envoyes } = journalDeTest();
     const user = afficherLaPage("P2/contextes-situations", BRANCARD, analytics);

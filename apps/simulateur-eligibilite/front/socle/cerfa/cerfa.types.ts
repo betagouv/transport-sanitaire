@@ -56,6 +56,10 @@ export type StrictReview = {
   readonly overflowing: string;
   readonly fitting: string;
   readonly empty: string;
+  readonly watched?: {
+    readonly mentions: readonly string[];
+    readonly message: string;
+  };
 };
 
 export type BoxBinding = {

@@ -79,6 +79,27 @@ test("ouvre l'action au clavier et laisse atteindre la case", async ({
   await expect(examen).toBeChecked();
 });
 
+test("« Effacer le choix » rend le focus au groupe de la tranche", async ({
+  simulateur,
+}) => {
+  await recommencer(simulateur);
+  await jusquAuPanneauBariatrique(simulateur);
+  const groupe = simulateur.getByRole("group", {
+    name: "Précisez la situation clinique du patient :",
+  });
+  await choisir(
+    radio(/^Poids d’au moins 110 kg et strictement inférieur à 240 kg\./)(
+      simulateur,
+    ),
+  );
+  await simulateur.getByRole("button", { name: "Effacer le choix" }).click();
+
+  await expect(groupe).toBeFocused();
+  await expect(
+    simulateur.getByRole("button", { name: "Effacer le choix" }),
+  ).toHaveCount(0);
+});
+
 test("tient sur une largeur mobile, avec action", async ({
   page,
   simulateur,
@@ -181,6 +202,16 @@ async function ouvrirLesSituationsApresChimio(simulateur: FrameLocator) {
   );
   await suivant(simulateur);
   await situationsVisibles(simulateur);
+}
+
+async function jusquAuPanneauBariatrique(simulateur: FrameLocator) {
+  await choisir(
+    radio(/^Vérifier une éligibilité(?! et prescrire)/)(simulateur),
+  );
+  await choisir(radio(/^Nécessite une prise en charge spécifique/)(simulateur));
+  await choisir(case_(/^Nécessite un brancardage/)(simulateur));
+  await suivant(simulateur);
+  await choisir(case_(/^Le patient pèse au moins 110 kg/)(simulateur));
 }
 
 async function ouvrirLesSituationsSansSeance(simulateur: FrameLocator) {

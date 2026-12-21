@@ -21,6 +21,7 @@ export class CartesEtBadges {
         "cible_fauteuil_roulant",
         "cible_ambulance_equipement_bariatrique",
       ),
+      faits: given.faits("fait_niveau_bariatrique_declare"),
     },
     VarianteDuResultat.LU_PAR_LA_PORTEE,
     VarianteDuResultat.LU_PAR_LE_PARTAGE,
@@ -54,17 +55,38 @@ export class CartesEtBadges {
       return [];
     }
     const fauteuil = cibles.cible_fauteuil_roulant.isOui();
+    const bariatrique = badgeBariatrique(badges, trace);
     return [
       ...(mode !== "AMBULANCE" &&
       VarianteDuResultat.partage(cibles) === "incompatible"
         ? [badges.nonShared]
         : []),
       ...(fauteuil ? [badges.criteria["6"]?.[mode === "TPMR" ? 0 : 1]] : []),
+      ...(bariatrique ? [bariatrique] : []),
       ...criteresDeLaCarte(trace)
         .filter((numero) => numero !== 6)
         .map((numero) => badgeDuCritere(badges, numero, mode)),
     ].filter((badge) => badge !== undefined);
   }
+}
+
+const CLE_DU_NIVEAU: Readonly<Record<"niveau_1" | "niveau_2", string>> = {
+  niveau_1: "1",
+  niveau_2: "2",
+};
+
+function badgeBariatrique(
+  badges: CatalogueResultats["badges"],
+  trace: LuParLesCartes,
+): string | AucunTexte {
+  if (
+    !trace.cibles.cible_mode_id.is("AMBULANCE") ||
+    !trace.cibles.cible_ambulance_equipement_bariatrique.isOui()
+  )
+    return undefined;
+  const fait = trace.faits.fait_niveau_bariatrique_declare;
+  const cle = fait.value && CLE_DU_NIVEAU[fait.value];
+  return cle ? badges.bariatriqueParNiveau[cle] : undefined;
 }
 
 type LuParLesCartes = TraceDe<typeof CartesEtBadges.LU>;

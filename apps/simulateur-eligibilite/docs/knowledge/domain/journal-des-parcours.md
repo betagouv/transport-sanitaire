@@ -103,6 +103,9 @@ les écrit à côté de l'événement, hors du contrat.
   lien de correction, le bouton Retour), jamais d'un simple rendu. Il n'est pas
   envoyé : il fait l'exposition, `<simulation>:v<n>:<question>`. Une
   sous-question qu'un brouillon révèle est exposée dans le même affichage.
+- Une sous-question déclarée sous une case **suit l'identifiant de sa parente** :
+  elle n'a pas d'identifiant propre dans le journal, ses gestes comptent pour la
+  question parente, et la validation ne liste que la parente.
 - `page_id` est l'id de la page du modèle, sans traduction (`P2/trajet`). Q2.2.1
   en a deux : `P2/contextes-situations` et `P2/contextes-soins`.
 - Une question **masquée** quitte l'affichage de sa page, quand une réponse ne la
