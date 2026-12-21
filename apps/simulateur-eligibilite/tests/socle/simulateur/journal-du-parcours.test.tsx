@@ -177,6 +177,24 @@ describe("le journal des parcours sur P0", () => {
     ).toEqual([]);
   });
 
+  it("un modèle en préversion envoie son numéro de version", async () => {
+    const { analytics, envoyes } = journalDeTest();
+    const modeleEnPreversion: Model = {
+      ...venuPourUneBoisson,
+      version: "10.2.4-rc.1",
+    };
+    await ouvrirLeSimulateur({
+      analytics,
+      modele: modeleEnPreversion,
+    });
+
+    await question(BOISSON);
+
+    expect(envoyes.length).toBeGreaterThan(0);
+    for (const evenement of envoyes)
+      expect(evenement.model_version).toBe("10.2.4-rc.1");
+  });
+
   it("chaque événement dit le contrat, le modèle ouvert, le build et son origine", async () => {
     const { analytics, envoyes } = journalDeTest();
     const user = await ouvrirLeSimulateur({

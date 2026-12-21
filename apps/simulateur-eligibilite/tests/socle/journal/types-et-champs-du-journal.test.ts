@@ -44,6 +44,27 @@ describe("les champs acceptés par la collecte", () => {
     expect(parseAnAnalyticsEvent(evenement)).toEqual(evenement);
   });
 
+  it("reçoit une version de modèle en préversion semver", () => {
+    const evenement = un({
+      model_version: "10.2.4-rc.1",
+    });
+    expect(parseAnAnalyticsEvent(evenement)).toEqual(evenement);
+  });
+
+  it("refuse une version de modèle en préversion mal formée", () => {
+    const evenement = un({
+      model_version: "10.2.4-",
+    });
+    expect(parseAnAnalyticsEvent(evenement)).toBeUndefined();
+  });
+
+  it("refuse une version de l'app en préversion", () => {
+    const evenement = un({
+      app_version: "0.8.0-rc.1",
+    });
+    expect(parseAnAnalyticsEvent(evenement)).toBeUndefined();
+  });
+
   it("refuse une version du cycle hors liste", () => {
     const evenement = un({
       type: "simulation_closed",

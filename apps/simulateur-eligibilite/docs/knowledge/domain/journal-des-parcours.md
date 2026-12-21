@@ -49,7 +49,7 @@ Le parcours numérote et date chaque événement.
 | `sequence` | le rang dans la simulation, à partir de 1, sans trou |
 | `occurred_at` | la date côté navigateur |
 | `version` | la version du contrat, `10.2.3` |
-| `model_version` | la version des règles du modèle, lue dans `rules/VERSION` |
+| `model_version` | la version des règles du modèle, lue dans `rules/VERSION`, préversion semver admise (`10.2.4-rc.1`) |
 | `app_version` | la version de l'app, lue dans `package.json` au build |
 | `activity_origin` | `user` pour un geste ou un affichage que le prescripteur voit, `background` pour ce que l'app fait seule |
 | `establishment_id`, `service_id` | le rattachement, quand il en a |
@@ -58,7 +58,9 @@ Le parcours numérote et date chaque événement.
 Le tableau de bord range les simulations par `model_version`. Le commit n'est
 pas dans l'événement, que le contrat ferme : le serveur écrit en colonne celui de
 la version qui reçoit, qui peut différer de celui d'un onglet resté sur un ancien
-build. `activity_origin` est `background` pour `button_exposed`,
+build. Une préversion du modèle (`10.2.4-rc.1`) est acceptée pour `model_version`
+le temps de l'intégrer ; `app_version` garde trois nombres. Le numéro du contrat,
+`version`, reste `10.2.3` : il suit le schéma des événements, pas le modèle. `activity_origin` est `background` pour `button_exposed`,
 `feedback_exposed`, `document_typography_measured`,
 `document_generation_failed` et `document_download_succeeded`.
 

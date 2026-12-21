@@ -34,6 +34,19 @@ describe("collecte d'un événement", () => {
     });
   });
 
+  it("accepte le modèle en préversion semver de bout en bout", async () => {
+    const journal = await collecteSur();
+    const enPreversion = {
+      ...simulationStarted,
+      model_version: "10.2.4-rc.1",
+    };
+
+    const { status } = await collecter(enPreversion);
+
+    expect(status).toBe(204);
+    expect((await journal.find("s-1:1"))?.event).toEqual(enPreversion);
+  });
+
   it("ignore le renvoi d'un événement déjà reçu", async () => {
     const journal = await collecteSur();
     await collecter(simulationStarted);
@@ -94,6 +107,7 @@ describe("collecte de l'enveloppe d'un événement", () => {
     ["sous la version précédente du contrat", { version: "10.2.2" }],
     ["avec le commit de son build, hors du contrat", { commit_sha: "f30aafe" }],
     ["avec une version de l'app qui n'en est pas une", { app_version: "0.8" }],
+    ["avec une préversion de l'app", { app_version: "0.8.0-rc.1" }],
     ["sans numéro", { sequence: undefined }],
     ["sans origine", { activity_origin: undefined }],
     ["d'une origine inconnue", { activity_origin: "robot" }],

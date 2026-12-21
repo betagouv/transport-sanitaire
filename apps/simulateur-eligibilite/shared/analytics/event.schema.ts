@@ -39,6 +39,10 @@ const identifier = z.string().trim().min(1);
 
 const release = z.string().regex(/^\d+\.\d+\.\d+$/);
 
+const modelRelease = z
+  .string()
+  .regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/);
+
 function releaseOrUnknown(version: unknown): string {
   return release.safeParse(version).success ? String(version) : "inconnu";
 }
@@ -69,7 +73,7 @@ const EVENT_SCHEMA: z.ZodType<AnalyticsEvent> = z
       .optional(),
     occurred_at: z.iso.datetime({ offset: true }),
     version: z.literal(CONTRACT_VERSION),
-    model_version: release,
+    model_version: modelRelease,
     app_version: release,
     activity_origin: z.enum(ACTIVITY_ORIGINS),
     type: z.enum(EVENT_TYPES),
