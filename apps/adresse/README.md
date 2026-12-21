@@ -2,7 +2,7 @@
 
 Socle de l'expérimentation sur le référentiel des adresses. Un front Vite, un
 serveur Express et une base PostgreSQL, déployés sur leur propre app Scalingo.
-Le métier reste à définir pendant l'expérimentation.
+La préparation des lots nationaux se teste séparément de l’application Web.
 
 ## Commandes
 
@@ -28,3 +28,65 @@ Le Procfile et les scripts racine sélectionnent cette app avec
 
 - La page d'accueil s'affiche.
 - `GET /api/sante` répond 200 quand la base répond, 503 sinon.
+
+## Préparer un lot national en base de recette
+
+Le traitement autonome de `import/` lit les [implantations FINESS+](https://www.data.gouv.fr/datasets/finess-structures-1), les [offres des 18 régions ROR](https://www.data.gouv.fr/datasets/offres-de-sante-sanitaire-medico-social-et-de-ville-en-france-metropolitaine-et-drom-1) et les [activités en libre accès du RPPS](https://www.data.gouv.fr/datasets/annuaire-sante-extractions-des-donnees-en-libre-acces-des-professionnels-intervenant-dans-le-systeme-de-sante-rpps).
+Il prépare les données de travail du futur moteur. L’application Web ne lit pas encore ces tables.
+
+Utiliser une base de recette isolée avec droit de création de schémas.
+Fournir sa connexion par la variable secrète `ADRESSE_RECETTE_URL`.
+Cette commande ignore la variable du serveur Web. Ne jamais déposer les
+exports, une sauvegarde ou des identifiants dans le dépôt. Conserver les
+lots uniquement le temps de la recette, dans une base à accès restreint.
+
+Exécuter ces commandes depuis `apps/adresse` avec Python 3.12 et PostgreSQL 16.
+
+```sh
+python3 -m venv import/.venv
+import/.venv/bin/python -m pip install -r import/requirements.txt
+import/.venv/bin/python import/test_lots.py
+import/.venv/bin/python import/lots.py preparer essai_01
+```
+
+Pour tester la bascule avec deux jeux fictifs, renseigner `ADRESSE_TEST_URL`
+avec une base de test vide et exécuter `import/.venv/bin/python import/test_bascule.py`.
+Le test annule sa transaction à la fin.
+
+La commande `preparer` vérifie la liste, la taille et l’empreinte des fichiers avant
+extraction. Elle conserve les métadonnées et les volumes par source, puis
+crée le schéma `adresse_lot_essai_01` dans une transaction. Le dossier
+temporaire disparaît à la fin. Un chargement interrompu laisse les vues de
+recette inchangées. Chaque nouvel essai demande un nom de lot distinct.
+
+Comparer les volumes, les dates de publication et les dates des fichiers
+XML avec le chargement précédent. Contrôler les unités sans rattachement
+et les forts écarts de volume avant de changer de lot.
+
+```sql
+SELECT nom, volumes FROM adresse_recette.lots ORDER BY cree DESC;
+SELECT cle, publication, bilan FROM adresse_lot_essai_01.source ORDER BY cle;
+SELECT famille, count(*), count(*) FILTER (WHERE rapproche)
+FROM adresse_lot_essai_01.perimetre GROUP BY famille;
+```
+
+`import/.venv/bin/python import/lots.py choisir essai_01` bascule les vues
+de `adresse_recette` dans une seule transaction. Lire le lot choisi avec
+`SELECT nom FROM adresse_recette.courant`. Pour revenir au précédent,
+relancer `choisir` avec son nom. Tester la restauration de la base séparément.
+
+- `site` contient les implantations ouvertes. `perimetre` isole les catégories
+  sanitaires de l’étude, les EHPAD et les SAMSAH de métropole et des DROM.
+  Le rapprochement porte sur le FINESS géographique.
+- `unite` conserve le site et l’identifiant de l’unité ROR. Les liens
+  ambigus ou absents sont comptés séparément dans le bilan régional.
+- `cabinet_candidat` recense les lieux à contrôler pour les médecins et
+  kinésithérapeutes libéraux. La clé de personne est propre au lot.
+  Les identifiants professionnels utilisés pour le rapprochement restent
+  dans les fichiers temporaires et les tables temporaires. Le traitement
+  ne reprend ni téléphone ni courriel dans les tables de recherche.
+- Les adresses candidates peuvent être incomplètes ou correspondre au
+  même lieu. Reste à vérifier les adresses avec l’IGN, à regrouper par
+  personne, profession et point vérifié, puis à contrôler les règles de
+  [réutilisation de l’Annuaire Santé](https://ansforge.github.io/annuaire-sante-fhir-documentation/pages/cgu.html)
+  avant de servir des recherches nominatives.

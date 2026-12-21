@@ -1,0 +1,12 @@
+__pycache__/
+.venv/
+*.gz
+*.parquet
+*.tsv
+*.bin
+*.txt
+!requirements.txt
+*.json
+*.xml
+*.sql.gz
+*.dump
