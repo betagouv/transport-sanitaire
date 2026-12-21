@@ -77,6 +77,7 @@ function PartInput({
       value={value}
       autoComplete="off"
       spellCheck={false}
+      aria-required={part.missing !== undefined}
       aria-invalid={error !== undefined}
       aria-describedby={error ? describedBy : undefined}
       onChange={(event) => onEdit(part.name, event.target.value)}
