@@ -10,18 +10,45 @@ describe("ce qu'une valeur lit", () => {
     );
     expect(lu).toEqual({
       questions: ["boisson"],
+      wholeQuestions: ["boisson"],
+      options: [],
       faits: ["chaude"],
       cibles: ["cible_sucre"],
     });
   });
 
+  it("retient l'option lue, à côté de la question entière", () => {
+    const lu = Reads.union(
+      Reads.ofPossibleAnswer("boisson", "the"),
+      Reads.ofPossibleAnswer("boisson", "the"),
+      Reads.ofPossibleAnswer("boisson", "cafe"),
+      Reads.ofQuestion("boisson"),
+    );
+    expect(lu).toEqual({
+      questions: ["boisson"],
+      wholeQuestions: ["boisson"],
+      options: [
+        { question: "boisson", possibleAnswer: "the" },
+        { question: "boisson", possibleAnswer: "cafe" },
+      ],
+      faits: [],
+      cibles: [],
+    });
+  });
+
   it("ne lit rien d'elle-même", () => {
     expect(Reads.union()).toEqual(Reads.none());
-    expect(Reads.none()).toEqual({ questions: [], faits: [], cibles: [] });
+    expect(Reads.none()).toEqual({
+      questions: [],
+      wholeQuestions: [],
+      options: [],
+      faits: [],
+      cibles: [],
+    });
   });
 
   it("garde à part ce qu'une branche lit, jusqu'à l'aplatir", () => {
-    const fiche = Reads.ofQuestion("taille");
+    const fiche = Reads.ofPossibleAnswer("taille", "grand");
     const lu = Reads.onBranch("cible_issue", ["POSITIVE"], fiche);
     expect(lu.questions).toEqual([]);
     expect(lu.cibles).toEqual(["cible_issue"]);
@@ -31,6 +58,8 @@ describe("ce qu'une valeur lit", () => {
     expect(lu.withoutBranches().branches).toEqual([]);
     expect(lu.flattened()).toEqual({
       questions: ["taille"],
+      wholeQuestions: [],
+      options: [{ question: "taille", possibleAnswer: "grand" }],
       faits: [],
       cibles: ["cible_issue"],
     });

@@ -13,6 +13,7 @@ type Questions = {
   boisson: "the" | "cafe" | "eau";
   taille: "petit" | "grand";
   livraison: string;
+  accompagnements: readonly ("lait" | "sucre")[];
 };
 type Faits = { readonly chaude: Fait };
 type Cibles = { readonly cible_sucre: Cible<boolean> };
@@ -40,9 +41,29 @@ describe("ce que lit une condition", () => {
   it("une réponse lit sa question", () => {
     expect(chaude.reads).toEqual({
       questions: ["boisson"],
+      wholeQuestions: ["boisson"],
+      options: [],
       faits: [],
       cibles: [],
     });
+  });
+
+  it("une réponse possible lit la question et sa valeur", () => {
+    expect(grand.reads).toEqual({
+      questions: ["taille"],
+      wholeQuestions: [],
+      options: [{ question: "taille", possibleAnswer: "grand" }],
+      faits: [],
+      cibles: [],
+    });
+    const cochee = given.question("accompagnements").answer().checked("sucre");
+    expect(cochee.reads.options).toEqual([
+      { question: "accompagnements", possibleAnswer: "sucre" },
+    ]);
+    const offerte = given.question("boisson").answer().offered("the");
+    expect(offerte.reads.options).toEqual([
+      { question: "boisson", possibleAnswer: "the" },
+    ]);
   });
 
   it("une composition lit ce que lisent ses parties, chaque chose une fois", () => {
@@ -52,6 +73,8 @@ describe("ce que lit une condition", () => {
       .or(given.cible("cible_sucre").isInconnue().and(chaude));
     expect(composee.reads).toEqual({
       questions: ["boisson", "taille"],
+      wholeQuestions: ["boisson"],
+      options: [{ question: "taille", possibleAnswer: "grand" }],
       faits: ["chaude"],
       cibles: ["cible_sucre"],
     });
@@ -65,6 +88,7 @@ describe("ce que lit une condition", () => {
       .compute(({ value }) => String(value ?? "").length > 10);
     expect(bientot.reads.questions).toEqual(["livraison"]);
     expect(longue.reads.questions).toEqual(["livraison"]);
+    expect(longue.reads.wholeQuestions).toEqual(["livraison"]);
   });
 
   it("une valeur calculée sur deux autres lit les deux", () => {
@@ -82,6 +106,8 @@ describe("ce que lit une condition", () => {
     const commande = given.all({ chaude, sucre: given.cible("cible_sucre") });
     expect(commande.reads).toEqual({
       questions: ["boisson"],
+      wholeQuestions: ["boisson"],
+      options: [],
       faits: [],
       cibles: ["cible_sucre"],
     });
