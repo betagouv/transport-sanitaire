@@ -148,7 +148,7 @@ describe("le lot 8, par les réponses", () => {
     expect(posees(reponses)).not.toContain("Q2.2.4");
   });
 
-  it("mineur reconnu et série : Q2.2.4 n'est pas posée", () => {
+  it("mineur signalé et série : Q2.2.4 n'est pas posée", () => {
     expect(posees(MINEUR_SERIE)).not.toContain("Q2.2.4");
     expect(ciblesDe(MINEUR_SERIE).cible_issue_id.value).toBe(
       "ISSUE_DAP_SANS_URGENCE",
