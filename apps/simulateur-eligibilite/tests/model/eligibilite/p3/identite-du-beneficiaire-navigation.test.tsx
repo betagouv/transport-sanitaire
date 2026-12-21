@@ -20,6 +20,7 @@ import {
   SUIVANT,
   telecharger,
   USAGE,
+  type User,
 } from "./identite-du-beneficiaire";
 
 await R2.catalogue();
@@ -35,27 +36,47 @@ beforeEach(() => {
 afterEach(() => ecoute.arreter());
 
 describe("la navigation et le document", () => {
-  it("« Suivant » reste inactif sans nom ou prénom, et actif sans nom d'usage", async () => {
+  it("« Suivant » reste inactif sans nom de naissance ou prénom, et actif sans nom d'usage", async () => {
     const user = await ouvrirSurLIdentite(...PMT);
     const bouton = screen.getByRole("button", SUIVANT);
-    expect(bouton).toBeDisabled();
 
-    await user.type(champ(NAISSANCE), "Le Goff");
-    expect(bouton).toBeDisabled();
-    await user.type(champ(PRENOM), "Anne-Claire");
-    expect(bouton).toBeEnabled();
-    await user.clear(champ(PRENOM));
-    await user.type(champ(USAGE), "Martin");
-    expect(bouton).toBeDisabled();
-    await user.type(champ(NAISSANCE), " ");
-    expect(bouton).toBeDisabled();
-
-    await user.clear(champ(USAGE));
-    await user.type(champ(PRENOM), "   ");
-    expect(bouton).toBeDisabled();
-    await user.clear(champ(PRENOM));
-    await user.type(champ(PRENOM), "Anne-Claire");
-    expect(bouton).toBeEnabled();
+    for (const { cas, saisie, actif } of [
+      { cas: "rien", saisie: {}, actif: false },
+      { cas: "prénom seul", saisie: { prenom: "Anne-Claire" }, actif: false },
+      { cas: "nom d'usage seul", saisie: { usage: "Martin" }, actif: false },
+      {
+        cas: "nom de naissance seul",
+        saisie: { naissance: "Le Goff" },
+        actif: false,
+      },
+      {
+        cas: "nom de naissance fait d'espaces",
+        saisie: { naissance: "   ", prenom: "Anne-Claire", usage: "Martin" },
+        actif: false,
+      },
+      {
+        cas: "prénom fait d'espaces",
+        saisie: { naissance: "Le Goff", prenom: "   ", usage: "Martin" },
+        actif: false,
+      },
+      {
+        cas: "nom de naissance et prénom, sans nom d'usage",
+        saisie: { naissance: "Le Goff", prenom: "Anne-Claire" },
+        actif: true,
+      },
+      {
+        cas: "les trois",
+        saisie: {
+          naissance: "Le Goff",
+          prenom: "Anne-Claire",
+          usage: "Martin",
+        },
+        actif: true,
+      },
+    ]) {
+      await ressaisir(user, saisie);
+      expect(bouton.hasAttribute("disabled"), cas).toBe(!actif);
+    }
   });
 
   it.each([PMT, DAP])(
@@ -167,3 +188,17 @@ describe("la navigation et le document", () => {
     expect(champ(USAGE)).toHaveValue("");
   });
 });
+
+async function ressaisir(
+  user: User,
+  saisie: { naissance?: string; prenom?: string; usage?: string },
+) {
+  for (const [nom, valeur] of [
+    [NAISSANCE, saisie.naissance],
+    [PRENOM, saisie.prenom],
+    [USAGE, saisie.usage],
+  ] as const) {
+    await user.clear(champ(nom));
+    if (valeur) await user.type(champ(nom), valeur);
+  }
+}
