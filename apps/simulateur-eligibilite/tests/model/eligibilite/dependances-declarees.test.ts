@@ -6,6 +6,7 @@ const SEANCES = ["3_CHIMIOTHERAPIE", "4_RADIOTHERAPIE", "5_DIALYSE"];
 
 const DEPENDANCES: Record<string, readonly Dependance[]> = {
   "Q1.2": ["Q1.1"],
+  "Q1.3.bariatrique": [["Q1.3", ["1_FORTE_CORPULENCE"]]],
   "Q1.4": ["Q1.1"],
   "Q2.1.f": [["Q1.3", SEANCES]],
   "Q2.1.g": ["Q2.1"],

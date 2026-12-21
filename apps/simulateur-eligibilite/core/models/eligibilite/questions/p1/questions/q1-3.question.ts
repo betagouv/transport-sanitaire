@@ -77,6 +77,7 @@ export const Q1_3_BARIATRIQUE = question
   .clearable()
   .appliesWhen(given.question(Q1_3).answer().checked("1_FORTE_CORPULENCE"))
   .shownUnder(Q1_3, "1_FORTE_CORPULENCE")
+  .dependsOn({ question: Q1_3, possibleAnswers: ["1_FORTE_CORPULENCE"] })
   .dropsItsAnchorWhenUnanswered()
   .trackedAsItsAnchor();
 
