@@ -33,6 +33,9 @@ Trois déclarations ajoutent un geste du socle : `.dropsItsAnchorWhenUnanswered(
 fait retirer la case de la parente quand la sous-question reste sans réponse à
 « Suivant », `.clearable()` rend un choix unique effaçable, et
 `.trackedAsItsAnchor()` suit la sous-question sous l'identifiant de sa parente.
+Une sous-question tenue par ce retrait ne se dit pas facultative à l'écran :
+l'absence de « (facultatif) » se déduit de `dropsItsAnchorWhenUnanswered`, sans
+réglage à part.
 
 `answered-questionnaire.vo.ts` — `settle` applique ces retraits au début de
 `commit` et de `restore`, puis ne garde que ce qui s'applique ; le brouillon

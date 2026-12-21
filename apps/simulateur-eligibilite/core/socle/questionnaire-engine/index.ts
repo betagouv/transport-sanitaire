@@ -11,9 +11,10 @@ export class QuestionnaireEngineModule extends Module {
     "l'écran, sous une condition : elle n'est offerte qu'une fois l'action " +
     "ouverte. Une déclaration peut tenir une case par sa sous-question, " +
     "rendre un choix unique effaçable, ou suivre une sous-question sous " +
-    "l'identifiant de sa parente. Le moteur ne connaît ni les faits ni les " +
-    "règles : il déclare ce qu'il en attend, et les autres modules le " +
-    "fournissent.";
+    "l'identifiant de sa parente. Une sous-question qui tient sa case par " +
+    "sa réponse ne se dit pas facultative. Le moteur ne connaît ni les " +
+    "faits ni les règles : il déclare ce qu'il en attend, et les autres " +
+    "modules le fournissent.";
   readonly components = [];
   readonly uses = [];
 }

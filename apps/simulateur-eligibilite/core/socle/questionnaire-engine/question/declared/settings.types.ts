@@ -17,7 +17,6 @@ export type CommonSettings<Questions extends AnyQuestions, Cibles, Faits> = {
   readonly hint?: string;
   readonly reminder?: Reminder;
   readonly optional?: boolean;
-  readonly withoutOptionalMention?: boolean;
   readonly requiredWhen?: Condition;
   readonly alwaysAsked?: boolean;
   readonly offersOnlyWhatMatters?: true;

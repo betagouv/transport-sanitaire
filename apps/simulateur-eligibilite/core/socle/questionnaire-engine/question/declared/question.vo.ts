@@ -88,10 +88,6 @@ export abstract class DeclaredQuestion<
     return this.withSettings({ optional: true });
   }
 
-  withoutOptionalMention(): this {
-    return this.withSettings({ withoutOptionalMention: true });
-  }
-
   requiredWhen(condition: Condition): this {
     return this.withSettings({ optional: true, requiredWhen: condition });
   }
@@ -228,7 +224,7 @@ export abstract class DeclaredQuestion<
       reminder: settings.reminderFrom?.(context) ?? settings.reminder,
       optional:
         settings.optional === true && !settings.requiredWhen?.in(earlier),
-      showsOptionalMention: settings.withoutOptionalMention !== true,
+      showsOptionalMention: settings.dropsItsAnchorWhenUnanswered !== true,
       under,
       dropsItsAnchorWhenUnanswered:
         settings.dropsItsAnchorWhenUnanswered === true,

@@ -159,6 +159,44 @@ describe("le panneau des tranches bariatriques", () => {
     ).toBeNull();
   });
 
+  it("cas 02 : ajouter un critère d'ambulance garde la case et le niveau", async () => {
+    const user = await surQ13();
+    await cocher(user, CORPULENCE);
+    await page(PRECISION_BARIATRIQUE);
+    await choisir(user, TRANCHE_1);
+    await suivant(user);
+    await waitFor(() =>
+      expect(screen.queryByRole("group", { name: Q13 })).toBeNull(),
+    );
+    await revenirAuxAides(user);
+    await cocher(user, /^Nécessite une surveillance constante/);
+    await suivant(user);
+    await page(Q13);
+
+    expect(screen.getByRole("checkbox", { name: CORPULENCE })).toBeChecked();
+    await page(PRECISION_BARIATRIQUE);
+    expect(screen.getByRole("radio", { name: TRANCHE_1 })).toBeChecked();
+  });
+
+  it("cas 02 : échanger un critère d'ambulance garde la case et le niveau", async () => {
+    const user = await surQ13();
+    await cocher(user, CORPULENCE);
+    await page(PRECISION_BARIATRIQUE);
+    await choisir(user, TRANCHE_1);
+    await suivant(user);
+    await waitFor(() =>
+      expect(screen.queryByRole("group", { name: Q13 })).toBeNull(),
+    );
+    await revenirAuxAides(user);
+    await cocher(user, /^Nécessite un brancardage/);
+    await cocher(user, /^Doit être transporté en position allongée/);
+    await suivant(user);
+    await page(Q13);
+
+    expect(screen.getByRole("checkbox", { name: CORPULENCE })).toBeChecked();
+    expect(screen.getByRole("radio", { name: TRANCHE_1 })).toBeChecked();
+  });
+
   it("cas 02 : retirer le dernier critère puis revenir sans valider P1/3 ne restaure aucun niveau", async () => {
     const user = await surQ13();
     await cocher(user, CORPULENCE);
@@ -198,8 +236,11 @@ describe("le panneau des tranches bariatriques", () => {
     await cocher(user, CORPULENCE);
     await page(PRECISION_BARIATRIQUE);
     await choisir(user, TRANCHE_1);
-    await user.click(screen.getByRole("button", { name: "Précédent" }));
-    await page(/^Quelles aides ou conditions particulières/);
+    await suivant(user);
+    await waitFor(() =>
+      expect(screen.queryByRole("group", { name: Q13 })).toBeNull(),
+    );
+    await revenirAuxAides(user);
 
     await cocher(user, /^Nécessite un brancardage/);
     await cocher(user, /^Ne peut pas se déplacer/);
@@ -226,6 +267,13 @@ const surQ13 = async () => {
   const user = afficherLeQuestionnaire();
   await avecUnProfessionnel(user, [/^Nécessite un brancardage/]);
   return user;
+};
+
+const revenirAuxAides = async (user: Parameters<typeof cocher>[0]) => {
+  await user.click(screen.getByRole("button", { name: "Précédent" }));
+  await page(Q13);
+  await user.click(screen.getByRole("button", { name: "Précédent" }));
+  await page(/^Quelles aides ou conditions particulières/);
 };
 
 const ALD = /^Le patient est en Affection Longue Durée/;
