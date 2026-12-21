@@ -11,7 +11,7 @@ import {
 
 const Q13A = /^La séance prévue est-elle une séance d’hémodialyse/;
 const Q13B = /^Précisez le lien entre le transport et l'Affection/;
-const Q221 = /^L’une de ces situations concerne-t-elle le transport/;
+const Q221 = /^L’une de ces situations s’applique-t-elle à ce déplacement/;
 const ALD = /^Le patient est en Affection Longue Durée/;
 const DIALYSE = /^Ce déplacement concerne une séance de dialyse/;
 const LIEN_DIRECT = /^Soin ou examen directement lié/;
