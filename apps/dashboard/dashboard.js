@@ -164,10 +164,11 @@ async function reload(){
       ...q,screen,intention:f.intention,singleEstablishment:opts.singleEstablishment,exempleIndisponible
      });
      opts.boutonMode=(titre,screen,data)=>boutonAide(titre,()=>lireAide(screen,data));
-     if(result.meta.comparison.mode==='by_version'){for(const v of result.version_payloads||[]){host.append(el('h3',v.version_id));draw(host,v.data,opts);if(!v.data)for(const w of v.quality.warnings)host.append(el('small',w))}}
+     const parVersion=result.meta.comparison.mode==='by_version';
+     if(parVersion){for(const v of result.version_payloads||[]){host.append(el('h3',v.version_id));draw(host,v.data,opts);if(!v.data)for(const w of v.quality.warnings)host.append(el('small',w));if(def.id==='P09')host.append(el('p',detailAbandonsApresInvalidation(v.abandonDetails?.afterResultInvalidation?.value)))}}
      else if(result.meta.comparison.mode==='incompatible'){host.append(el('p',result.meta.comparison.message||'Versions incompatibles pour cette mesure.'))}
      else draw(host,result.data,opts);
-     if(def.id==='P09')host.append(el('p',detailAbandonsApresInvalidation(result.meta.abandonDetails?.afterResultInvalidation?.value)));
+     if(def.id==='P09'&&!parVersion)host.append(el('p',detailAbandonsApresInvalidation(result.meta.abandonDetails?.afterResultInvalidation?.value)));
      const warnings=result.meta.quality.warnings.filter(w=>w!==snapshot.selection_coverage_note && !(result.data && ['A08','A09','A11','A16'].includes(def.id) && w.includes('référentiel daté')) && !(def.id==='P09' && donneesAide && w.startsWith('Le journal mesure les expositions.')));
      const qualite=warnings.join(' ');
      if(qualite&&(!['A01','A02','A03'].includes(def.id)||result.meta.quality.status==='unavailable')){
