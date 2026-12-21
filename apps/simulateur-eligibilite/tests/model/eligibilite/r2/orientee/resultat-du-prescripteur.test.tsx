@@ -100,3 +100,41 @@ describe("la page du transport à l'étranger", () => {
     expect(screen.queryByRole("heading")).not.toBeInTheDocument();
   });
 });
+
+describe("la page du trajet HTNM interne à l’établissement", () => {
+  const HTNM_INTERNE = {
+    "Q0.1": "1_VERIFIER",
+    "Q1.1": "3_AVEC_UN_PROFESSIONNEL",
+    "Q1.2": ["8_BRANCARDAGE"],
+    "Q1.3": ["7_AUCUNE"],
+    "Q2.2.1": ["5_HTNM"],
+    "Q2.2.1.htnm": "2_HEBERGEMENT_SOINS",
+    "Q2.2.1.b": ["0_AUCUN"],
+    "Q2.3.1": "1_CINQUANTE_KM_OU_MOINS",
+    "Q2.3.2": false,
+  } as const;
+
+  it("affiche le titre et une seule introduction, sans fiche ni Compléter", async () => {
+    const resultat = await pageDeR2(lectureDe(HTNM_INTERNE));
+    render(resultat.body);
+
+    expect({
+      title: resultat.title,
+      intro: resultat.intro,
+    }).toEqual({
+      title: "Ce transport relève de la prise en charge de l’établissement",
+      intro:
+        "L’établissement de santé organise et finance ce trajet entre l’hébergement temporaire non médicalisé et le lieu des soins. Aucun formulaire Assurance Maladie n’est à compléter.",
+    });
+    expect(
+      screen.queryByText(/L’établissement de santé organise et finance/),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Que faire maintenant ?" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Compléter/ }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/fiche patient/i)).not.toBeInTheDocument();
+  });
+});

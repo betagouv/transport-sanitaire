@@ -3,7 +3,7 @@ import type {
   IssuePrescripteur,
   ScenarioPrescripteur,
 } from "./catalogue.types.ts";
-import type { ReponsesLues, TraceDe } from "./ce-que-lit-un-bloc.types.ts";
+import type { TraceDe } from "./ce-que-lit-un-bloc.types.ts";
 import type { NonProuve } from "./precisions.types.ts";
 import { ScenariosDeLaCaisse } from "./scenarios-de-la-caisse.service.ts";
 
@@ -28,13 +28,22 @@ export class ScenariosDuPrescripteur {
   }
 }
 
-type Contexte = Readonly<Record<string, string | undefined>>;
+type Contexte = Readonly<Record<string, string | undefined>> & {
+  readonly motif?: string;
+};
+
+type LuParLesScenarios = TraceDe<typeof ScenariosDuPrescripteur.LU>;
 
 function contexteDe(
   issue: Exclude<IssueDuPrescripteur, "ISSUE_CAISSE">,
-  { precisions }: ReponsesLues,
+  { cibles, precisions }: LuParLesScenarios,
 ): Contexte | NonProuve {
-  if (issue === "ISSUE_ETABLISSEMENT") return precisions.article80Context;
+  if (issue === "ISSUE_ETABLISSEMENT") {
+    if (cibles.cible_reason_code.is("HTNM_ETABLISSEMENT")) {
+      return { motif: "HTNM_ETABLISSEMENT" };
+    }
+    return precisions.article80Context;
+  }
   if (issue === "ISSUE_PERMISSION_PATIENT") return precisions.permissionContext;
   return precisions.convocationContext;
 }
@@ -44,6 +53,11 @@ function scenarioDuContexte(
   contexte: Contexte | undefined,
 ): ScenarioPrescripteur | AucunScenario {
   const actifs = scenarios.filter(({ inactive }) => !inactive);
+  const motif = contexte?.motif;
+  if (motif) {
+    const parMotif = actifs.find(({ reason }) => reason === motif);
+    if (parMotif) return parMotif;
+  }
   const prouves = actifs.filter((scenario) =>
     estProuve(scenario, contexte ?? {}),
   );

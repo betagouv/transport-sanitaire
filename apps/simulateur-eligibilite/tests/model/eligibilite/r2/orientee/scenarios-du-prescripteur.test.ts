@@ -189,9 +189,22 @@ const POINTS: readonly [scenario: string, trace: Trace][] = [
   ],
 ];
 
-describe("les points ouverts de la caisse", () => {
-  it.todo("HTNM · dit le point htnm");
+describe("le trajet HTNM interne à l’établissement", () => {
+  it("prend le scénario htnm-etablissement par son motif, avant l'article 80", () => {
+    expect(
+      ids(
+        "ISSUE_ETABLISSEMENT",
+        trace(
+          { cible_reason_code: "HTNM_ETABLISSEMENT" },
+          {},
+          { article80Context: { kind: "transfer", duration: "temporary" } },
+        ),
+      ),
+    ).toEqual(["htnm-etablissement"]);
+  });
+});
 
+describe("les points ouverts de la caisse", () => {
   it.each(POINTS)("dit le point %s", (scenario, depuis) => {
     expect(ids("ISSUE_CAISSE", depuis)).toEqual([scenario]);
   });
