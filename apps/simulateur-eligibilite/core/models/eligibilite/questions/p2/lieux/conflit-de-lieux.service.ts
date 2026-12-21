@@ -40,6 +40,20 @@ export class ConflitDeLieux {
       return enConflit.length === 1;
     });
   }
+
+  static optionCompatible(option: string, lues: LuesJusquIci): Condition {
+    return reponsesDe(lues).compute((reponses) => {
+      const entrees = {
+        ...SANS_REPONSES,
+        ...reponses,
+        situations: reponseOption(option),
+      };
+      return (
+        !unConflitCertain(entrees) ||
+        unConflitCertain(sans(entrees, "situations"))
+      );
+    });
+  }
 }
 
 const REVOIR_LA_SITUATION = "Revoir la situation particulière";
@@ -115,4 +129,12 @@ function reponsesDe(lues: LuesJusquIci): Reading<Partial<Entrees>> {
       ]),
     ),
   ) as unknown as Reading<Partial<Entrees>>;
+}
+
+function reponseOption(option: string): Entrees["situations"] {
+  return {
+    value: [option],
+    is: () => false,
+    checked: (box: string) => box === option,
+  } as unknown as Entrees["situations"];
 }

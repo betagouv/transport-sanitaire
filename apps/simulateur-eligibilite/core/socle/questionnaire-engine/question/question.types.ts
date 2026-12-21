@@ -81,6 +81,7 @@ export type Question<
   readonly inconsistencyReads: Reads | null;
   readonly requirementReads: Reads | null;
   readonly isAlwaysAsked: boolean;
+  readonly filtersOptions: boolean;
   readonly isLaterPlace: boolean;
   askedIn(
     seen: SeenAnswers<Questions, Cibles>,

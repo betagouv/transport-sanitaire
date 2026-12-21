@@ -108,6 +108,14 @@ export abstract class DeclaredQuestion<
     return this.settings.alwaysAsked === true;
   }
 
+  offersOnlyWhatMatters(): this {
+    return this.withSettings({ offersOnlyWhatMatters: true });
+  }
+
+  get filtersOptions(): boolean {
+    return this.settings.offersOnlyWhatMatters === true;
+  }
+
   unlessAskedBefore(): this {
     return this.withSettings({ laterPlace: true });
   }
