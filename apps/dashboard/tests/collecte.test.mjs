@@ -62,6 +62,28 @@ test("réserve les mesures aux cohortes couvertes par le schéma et le contrat d
   assert.equal(cohorte("2026-01-03").rows.length, 0);
 });
 
+test("lit et affiche un événement du modèle en préversion semver", async () => {
+  const entree = depuis("preversion", 5, "10.2.3", "10.2.4-rc.1");
+  const collecte = new Collecte({
+    async *pages() {
+      yield { entries: [entree], next: null };
+    },
+  });
+  await collecte.actualiser();
+  const source = collecte.lire();
+  assert.equal(source.events[0].contrat_incompatible, undefined);
+  assert.equal(source.events[0].model_version, "10.2.4-rc.1");
+  const cohorte = construire(
+    source,
+    { from: "2026-01-02", to: "2026-01-02" },
+    { version_ids: ["10.2.4-rc.1"] },
+  );
+  assert.deepEqual(
+    cohorte.rows.map((r) => r.id),
+    ["preversion"],
+  );
+});
+
 function signesHoraires() {
   const debut = Date.parse("2026-01-01T23:00:00Z");
   return Array.from({ length: 48 }, (_, heure) => {

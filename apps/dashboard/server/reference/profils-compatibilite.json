@@ -107,6 +107,25 @@
       "transportComposition": "explicit-current-composition/1",
       "serviceContext": "trusted-establishment-service/1",
       "abandonAfterInvalidation": "revision-r2-invalidee-sans-remplacement/1"
+    },
+    "10.2.4-rc.1": {
+      "P0_count": "displayed-p0-distinct-simulation/1",
+      "P1_count": "displayed-q11-distinct-simulation/1",
+      "R2_ever": "historical-r2-distinct/1",
+      "S02": "intent-current-document-revision/3",
+      "S04": "inactivity-confirmed-30min-p1/3",
+      "S05": "prescribe-completable-current-document-revision/3",
+      "S07": "prescribe-current-document-revision/3",
+      "S08": "current-prescription-document-per-p1/1",
+      "eligibilityFunnel": "actual-first-last-displayed/3",
+      "questionFunnel": "expositions-reelles-10.2.3",
+      "results": "foreign-usual-dap-gated/2",
+      "feedback": "actual-exposure-single-click/1",
+      "buttonActions": "exposure-artifact-four-buttons/1",
+      "typography": "printed-version-field-measurement/1",
+      "transportComposition": "explicit-current-composition/1",
+      "serviceContext": "trusted-establishment-service/1",
+      "abandonAfterInvalidation": "revision-r2-invalidee-sans-remplacement/1"
     }
   },
   "historicalPolicy": "Profil absent = compatibilité non démontrée, ne pas agréger silencieusement"

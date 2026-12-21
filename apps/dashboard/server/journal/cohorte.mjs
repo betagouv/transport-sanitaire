@@ -195,7 +195,7 @@ export function motifExclusionDuParcours(journal) {
   if (horsContrat) return "horsContrat";
   if (
     first.model_version &&
-    !["10.2.2", "10.2.3"].includes(first.model_version)
+    !["10.2.2", "10.2.3", "10.2.4-rc.1"].includes(first.model_version)
   )
     return "nonQualifies";
   return incomplet(journal, first) ? "exclus" : null;

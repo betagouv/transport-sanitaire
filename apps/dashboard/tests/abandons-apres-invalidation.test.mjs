@@ -102,11 +102,11 @@ function evenement(commun, id, sequence, type, minute, champs = {}) {
   };
 }
 
-function parcoursApresInvalidation(id, version) {
+function parcoursApresInvalidation(id, version, model_version = version) {
   const commun = {
     simulation_id: id,
     version,
-    model_version: version,
+    model_version,
     is_test: false,
     activity_origin: "user",
   };
@@ -161,6 +161,29 @@ test("P09 rend l’effectif par version compatible et indisponible pour l’autr
       reason_code: "compatibility_missing",
     },
   );
+});
+
+test("P09 compte ensemble 10.2.4-rc.1 et 10.2.3, et la filtre seule", async (t) => {
+  const source = journalCouvert(
+    parcoursApresInvalidation("v-rc", "10.2.3", "10.2.4-rc.1"),
+    parcoursApresInvalidation("v-10-2-3", "10.2.3"),
+  );
+  const post = await servirLaRestitution(t, source);
+  const snapshot_id = await figerLe18(post, {
+    intention: "eligibility_document",
+  });
+  const reponse = await post("/query", { snapshot_id, block_id: "P09" });
+  assert.equal(reponse.meta.comparison.mode, "consolidated");
+  assert.equal(reponse.meta.abandonDetails.afterResultInvalidation.value, 2);
+  const filtree = await figerLe18(post, {
+    intention: "eligibility_document",
+    version_ids: ["10.2.4-rc.1"],
+  });
+  const { meta } = await post("/query", {
+    snapshot_id: filtree,
+    block_id: "P09",
+  });
+  assert.equal(meta.abandonDetails.afterResultInvalidation.value, 1);
 });
 
 test("P09 rend l’effectif indisponible pour une version incompatible sans parcours retenu", async (t) => {
