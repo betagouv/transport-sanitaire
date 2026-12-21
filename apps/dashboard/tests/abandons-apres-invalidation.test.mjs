@@ -162,3 +162,30 @@ test("P09 rend l’effectif par version compatible et indisponible pour l’autr
     },
   );
 });
+
+test("P09 rend l’effectif indisponible pour une version incompatible sans parcours retenu", async (t) => {
+  const source = journalCouvert(
+    parcoursApresInvalidation("v-10-2-2", "10.2.2"),
+    parcoursApresInvalidation("v-10-2-3", "10.2.3"),
+  );
+  const post = await servirLaRestitution(t, source);
+  const effectif = async (version_ids) => {
+    const snapshot_id = await figerLe18(post, {
+      intention: "eligibility",
+      version_ids,
+    });
+    const { meta } = await post("/query", { snapshot_id, block_id: "P09" });
+    return meta.abandonDetails.afterResultInvalidation;
+  };
+  assert.deepEqual(await effectif(["10.2.2"]), {
+    status: "unavailable",
+    value: null,
+    unit: "count",
+    reason_code: "compatibility_missing",
+  });
+  assert.deepEqual(await effectif(["10.2.3"]), {
+    status: "available",
+    value: 0,
+    unit: "count",
+  });
+});

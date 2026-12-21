@@ -173,12 +173,15 @@ function reponse(s, q, cap) {
     comparison: { mode: "consolidated" },
     quality,
   };
-  if (q.block_id === "P09" && versionsParProfil(s.c.versions).size > 1)
-    return reponseParVersion(s, q, cap, meta);
+  const versions = s.filters.version_ids.length
+    ? s.filters.version_ids
+    : s.c.versions;
+  if (q.block_id === "P09" && versionsParProfil(versions).size > 1)
+    return reponseParVersion(s, q, cap, meta, versions);
   if (q.block_id === "P09" && s.totals)
-    meta.abandonDetails = abandonDetailsPour(s.totals.abandon, s.c.versions);
+    meta.abandonDetails = abandonDetailsPour(s.totals.abandon, versions);
   if (["S03", "S04"].includes(q.block_id) && data)
-    meta.abandonDetails = abandonDetailsPour(s.totals.abandon, s.c.versions);
+    meta.abandonDetails = abandonDetailsPour(s.totals.abandon, versions);
   return { meta, data };
 }
 function versionsParProfil(versions) {
@@ -208,8 +211,8 @@ function abandonDetailsPour(abandon, versions) {
     },
   };
 }
-function reponseParVersion(s, q, cap, meta) {
-  const version_payloads = [...versionsParProfil(s.c.versions).values()].map(
+function reponseParVersion(s, q, cap, meta, versions) {
+  const version_payloads = [...versionsParProfil(versions).values()].map(
     (version_ids) => payloadDeVersion(s, q, cap, version_ids),
   );
   meta.comparison = { mode: "by_version" };
