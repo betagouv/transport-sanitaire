@@ -13,6 +13,7 @@ import {
 } from "../p2/reponses-de-la-branche";
 import type { ValeursDesCibles } from "../r2/traces-du-prescripteur";
 import {
+  DAP,
   donnees,
   EHPAD,
   EXAMEN_DE_MATERNITE,
@@ -158,6 +159,25 @@ describe("les compléments", () => {
     expect(texte(reponses).elements_medicaux).toMatch(
       / ; engagement maternité : trajet lié à un HTNM\.$/,
     );
+  });
+
+  it.each([
+    ["la PMT", PMT],
+    ["la DAP", DAP],
+  ] as const)("trois séances, une fois chacune sur %s", (_, rep) => {
+    const lu =
+      texte({
+        ...rep,
+        "Q1.3": ["3_CHIMIOTHERAPIE", "4_RADIOTHERAPIE", "5_DIALYSE"],
+        "Q1.3.a": "1_OUI",
+        "Q2.1.f": "1_OUI",
+      }).elements_medicaux ?? "";
+    const lues =
+      lu.match(
+        /séance de (chimiothérapie|radiothérapie|dialyse en centre)/gi,
+      ) ?? [];
+    expect(new Set(lues.map((s) => s.toLowerCase())).size).toBe(3);
+    expect(lues).toHaveLength(3);
   });
 
   it("reportent la maternité et son niveau après le motif (Q3.8)", () => {

@@ -15,7 +15,7 @@ import {
 
 const Q21F = /^Les séances sélectionnées motivent-elles/;
 const Q21G = /^Plus précisément/;
-const Q221 = /^L’une de ces situations concerne-t-elle le transport/;
+const Q221 = /^L’une de ces situations s’applique-t-elle à ce déplacement/;
 const HOSPITALISE = /^Hospitalisation en cours/;
 const Q221B = /^L’un de ces soins ou rendez-vous/;
 const Q231 = /^Quelle distance sépare les lieux de départ/;

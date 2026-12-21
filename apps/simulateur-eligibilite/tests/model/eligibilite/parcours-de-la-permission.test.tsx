@@ -9,7 +9,7 @@ import {
   suivant,
 } from "./formulaire-du-modele";
 
-const Q221 = /^L’une de ces situations concerne-t-elle le transport/;
+const Q221 = /^L’une de ces situations s’applique-t-elle à ce déplacement/;
 const Q221A = /^Ce trajet correspond-il à une permission/;
 const Q221B = /^L’un de ces soins ou rendez-vous/;
 const Q231 = /^Quelle distance sépare les lieux de départ/;

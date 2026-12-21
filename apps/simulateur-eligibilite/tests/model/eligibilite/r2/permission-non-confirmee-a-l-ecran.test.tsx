@@ -50,7 +50,7 @@ describe("la permission d'un adulte dont la facturation n'est pas confirmée, à
 
       await seulEnVehiculePersonnel(user);
       await choisir(user, /^Consultation médicale/);
-      await page(/^L’une de ces situations concerne-t-elle le transport/);
+      await page(/^L’une de ces situations s’applique-t-elle à ce déplacement/);
       await cocher(user, /^Hospitalisation en cours/);
       await choisir(user, /^En séjour dans un établissement de santé/);
       await choisirDans(user, Q221A, /^Oui\.$/);

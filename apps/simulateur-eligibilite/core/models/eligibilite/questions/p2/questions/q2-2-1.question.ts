@@ -8,7 +8,7 @@ const unSejourAProposer = given.question(Q2_1_G).answer().is("1_ENTREE").not();
 const situations = question
   .multipleChoice(
     "Q2.2.1",
-    "L’une de ces situations concerne-t-elle le transport du patient ?",
+    "L’une de ces situations s’applique-t-elle à ce déplacement ?",
   )
   .possibleAnswers({
     "1_HOSPITALISATION":

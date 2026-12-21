@@ -3,6 +3,7 @@ import { model } from "../../../../core/models/eligibilite";
 import type { Questions } from "../../../../core/models/eligibilite/questions/reponses.types";
 import {
   type Answers,
+  PageCommitService,
   Questionnaire,
 } from "../../../../core/socle/questionnaire-engine";
 
@@ -11,9 +12,14 @@ import { lienAld } from "../p1/lien-ald";
 type Reponses = Answers<Questions>;
 
 const pages = Questionnaire.pagesOf(model.questionnaire);
-const page = pages.find(({ id }) => id === "P2/prestation");
+const pageDe = (id: string) => {
+  const found = pages.find((candidate) => candidate.id === id);
+  if (found === undefined) throw new Error(`Page inconnue : ${id}`);
+  return found;
+};
+const page = pageDe("P2/prestation");
 const posees = (reponses: Reponses) =>
-  page ? new Questionnaire(pages).readWith(reponses).questionsOn(page) : [];
+  new Questionnaire(pages).readWith(reponses).questionsOn(page);
 const ids = (reponses: Reponses) => posees(reponses).map(({ id }) => id);
 const reponsesPossiblesDeQ21 = (reponses: Reponses) => {
   const q21 = posees(reponses).find(({ id }) => id === "Q2.1");
@@ -119,10 +125,10 @@ describe("les sous-questions de Q2.1", () => {
     expect(ids({ ...SEUL, "Q2.1": "14_AUTRE" })).toEqual(["Q2.1"]);
   });
 
-  it("pose f pour plusieurs séances, même quand Q2.1 se saute", () => {
-    expect(ids(assis(["3_CHIMIOTHERAPIE", "4_RADIOTHERAPIE"]))).toEqual([
-      "Q2.1.f",
-    ]);
+  it("pose f une seule fois pour les trois séances, même quand Q2.1 se saute", () => {
+    const trois = assis(["3_CHIMIOTHERAPIE", "4_RADIOTHERAPIE", "5_DIALYSE"]);
+
+    expect(ids(trois)).toEqual(["Q2.1.f"]);
   });
 
   it("ne pose pas f pour une seule séance : la page ne s'affiche pas", () => {
@@ -138,6 +144,36 @@ describe("les sous-questions de Q2.1", () => {
       expect(ids(seances)).toEqual(["Q2.1.f"]);
     },
   );
+
+  it("une dialyse au sous-type inconnu n'est pas une hémodialyse établie", () => {
+    expect(ids(assis(["5_DIALYSE"]))).toContain("Q2.1");
+    expect(ids(assis(["5_DIALYSE"], { "Q1.3.a": "1_OUI" }))).toEqual([]);
+  });
+
+  it("une réponse valide pour les mêmes séances dispense de la question", () => {
+    const reponses = assis(
+      ["3_CHIMIOTHERAPIE", "4_RADIOTHERAPIE", "5_DIALYSE"],
+      { "Q1.3.a": "1_OUI", "Q2.1.f": "1_OUI" },
+    );
+    const lue = new Questionnaire(pages).readWith(reponses);
+    const f = lue.questionsOn(page).find(({ id }) => id === "Q2.1.f");
+
+    expect(lue.validated.toJSON()["Q2.1.f"]?.answer).toBe("1_OUI");
+    expect(f?.isFilledBy("1_OUI")).toBe(true);
+  });
+
+  it("une nouvelle sélection de séances réexamine Q2.1.f", () => {
+    const avant = assis(["3_CHIMIOTHERAPIE", "4_RADIOTHERAPIE", "5_DIALYSE"], {
+      "Q2.1.f": "1_OUI",
+    });
+    const apres = new PageCommitService(pages).commit(avant, pageDe("P1/3"), {
+      "Q1.3": ["3_CHIMIOTHERAPIE", "5_DIALYSE"],
+    });
+    const relue = new Questionnaire(pages).readWith(apres);
+
+    expect(apres).not.toHaveProperty("Q2.1.f");
+    expect(relue.questionsOn(page).map(({ id }) => id)).toEqual(["Q2.1.f"]);
+  });
 
   it("bloque f quand les séances ne sont pas le même déplacement", () => {
     const f = posees(assis(["3_CHIMIOTHERAPIE", "4_RADIOTHERAPIE"])).find(
