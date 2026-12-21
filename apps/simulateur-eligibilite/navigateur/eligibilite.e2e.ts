@@ -147,9 +147,7 @@ async function ouvrirLesSituationsSansSeance(simulateur: FrameLocator) {
   await choisir(case_(/^Aucune de ces situations/)(simulateur));
   await suivant(simulateur);
   await choisir(radio(/^Véhicule personnel/)(simulateur));
-  await suivant(simulateur);
   await choisir(radio(/^Consultation médicale/)(simulateur));
-  await suivant(simulateur);
   await situationsVisibles(simulateur);
 }
 
