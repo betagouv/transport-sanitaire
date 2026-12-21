@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Questions } from "../../../../core/models/eligibilite/questions/reponses.types";
 import { TexteAcceptee } from "../../../../core/models/eligibilite/r2/acceptee/texte.service";
 import { R2 } from "../../../../core/models/eligibilite/r2/r2.service";
+import { SEEDS } from "../../../../core/models/eligibilite/seeds-catalogue";
 import { Simulation } from "../../../../core/socle/simulation";
 import { model } from "../../../../front/models/eligibilite";
 import { lienAld } from "../p1/lien-ald";
@@ -150,5 +151,119 @@ describe("les parcours ALD et mineur", () => {
     const cibles = ciblesDe({ "Q0.1": "1_VERIFIER", ...ALD_SANS_LIEN });
     expect(cibles.cible_ald_qualifiante.isNon()).toBe(true);
     expect(cibles.cible_mode_ambulance.isOui()).toBe(true);
+  });
+});
+
+const ADULTE: Reponses = {
+  "Q0.1": "1_VERIFIER",
+  "Q1.1": "3_AVEC_UN_PROFESSIONNEL",
+  "Q1.2": ["1_PAS_AUTONOME"],
+  "Q1.3": ["7_AUCUNE"],
+  "Q2.1": "1_CONSULTATION",
+  "Q2.2.1": ["0_AUCUNE"],
+  "Q2.2.1.b": ["0_AUCUN"],
+  "Q2.3.1": "1_CINQUANTE_KM_OU_MOINS",
+  "Q2.3.2": false,
+};
+const SERIE_ADULTE: Reponses = {
+  ...ADULTE,
+  "Q2.3.1": "2_PLUS_DE_CINQUANTE_KM",
+  "Q2.3.3": "1_OUI",
+  "Q2.3.4": "2_NON",
+};
+const ALD_QUALIFIANTE: Reponses = {
+  ...SERIE_ADULTE,
+  "Q1.3": ["2_ALD"],
+  "Q1.3.b": "1_LIEN_DIRECT",
+};
+
+const seed = (id: string): Reponses => {
+  const trouvee = SEEDS.find((candidate) => candidate.id === id);
+  if (!trouvee) throw new Error(`Seed inconnue : ${id}`);
+  return trouvee.answers as Reponses;
+};
+
+const cible = (reponses: Reponses) => ciblesDe(reponses);
+
+const ficheDu = (
+  reponses: Reponses,
+  issue: "ISSUE_PMT" | "ISSUE_DAP_SANS_URGENCE",
+) => TexteAcceptee.fiche(catalogue, R2.of(lectureDe(reponses)).trace, issue);
+
+describe("la série et l'ALD chez l'adulte", () => {
+  it("ALD non exonérante, série de 60 km : DAP S3139h, sans Q2.2.4", () => {
+    const reponses = SERIE_ADULTE;
+    const cibles = cible(reponses);
+
+    expect(cibles.cible_issue_id.value).toBe("ISSUE_DAP_SANS_URGENCE");
+    expect(cibles.cible_support_id.value).toBe("S3139h");
+    expect(cibles.cible_mode_id.value).toBe("TAP");
+    expect(posees(reponses)).not.toContain("Q2.2.4");
+  });
+
+  it("ALD non exonérante seule, sans série : aucun motif", () => {
+    const cibles = cible(ADULTE);
+
+    expect(cibles.cible_issue_id.value).toBe("ISSUE_NON_ELIGIBLE");
+    expect(cibles.cible_support_id.value).toBe("AUCUN");
+    expect(posees(ADULTE)).not.toContain("Q2.2.4");
+  });
+
+  it("ALD exonérante qualifiante, lien direct, déficience, série : PMT S3138g", () => {
+    const cibles = cible(ALD_QUALIFIANTE);
+
+    expect(cibles.cible_issue_id.value).toBe("ISSUE_PMT");
+    expect(cibles.cible_support_id.value).toBe("S3138g");
+    expect(posees(ALD_QUALIFIANTE)).not.toContain("Q2.2.4");
+  });
+
+  it("même ALD qualifiante à 180 km : DAP de distance", () => {
+    const reponses: Reponses = {
+      ...ALD_QUALIFIANTE,
+      "Q2.3.1": "3_PLUS_DE_CENT_CINQUANTE_KM",
+      "Q2.3.3": "2_NON",
+      "Q2.3.1.finalite": "1_OUI",
+      "Q2.3.4": "2_NON",
+    };
+    const cibles = cible(reponses);
+
+    expect(cibles.cible_issue_id.value).toBe("ISSUE_DAP_SANS_URGENCE");
+    expect(cibles.cible_support_id.value).toBe("S3139h");
+    expect(posees(reponses)).not.toContain("Q2.2.4");
+  });
+});
+
+describe("l'hémodialyse et la reconnaissance du mineur", () => {
+  it("le seed complet ne pose pas Q2.2.4, garde les deux critères TAP et aucune mention", () => {
+    const reponses = seed("pmt-mineur-soins-continus");
+    const simulation = Simulation.resume(model.core, reponses);
+
+    expect(posees(reponses)).not.toContain("Q2.2.4");
+    expect(simulation.validated.toJSON()["Q1.2"]?.answer).toEqual([
+      "1_PAS_AUTONOME",
+      "5_RISQUE_DE_MALAISE",
+    ]);
+    expect(badges(ficheDu(reponses, "ISSUE_PMT"))).toEqual(
+      expect.arrayContaining([
+        "Aide professionnelle pour se déplacer",
+        "Risque de malaise ou de complications pendant le trajet",
+      ]),
+    );
+    expect(
+      cible(reponses).cible_mineur_ald_non_exonerante_reconnue.value,
+    ).not.toBe(true);
+  });
+
+  it("mineur reconnu en série : Q2.2.4 n'est pas posée, la DAP de série reste", () => {
+    const reponses: Reponses = {
+      ...SERIE_ADULTE,
+      "Q1.3": ["8_MINEUR_SOINS_CONTINUS"],
+      "Q2.2.4": "1_OUI",
+    };
+    const cibles = cible(reponses);
+
+    expect(posees(reponses)).not.toContain("Q2.2.4");
+    expect(cibles.cible_issue_id.value).toBe("ISSUE_DAP_SANS_URGENCE");
+    expect(cibles.cible_support_id.value).toBe("S3139h");
   });
 });

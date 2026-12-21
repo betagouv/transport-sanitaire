@@ -111,6 +111,50 @@ test("sans séance, n'affiche aucune action sur mobile", async ({
   await expect(simulateur.getByRole("button", { name: ACTION })).toHaveCount(0);
 });
 
+test("parcours mineur : Q2.2.4 en dernier, réponse 3 jusqu'au résultat caisse", async ({
+  simulateur,
+}) => {
+  await recommencer(simulateur);
+  await jusquALaReconnaissanceDuMineur(simulateur);
+  await choisir(radio(/^La demande est en cours/)(simulateur));
+
+  await expect(
+    simulateur.getByRole("heading", {
+      name: "Prise en charge à vérifier auprès de la caisse",
+    }),
+  ).toBeVisible();
+  await expect(
+    simulateur.getByText(/notification adressée à la famille/),
+  ).toBeVisible();
+  await expect(
+    simulateur.getByRole("button", { name: /Compléter/ }),
+  ).toHaveCount(0);
+});
+
+async function jusquALaReconnaissanceDuMineur(simulateur: FrameLocator) {
+  await choisir(
+    radio(/^Vérifier une éligibilité(?! et prescrire)/)(simulateur),
+  );
+  await choisir(radio(/^Nécessite une prise en charge spécifique/)(simulateur));
+  await choisir(
+    case_(/^Ne peut pas se déplacer de manière autonome/)(simulateur),
+  );
+  await suivant(simulateur);
+  await choisir(
+    case_(/^Le patient a moins de 18 ans et ce déplacement est lié/)(
+      simulateur,
+    ),
+  );
+  await suivant(simulateur);
+  await choisir(radio(/^Consultation médicale/)(simulateur));
+  await choisir(case_(/^Non, aucune de ces situations/)(simulateur));
+  await suivant(simulateur);
+  await choisir(case_(/^Non, aucun\./)(simulateur));
+  await suivant(simulateur);
+  await choisir(radio(/^50 km ou moins/)(simulateur));
+  await suivant(simulateur);
+}
+
 const radio = (nom: RegExp) => (simulateur: FrameLocator) =>
   simulateur.getByRole("radio", { name: nom });
 const case_ = (nom: RegExp) => (simulateur: FrameLocator) =>
