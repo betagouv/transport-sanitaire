@@ -32,6 +32,13 @@ chaque valeur du domaine, et le fait vaut oui si toutes mènent au même nœud. 
 ou quand le fait à valeurs est établi, il est omis, jamais « non ». Le cache suit
 le jeu de faits figés. Voir ADR-0045.
 
+## `core/socle/questionnaire-engine/page-commit.service.ts`
+
+`swapsAnswers` se déclare sur la page qui porte le déclencheur, avec une condition
+lue sur les seules réponses. Quand la réponse change entre deux valeurs définies,
+les réponses appariées de la page sont déplacées dans le brouillon et celles des
+autres pages au moment de valider ; effacer le déclencheur ne déplace rien.
+
 ## `core/socle/questionnaire-engine/answers/`
 
 `given-answers.vo.ts` — la carte des réponses vit dans une weak map, hors de la

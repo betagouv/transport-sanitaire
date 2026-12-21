@@ -1,8 +1,11 @@
 import { OpenActions } from "./answers/open-actions.vo.ts";
+import { ValidatedAnswers } from "./answers/validated-answers.vo.ts";
+import type { Condition } from "./conditions/reading.vo.ts";
 import { Address } from "./question/address.vo.ts";
 import type { Dependency } from "./question/dependency.vo.ts";
 import type {
   Answer,
+  AnswerSwap,
   Answers,
   Page,
   Unanswered,
@@ -38,7 +41,18 @@ export class PageCommitService {
     const kept = Object.entries(answers).filter(
       ([id]) => !onThePage.has(id) && !actions.has(id) && !stale.has(id),
     );
-    return { ...Object.fromEntries(kept), ...inputs };
+    const base = Object.fromEntries(kept);
+    const swaps = triggeredSwaps(
+      this.#pages,
+      answers,
+      {
+        ...answers,
+        ...inputs,
+      },
+      changed,
+    );
+    moveOutside(swaps, base, answers, onThePage);
+    return { ...base, ...inputs };
   }
 
   answerOn(
@@ -46,13 +60,26 @@ export class PageCommitService {
     draft: Answers,
     id: string,
     answer: Answer | Unanswered,
+    base: Answers = {},
   ): Answers {
+    const combined = { ...base, ...draft };
     const { [id]: _replaced, ...others } = draft;
     const answered =
       answer === undefined ? others : { ...others, [id]: answer };
-    if (sameAnswer(draft[id], answer)) return answered;
+    if (sameAnswer(combined[id], answer)) return answered;
     const stale = dependentsOf([page], draft, answered, [id]);
-    return this.forget(page, answered, stale);
+    const forgotten = this.forget(page, answered, stale);
+    if (combined[id] === undefined || answer === undefined) return forgotten;
+    const swaps = triggeredSwaps(
+      this.#pages,
+      combined,
+      {
+        ...base,
+        ...forgotten,
+      },
+      [id],
+    );
+    return moveOnPage(page, forgotten, combined, swaps);
   }
 
   forget(page: Page, draft: Answers, forgotten: ReadonlySet<string>): Answers {
@@ -67,6 +94,93 @@ export class PageCommitService {
     });
     return Object.fromEntries([...kept, ...unchecked]);
   }
+}
+
+function triggeredSwaps(
+  pages: readonly Page[],
+  before: Answers,
+  after: Answers,
+  changed: readonly string[],
+): readonly AnswerSwap[] {
+  return pages
+    .flatMap((page) => page.answerSwaps)
+    .filter((swap) => changed.includes(swap.trigger))
+    .filter(
+      (swap) =>
+        before[swap.trigger] !== undefined &&
+        after[swap.trigger] !== undefined &&
+        !sameAnswer(before[swap.trigger], after[swap.trigger]),
+    )
+    .filter((swap) => conditionIn(swap.condition, after));
+}
+
+function conditionIn(condition: Condition, answers: Answers): boolean {
+  const validated = Object.fromEntries(
+    Object.entries(answers).map(([id, answer]) => [id, { answer }]),
+  );
+  return condition.in({
+    answer: new ValidatedAnswers(validated).reading(),
+    fait: horsEchange("un fait"),
+    cible: horsEchange("une cible"),
+    cibleAssuming: horsEchange("une cible supposée"),
+    today: horsEchange("la date"),
+  });
+}
+
+function horsEchange(nom: string): () => never {
+  return () => {
+    throw new Error(`Un échange de réponses ne lit pas ${nom}.`);
+  };
+}
+
+function moveOnPage(
+  page: Page,
+  draft: Answers,
+  before: Answers,
+  swaps: readonly AnswerSwap[],
+): Answers {
+  const ids = new Set(page.questions.map(({ id }) => id));
+  let moved = { ...draft };
+  for (const swap of swaps) {
+    for (const [a, b] of swap.pairs) {
+      if (ids.has(a)) moved = putOrForget(moved, a, before[b]);
+      if (ids.has(b)) moved = putOrForget(moved, b, before[a]);
+    }
+  }
+  return moved;
+}
+
+function moveOutside(
+  swaps: readonly AnswerSwap[],
+  target: Record<string, Answer | Unanswered>,
+  before: Answers,
+  onPage: ReadonlySet<string>,
+): void {
+  for (const swap of swaps) {
+    for (const [a, b] of swap.pairs) {
+      if (!onPage.has(a)) putOrDelete(target, a, before[b]);
+      if (!onPage.has(b)) putOrDelete(target, b, before[a]);
+    }
+  }
+}
+
+function putOrForget(
+  answers: Answers,
+  id: string,
+  value: Answer | Unanswered,
+): Answers {
+  if (value !== undefined) return { ...answers, [id]: value };
+  const { [id]: _removed, ...rest } = answers;
+  return rest;
+}
+
+function putOrDelete(
+  target: Record<string, Answer | Unanswered>,
+  id: string,
+  value: Answer | Unanswered,
+): void {
+  if (value === undefined) delete target[id];
+  else target[id] = value;
 }
 
 function dependentsOf(

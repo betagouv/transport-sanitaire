@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { model } from "../../../../core/models/eligibilite";
 import { CerfaDtoService } from "../../../../core/socle/cerfa";
+import { Questionnaire } from "../../../../core/socle/questionnaire-engine";
 import type { FieldEntry } from "../../../../front/socle/cerfa/cerfa-pdf.types";
 import { FillTheFormService } from "../../../../front/socle/cerfa/pdf-lib/fill-the-form.service";
 import { markedStates, textsIn } from "../../../socle/cerfa/pdf-aplati";
 import { readBack } from "../../../socle/cerfa/test-form";
 import { DOCUMENTS } from "../documents-lies";
+import { ciblesValant } from "../r2/traces-du-prescripteur";
 import {
   donnees,
   EHPAD,
@@ -149,6 +152,76 @@ describe("la DAP S3139h d’un trajet lié à un HTNM", () => {
     ]);
   });
 });
+
+describe("l’inversion du départ en P3", () => {
+  it.each(["S3138g", "S3139h"] as const)(
+    "%s place HTNM au départ et le domicile à l’arrivée après inversion depuis l’aller",
+    async (support) => {
+      const source = support === "S3138g" ? HTNM_PMT : HTNM_DAP;
+      const inverse = inverser(source, support);
+
+      expect(inverse["Q3.2.nom"]).toBe("Maison des familles");
+      expect(inverse["Q3.2.adresse"]).toEqual(EHPAD);
+      expect(inverse["Q3.3.nom"]).toBeUndefined();
+      expect(inverse["Q3.3.adresse"]).toEqual(DOMICILE);
+      const natifs = await champsNatifs(inverse, support);
+      const depart = support === "S3138g" ? "départ autre lieu" : "autre lieu";
+      const arrivee =
+        support === "S3138g" ? "arrivée autre lieu" : "autre lieu 2";
+      expect(natifs[depart]).toBe(ADRESSE_HTNM);
+      expect(natifs[arrivee]).toBeUndefined();
+      expect(
+        Object.values(natifs).filter((valeur) => valeur.includes("HTNM, ")),
+      ).toEqual([ADRESSE_HTNM]);
+    },
+  );
+
+  it.each(["S3138g", "S3139h"] as const)(
+    "%s place HTNM à l’arrivée et le domicile au départ après inversion depuis le retour seul",
+    async (support) => {
+      const source = support === "S3138g" ? HTNM_PMT_RETOUR : HTNM_DAP_RETOUR;
+      const inverse = inverser(source, support);
+
+      expect(inverse["Q3.2.nom"]).toBeUndefined();
+      expect(inverse["Q3.2.adresse"]).toEqual(DOMICILE);
+      expect(inverse["Q3.3.nom"]).toBe("Maison des familles");
+      expect(inverse["Q3.3.adresse"]).toEqual(EHPAD);
+      const natifs = await champsNatifs(inverse, support);
+      const arrivee =
+        support === "S3138g" ? "arrivée autre lieu" : "autre lieu 2";
+      const depart = support === "S3138g" ? "départ autre lieu" : "autre lieu";
+      expect(natifs[arrivee]).toBe(ADRESSE_HTNM);
+      expect(natifs[depart]).toBeUndefined();
+      expect(
+        Object.values(natifs).filter((valeur) => valeur.includes("HTNM, ")),
+      ).toEqual([ADRESSE_HTNM]);
+    },
+  );
+});
+
+const PAGES = [
+  ...Questionnaire.pagesOf(model.questionnaire),
+  ...model.complement.pages,
+];
+
+function inverser(reponses: Reponses, support: "S3138g" | "S3139h"): Reponses {
+  const page = model.complement.pages.find(({ id }) => id === "P3/depart");
+  if (!page) throw new Error("P3/depart n’existe pas");
+  const cible = support === "S3138g" ? "S3138g" : "S3139h";
+  const lu = new Questionnaire(PAGES).readWith(
+    reponses,
+    ciblesValant({ cible_support_id: cible }),
+  );
+  const brouillon = Object.fromEntries(
+    page.questions.flatMap(({ id }) =>
+      reponses[id] === undefined ? [] : [[id, reponses[id]]],
+    ),
+  );
+  const autre =
+    reponses["Q3.2.categorie"] === "1_DOMICILE" ? "3_AUTRE_LIEU" : "1_DOMICILE";
+  const change = lu.answerOn(page, brouillon, "Q3.2.categorie", autre);
+  return lu.commit(page, change) as Reponses;
+}
 
 async function rempli(
   reponses: Reponses,

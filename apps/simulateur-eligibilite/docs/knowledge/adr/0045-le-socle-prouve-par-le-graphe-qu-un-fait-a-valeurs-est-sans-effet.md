@@ -47,4 +47,8 @@ la décision est calculable, `cible_reason_code` distingue de surcroît
 preuve n'y supprime donc la question que si `cible_decision_calculable` est fixée à
 faux par un autre fait, ce qu'aucune réponse d'un parcours valide au moment où
 P2/contextes-situations se pose ne produit : P1 est complet et les faits qui
-pourraient le fixer viennent de questions postérieures.
+pourraient le fixer viennent de questions postérieures. Deux états hors parcours
+y échappent : une révision en P1 qui rend `fait_p1_complete` égal à `non`, et une
+carte Article 80 branchée plus tard qui figera `cible_precision_centre15` hors de
+`'aucune'`. Dans les deux cas la décision n'est pas calculable, quel que soit le
+couple, et sauter le cadre reste sans dommage.

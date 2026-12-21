@@ -57,6 +57,10 @@ export class SituationsDesLieux {
   static roleDuCouple(nature: NatureDuCouple): Etablie {
     return { nature, rappel: RAPPELS_DU_COUPLE[nature] };
   }
+
+  static opposeeDuCouple(nature: NatureDuCouple): NatureDuCouple {
+    return nature === DOMICILE_DU_COUPLE ? HTNM_DU_COUPLE : DOMICILE_DU_COUPLE;
+  }
 }
 
 const ETABLISSEMENT = "2_ETABLISSEMENT_DE_SANTE";
@@ -201,27 +205,21 @@ function hebergement(
   ).map((situation) => situation(entrees, orientation));
   const depart = natureUniqueDuCouple(naturesDesAutres(autres, "depart"));
   const arrivee = natureUniqueDuCouple(naturesDesAutres(autres, "arrivee"));
-  if (depart && arrivee) {
-    return {
-      depart: SituationsDesLieux.roleDuCouple(depart),
-      arrivee: SituationsDesLieux.roleDuCouple(arrivee),
-    };
-  }
-  if (depart) {
-    return {
-      depart: SituationsDesLieux.roleDuCouple(depart),
-      arrivee: SituationsDesLieux.roleDuCouple(opposeeDuCouple(depart)),
-    };
-  }
-  if (arrivee) {
-    return {
-      depart: SituationsDesLieux.roleDuCouple(opposeeDuCouple(arrivee)),
-      arrivee: SituationsDesLieux.roleDuCouple(arrivee),
-    };
-  }
+  if (depart && arrivee) return lieuxDuCouple(depart, arrivee);
+  if (depart)
+    return lieuxDuCouple(depart, SituationsDesLieux.opposeeDuCouple(depart));
+  if (arrivee)
+    return lieuxDuCouple(SituationsDesLieux.opposeeDuCouple(arrivee), arrivee);
   return {
     depart: { natures: [...PAIRES_DU_COUPLE] },
     arrivee: { natures: [...PAIRES_DU_COUPLE] },
+  };
+}
+
+function lieuxDuCouple(depart: NatureDuCouple, arrivee: NatureDuCouple): Lieux {
+  return {
+    depart: SituationsDesLieux.roleDuCouple(depart),
+    arrivee: SituationsDesLieux.roleDuCouple(arrivee),
   };
 }
 
@@ -249,10 +247,6 @@ function natureUniqueDuCouple(
   return nature === DOMICILE_DU_COUPLE || nature === HTNM_DU_COUPLE
     ? nature
     : undefined;
-}
-
-export function opposeeDuCouple(nature: NatureDuCouple): NatureDuCouple {
-  return nature === DOMICILE_DU_COUPLE ? HTNM_DU_COUPLE : DOMICILE_DU_COUPLE;
 }
 
 function departDeQ213(entrees: Entrees): Lieux {

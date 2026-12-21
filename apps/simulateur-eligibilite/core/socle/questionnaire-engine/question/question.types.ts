@@ -1,3 +1,4 @@
+import type { Condition } from "../conditions/reading.vo.ts";
 import type { Reads } from "../conditions/reads.vo.ts";
 import type { AddressData } from "./address.vo.ts";
 import type { SeenAnswers } from "./asked/context.vo.ts";
@@ -69,6 +70,12 @@ export type IncompatiblePossibleAnswers = {
   readonly explanation: string;
 };
 
+export type AnswerSwap = {
+  readonly trigger: string;
+  readonly condition: Condition;
+  readonly pairs: readonly (readonly [string, string])[];
+};
+
 export type Question<
   Questions extends AnyQuestions = AnyQuestions,
   Cibles = SeenCibles | undefined,
@@ -95,6 +102,7 @@ export type Page<
 > = {
   readonly id: string;
   readonly questions: readonly Question<Questions, Cibles>[];
+  readonly answerSwaps: readonly AnswerSwap[];
   readonly afterLock?: true;
 };
 

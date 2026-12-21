@@ -6,7 +6,6 @@ import type {
 import { RolesDesLieux } from "../../p2/lieux/roles-des-lieux.service.ts";
 import {
   type NatureDuCouple,
-  opposeeDuCouple,
   SituationsDesLieux,
 } from "../../p2/lieux/situations-des-lieux.service.ts";
 import { Q2_2_5 } from "../../p2/questions/q2-2-5.question.ts";
@@ -132,7 +131,9 @@ function natureDuCoupleChoisi(
   const nature = lue === undefined ? undefined : NATURE_DU_COUPLE[lue];
   if (nature !== undefined) return nature;
   const inverse = opposee === undefined ? undefined : NATURE_DU_COUPLE[opposee];
-  return inverse === undefined ? undefined : opposeeDuCouple(inverse);
+  return inverse === undefined
+    ? undefined
+    : SituationsDesLieux.opposeeDuCouple(inverse);
 }
 
 function categoriesPossibles(
