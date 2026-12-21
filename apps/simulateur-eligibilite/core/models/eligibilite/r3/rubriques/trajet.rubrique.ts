@@ -84,6 +84,6 @@ function structure({ nature, nom, service }: Lieu) {
 function autreLieu({ htnm, nature, nom, precision }: Lieu) {
   const enLettres = htnm
     ? HTNM
-    : precision.value?.trim() || CategoriesDuLieu.natureEnLettres(nature);
+    : CategoriesDuLieu.natureEnLettres(nature) || precision.value?.trim();
   return [enLettres, nom.value];
 }
