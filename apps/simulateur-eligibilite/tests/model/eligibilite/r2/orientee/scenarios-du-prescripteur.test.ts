@@ -187,6 +187,7 @@ const POINTS: readonly [scenario: string, trace: Trace][] = [
       { fait_dap_maternite: vrai, fait_urgence_attestee: vrai },
     ),
   ],
+  ["mineur", trace({ cible_reconnaissance_mineur_inconnue_decisive: true })],
 ];
 
 describe("les points ouverts de la caisse", () => {

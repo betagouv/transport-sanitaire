@@ -12,6 +12,7 @@ export class ScenariosDeLaCaisse {
       "cible_convocation_inconnue_decisive",
       "cible_couverture_inconnue_decisive",
       "cible_dap_motif_camsp_cmpp",
+      "cible_reconnaissance_mineur_inconnue_decisive",
       "cible_reason_code",
     ),
     faits: given.faits(
@@ -62,6 +63,11 @@ const RAISONS: readonly RaisonIssueCaisse[] = [
   ["htnm", hebergementNonMedicalise],
   ["camsp-urgence", camspEnUrgence],
   ["maternite-urgence", materniteEnUrgence],
+  [
+    "mineur",
+    ({ cibles }) =>
+      cibles.cible_reconnaissance_mineur_inconnue_decisive.isOui(),
+  ],
 ];
 
 function permissionInconnue({ cibles, faits }: LuParLaCaisse): boolean {

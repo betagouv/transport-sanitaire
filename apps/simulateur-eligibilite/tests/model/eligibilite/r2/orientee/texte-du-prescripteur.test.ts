@@ -128,6 +128,22 @@ describe("le texte des seeds", () => {
     });
   });
 
+  it("dit la reconnaissance du mineur, avec le titre du scénario", () => {
+    const texte = texteDeLaSeed("caisse-mineur-a-verifier", "ISSUE_CAISSE");
+
+    expect(texte.titre).toBe("Prise en charge à vérifier auprès de la caisse");
+    expect(texte.pourquoi?.elements[0]?.paragraphes.join(" ")).toMatch(
+      /notification adressée à la famille par la caisse d’assurance maladie/,
+    );
+    expect(texte.questions).toEqual([
+      "Le service médical a-t-il reconnu le besoin de soins continus de plus de six mois pour cet enfant ?",
+    ]);
+    expect(texte.actions).toEqual([
+      "Vérifiez la notification adressée à la famille par la caisse d’assurance maladie.",
+      "Si la décision reste inconnue, invitez la famille à se rapprocher de sa caisse.",
+    ]);
+  });
+
   it("dit le transport à l'étranger, sans promesse de prise en charge", () => {
     expect(
       texteDeLaSeed(
@@ -214,6 +230,20 @@ describe("le texte de la caisse quand plusieurs points sont ouverts", () => {
       "Contacter l’Assurance Maladie et faire préciser le financeur, l’éventuel accord et la pièce à utiliser.",
       "Ne pas déduire une prise en charge positive ou un refus du seul point resté incertain.",
     ]);
+  });
+
+  it("relit le point mineur dans un cumul, quand la reconnaissance est décisive", () => {
+    const texte = TexteOrientee.page(
+      catalogue,
+      "ISSUE_CAISSE",
+      trace({
+        ...appareillage,
+        cible_reconnaissance_mineur_inconnue_decisive: true,
+      }),
+    );
+
+    expect(texte.titre).toBe(PLUSIEURS_POINTS);
+    expect(texte.motifs).toEqual([{ id: "appareillage" }, { id: "mineur" }]);
   });
 
   it("ne montre que le titre quand aucun point ne se relit", () => {
