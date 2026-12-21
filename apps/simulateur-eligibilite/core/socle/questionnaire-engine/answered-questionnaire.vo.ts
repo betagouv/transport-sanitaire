@@ -103,7 +103,13 @@ export class AnsweredQuestionnaire<
     id: string,
     answer: Answer | Unanswered,
   ): Answers {
-    const answered = this.#pageCommit.answerOn(page, draft, id, answer);
+    const answered = this.#pageCommit.answerOn(
+      page,
+      draft,
+      id,
+      answer,
+      answersOf(this.answers),
+    );
     return this.#onlyApplicable(page, answered);
   }
 

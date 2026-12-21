@@ -4,6 +4,7 @@ import type { Q2_1_G } from "../../p2/questions/q2-1.question.ts";
 import type { Q2_2_1 } from "../../p2/questions/q2-2-1.question.ts";
 import type { Q2_2_1_A } from "../../p2/questions/q2-2-1-a.question.ts";
 import type { Q2_2_1_CADRE } from "../../p2/questions/q2-2-1-cadre.question.ts";
+import type { Q2_2_1_HTNM } from "../../p2/questions/q2-2-1-htnm.question.ts";
 import type { Q2_5 } from "../../p2/questions/q2-5.question.ts";
 import type { Q2_6 } from "../../p2/questions/q2-6.question.ts";
 import type {
@@ -22,6 +23,7 @@ export type Lues = {
   readonly soins: typeof Q1_3;
   readonly sousType: typeof Q2_1_G;
   readonly situations: typeof Q2_2_1;
+  readonly couple: typeof Q2_2_1_HTNM;
   readonly sejour: typeof Q2_2_1_CADRE;
   readonly enPermission: typeof Q2_2_1_A;
   readonly transfert: typeof Q2_5;

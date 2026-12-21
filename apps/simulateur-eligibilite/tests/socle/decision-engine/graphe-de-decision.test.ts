@@ -125,3 +125,96 @@ describe("le graphe de décision", () => {
     ).toThrow(/« fait_invites » est de type « nombre »/);
   });
 });
+
+const REGLES_VALEURS: Rules = {
+  fait_couple: { titre: "Couple de lieux" },
+  cible_interne: { valeur: "fait_couple = 'hebergement_soins'" },
+  cible_autre: { valeur: "fait_couple != 'domicile_hebergement'" },
+  cible_valeur_autre: { valeur: "fait_couple = 'autre'" },
+  cible_present: {
+    "applicable si": { "est non défini": "fait_couple" },
+    valeur: "'ABSENT'",
+  },
+};
+
+const VALEURS: readonly (string | undefined)[] = [
+  "autre",
+  "domicile_hebergement",
+  "hebergement_soins",
+  undefined,
+];
+
+const grapheValeurs = new DecisionGraph(
+  new PublicodesGraphCompiler(REGLES_VALEURS).compile(),
+);
+const moteurValeurs = new PublicodesDecisionEngine<
+  Record<string, Fait<string>>,
+  Record<string, Cible>
+>(REGLES_VALEURS, [
+  "cible_interne",
+  "cible_autre",
+  "cible_valeur_autre",
+  "cible_present",
+]);
+
+describe("un fait à valeurs", () => {
+  it("donne son domaine trié", () => {
+    expect(
+      new PublicodesGraphCompiler(REGLES_VALEURS).compile().domaines,
+    ).toEqual({
+      fait_couple: ["autre", "domicile_hebergement", "hebergement_soins"],
+    });
+  });
+
+  it("a une branche par valeur, puis « rien »", () => {
+    const { nodes, faits } = new PublicodesGraphCompiler(
+      REGLES_VALEURS,
+    ).compile();
+    const fait = faits.indexOf("fait_couple");
+    const test = nodes.find(
+      (node): node is readonly [number, ...number[]] =>
+        isTest(node) && node[0] === fait,
+    );
+    expect(test?.slice(1)).toHaveLength(4);
+  });
+
+  it.each(VALEURS.map((v) => [String(v), v] as const))(
+    "vaut ce que publicodes calcule pour la valeur %s",
+    (_nom, valeur) => {
+      const faits = {
+        fait_couple:
+          valeur === undefined
+            ? Fait.inconnu<string>("absent")
+            : Fait.valant(valeur, "dit"),
+      };
+      for (const cible of [
+        "cible_interne",
+        "cible_autre",
+        "cible_valeur_autre",
+        "cible_present",
+      ]) {
+        expect(grapheValeurs.valueOf(cible, { fait_couple: valeur })).toEqual(
+          moteurValeurs.cible(faits, cible).value,
+        );
+      }
+    },
+  );
+
+  it("reste inconnu quand sa valeur manque", () => {
+    expect(
+      grapheValeurs.valueOf("cible_interne", { fait_couple: undefined }),
+    ).toBeUndefined();
+    expect(
+      grapheValeurs.valueOf("cible_present", { fait_couple: undefined }),
+    ).toBe("ABSENT");
+  });
+
+  it("s'arrête si le même fait est aussi lu comme un booléen", () => {
+    expect(() =>
+      new PublicodesGraphCompiler({
+        ...REGLES_VALEURS,
+        cible_booleenne: { valeur: "fait_couple" },
+      }).compile(),
+    ).toThrow(/« fait_couple ».*booléen/);
+  });
+});

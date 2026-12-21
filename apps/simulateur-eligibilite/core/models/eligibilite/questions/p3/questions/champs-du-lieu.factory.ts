@@ -1,5 +1,6 @@
 import type { Condition, Reading } from "../../../../../socle/index.ts";
 import { Q2_2_1 } from "../../p2/questions/q2-2-1.question.ts";
+import { Q2_2_1_HTNM } from "../../p2/questions/q2-2-1-htnm.question.ts";
 import { Q2_14_MOTIF } from "../../p2/questions/q2-14.question.ts";
 import { given, question } from "../../question.ts";
 import {
@@ -18,6 +19,16 @@ import { RolesDansLeSens } from "../lieux/roles-dans-le-sens.service.ts";
 import { CHAMPS_DU_LIEU } from "./champs-du-lieu.constants.ts";
 import type { Categories, Etat, Rappel } from "./champs-du-lieu.types.ts";
 
+const COUPLE_DOMICILE_HTNM = given
+  .question(Q2_2_1_HTNM)
+  .answer()
+  .is("1_DOMICILE_HEBERGEMENT");
+
+const LIBELLES_DU_COUPLE: Partial<Record<Categorie, string>> = {
+  "1_DOMICILE": "Domicile du patient",
+  "3_AUTRE_LIEU": "Hébergement temporaire non médicalisé (HTNM)",
+};
+
 export class ChampsDuLieuFactory {
   static categorie<E extends Extremite>(
     extremite: E,
@@ -27,9 +38,15 @@ export class ChampsDuLieuFactory {
     return (Object.keys(CATEGORIES) as Categorie[]).reduce(
       (declaree, categorie) =>
         declaree.possibleAnswer(categorie, (possibleAnswer) =>
-          possibleAnswer.offeredWhen(
-            lieu.compute(({ categories }) => categories.includes(categorie)),
-          ),
+          possibleAnswer
+            .offeredWhen(
+              lieu.compute(({ categories }) => categories.includes(categorie)),
+            )
+            .labelFrom((context) =>
+              COUPLE_DOMICILE_HTNM.in(context)
+                ? (LIBELLES_DU_COUPLE[categorie] ?? CATEGORIES[categorie])
+                : CATEGORIES[categorie],
+            ),
         ),
       question
         .singleChoice(CHAMPS_DU_LIEU[extremite].categorie, label)

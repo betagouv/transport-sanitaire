@@ -1,6 +1,12 @@
 import type { Condition } from "../../conditions/reading.vo.ts";
 import { QuestionnaireDeclarationError } from "../../questionnaire-declaration.error.ts";
-import type { Answer, AnyQuestions } from "../question.types.ts";
+import type {
+  Answer,
+  AnswerSwap,
+  AnyQuestions,
+  QuestionRef,
+} from "../question.types.ts";
+import { QuestionId } from "../question-id.vo.ts";
 import type { DeclaredQuestion } from "./question.vo.ts";
 
 export class DeclaredPage<
@@ -15,10 +21,16 @@ export class DeclaredPage<
 > {
   readonly id: string;
   readonly questions: readonly Declared[];
+  readonly answerSwaps: readonly AnswerSwap[];
 
-  constructor(id: string, questions: readonly Declared[]) {
+  constructor(
+    id: string,
+    questions: readonly Declared[],
+    answerSwaps: readonly AnswerSwap[] = [],
+  ) {
     this.id = id;
     this.questions = questions;
+    this.answerSwaps = answerSwaps;
   }
 
   appliesWhen(
@@ -27,7 +39,7 @@ export class DeclaredPage<
     const questions = this.questions.map(
       (question) => question.appliesWhen(condition) as Declared,
     );
-    return new DeclaredPage(this.id, questions);
+    return new DeclaredPage(this.id, questions, this.answerSwaps);
   }
 
   mattersWhile(
@@ -36,7 +48,26 @@ export class DeclaredPage<
     const questions = this.questions.map(
       (question) => question.mattersWhile(condition) as Declared,
     );
-    return new DeclaredPage(this.id, questions);
+    return new DeclaredPage(this.id, questions, this.answerSwaps);
+  }
+
+  swapsAnswers(
+    trigger: QuestionRef<Questions>,
+    condition: Condition,
+    ...pairs: readonly (readonly [
+      QuestionRef<Questions>,
+      QuestionRef<Questions>,
+    ])[]
+  ): DeclaredPage<Questions, Cibles, Faits, Declared> {
+    const id = (ref: QuestionRef<Questions>) => QuestionId.of(ref).value;
+    return new DeclaredPage(this.id, this.questions, [
+      ...this.answerSwaps,
+      {
+        trigger: id(trigger),
+        condition,
+        pairs: pairs.map(([a, b]) => [id(a), id(b)] as const),
+      },
+    ]);
   }
 }
 
@@ -68,9 +99,8 @@ export function afterLock<
     }[];
   },
 >(part: Part): Part {
-  const pages = part.pages.map(({ id, questions }) => ({
-    id,
-    questions,
+  const pages = part.pages.map((page) => ({
+    ...page,
     afterLock: true as const,
   }));
   return { ...part, pages } as Part;

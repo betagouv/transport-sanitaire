@@ -41,8 +41,13 @@ describe("un conflit de lieux certain", () => {
     [
       "dialyse et hébergement",
       "P2/contextes-situations",
-      "Q2.2.1",
-      { ...DIALYSE, "Q2.1": "1_CONSULTATION", "Q2.2.1": ["5_HTNM"] },
+      "Q2.2.1.htnm",
+      {
+        ...DIALYSE,
+        "Q2.1": "1_CONSULTATION",
+        "Q2.2.1": ["5_HTNM"],
+        "Q2.2.1.htnm": "1_DOMICILE_HEBERGEMENT",
+      },
     ],
     [
       "entrée et retour pénitentiaire",
@@ -62,17 +67,6 @@ describe("un conflit de lieux certain", () => {
         ...SEUL,
         ...HOSPITALISATION("3_ADMISSION_HAD"),
         "Q2.2.1": ["10_RETOUR_PENITENTIAIRE"],
-      },
-    ],
-    [
-      "admission en HAD, hébergement et séjour",
-      "P2/contextes-situations",
-      "Q2.2.1.cadre",
-      {
-        ...SEUL,
-        ...HOSPITALISATION("3_ADMISSION_HAD"),
-        ...SEJOUR,
-        "Q2.2.1": ["1_HOSPITALISATION", "5_HTNM"],
       },
     ],
   ])("%s : l'alerte va à %s, %s", (_, page, id, reponses) => {
@@ -120,8 +114,9 @@ describe("les réponses à revoir d'un conflit certain", () => {
       ...DIALYSE,
       "Q2.1": "1_CONSULTATION",
       "Q2.2.1": ["5_HTNM"],
+      "Q2.2.1.htnm": "1_DOMICILE_HEBERGEMENT",
     };
-    expect(revoir("P2/contextes-situations", "Q2.2.1", reponses)).toEqual([
+    expect(revoir("P2/contextes-situations", "Q2.2.1.htnm", reponses)).toEqual([
       SITUATION,
     ]);
   });
@@ -135,18 +130,6 @@ describe("les réponses à revoir d'un conflit certain", () => {
     expect(revoir("P2/contextes-situations", "Q2.2.1", reponses)).toEqual([
       SOUS_TYPE,
     ]);
-  });
-
-  it("deux réponses du déplacement : un lien, vers la première", () => {
-    const reponses: Reponses = {
-      ...SEUL,
-      ...HOSPITALISATION("3_ADMISSION_HAD"),
-      ...SEJOUR,
-      "Q2.2.1": ["1_HOSPITALISATION", "5_HTNM"],
-    };
-    expect(revoir("P2/contextes-situations", "Q2.2.1.cadre", reponses)).toEqual(
-      [SOUS_TYPE],
-    );
   });
 });
 

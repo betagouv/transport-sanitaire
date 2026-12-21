@@ -39,7 +39,7 @@ describe("le graphe de chaque modèle", () => {
       const regles = Object.keys(data.rules);
       const moteur = new PublicodesDecisionEngine(parse(texteDe(yaml)), regles);
       const decision = new DecisionGraph(data);
-      for (const situation of situationsTirees(data.faits)) {
+      for (const situation of situationsTirees(data.faits, data.domaines)) {
         const attendu = moteur.cibles(faitsDe(situation));
         for (const regle of regles) {
           expect(
@@ -55,14 +55,24 @@ describe("le graphe de chaque modèle", () => {
 
 const SITUATIONS = 300;
 
-function situationsTirees(faits: readonly string[]) {
+function situationsTirees(
+  faits: readonly string[],
+  domaines: Readonly<Record<string, readonly string[]>> = {},
+) {
   const hasard = suiteFixe(196);
   return Array.from({ length: SITUATIONS }, (_, index) => {
     const absent = [0, 0.1, 0.3, 0.6][index % 4] ?? 0;
     return Object.fromEntries(
-      faits.flatMap((fait): [string, FaitValue][] =>
-        hasard() < absent ? [] : [[fait, hasard() < 0.5]],
-      ),
+      faits.flatMap((fait): [string, FaitValue][] => {
+        if (hasard() < absent) return [];
+        const domaine = domaines[fait];
+        if (domaine) {
+          const valeur =
+            domaine[Math.floor(hasard() * domaine.length)] ?? domaine[0];
+          return valeur === undefined ? [] : [[fait, valeur]];
+        }
+        return [[fait, hasard() < 0.5]];
+      }),
     );
   });
 }
@@ -81,7 +91,11 @@ function faitsDe(situation: Readonly<Record<string, FaitValue>>) {
   return Object.fromEntries(
     Object.entries(situation).map(([fait, value]) => [
       fait,
-      value ? Fait.oui("tiré au sort") : Fait.non("tiré au sort"),
+      typeof value === "string"
+        ? Fait.valant(value, "tiré au sort")
+        : value
+          ? Fait.oui("tiré au sort")
+          : Fait.non("tiré au sort"),
     ]),
   );
 }

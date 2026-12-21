@@ -30,6 +30,15 @@ const CAS: readonly [ids: string, reponses: Reponses, issue: string][] = [
   ["D13", { ...LONGUE, "Q2.3.4": "1_OUI" }, "ISSUE_DAP_URGENCE_ATTESTEE"],
   ["D14 D45", definitif(["11_AUCUNE"]), "ISSUE_ETABLISSEMENT"],
   [
+    "D18",
+    {
+      ...BRANCARD_20_KM,
+      "Q2.2.1": ["5_HTNM"],
+      "Q2.2.1.htnm": "1_DOMICILE_HEBERGEMENT",
+    },
+    "ISSUE_PMT",
+  ],
+  [
     "D19",
     { ...MATERNITE_ETABLIE, "Q2.3.4": "2_NON" },
     "ISSUE_DAP_SANS_URGENCE",
@@ -63,7 +72,6 @@ const CAS: readonly [ids: string, reponses: Reponses, issue: string][] = [
 
 const EN_ATTENTE: readonly [string, string][] = [
   ["D15", "Article 80"],
-  ["D18", "HTNM"],
   ["D20", "Engagement maternité"],
 ];
 
@@ -72,6 +80,67 @@ describe("l'oracle de l'éditeur, par les réponses", () => {
 
   it.each(CAS)("%s", (_ids, reponses, issue) => {
     expect(ciblesDe(reponses).cible_issue_id.value).toBe(issue);
+  });
+});
+
+describe("la recette HTNM par les réponses", () => {
+  it("un couple HTNM ↔ soins va à l’établissement, sans DAP", () => {
+    const reponses: Reponses = {
+      ...BRANCARD_20_KM,
+      "Q2.2.1": ["5_HTNM"],
+      "Q2.2.1.htnm": "2_HEBERGEMENT_SOINS",
+    };
+    expect(ciblesDe(reponses).cible_issue_id.value).toBe("ISSUE_ETABLISSEMENT");
+    expect(ciblesDe(reponses).cible_reason_code.value).toBe(
+      "HTNM_ETABLISSEMENT",
+    );
+  });
+
+  it("un couple HTNM ↔ soins ne donne pas de DAP malgré la distance", () => {
+    const reponses: Reponses = {
+      ...LONGUE,
+      "Q2.2.1": ["5_HTNM"],
+      "Q2.2.1.htnm": "2_HEBERGEMENT_SOINS",
+      "Q2.3.4": "1_OUI",
+    };
+    const cibles = ciblesDe(reponses);
+    expect(cibles.cible_issue_id.value).toBe("ISSUE_ETABLISSEMENT");
+    expect(cibles.cible_support_id.value).toBe("AUCUN");
+    expect(cibles.cible_reason_code.value).toBe("HTNM_ETABLISSEMENT");
+  });
+
+  it("un autre trajet avec un motif de DAP donne la DAP", () => {
+    const reponses: Reponses = {
+      ...LONGUE,
+      "Q2.2.1": ["5_HTNM"],
+      "Q2.2.1.htnm": "3_AUTRE",
+      "Q2.3.4": "2_NON",
+    };
+    expect(ciblesDe(reponses).cible_issue_id.value).toBe(
+      "ISSUE_DAP_SANS_URGENCE",
+    );
+  });
+
+  it("un autre trajet avec une réserve de caisse garde son motif réel", () => {
+    const reponses: Reponses = {
+      ...BRANCARD_20_KM,
+      "Q2.2.1": ["5_HTNM"],
+      "Q2.2.1.htnm": "3_AUTRE",
+      "Q2.2.1.b": ["9_PENSION_MILITAIRE"],
+    };
+    expect(ciblesDe(reponses).cible_reason_code.value).toBe(
+      "PENSION_MILITAIRE_ACCORD_CIRCUIT_A_QUALIFIER",
+    );
+  });
+
+  it("un ancien jeu sans couple demande le couple", () => {
+    const reponses: Reponses = {
+      ...BRANCARD_20_KM,
+      "Q2.2.1": ["5_HTNM"],
+    };
+    const cibles = ciblesDe(reponses);
+    expect(cibles.cible_htnm_couple_a_preciser.value).toBe(true);
+    expect(cibles.cible_issue_id.value).toBeNull();
   });
 });
 

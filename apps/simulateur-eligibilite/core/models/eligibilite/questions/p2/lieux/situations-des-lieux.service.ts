@@ -3,7 +3,7 @@ import type { Inconnu } from "../../question.types.ts";
 import { given } from "../../reponses.ts";
 import type { Q2_6 } from "../questions/q2-6.question.ts";
 import { NATURES_DU_LIEU, type Nature } from "./natures-du-lieu.constants.ts";
-import type { Entrees, Lues } from "./roles-des-lieux.types.ts";
+import type { Entrees, Extremite, Lues } from "./roles-des-lieux.types.ts";
 import type {
   Bornee,
   Etablie,
@@ -12,6 +12,20 @@ import type {
   Role,
 } from "./situations-des-lieux.types.ts";
 
+const DOMICILE_DU_COUPLE = "1_DOMICILE";
+const HTNM_DU_COUPLE = "5_HEBERGEMENT_NON_MEDICALISE";
+const PAIRES_DU_COUPLE = [DOMICILE_DU_COUPLE, HTNM_DU_COUPLE] as const;
+const RAPPELS_DU_COUPLE = {
+  [DOMICILE_DU_COUPLE]: "Le domicile du patient",
+  [HTNM_DU_COUPLE]: "L’hébergement temporaire non médicalisé",
+} as const;
+
+export type NatureDuCouple = keyof typeof RAPPELS_DU_COUPLE;
+
+type SansRole = undefined;
+
+type HorsCouple = undefined;
+
 export class SituationsDesLieux {
   static lectureDesSituations(
     lue: Lues["situations"],
@@ -19,8 +33,7 @@ export class SituationsDesLieux {
     const answer = given.question(lue).answer();
     const reads = answer
       .checked("1_HOSPITALISATION")
-      .reads.with(answer.checked("5_HTNM").reads)
-      .with(answer.checked("10_RETOUR_PENITENTIAIRE").reads);
+      .reads.with(answer.checked("10_RETOUR_PENITENTIAIRE").reads);
     return new Reading(
       reads,
       (context) => context.answer(lue.id) as unknown as Entrees["situations"],
@@ -39,6 +52,14 @@ export class SituationsDesLieux {
     possibleAnswer: AnswerOf<typeof Q2_6>[number],
   ): boolean {
     return entrees.contexte.checked(possibleAnswer);
+  }
+
+  static roleDuCouple(nature: NatureDuCouple): Etablie {
+    return { nature, rappel: RAPPELS_DU_COUPLE[nature] };
+  }
+
+  static opposeeDuCouple(nature: NatureDuCouple): NatureDuCouple {
+    return nature === DOMICILE_DU_COUPLE ? HTNM_DU_COUPLE : DOMICILE_DU_COUPLE;
   }
 }
 
@@ -178,13 +199,54 @@ function hebergement(
   entrees: Entrees,
   orientation: Orientation | Inconnu,
 ): Lieux {
-  const acquis = entrees.situations.checked("5_HTNM");
-  if (!acquis || orientation === undefined) return {};
-  const htnm: Etablie = {
-    nature: "5_HEBERGEMENT_NON_MEDICALISE",
-    rappel: "L’hébergement temporaire non médicalisé",
+  if (entrees.couple.value !== "1_DOMICILE_HEBERGEMENT") return {};
+  const autres = SITUATIONS.filter(
+    (situation) => situation !== hebergement,
+  ).map((situation) => situation(entrees, orientation));
+  const depart = natureUniqueDuCouple(naturesDesAutres(autres, "depart"));
+  const arrivee = natureUniqueDuCouple(naturesDesAutres(autres, "arrivee"));
+  if (depart && arrivee) return lieuxDuCouple(depart, arrivee);
+  if (depart)
+    return lieuxDuCouple(depart, SituationsDesLieux.opposeeDuCouple(depart));
+  if (arrivee)
+    return lieuxDuCouple(SituationsDesLieux.opposeeDuCouple(arrivee), arrivee);
+  return {
+    depart: { natures: [...PAIRES_DU_COUPLE] },
+    arrivee: { natures: [...PAIRES_DU_COUPLE] },
   };
-  return orientation === "retour" ? { depart: htnm } : { arrivee: htnm };
+}
+
+function lieuxDuCouple(depart: NatureDuCouple, arrivee: NatureDuCouple): Lieux {
+  return {
+    depart: SituationsDesLieux.roleDuCouple(depart),
+    arrivee: SituationsDesLieux.roleDuCouple(arrivee),
+  };
+}
+
+function naturesDesAutres(
+  roles: readonly Lieux[],
+  extremite: Extremite,
+): readonly Nature[] | SansRole {
+  const lues = roles
+    .map((role) => role[extremite])
+    .filter((role): role is Role => role !== undefined)
+    .map((role) => ("nature" in role ? [role.nature] : role.natures));
+  const [premier, ...autres] = lues;
+  if (!premier) return undefined;
+  return autres.reduce<readonly Nature[]>(
+    (admises, natures) => admises.filter((nature) => natures.includes(nature)),
+    premier,
+  );
+}
+
+function natureUniqueDuCouple(
+  natures: readonly Nature[] | undefined,
+): NatureDuCouple | HorsCouple {
+  if (natures?.length !== 1) return undefined;
+  const [nature] = natures;
+  return nature === DOMICILE_DU_COUPLE || nature === HTNM_DU_COUPLE
+    ? nature
+    : undefined;
 }
 
 function departDeQ213(entrees: Entrees): Lieux {

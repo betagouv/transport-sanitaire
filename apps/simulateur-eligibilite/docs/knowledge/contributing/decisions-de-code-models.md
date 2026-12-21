@@ -52,6 +52,10 @@ Ce que ni un nom ni un test ne portent : une contrainte externe, ou une solution
 ## `apps/simulateur-eligibilite/core/models/eligibilite/r2/orientee/texte.service.ts`
 
 - `factsReference` n'est pas repris : l'éditeur le dit phrase de démonstrateur.
+- Une introduction s'affiche dès qu'un scénario n'a pas de `whyTitle`, même si
+  l'issue masque l'introduction du praticien : aujourd'hui seul
+  `htnm-etablissement` la déclenche, et un futur scénario sans `whyTitle` sous ces
+  issues montrera aussi son introduction. La caisse passe par `texteDesRaisons`.
 
 ## `apps/simulateur-eligibilite/core/models/eligibilite/r2/refusee/precisions.constants.ts`
 

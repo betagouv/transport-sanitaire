@@ -117,6 +117,7 @@ describe("l'accident du travail, établi par Q2.2.1.b", () => {
   it("disparaît avec la réponse quand les situations dont elle dépend changent", () => {
     const corrigee = revue(jusquAuTrajet(), "Q2.2.1").validate({
       "Q2.2.1": ["5_HTNM"],
+      "Q2.2.1.htnm": "3_AUTRE",
     });
     expect(corrigee.answers).not.toHaveProperty("Q2.2.1.b");
     expect(fait(corrigee, "fait_atmp_lie")).toBeUndefined();

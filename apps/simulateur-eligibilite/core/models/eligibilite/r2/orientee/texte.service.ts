@@ -30,9 +30,16 @@ export class TexteOrientee {
       return texteDesRaisons(issues[issue], scenarios);
     }
     const [scenario] = scenarios;
-    return scenario?.whyTitle
-      ? texteDUnScenario(issues[issue].title, scenario, scenario.whyTitle)
-      : { ...SANS_TEXTE, titre: issues[issue].title };
+    if (!scenario) return { ...SANS_TEXTE, titre: issues[issue].title };
+    if (scenario.whyTitle) {
+      return texteDUnScenario(issues[issue].title, scenario, scenario.whyTitle);
+    }
+    return {
+      ...SANS_TEXTE,
+      titre: issues[issue].title,
+      introduction: scenario.intro,
+      motifs: [MotifFactory.de(scenario)],
+    };
   }
 
   static reduitAuxSectionsMontrees(
@@ -43,9 +50,11 @@ export class TexteOrientee {
     const actions = raisons && affichage.renderNextSteps !== false;
     const { titre, introduction, pourquoi, avertissement } = texte;
     const motifs = raisons ? texte.motifs : [];
+    const introductionMontree =
+      affichage.renderPractitionerIntro !== false || pourquoi === undefined;
     return {
       titre,
-      ...(affichage.renderPractitionerIntro !== false &&
+      ...(introductionMontree &&
         introduction !== undefined && { introduction }),
       ...(raisons && pourquoi && { pourquoi }),
       questions: raisons ? texte.questions : [],

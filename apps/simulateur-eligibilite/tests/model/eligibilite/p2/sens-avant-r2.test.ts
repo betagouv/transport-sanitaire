@@ -31,17 +31,7 @@ const DIALYSE: Reponses = {
 
 type Cas = readonly [string, Reponses, Reponses["Q2.13.sens"]];
 
-const CINQ_CAS: readonly Cas[] = [
-  [
-    "entrée et hébergement",
-    { ...HOSPITALISATION("1_ENTREE"), "Q2.2.1": ["5_HTNM"] },
-    "1_ALLER",
-  ],
-  [
-    "sortie et hébergement",
-    { ...HOSPITALISATION("2_SORTIE"), "Q2.2.1": ["5_HTNM"] },
-    "2_RETOUR",
-  ],
+const CAS_AVANT_R2: readonly Cas[] = [
   [
     "sortie et permission",
     { ...HOSPITALISATION("2_SORTIE"), ...PERMISSION },
@@ -78,7 +68,7 @@ const alertes = (reponses: Reponses) =>
   sensPose(reponses)?.inconsistencies ?? [];
 
 describe("Q2.13.sens, le sens qui change la cohérence des lieux", () => {
-  it.each(CINQ_CAS)("%s : se pose avant R2", (_, reponses) => {
+  it.each(CAS_AVANT_R2)("%s : se pose avant R2", (_, reponses) => {
     const simulation = Simulation.resume(model.core, reponses);
 
     expect(simulation.stage.name).toBe("questionnaire");
@@ -89,7 +79,7 @@ describe("Q2.13.sens, le sens qui change la cohérence des lieux", () => {
   });
 
   it("a le libellé et les réponses possibles de l'éditeur", () => {
-    const [[, reponses]] = CINQ_CAS as [Cas];
+    const [[, reponses]] = CAS_AVANT_R2 as [Cas];
     const question = sensPose(reponses);
 
     expect(question?.label).toBe(
@@ -107,7 +97,7 @@ describe("Q2.13.sens, le sens qui change la cohérence des lieux", () => {
     ]);
   });
 
-  it.each(CINQ_CAS)(
+  it.each(CAS_AVANT_R2)(
     "%s : le sens qui crée le conflit l'arrête en P2",
     (_, reponses, conflit) => {
       const avecLeSens = { ...reponses, "Q2.13.sens": conflit };
@@ -119,11 +109,21 @@ describe("Q2.13.sens, le sens qui change la cohérence des lieux", () => {
     },
   );
 
-  it.todo(
-    "HTNM · entrée et hébergement : l'autre sens n'alerte pas, et mène à R2",
-  );
+  it("HTNM · une entrée et un hébergement établis ne demandent pas de sens, mais alertent sur le couple", () => {
+    const htnm: Reponses = {
+      ...HOSPITALISATION("1_ENTREE"),
+      "Q2.2.1": ["5_HTNM"],
+      "Q2.2.1.htnm": "1_DOMICILE_HEBERGEMENT",
+    };
 
-  it.each(CINQ_CAS.filter(([nom]) => nom !== "entrée et hébergement"))(
+    expect(alertes(htnm)).toEqual([]);
+    expect(sensPose(htnm)).toBeUndefined();
+    expect(
+      posee("P2/contextes-situations", "Q2.2.1.htnm", htnm)?.inconsistencies,
+    ).toEqual([ConflitDeLieux.MESSAGE]);
+  });
+
+  it.each(CAS_AVANT_R2)(
     "%s : l'autre sens n'alerte pas, et mène à R2",
     (_, reponses, conflit) => {
       const avecLeSens = { ...reponses, "Q2.13.sens": autreSens(conflit) };
@@ -136,14 +136,14 @@ describe("Q2.13.sens, le sens qui change la cohérence des lieux", () => {
   );
 
   it("mène aux réponses à revoir, pas au sens", () => {
-    const [, sortie, retour] = CINQ_CAS[1] as Cas;
+    const [, sortie, retour] = CAS_AVANT_R2[1] as Cas;
     expect(sensPose({ ...sortie, "Q2.13.sens": retour })?.revisits).toEqual([
       { label: "Revoir la nature du déplacement", question: "Q2.1.g" },
     ]);
   });
 
   it("un aller-retour différent bloque, et propose une nouvelle simulation", () => {
-    const [[, reponses]] = CINQ_CAS as [Cas];
+    const [[, reponses]] = CAS_AVANT_R2 as [Cas];
     const question = sensPose({
       ...reponses,
       "Q2.13.sens": "4_ALLER_RETOUR_DIFFERENT",

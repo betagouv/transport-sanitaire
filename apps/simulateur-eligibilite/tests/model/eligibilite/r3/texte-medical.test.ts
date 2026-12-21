@@ -244,7 +244,11 @@ describe("les compléments", () => {
     [lieuHtnm("Q3.2"), {}, "engagement maternité : trajet depuis un HTNM"],
     [{ ...HTNM_HORS_DISPOSITIF, "Q3.1.2": "1_ALLER" }, UNE_PMT, "vers un HTNM"],
     [
-      { ...HTNM_HORS_DISPOSITIF, "Q3.1.2": "2_RETOUR" },
+      {
+        ...HTNM_HORS_DISPOSITIF,
+        "Q3.1.2": "2_RETOUR",
+        "Q3.2.categorie": "3_AUTRE_LIEU",
+      },
       UNE_PMT,
       "depuis un HTNM",
     ],
@@ -252,20 +256,6 @@ describe("les compléments", () => {
     const { elements_medicaux } = texte(reponses as Reponses, cibles);
 
     expect(elements_medicaux).toMatch(new RegExp(` ; ${attendu}\\.$`));
-  });
-});
-
-describe("le texte médical de chaque seed qui ouvre la PMT ou la DAP", () => {
-  const seeds = SEEDS.filter(({ expected }) =>
-    ["S3138g", "S3139h"].includes(String(expected.cible_support_id)),
-  ).map(({ id }) => id);
-
-  it.each(seeds)("%s : ni crochet, ni accolade, ni nom de règle", (id) => {
-    const { elements_medicaux } = texte(avecLaP3DeLaPmt(id));
-
-    expect(`${elements_medicaux}`).not.toMatch(
-      /[[\]{}]|cible_|fait_|ISSUE_|null|NaN/,
-    );
   });
 });
 

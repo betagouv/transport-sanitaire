@@ -263,22 +263,32 @@ describe("les lieux d'un séjour, d'une HAD et d'une permission (QST-LIEUX-001)"
     ).toEqual([]);
   });
 
-  it("le HTNM est l'arrivée de l'aller et le départ du retour", () => {
+  it("le HTNM du couple est l’arrivée quand le départ est le domicile", () => {
     const htnm: Reponses = {
+      ...ALLER,
       "Q2.2.1": ["5_HTNM"],
       "Q2.2.1.b": ["0_AUCUN"],
+      "Q2.2.1.htnm": "1_DOMICILE_HEBERGEMENT",
+      "Q3.2.categorie": "1_DOMICILE",
     };
-    const lieu = [
+    expect(rappel("P3/arrivee", "Q3.3.nom", htnm)).toEqual([
       {
         label: "Lieu d’arrivée",
         value: "L’hébergement temporaire non médicalisé",
       },
-    ];
-    expect(rappel("P3/arrivee", "Q3.3.nom", { ...ALLER, ...htnm })).toEqual(
-      lieu,
-    );
-    expect(rappel("P3/depart", "Q3.2.nom", { ...RETOUR, ...htnm })).toEqual([
-      { ...lieu[0], label: "Lieu de départ" },
+    ]);
+  });
+
+  it("un retour seul ne suffit pas à placer l’hébergement", () => {
+    const htnm: Reponses = {
+      ...RETOUR,
+      "Q2.2.1": ["5_HTNM"],
+      "Q2.2.1.b": ["0_AUCUN"],
+      "Q2.2.1.htnm": "1_DOMICILE_HEBERGEMENT",
+    };
+    expect(reponsesPossiblesDe("P3/depart", "Q3.2.categorie", htnm)).toEqual([
+      "1_DOMICILE",
+      "3_AUTRE_LIEU",
     ]);
   });
 });

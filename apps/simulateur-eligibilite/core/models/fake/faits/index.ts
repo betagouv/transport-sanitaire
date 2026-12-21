@@ -2,6 +2,7 @@ import { Module } from "../../../../shared/module.vo.ts";
 import { FaitCatalogue, SocleModule } from "../../../socle/index.ts";
 import { accompagnements } from "./accompagnements.fait.ts";
 import { boisson } from "./boisson.fait.ts";
+import { boissonChoisie } from "./boisson-choisie.fait.ts";
 import { citron } from "./citron.fait.ts";
 import { lait } from "./lait.fait.ts";
 import { FAITS, type Faits } from "./noms.constants.ts";
@@ -20,5 +21,5 @@ export class FakeFaitsModule extends Module {
 
 export const CATALOGUE_DES_FAITS: FaitCatalogue<Faits> = new FaitCatalogue(
   FAITS,
-  [boisson, accompagnements, lait, citron],
+  [boisson, boissonChoisie, accompagnements, lait, citron],
 );

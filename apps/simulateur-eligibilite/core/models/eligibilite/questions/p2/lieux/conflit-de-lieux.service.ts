@@ -77,6 +77,7 @@ const SANS_REPONSES: Entrees = {
   soins: SANS_REPONSE,
   sousType: SANS_REPONSE,
   situations: SANS_REPONSE,
+  couple: SANS_REPONSE,
   sejour: SANS_REPONSE,
   enPermission: SANS_REPONSE,
   transfert: SANS_REPONSE,

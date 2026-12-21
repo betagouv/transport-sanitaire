@@ -1,4 +1,6 @@
 import { afterLock, page } from "../../../../socle/index.ts";
+import { Q2_2_1_HTNM } from "../p2/questions/q2-2-1-htnm.question.ts";
+import { given } from "../question.ts";
 import { Q3_1_1 } from "./questions/q3-1-1.question.ts";
 import { Q3_1_2 } from "./questions/q3-1-2.question.ts";
 import { Q3_1_3 } from "./questions/q3-1-3.question.ts";
@@ -33,6 +35,11 @@ export const COMPLEMENT = afterLock({
       Q3_2.nom,
       Q3_2.service,
       Q3_2.adresse,
+    ).swapsAnswers(
+      Q3_2.categorie,
+      given.question(Q2_2_1_HTNM).answer().is("1_DOMICILE_HEBERGEMENT"),
+      [Q3_2.nom, Q3_3.nom],
+      [Q3_2.adresse, Q3_3.adresse],
     ),
     page(
       "P3/arrivee",

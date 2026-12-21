@@ -19,15 +19,34 @@ for (const yaml of reglesLivrees()) {
   console.log(`${yaml} → ${json}, ${graphe}`);
 }
 
-function texteDuGraphe({ faits, rules, nodes }: DecisionGraphData): string {
+function texteDuGraphe({
+  faits,
+  domaines,
+  rules,
+  nodes,
+}: DecisionGraphData): string {
   const lignes = (valeurs: string[]) =>
     valeurs.map((v) => `    ${v}`).join(",\n");
   const regles = Object.entries(rules).map(
     ([nom, noeud]) => `${JSON.stringify(nom)}: ${noeud}`,
   );
+  const domainesTexte =
+    domaines && Object.keys(domaines).length > 0
+      ? [
+          `  "domaines": {\n${Object.entries(domaines)
+            .map(
+              ([nom, valeurs]) =>
+                `    ${JSON.stringify(nom)}: [\n${valeurs
+                  .map((v) => `      ${JSON.stringify(v)}`)
+                  .join(",\n")}\n    ]`,
+            )
+            .join(",\n")}\n  },`,
+        ]
+      : [];
   return [
     "{",
     `  "faits": [\n${lignes(faits.map((f) => JSON.stringify(f)))}\n  ],`,
+    ...domainesTexte,
     `  "rules": {\n${lignes(regles)}\n  },`,
     `  "nodes": [\n${lignes(nodes.map((n) => JSON.stringify(n)))}\n  ]`,
     "}",

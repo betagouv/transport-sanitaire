@@ -143,6 +143,7 @@ export const HEBERGEMENT_DE_MATERNITE: Reponses = {
 export const HTNM_HORS_DISPOSITIF: Reponses = {
   ...HEBERGEMENT_DE_MATERNITE,
   "Q2.2.1": ["5_HTNM"],
+  "Q2.2.1.htnm": "1_DOMICILE_HEBERGEMENT",
   "Q2.3.1": "1_CINQUANTE_KM_OU_MOINS",
   "Q2.3.2": false,
 };

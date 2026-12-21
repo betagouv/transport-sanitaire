@@ -1,5 +1,6 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { SEEDS } from "../../../core/models/eligibilite/seeds-catalogue";
 import { journalDeTest } from "../../socle/analytics/envoi/journal-de-test";
 import {
   afficherLaPage,
@@ -9,7 +10,7 @@ import {
   page,
   suivant,
 } from "./formulaire-du-modele";
-import { SANS_SITUATION } from "./p2/reponses-de-la-permission";
+import { type Reponses, SANS_SITUATION } from "./p2/reponses-de-la-permission";
 import { BRANCARD, CONSULTATION } from "./p2/reponses-des-contextes";
 
 const SITUATIONS = /^L’une de ces situations/;
@@ -80,6 +81,55 @@ describe("le journal des questions du modèle", () => {
     expect(envoyes).toHaveLength(avant);
     expect(expositions(envoyes).filter(([id]) => id === "Q2.2.1")).toHaveLength(
       1,
+    );
+  });
+
+  it("une extrémité déduite en P3 n'est pas une interaction", async () => {
+    const seed = SEEDS.find(({ id }) => id === "finalite-longue-distance-oui");
+    if (!seed) throw new Error("seed absente");
+    const { analytics, envoyes } = journalDeTest();
+    const user = afficherLaPage(
+      "P3/depart",
+      {
+        ...seed.answers,
+        "Q2.2.1": ["5_HTNM"],
+        "Q2.2.1.htnm": "1_DOMICILE_HEBERGEMENT",
+        "Q3.1.1": 1,
+        "Q3.1.2": "1_ALLER",
+      } as Reponses,
+      analytics,
+    );
+    const depart = await screen.findByRole("combobox", {
+      name: "Quel est le lieu de départ ?",
+    });
+    await user.selectOptions(depart, "1_DOMICILE");
+    await user.type(
+      screen.getByRole("textbox", { name: /^Numéro et voie/ }),
+      "1 rue de la Paix",
+    );
+    await user.type(
+      screen.getByRole("textbox", { name: /^Code postal/ }),
+      "75002",
+    );
+    await user.type(screen.getByRole("textbox", { name: /^Commune/ }), "Paris");
+    await suivant(user);
+    await screen.findByRole("group", {
+      name: /^Adresse du lieu d’arrivée/,
+    });
+
+    expect(
+      envoyes
+        .filter(({ type }) => type === "question_interacted")
+        .map(({ question_id }) => question_id),
+    ).not.toContain("Q3.3.categorie");
+    expect(expositions(envoyes)).toEqual(
+      expect.arrayContaining([
+        ["Q3.3.nom", "P3/arrivee"],
+        ["Q3.3.adresse", "P3/arrivee"],
+      ]),
+    );
+    expect(expositions(envoyes).map(([id]) => id)).not.toContain(
+      "Q3.3.categorie",
     );
   });
 

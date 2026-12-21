@@ -28,8 +28,7 @@ const SOIN_MANQUANT = pmtOuDap
   .and(AUCUN_MOTIF)
   .and(AUCUNE_SEANCE)
   .and(given.question(Q2_2_1_A).answer().is("1_OUI").not())
-  .and(given.cible("cible_dap_motif_engagement_maternite").isOui().not())
-  .and(given.fait("fait_htnm_hors_maternite").isOui().not());
+  .and(given.cible("cible_dap_motif_engagement_maternite").isOui().not());
 
 export const Q3_4_NATURE = question
   .longText(

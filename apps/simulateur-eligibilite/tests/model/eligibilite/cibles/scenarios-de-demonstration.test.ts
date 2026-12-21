@@ -13,7 +13,6 @@ const SCENARIOS: readonly Scenario[] = FIXTURE.scenarios;
 function carteDe(id: string): string | undefined {
   if (id.endsWith("-bari")) return "Bariatrique";
   if (id === "ISSUE_CAISSE--centre15") return "Article 80";
-  if (id === "ISSUE_CAISSE--htnm") return "HTNM";
   if (id === "ISSUE_CAISSE--maternite-urgence") return "Engagement maternité";
   return undefined;
 }
