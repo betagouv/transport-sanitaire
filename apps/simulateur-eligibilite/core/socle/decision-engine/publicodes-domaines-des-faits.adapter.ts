@@ -2,6 +2,13 @@ import type { ASTNode, ParsedRules } from "publicodes";
 
 type Usages = { readonly valeurs: Set<string>; booleen: boolean };
 
+type UsageComparaison = {
+  readonly fait: string;
+  readonly valeur: boolean | string;
+};
+
+type AucuneComparaison = undefined;
+
 export class DomainesDesFaits {
   static de(
     rules: ParsedRules<string>,
@@ -87,7 +94,7 @@ function usageCompare(
   gauche: ASTNode,
   droite: ASTNode,
   faits: readonly string[],
-): { fait: string; valeur: boolean | string } | undefined {
+): UsageComparaison | AucuneComparaison {
   const coteGauche = coteDuFait(gauche, droite, faits);
   if (coteGauche) return coteGauche;
   const coteDroite = coteDuFait(droite, gauche, faits);
@@ -98,7 +105,7 @@ function coteDuFait(
   peutEtreFait: ASTNode,
   peutEtreConstant: ASTNode,
   faits: readonly string[],
-): { fait: string; valeur: boolean | string } | undefined {
+): UsageComparaison | AucuneComparaison {
   if (peutEtreFait.nodeKind !== "reference") return undefined;
   const fait = peutEtreFait.dottedName ?? "";
   if (!faits.includes(fait)) return undefined;

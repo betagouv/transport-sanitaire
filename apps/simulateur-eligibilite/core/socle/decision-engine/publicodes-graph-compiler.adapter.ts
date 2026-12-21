@@ -6,8 +6,8 @@ import {
   isTest,
   type RuleValue,
 } from "./decision-graph/decision-graph.vo.ts";
-import { DomainesDesFaits } from "./domaines-des-faits.service.ts";
 import type { Rules } from "./publicodes-decision-engine.adapter.ts";
+import { DomainesDesFaits } from "./publicodes-domaines-des-faits.adapter.ts";
 
 export class PublicodesGraphCompiler {
   readonly #compiled = new Map<string, number>();

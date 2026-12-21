@@ -22,6 +22,10 @@ const RAPPELS_DU_COUPLE = {
 
 export type NatureDuCouple = keyof typeof RAPPELS_DU_COUPLE;
 
+type SansRole = undefined;
+
+type HorsCouple = undefined;
+
 export class SituationsDesLieux {
   static lectureDesSituations(
     lue: Lues["situations"],
@@ -224,7 +228,7 @@ function hebergement(
 function naturesDesAutres(
   roles: readonly Lieux[],
   extremite: Extremite,
-): readonly Nature[] | undefined {
+): readonly Nature[] | SansRole {
   const lues = roles
     .map((role) => role[extremite])
     .filter((role): role is Role => role !== undefined)
@@ -239,7 +243,7 @@ function naturesDesAutres(
 
 function natureUniqueDuCouple(
   natures: readonly Nature[] | undefined,
-): NatureDuCouple | undefined {
+): NatureDuCouple | HorsCouple {
   if (natures?.length !== 1) return undefined;
   const [nature] = natures;
   return nature === DOMICILE_DU_COUPLE || nature === HTNM_DU_COUPLE

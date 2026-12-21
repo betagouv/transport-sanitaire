@@ -114,7 +114,7 @@ function natureDuCoupleChoisi(
   extremite: Extremite,
   entrees: Entrees,
   choix: Choix,
-): Nature | undefined {
+): Nature | NonProuvee {
   if (entrees.couple.value !== "1_DOMICILE_HEBERGEMENT") return undefined;
   const depart = choix.categories?.depart;
   const arrivee = choix.categories?.arrivee;
