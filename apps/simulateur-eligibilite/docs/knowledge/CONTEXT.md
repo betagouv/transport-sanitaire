@@ -219,6 +219,17 @@ si une réponse possible se propose (`offeredWhen`). Elle ne lit que les
 questions posées avant elle.
 _Chez l'éditeur_: « condition d'affichage ».
 
+**Séance établie**:
+Une séance de chimiothérapie ou de radiothérapie cochée en Q1.3, ou une dialyse
+dont Q1.3.a confirme qu'il s'agit d'une hémodialyse.
+_Chez l'éditeur_: « séance établie ».
+
+**Motif complémentaire**:
+Un autre motif que le prescripteur peut déclarer en plus du motif déjà établi
+pour le trajet, par l'action « Signaler un autre motif pour ce trajet ».
+L'examen prénatal obligatoire du 8ᵉ ou du 9ᵉ mois en est un.
+_Chez l'éditeur_: « autre motif ».
+
 ### La décision
 
 La chaîne : Questions → Faits → Cibles → Résultats.

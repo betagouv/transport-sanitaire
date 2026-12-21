@@ -1,4 +1,4 @@
-import type { DecisionGraphData, FaitValue } from "../decision-engine/index.ts";
+import type { DecisionGraphData } from "../decision-engine/index.ts";
 import {
   type Page,
   type Question,
@@ -10,12 +10,21 @@ import {
   ValidatedAnswers,
 } from "../questionnaire-engine/index.ts";
 import { Askability } from "./askability.service.ts";
+import { ChangedFacts } from "./changed-facts.service.ts";
 import {
   type Fixed,
   type Gate,
   RelevanceGraph,
   type Section,
 } from "./relevance-graph.vo.ts";
+import {
+  faitValue,
+  guardsByQuestion,
+  type Lens,
+  memoized,
+  type Read,
+  sectionsOf,
+} from "./relevance-lens.vo.ts";
 
 export type RelevanceSources = {
   readonly graph: DecisionGraphData;
@@ -38,12 +47,12 @@ export class Relevance implements QuestionRelevance {
   readonly #guards: ReadonlyMap<string, Reads>;
   readonly #kept: ReadonlySet<string>;
   readonly #sections: readonly Section[];
-  readonly #reads: ReadonlyMap<string, Reads>;
-  readonly #changed = new Map<string, ReadonlySet<string>>();
+  readonly #changed: ChangedFacts;
   readonly #of: RelevanceSources["faits"]["of"];
   readonly #imposed: ReadonlySet<string>;
   readonly #askability: Askability;
   readonly #known = new Map<string, boolean>();
+  readonly #knownOptions = new Map<string, boolean>();
 
   constructor({ graph, pages, faits, shown }: RelevanceSources) {
     const questions = pages.flatMap((page) =>
@@ -60,17 +69,18 @@ export class Relevance implements QuestionRelevance {
       questions
         .filter(
           ({ question }) =>
-            question.inconsistencyReads || question.isAlwaysAsked,
+            question.isAlwaysAsked ||
+            (!question.filtersOptions && question.inconsistencyReads),
         )
         .map(({ question }) => question.id),
     );
     this.#sections = sectionsOf(shown, []);
     this.#imposed = new Set(faits.imposed);
-    this.#reads = faits.reads;
     this.#askability = new Askability(
       questions.map(({ question }) => question),
       { reads: faits.reads, imposed: this.#imposed },
     );
+    this.#changed = new ChangedFacts(faits.reads, this.#imposed);
     this.#of = faits.of;
   }
 
@@ -93,7 +103,90 @@ export class Relevance implements QuestionRelevance {
     return matters;
   }
 
+  optionMatters(
+    question: Question,
+    possibleAnswer: string,
+    place: RelevancePlace,
+  ): boolean {
+    const { id } = question;
+    const rank = this.#ranks.get(question) ?? this.#order.indexOf(id);
+    if (rank < 0) return true;
+    const remaining = this.#remainingAt(id, rank, place);
+    if (this.#lock >= 0 && rank >= this.#lock)
+      return this.#countsOption(
+        id,
+        possibleAnswer,
+        remaining,
+        this.#afterLock(place.cibles ?? {}),
+      );
+    const fixed = this.#fixed(remaining, place.validated);
+    return this.#cachedOption(id, possibleAnswer, place, remaining, fixed);
+  }
+
+  #remainingAt(
+    id: string,
+    rank: number,
+    place: RelevancePlace,
+  ): readonly string[] {
+    const later = this.#order.slice(rank + 1).filter((other) => other !== id);
+    const alive = this.#askability.alive(id, later, place);
+    return [id, ...alive, ...place.pending];
+  }
+
+  #cachedOption(
+    id: string,
+    possibleAnswer: string,
+    place: RelevancePlace,
+    remaining: readonly string[],
+    fixed: Fixed,
+  ): boolean {
+    const key = [
+      "option",
+      id,
+      possibleAnswer,
+      place.pending,
+      remaining,
+      [...fixed.values()],
+    ].join("|");
+    const known = this.#knownOptions.get(key);
+    if (known !== undefined) return known;
+    const matters = this.#countsOption(
+      id,
+      possibleAnswer,
+      remaining,
+      this.#beforeLock(fixed),
+    );
+    this.#knownOptions.set(key, matters);
+    return matters;
+  }
+
   #counts(id: string, remaining: readonly string[], lens: Lens): boolean {
+    return this.#countsOf(remaining, lens)(id);
+  }
+
+  #countsOption(
+    id: string,
+    possibleAnswer: string,
+    remaining: readonly string[],
+    lens: Lens,
+  ): boolean {
+    const counts = this.#countsOf(remaining, lens);
+    const changed = this.#changed.ofOption(id, possibleAnswer);
+    const reaches = (read: Read) =>
+      ChangedFacts.reaches(read, id, possibleAnswer) ||
+      [...changed].some((nom) => read.faits.has(nom));
+    return (
+      reaches(lens.shown) ||
+      remaining.some(
+        (other) => other !== id && reaches(lens.guard(other)) && counts(other),
+      )
+    );
+  }
+
+  #countsOf(
+    remaining: readonly string[],
+    lens: Lens,
+  ): (question: string) => boolean {
     const known = new Map<string, boolean>();
     const counts = (question: string): boolean => {
       const cached = known.get(question);
@@ -101,7 +194,9 @@ export class Relevance implements QuestionRelevance {
       known.set(question, false);
       const reaches = (read: Read) =>
         read.questions.includes(question) ||
-        [...this.#changes(question)].some((nom) => read.faits.has(nom));
+        [...this.#changed.ofQuestion(question)].some((nom) =>
+          read.faits.has(nom),
+        );
       const result =
         this.#kept.has(question) ||
         reaches(lens.shown) ||
@@ -112,7 +207,7 @@ export class Relevance implements QuestionRelevance {
       known.set(question, result);
       return result;
     };
-    return counts(id);
+    return counts;
   }
 
   #beforeLock(fixed: Fixed): Lens {
@@ -120,12 +215,19 @@ export class Relevance implements QuestionRelevance {
     const open = this.#sections.filter(({ gates }) => gates.every(graph.opens));
     const shown: Read = {
       questions: open.flatMap(({ reads }) => reads.questions),
+      wholeQuestions: open.flatMap(({ reads }) => reads.wholeQuestions),
+      options: open.flatMap(({ reads }) => reads.options),
       faits: new Set(open.flatMap((section) => [...graph.dependsOn(section)])),
     };
     const guard = (other: string): Read => {
       const reads = this.#guard(other);
       const faits = graph.dependsOn({ reads, gates: [] });
-      return { questions: reads.questions, faits };
+      return {
+        questions: reads.questions,
+        wholeQuestions: reads.wholeQuestions,
+        options: reads.options,
+        faits,
+      };
     };
     return { shown, guard: memoized(guard) };
   }
@@ -138,31 +240,20 @@ export class Relevance implements QuestionRelevance {
     const open = this.#sections.filter(({ gates }) => gates.every(opens));
     const shown: Read = {
       questions: open.flatMap(({ reads }) => reads.questions),
+      wholeQuestions: open.flatMap(({ reads }) => reads.wholeQuestions),
+      options: open.flatMap(({ reads }) => reads.options),
       faits: new Set(),
     };
     const guard = (other: string): Read => {
       const reads = this.#guard(other);
-      return { questions: reads.questions, faits: new Set(reads.faits) };
+      return {
+        questions: reads.questions,
+        wholeQuestions: reads.wholeQuestions,
+        options: reads.options,
+        faits: new Set(reads.faits),
+      };
     };
     return { shown, guard: memoized(guard) };
-  }
-
-  #changes(id: string): ReadonlySet<string> {
-    const cached = this.#changed.get(id);
-    if (cached) return cached;
-    const changed = new Set<string>();
-    for (let grew = true; grew; ) {
-      grew = false;
-      for (const [nom, lu] of this.#reads) {
-        if (this.#imposed.has(nom) || changed.has(nom)) continue;
-        if (lu.questions.includes(id) || lu.faits.some((f) => changed.has(f))) {
-          changed.add(nom);
-          grew = true;
-        }
-      }
-    }
-    this.#changed.set(id, changed);
-    return changed;
   }
 
   #guard(id: string): Reads {
@@ -172,7 +263,7 @@ export class Relevance implements QuestionRelevance {
   #fixed(remaining: readonly string[], validated: Validated): Fixed {
     const free = new Set(this.#imposed);
     for (const id of remaining)
-      for (const fait of this.#changes(id)) free.add(fait);
+      for (const fait of this.#changed.ofQuestion(id)) free.add(fait);
     const faits = this.#of(new ValidatedAnswers(validated));
     return new Map(
       this.#graph.faits.flatMap((nom, rank) =>
@@ -180,53 +271,4 @@ export class Relevance implements QuestionRelevance {
       ),
     );
   }
-}
-
-type Read = {
-  readonly questions: readonly string[];
-  readonly faits: ReadonlySet<string>;
-};
-
-type Lens = {
-  readonly shown: Read;
-  readonly guard: (id: string) => Read;
-};
-
-function memoized(read: (id: string) => Read): (id: string) => Read {
-  const known = new Map<string, Read>();
-  return (id) => {
-    const cached = known.get(id) ?? read(id);
-    known.set(id, cached);
-    return cached;
-  };
-}
-
-function guardsByQuestion(
-  questions: readonly Question[],
-): ReadonlyMap<string, Reads> {
-  const guards = new Map<string, Reads>();
-  for (const question of questions) {
-    const reads = Reads.union(
-      guards.get(question.id) ?? Reads.none(),
-      question.guardReads,
-      question.inconsistencyReads ?? Reads.none(),
-      question.requirementReads ?? Reads.none(),
-    );
-    guards.set(question.id, reads.flattened());
-  }
-  return guards;
-}
-
-function sectionsOf(reads: Reads, gates: readonly Gate[]): Section[] {
-  return [
-    { reads: reads.withoutBranches(), gates },
-    ...reads.branches.flatMap(({ cible, values, reads: inner }) =>
-      sectionsOf(inner, [...gates, { cible, values }]),
-    ),
-  ];
-}
-
-function faitValue(fait: unknown): FaitValue {
-  const value = (fait as { value?: unknown } | undefined)?.value;
-  return typeof value === "boolean" ? value : undefined;
 }

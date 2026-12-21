@@ -12,4 +12,9 @@ export type RelevancePlace = {
 
 export interface QuestionRelevance {
   matters(question: Question, place: RelevancePlace): boolean;
+  optionMatters(
+    question: Question,
+    possibleAnswer: string,
+    place: RelevancePlace,
+  ): boolean;
 }

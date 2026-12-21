@@ -90,8 +90,15 @@ function askPage(page: Page, context: Context, start: WalkProgress) {
       validated: progress.validated,
       answers: context.answers,
     });
-    const question = askQuestion(declared, context, place);
-    if (!question || !matters(declared, context, progress)) {
+    const asked = askQuestion(declared, context, place);
+    const question = asked
+      ? filterOptions(asked, declared, context, progress)
+      : undefined;
+    if (
+      !question ||
+      !asksItsOptions(declared, question) ||
+      !matters(declared, context, progress)
+    ) {
       const ruledOut = nothingPendingBefore && !question;
       progress = progress.notAsked(declared.id, { ruledOut });
       continue;
@@ -123,6 +130,45 @@ function matters(
   { validated, pending }: WalkProgress,
 ): boolean {
   return relevance?.matters(declared, { validated, pending, cibles }) ?? true;
+}
+
+function filterOptions(
+  question: AskedQuestion,
+  declared: Question,
+  { answers, relevance, cibles }: Context,
+  { validated, pending }: WalkProgress,
+): AskedQuestion {
+  if (
+    !declared.filtersOptions ||
+    !relevance ||
+    question.kind !== "multiple choice"
+  )
+    return question;
+  const place = { validated, pending, cibles };
+  const answer = answers[declared.id];
+  const checked = (value: string) =>
+    Array.isArray(answer) && answer.includes(value);
+  const keep = (value: string) =>
+    checked(value) || relevance.optionMatters(declared, value, place);
+  const possibleAnswers = question.possibleAnswers.filter(({ value }) =>
+    keep(value),
+  );
+  return question.filtered({
+    possibleAnswers,
+    revealedPossibleAnswers: question.revealedPossibleAnswers.filter(
+      ({ value }) => keep(value),
+    ),
+    exclusivePossibleAnswer:
+      possibleAnswers.length > 0 ? question.exclusivePossibleAnswer : undefined,
+  });
+}
+
+function asksItsOptions(declared: Question, question: AskedQuestion): boolean {
+  return (
+    !declared.filtersOptions ||
+    question.kind !== "multiple choice" ||
+    question.possibleAnswers.length > 0
+  );
 }
 
 function answersUpTo(

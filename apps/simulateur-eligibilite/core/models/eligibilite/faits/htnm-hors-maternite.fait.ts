@@ -20,5 +20,8 @@ export const htnmHorsMaternite = unFait("fait_htnm_hors_maternite")
     ),
   )
   .inconnuSi(UN_HTNM, "Le déplacement évalué reste à préciser.")
-  .nonSiEcartee(SITUATIONS, "5_HTNM")
+  .nonSi(
+    SITUATIONS.isValidated().and(UN_HTNM.not()),
+    "Ni HTNM retenu ni en attente dans Q2.2.1.",
+  )
   .sinon(PAS_ENCORE_ETABLI);
