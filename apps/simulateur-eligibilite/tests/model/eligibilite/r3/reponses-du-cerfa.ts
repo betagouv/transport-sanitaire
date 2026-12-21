@@ -86,6 +86,16 @@ export const TRAJET_MIXTE: Reponses = {
   ...P3_DE_LA_DIALYSE,
 };
 
+export const TRANSFERT: Reponses = {
+  ...reponsesDe("issue-caisse"),
+  "Q3.1.1": 1,
+  "Q3.1.2": "1_ALLER",
+  "Q3.2.nom": "Les Cèdres",
+  "Q3.2.adresse": HOPITAL,
+  "Q3.3.nom": "Les Tilleuls",
+  "Q3.3.adresse": EHPAD,
+};
+
 export const PERMISSIONS: Reponses = {
   ...PLUSIEURS_PERMISSIONS,
   "Q3.1.2": "3_ALLER_RETOUR_EQUIVALENT",
