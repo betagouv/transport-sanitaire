@@ -154,6 +154,41 @@ describe("Q2.2.4, les trois valeurs de la reconnaissance en faits", () => {
   });
 });
 
+describe("HOSPITALISATION, hémodialyse seule avec les trois valeurs de la reconnaissance", () => {
+  it.each([
+    [
+      "HOSPITALISATION / oui",
+      {
+        fait_mineur_soins_prolonges_reconnus: true,
+        fait_mineur_soins_prolonges_a_verifier: false,
+      },
+      true,
+    ],
+    [
+      "HOSPITALISATION / non",
+      {
+        fait_mineur_soins_prolonges_reconnus: false,
+        fait_mineur_soins_prolonges_a_verifier: false,
+      },
+      false,
+    ],
+    [
+      "HOSPITALISATION / à vérifier",
+      {
+        fait_mineur_soins_prolonges_reconnus: undefined,
+        fait_mineur_soins_prolonges_a_verifier: true,
+      },
+      undefined,
+    ],
+  ] as const)("%s", (_cas, reconnaissance, mention) => {
+    const rendu = preconiser({ ...HOSPITALISATION, ...reconnaissance });
+
+    expect(rendu.cible_issue_id).toBe("ISSUE_PMT");
+    expect(rendu.cible_support_id).toBe("S3138g");
+    expect(rendu.cible_mineur_ald_non_exonerante_reconnue).toBe(mention);
+  });
+});
+
 describe("Autre motif suffisant, en faits", () => {
   it.each([
     [

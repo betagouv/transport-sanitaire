@@ -261,7 +261,7 @@ describe("Q2.2.4 sans réponse, retour et nouvelle simulation", () => {
     );
   });
 
-  it("un retour en P1 qui change la case 8 efface la réponse, puis la repose vierge", () => {
+  it("Retour en Q1.3, avis invalidé : la réponse effacée, puis reposée vierge", () => {
     const repondu: Reponses = { ...MINEUR, "Q2.2.4": "1_OUI" };
     const sansCase8 = valideeAvec(repondu, "P1/3", {
       "Q1.3": ["7_AUCUNE"],

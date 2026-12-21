@@ -52,16 +52,17 @@ describe("Q2.2.4 à l'écran", () => {
 
     const simulation = Simulation.resume(model.core, MINEUR);
     expect(simulation.page.id).toBe("P2/reconnaissance-du-mineur");
-    const refus = () => simulation.validate({});
-    expect(refus).toThrow(PageRefusal);
+    let refus: unknown;
     try {
-      refus();
+      simulation.validate({});
     } catch (erreur) {
-      if (!(erreur instanceof PageRefusal)) throw erreur;
-      expect(erreur.faults).toEqual([
-        { question: "Q2.2.4", problems: [{ kind: "missing" }] },
-      ]);
+      refus = erreur;
     }
+    expect(refus).toBeInstanceOf(PageRefusal);
+    if (!(refus instanceof PageRefusal)) throw refus;
+    expect(refus.faults).toEqual([
+      { question: "Q2.2.4", problems: [{ kind: "missing" }] },
+    ]);
     expect(simulation.page.id).toBe("P2/reconnaissance-du-mineur");
   });
 
