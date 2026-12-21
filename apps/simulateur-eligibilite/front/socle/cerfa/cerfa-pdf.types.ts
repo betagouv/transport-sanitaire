@@ -10,6 +10,7 @@ export type FieldEntry = { readonly field: string } & (
 export type FillOptions = {
   readonly singleLineFields?: readonly string[];
   readonly dateFields?: readonly string[];
+  readonly beyondMaxLengthFields?: readonly string[];
 };
 
 export type Drawing = {

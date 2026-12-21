@@ -17,6 +17,7 @@ export type TextBinding = {
   readonly field: string;
   readonly singleLine?: boolean;
   readonly date?: boolean;
+  readonly beyondMaxLength?: boolean;
 };
 
 export type StrictTextBinding = {
