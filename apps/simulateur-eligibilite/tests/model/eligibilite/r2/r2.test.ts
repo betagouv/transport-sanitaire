@@ -62,7 +62,7 @@ describe("le résultat de R2, un cas par membre", () => {
   });
 
   it("orientée : l'issue et la page du prescripteur, sans feuille", () => {
-    const resultat = resultatDe("issue-caisse");
+    const resultat = resultatDe("issue-caisse-etranger");
     if (resultat.cas !== "orientée") throw new Error(resultat.cas);
     expect(resultat.issue).toBe("ISSUE_CAISSE");
     expect(resultat.page.titre).not.toBe("");

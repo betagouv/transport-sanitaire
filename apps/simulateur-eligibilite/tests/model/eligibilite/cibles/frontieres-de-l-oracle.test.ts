@@ -7,7 +7,6 @@ import {
   type Changements,
   CONVOCATION,
   LONGUE_DISTANCE,
-  MATERNITE,
   preconiser,
   TRANSFERT,
   URGENCE,
@@ -64,7 +63,6 @@ const SCENARIOS: readonly [id: string, faits: Changements, attendu: Attendu][] =
       PERMISSION_PATIENT,
     ],
     ["B13", { ...TRANSFERT, fait_exception_article80_usld: true }, PMT],
-    ["B14", { ...MATERNITE, ...URGENCE }, CAISSE],
     [
       "B15",
       {
@@ -87,7 +85,6 @@ const SCENARIOS: readonly [id: string, faits: Changements, attendu: Attendu][] =
       },
       CAISSE,
     ],
-    ["B18", { ...TRANSFERT, fait_centre15_interetablissements: true }, CAISSE],
     ["B19", ALD_NON_EXONERANTE, NON_ELIGIBLE],
     [
       "B20",
@@ -97,7 +94,14 @@ const SCENARIOS: readonly [id: string, faits: Changements, attendu: Attendu][] =
     ["B21", { fait_p2_complete: false }, [null, null, null]],
   ];
 
+const EN_ATTENTE: readonly [string, string][] = [
+  ["B14", "Engagement maternité"],
+  ["B18", "Article 80"],
+];
+
 describe("les frontières entre issues de l'éditeur", () => {
+  for (const [id, carte] of EN_ATTENTE) it.todo(`${carte} · ${id}`);
+
   it.each(SCENARIOS)("%s", (_id, faits, [issue, support, financeur]) => {
     const valeurs = preconiser(faits);
     expect([

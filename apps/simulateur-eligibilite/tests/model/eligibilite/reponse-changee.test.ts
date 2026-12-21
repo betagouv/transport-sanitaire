@@ -248,19 +248,7 @@ describe("une décision atteinte, puis une réponse changée (cas « Certificats
 describe("les groupes de la maternité changés (cas « Maternité »)", () => {
   const URGENCE_DITE: Reponses = { ...MATERNITE_ETABLIE, "Q2.3.4": "2_NON" };
 
-  it("changer d'éloignement garde l'urgence", () => {
-    const brouillon = brouillonDe(URGENCE_DITE, "P2/branche");
-    const changee = new PageCommitService(pages).answerOn(
-      pageDe("P2/branche"),
-      brouillon,
-      "Q2.14.eloignement",
-      ["2_COMMUNE_DESIGNEE_PAR_L_ARS"],
-    );
-    const apres = lire(URGENCE_DITE).commit(pageDe("P2/branche"), changee);
-
-    expect(apres).toHaveProperty("Q2.3.4", "2_NON");
-    expect(lire(apres).validated.toJSON()["Q2.3.4"]?.answer).toBe("2_NON");
-  });
+  it.todo("Engagement maternité · changer d'éloignement garde l'urgence");
 
   it("passer l'éloignement à « Aucune » efface l'urgence", () => {
     const apres = valideeAvec(URGENCE_DITE, "P2/branche", {

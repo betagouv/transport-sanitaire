@@ -255,7 +255,6 @@ describe("les badges des besoins à signaler", () => {
       ),
     ).toEqual([
       "Utilisation d’un fauteuil roulant",
-      "Transport bariatrique",
       "Position allongée ou demi-assise nécessaire",
       "Brancardage ou portage nécessaire",
     ]);

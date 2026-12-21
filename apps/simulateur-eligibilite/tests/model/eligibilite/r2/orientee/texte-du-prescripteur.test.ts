@@ -7,7 +7,7 @@ import { TexteOrientee } from "../../../../../core/models/eligibilite/r2/oriente
 import { R2 } from "../../../../../core/models/eligibilite/r2/r2.service";
 import { SEEDS } from "../../../../../core/models/eligibilite/seeds-catalogue";
 import { lectureDe } from "../../p2/reponses-de-la-permission";
-import { faux, trace, vrai } from "../traces-du-prescripteur";
+import { trace, vrai } from "../traces-du-prescripteur";
 
 const catalogue = await R2.catalogue();
 
@@ -106,21 +106,20 @@ describe("le texte des seeds", () => {
       motifs: [{ id: "centre15" }],
       titre: "Un point précis reste à vérifier auprès de l’Assurance Maladie",
       introduction:
-        "Le simulateur a identifié le point déterminant qui reste à confirmer : la règle de financement d’un transport entre établissements demandé par le Centre 15. Cette incertitude peut modifier le financeur ou le document applicable ; une vérification ciblée permet de poursuivre l’orientation en sécurité.",
+        "Le Centre 15 a missionné une ambulance pour ce transfert provisoire de moins de 48 h. Le financeur reste à confirmer pour ce trajet.",
       pourquoi: {
         titre: "Point à confirmer",
         elements: [
           {
-            titre: "L’effet de la demande du Centre 15 doit être clarifié",
+            titre: "Transfert provisoire régulé",
             paragraphes: [
-              "Un transport entre établissements, hors Structure Mobile d’Urgence et de Réanimation (SMUR), a été demandé dans le cadre de l’aide médicale urgente par le Centre 15. Son articulation avec le financement des transferts hospitaliers n’est pas tranchée par le simulateur.",
+              "la prise en charge de ce segment doit être précisée. La mission réalisée à l’aller ne détermine pas le financement du retour.",
             ],
           },
         ],
       },
       questions: [
-        "La demande du Centre 15 hors Structure Mobile d’Urgence et de Réanimation (SMUR) constitue-t-elle, pour ce transfert, une exception au financement par l’établissement ?",
-        "Quel financeur et quel document doivent être retenus pour ce cas précis ?",
+        "Pour ce transfert provisoire et le segment évalué, quel financeur et quel document faut-il retenir ?",
       ],
       actions: [
         "Contacter l’Assurance Maladie et faire préciser le financeur, l’éventuel accord et la pièce à utiliser.",
@@ -182,10 +181,7 @@ const PLUSIEURS_POINTS =
 
 describe("le texte de la caisse quand plusieurs points sont ouverts", () => {
   const appareillage = { cible_convocation_inconnue_decisive: true } as const;
-  const htnm = {
-    fait_htnm_hors_maternite: vrai,
-    fait_htnm_segment_verifie: faux,
-  } as const;
+  const samsah = { fait_motif_samsah: vrai } as const;
 
   it("lit le titre du pourquoi dans les clés communes de la caisse", () => {
     const caisse = catalogue.issues.ISSUE_CAISSE;
@@ -198,12 +194,12 @@ describe("le texte de la caisse quand plusieurs points sont ouverts", () => {
       TexteOrientee.page(autre, "ISSUE_CAISSE", trace(...points)).pourquoi
         ?.titre;
     expect(titreDuPourquoi(appareillage)).toBe("Un point");
-    expect(titreDuPourquoi(appareillage, htnm)).toBe("Des points");
+    expect(titreDuPourquoi(appareillage, samsah)).toBe("Des points");
   });
 
   it("donne l'introduction pour plusieurs points, puis chaque scénario", () => {
-    const trois = trace(appareillage, { ...htnm, fait_motif_samsah: vrai });
-    const texte = TexteOrientee.page(catalogue, "ISSUE_CAISSE", trois);
+    const deux = trace(appareillage, samsah);
+    const texte = TexteOrientee.page(catalogue, "ISSUE_CAISSE", deux);
     expect(texte.titre).toBe(PLUSIEURS_POINTS);
     expect(texte.introduction).toBe(
       "Plusieurs points restent à confirmer auprès de l’Assurance Maladie avant de déterminer la prise en charge de ce transport. Les éléments établis du dossier restent pris en compte ; aucune conclusion n’est déduite des informations manquantes.",
@@ -212,9 +208,8 @@ describe("le texte de la caisse quand plusieurs points sont ouverts", () => {
     expect(texte.pourquoi?.elements.map(({ titre }) => titre)).toEqual([
       "Une condition de la convocation ou de l’appareillage est inconnue",
       "Le circuit documentaire du Service d’Accompagnement Médico-Social pour Adultes Handicapés (SAMSAH) doit être précisé",
-      "Le segment d’hébergement temporaire nécessite une qualification",
     ]);
-    expect(texte.questions).toHaveLength(6);
+    expect(texte.questions).toHaveLength(4);
     expect(texte.actions).toEqual([
       "Contacter l’Assurance Maladie et faire préciser le financeur, l’éventuel accord et la pièce à utiliser.",
       "Ne pas déduire une prise en charge positive ou un refus du seul point resté incertain.",

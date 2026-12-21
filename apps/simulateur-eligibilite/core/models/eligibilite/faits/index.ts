@@ -38,13 +38,18 @@ import { exclusionSoinProuvee } from "./exclusion-soin-prouvee.fait.ts";
 import { exclusionTransportProuvee } from "./exclusion-transport-prouvee.fait.ts";
 import { finaliteSoinsLongueDistance } from "./finalite-soins-longue-distance.fait.ts";
 import { hospitalisation } from "./hospitalisation.fait.ts";
+import { htnmCoupleLieux } from "./htnm-couple-lieux.fait.ts";
+import { htnmCoupleSansEffetProuve } from "./htnm-couple-sans-effet-prouve.fait.ts";
 import { htnmHorsMaternite } from "./htnm-hors-maternite.fait.ts";
 import { htnmSegmentVerifie } from "./htnm-segment-verifie.fait.ts";
+import { materniteMaintenueApresAttestation } from "./maternite-maintenue-apres-attestation.fait.ts";
 import { mineurSoinsProlongesAVerifier } from "./mineur-soins-prolonges-a-verifier.fait.ts";
 import { mineurSoinsProlongesReconnus } from "./mineur-soins-prolonges-reconnus.fait.ts";
+import { missionAmbulanceCentre15 } from "./mission-ambulance-centre15.fait.ts";
 import { motifCamsp } from "./motif-camsp.fait.ts";
 import { motifPension } from "./motif-pension.fait.ts";
 import { motifSamsah } from "./motif-samsah.fait.ts";
+import { niveauBariatriqueDeclare } from "./niveau-bariatrique-declare.fait.ts";
 import { FAITS, type Faits } from "./noms.constants.ts";
 import { p1Complete } from "./p1-complete.fait.ts";
 import { p2Complete } from "./p2-complete.fait.ts";
@@ -61,7 +66,10 @@ import { serieQualifiante } from "./serie-qualifiante.fait.ts";
 import { situationSoinsQualifiante } from "./situation-soins-qualifiante.fait.ts";
 import { sourceOfficielleActive } from "./source-officielle-active.fait.ts";
 import { trajetEtranger } from "./trajet-etranger.fait.ts";
+import { trajetMaterniteProgramme } from "./trajet-maternite-programme.fait.ts";
 import { transfertArticle80 } from "./transfert-article80.fait.ts";
+import { transfertInteretablissementsDefinitif } from "./transfert-interetablissements-definitif.fait.ts";
+import { transfertInteretablissementsHospitalise } from "./transfert-interetablissements-hospitalise.fait.ts";
 import { typeDialyseNonVerifiable } from "./type-dialyse-non-verifiable.fait.ts";
 import { urgenceAttestee } from "./urgence-attestee.fait.ts";
 import { urgenceRepondue } from "./urgence-repondue.fait.ts";
@@ -106,6 +114,7 @@ export const CATALOGUE_DES_FAITS: FaitCatalogue<Faits> = new FaitCatalogue(
     critereTap,
     partageIncompatible,
     bariatrique,
+    niveauBariatriqueDeclare,
     accompagnant,
     prefereTransportCommun,
     aldLiee,
@@ -121,6 +130,13 @@ export const CATALOGUE_DES_FAITS: FaitCatalogue<Faits> = new FaitCatalogue(
     motifPension,
     htnmHorsMaternite,
     htnmSegmentVerifie,
+    htnmCoupleLieux,
+    htnmCoupleSansEffetProuve,
+    transfertInteretablissementsHospitalise,
+    missionAmbulanceCentre15,
+    transfertInteretablissementsDefinitif,
+    trajetMaterniteProgramme,
+    materniteMaintenueApresAttestation,
     dapMaternite,
     convocation,
     convocationEcartee,

@@ -17,9 +17,9 @@ const afficher = async (id: string) => {
 
 const ORDINAIRES: readonly [string, string, string | RegExp][] = [
   [
-    "issue-caisse",
+    "permission-non-confirmee",
     "Un point précis reste à vérifier auprès de l’Assurance Maladie",
-    "L’effet de la demande du Centre 15 doit être clarifié",
+    "La prise en charge de la permission reste à qualifier",
   ],
   [
     "issue-etablissement",
@@ -70,8 +70,10 @@ describe("la page de l'établissement", () => {
 });
 
 describe("la page de la caisse", () => {
+  it.todo("Article 80 · la page de la seed issue-caisse (Centre 15)");
+
   it("transmet les questions à la caisse", async () => {
-    await afficher("issue-caisse");
+    await afficher("permission-non-confirmee");
     expect(
       screen.getByRole("heading", {
         name: "Questions à transmettre à la caisse",
@@ -79,7 +81,7 @@ describe("la page de la caisse", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Quel financeur et quel document doivent être retenus pour ce cas précis ?",
+        "Quel financeur et quel justificatif retenir pour le trajet réellement demandé ?",
       ),
     ).toBeInTheDocument();
   });

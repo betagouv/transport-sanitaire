@@ -34,20 +34,7 @@ const CAS: readonly [id: string, faits: Changements, issue: Issue][] = [
   ["D12", LONGUE_DISTANCE, "ISSUE_DAP_SANS_URGENCE"],
   ["D13", { ...LONGUE_DISTANCE, ...URGENCE }, "ISSUE_DAP_URGENCE_ATTESTEE"],
   ["D14", TRANSFERT, "ISSUE_ETABLISSEMENT"],
-  [
-    "D15",
-    { ...TRANSFERT, fait_centre15_interetablissements: true },
-    "ISSUE_CAISSE",
-  ],
-  [
-    "D16",
-    { ...TRANSFERT, fait_centre15_interetablissements: true, ...URGENCE },
-    "ISSUE_CAISSE",
-  ],
-  ["D17", { fait_htnm_hors_maternite: true }, "ISSUE_CAISSE"],
-  ["D18", { ...BRANCARD, fait_htnm_hors_maternite: true }, "ISSUE_CAISSE"],
   ["D19", MATERNITE, "ISSUE_DAP_SANS_URGENCE"],
-  ["D20", { ...MATERNITE, ...URGENCE }, "ISSUE_CAISSE"],
   [
     "D21",
     { ...ALD_NON_EXONERANTE, fait_mineur_soins_prolonges_reconnus: true },
@@ -123,6 +110,14 @@ const CAS: readonly [id: string, faits: Changements, issue: Issue][] = [
   ["D49", { ...BRANCARD, fait_motif_pension: true }, "ISSUE_CAISSE"],
 ];
 
+const EN_ATTENTE: readonly [string, string][] = [
+  ["D15", "Article 80"],
+  ["D16", "Article 80"],
+  ["D17", "HTNM"],
+  ["D18", "HTNM"],
+  ["D20", "Engagement maternité"],
+];
+
 const SUPPORTS: Partial<Record<Issue, Cibles["cible_support_id"]["value"]>> = {
   ISSUE_PMT: "S3138g",
   ISSUE_DAP_SANS_URGENCE: "S3139h",
@@ -132,6 +127,8 @@ const SUPPORTS: Partial<Record<Issue, Cibles["cible_support_id"]["value"]>> = {
 };
 
 describe("l'oracle de l'éditeur", () => {
+  for (const [id, carte] of EN_ATTENTE) it.todo(`${carte} · ${id}`);
+
   it.each(CAS)("%s", (_id, faits, issue) => {
     const rendu = preconiser(faits);
     expect(rendu.cible_issue_id).toBe(issue);

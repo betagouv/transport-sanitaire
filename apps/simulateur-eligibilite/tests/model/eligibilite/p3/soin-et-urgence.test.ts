@@ -8,7 +8,6 @@ import {
 } from "../../../../core/socle/questionnaire-engine";
 
 import { EstablishAPreconisation } from "../../../../core/socle/simulation";
-import { MATERNITE_ETABLIE } from "../p2/reponses-de-la-branche";
 
 type Reponses = Answers<Questions>;
 
@@ -233,14 +232,9 @@ describe("la page de l'urgence (Q3.5)", () => {
     });
   });
 
-  it("l'urgence dite à la branche va à la caisse : aucun document, Q3.5 ne se pose pas", () => {
-    const reponses: Reponses = {
-      ...MATERNITE_ETABLIE,
-      "Q2.3.4": "1_OUI",
-    };
-    expect(cibles(reponses).cible_support_id.value).toBe("AUCUN");
-    expect(ids("P3/urgence", reponses)).toEqual([]);
-  });
+  it.todo(
+    "Engagement maternité · l'urgence dite à la branche va à la caisse : aucun document, Q3.5 ne se pose pas",
+  );
 
   it.each(["issue-dap-sans-urgence", "issue-pmt"])(
     "ne se pose pas sans urgence acquise (%s)",

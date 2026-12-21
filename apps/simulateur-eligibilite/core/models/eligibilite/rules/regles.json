@@ -33,7 +33,10 @@
     "titre": "État incompatible avec le transport partagé"
   },
   "fait_bariatrique": {
-    "titre": "Forte corpulence de plus de 150 kg, seulement si un motif médical d'ambulance est établi"
+    "titre": "Ancien signal de corpulence, conservé pour la lecture des situations historiques"
+  },
+  "fait_niveau_bariatrique_declare": {
+    "titre": "Niveau bariatrique issu de la tranche déclarée et validée pour ce segment en ambulance"
   },
   "fait_accompagnant": {
     "titre": "Présence nécessaire d'un proche accompagnant"
@@ -159,13 +162,84 @@
     "titre": "Retour à domicile pour admission en HAD"
   },
   "fait_centre15_interetablissements": {
-    "titre": "Centre 15 hors SMUR entre établissements, sous-cas provisoire"
+    "titre": "Signal historique Centre 15 interétablissements"
+  },
+  "fait_transfert_interetablissements_hospitalise": {
+    "titre": "Transfert entre établissements d’un patient déjà hospitalisé, établi pour ce segment"
+  },
+  "fait_mission_ambulance_centre15": {
+    "titre": "Pour ce transfert, le SAMU–Centre 15 a effectivement missionné une ambulance hors SMUR dans le cadre de l’AMU"
+  },
+  "fait_transfert_interetablissements_definitif": {
+    "titre": "Transfert qualifié de définitif (non pour un provisoire de moins de 48 h avec retour prévu)"
+  },
+  "fait_trajet_maternite_programme": {
+    "titre": "Programmation établie pour ce déplacement"
+  },
+  "fait_maternite_maintenue_apres_attestation": {
+    "titre": "Finalité Engagement maternité confirmée pour ce trajet après attestation de l’urgence"
   },
   "fait_htnm_hors_maternite": {
     "titre": "Segment HTNM hors Engagement maternité"
   },
   "fait_htnm_segment_verifie": {
     "titre": "Règle exacte du segment HTNM vérifiée"
+  },
+  "fait_htnm_couple_lieux": {
+    "titre": "Couple de lieux qualifié pour le trajet HTNM hors Engagement maternité"
+  },
+  "fait_htnm_couple_sans_effet_prouve": {
+    "titre": "Même résultat, financeur, motif et support vérifiés pour tous les couples encore possibles"
+  },
+  "cible_htnm_interne": {
+    "toutes ces conditions": [
+      {
+        "est défini": "fait_htnm_hors_maternite"
+      },
+      "fait_htnm_hors_maternite",
+      {
+        "est défini": "fait_htnm_couple_lieux"
+      },
+      "fait_htnm_couple_lieux = 'hebergement_soins'"
+    ]
+  },
+  "cible_htnm_couple_a_preciser": {
+    "toutes ces conditions": [
+      {
+        "est défini": "fait_htnm_hors_maternite"
+      },
+      "fait_htnm_hors_maternite",
+      {
+        "une de ces conditions": [
+          {
+            "est non défini": "fait_htnm_couple_lieux"
+          },
+          {
+            "toutes ces conditions": [
+              "fait_htnm_couple_lieux != 'domicile_hebergement'",
+              "fait_htnm_couple_lieux != 'hebergement_soins'",
+              "fait_htnm_couple_lieux != 'autre'"
+            ]
+          }
+        ]
+      },
+      {
+        "une de ces conditions": [
+          {
+            "est non défini": "fait_htnm_couple_sans_effet_prouve"
+          },
+          "fait_htnm_couple_sans_effet_prouve = non"
+        ]
+      },
+      {
+        "une de ces conditions": [
+          {
+            "est non défini": "fait_exclusion_transport_prouvee"
+          },
+          "fait_exclusion_transport_prouvee = non"
+        ]
+      }
+    ]
   },
   "fait_permission": {
     "titre": "Permission temporaire"
@@ -194,7 +268,15 @@
   "cible_ambulance_equipement_bariatrique": {
     "toutes ces conditions": [
       "cible_mode_ambulance",
-      "fait_bariatrique"
+      {
+        "est défini": "fait_niveau_bariatrique_declare"
+      },
+      {
+        "une de ces conditions": [
+          "fait_niveau_bariatrique_declare = 'niveau_1'",
+          "fait_niveau_bariatrique_declare = 'niveau_2'"
+        ]
+      }
     ]
   },
   "cible_mode_coherent": {
@@ -490,7 +572,7 @@
       "fait_distance_plus_50"
     ]
   },
-  "cible_exception_article80": {
+  "cible_autre_exception_article80": {
     "une de ces conditions": [
       "fait_exception_article80_admission_sans_sejour",
       "fait_exception_article80_air_mer",
@@ -500,6 +582,208 @@
       "fait_exception_article80_radiotherapie",
       "fait_exception_article80_dialyse_domicile",
       "fait_exception_article80_admission_had"
+    ]
+  },
+  "cible_transfert_amu_confirme": {
+    "toutes ces conditions": [
+      {
+        "est défini": "fait_transfert_interetablissements_hospitalise"
+      },
+      "fait_transfert_interetablissements_hospitalise",
+      "fait_transfert_article80",
+      "fait_hospitalisation",
+      {
+        "est défini": "fait_mission_ambulance_centre15"
+      },
+      "fait_mission_ambulance_centre15",
+      "cible_mode_ambulance"
+    ]
+  },
+  "cible_exception_article80_amu_definitif": {
+    "toutes ces conditions": [
+      "cible_transfert_amu_confirme",
+      {
+        "est défini": "fait_transfert_interetablissements_definitif"
+      },
+      "fait_transfert_interetablissements_definitif"
+    ]
+  },
+  "cible_exception_article80": {
+    "une de ces conditions": [
+      "cible_autre_exception_article80",
+      "cible_exception_article80_amu_definitif"
+    ]
+  },
+  "cible_reserve_centre15_provisoire": {
+    "toutes ces conditions": [
+      "cible_transfert_amu_confirme",
+      {
+        "est défini": "fait_transfert_interetablissements_definitif"
+      },
+      "fait_transfert_interetablissements_definitif = non",
+      "cible_autre_exception_article80 = non"
+    ]
+  },
+  "cible_indice_centre15": {
+    "une de ces conditions": [
+      {
+        "toutes ces conditions": [
+          {
+            "est défini": "fait_mission_ambulance_centre15"
+          },
+          "fait_mission_ambulance_centre15"
+        ]
+      },
+      {
+        "toutes ces conditions": [
+          {
+            "est défini": "fait_centre15_interetablissements"
+          },
+          "fait_centre15_interetablissements"
+        ]
+      }
+    ]
+  },
+  "cible_precision_centre15": {
+    "variations": [
+      {
+        "si": {
+          "toutes ces conditions": [
+            {
+              "est défini": "fait_exclusion_transport_prouvee"
+            },
+            "fait_exclusion_transport_prouvee"
+          ]
+        },
+        "alors": "'aucune'"
+      },
+      {
+        "si": {
+          "toutes ces conditions": [
+            {
+              "est défini": "fait_transfert_interetablissements_hospitalise"
+            },
+            "fait_transfert_interetablissements_hospitalise = non"
+          ]
+        },
+        "alors": "'aucune'"
+      },
+      {
+        "si": {
+          "toutes ces conditions": [
+            {
+              "est défini": "fait_mission_ambulance_centre15"
+            },
+            "fait_mission_ambulance_centre15 = non"
+          ]
+        },
+        "alors": "'aucune'"
+      },
+      {
+        "si": {
+          "toutes ces conditions": [
+            "cible_indice_centre15",
+            {
+              "une de ces conditions": [
+                {
+                  "est non défini": "fait_transfert_interetablissements_hospitalise"
+                },
+                {
+                  "est non défini": "fait_transfert_article80"
+                },
+                "fait_transfert_article80 = non",
+                {
+                  "est non défini": "fait_hospitalisation"
+                },
+                "fait_hospitalisation = non"
+              ]
+            }
+          ]
+        },
+        "alors": "'contexte'"
+      },
+      {
+        "si": {
+          "toutes ces conditions": [
+            {
+              "est défini": "fait_mission_ambulance_centre15"
+            },
+            "fait_mission_ambulance_centre15",
+            {
+              "est défini": "cible_mode_ambulance"
+            },
+            "cible_mode_ambulance = non"
+          ]
+        },
+        "alors": "'mode'"
+      },
+      {
+        "si": {
+          "toutes ces conditions": [
+            {
+              "est défini": "cible_autre_exception_article80"
+            },
+            "cible_autre_exception_article80"
+          ]
+        },
+        "alors": "'aucune'"
+      },
+      {
+        "si": {
+          "toutes ces conditions": [
+            {
+              "est défini": "fait_transfert_interetablissements_hospitalise"
+            },
+            "fait_transfert_interetablissements_hospitalise",
+            {
+              "est non défini": "fait_mission_ambulance_centre15"
+            },
+            {
+              "une de ces conditions": [
+                "cible_indice_centre15",
+                {
+                  "toutes ces conditions": [
+                    {
+                      "est défini": "cible_mode_ambulance"
+                    },
+                    "cible_mode_ambulance"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "alors": "'mission'"
+      },
+      {
+        "si": {
+          "toutes ces conditions": [
+            "cible_transfert_amu_confirme",
+            {
+              "est non défini": "fait_transfert_interetablissements_definitif"
+            }
+          ]
+        },
+        "alors": "'nature'"
+      },
+      {
+        "si": {
+          "toutes ces conditions": [
+            "cible_transfert_amu_confirme",
+            {
+              "est défini": "fait_transfert_interetablissements_definitif"
+            },
+            "fait_transfert_interetablissements_definitif = non",
+            {
+              "est non défini": "cible_autre_exception_article80"
+            }
+          ]
+        },
+        "alors": "'exceptions'"
+      },
+      {
+        "sinon": "'aucune'"
+      }
     ]
   },
   "cible_motif_transport_hors_longue_distance": {
@@ -682,26 +966,148 @@
       "cible_dap_motif_engagement_maternite"
     ]
   },
+  "cible_autre_motif_dap_etabli": {
+    "une de ces conditions": [
+      {
+        "toutes ces conditions": [
+          {
+            "est défini": "cible_dap_motif_longue_distance"
+          },
+          "cible_dap_motif_longue_distance"
+        ]
+      },
+      {
+        "toutes ces conditions": [
+          {
+            "est défini": "cible_dap_motif_serie"
+          },
+          "cible_dap_motif_serie"
+        ]
+      },
+      {
+        "toutes ces conditions": [
+          {
+            "est défini": "cible_dap_motif_avion_bateau"
+          },
+          "cible_dap_motif_avion_bateau"
+        ]
+      },
+      {
+        "toutes ces conditions": [
+          {
+            "est défini": "cible_dap_motif_camsp_cmpp"
+          },
+          "cible_dap_motif_camsp_cmpp"
+        ]
+      }
+    ]
+  },
+  "cible_maternite_qualifiee_pour_trajet": {
+    "toutes ces conditions": [
+      {
+        "est défini": "fait_dap_maternite"
+      },
+      "fait_dap_maternite"
+    ]
+  },
+  "cible_attestation_maternite_courante": {
+    "toutes ces conditions": [
+      "cible_maternite_qualifiee_pour_trajet",
+      {
+        "est défini": "fait_urgence_attestee"
+      },
+      "fait_urgence_attestee"
+    ]
+  },
+  "cible_cumul_maternite_urgence_a_confirmer": {
+    "toutes ces conditions": [
+      "cible_attestation_maternite_courante",
+      {
+        "est défini": "fait_maternite_maintenue_apres_attestation"
+      },
+      "fait_maternite_maintenue_apres_attestation",
+      "cible_autre_motif_dap_etabli"
+    ]
+  },
+  "cible_motif_maternite_urgent_a_preciser": {
+    "toutes ces conditions": [
+      "cible_orientation_prioritaire_hors_attestation = non",
+      "cible_attestation_maternite_courante",
+      {
+        "une de ces conditions": [
+          {
+            "est non défini": "fait_motif_camsp"
+          },
+          "fait_motif_camsp = non"
+        ]
+      },
+      {
+        "une de ces conditions": [
+          {
+            "est non défini": "cible_couverture_inconnue_decisive"
+          },
+          "cible_couverture_inconnue_decisive = non"
+        ]
+      },
+      {
+        "une de ces conditions": [
+          {
+            "est non défini": "cible_convocation_inconnue_decisive"
+          },
+          "cible_convocation_inconnue_decisive = non"
+        ]
+      },
+      {
+        "une de ces conditions": [
+          {
+            "est non défini": "cible_incertitude_dialyse_decisive"
+          },
+          "cible_incertitude_dialyse_decisive = non"
+        ]
+      },
+      {
+        "une de ces conditions": [
+          {
+            "est non défini": "cible_preuve_ald_inconnue_decisive"
+          },
+          "cible_preuve_ald_inconnue_decisive = non"
+        ]
+      },
+      {
+        "une de ces conditions": [
+          {
+            "est non défini": "cible_reconnaissance_mineur_inconnue_decisive"
+          },
+          "cible_reconnaissance_mineur_inconnue_decisive = non"
+        ]
+      },
+      "cible_cumul_maternite_urgence_a_confirmer = non"
+    ]
+  },
+  "cible_maternite_q234_sans_effet": {
+    "toutes ces conditions": [
+      "cible_maternite_qualifiee_pour_trajet",
+      {
+        "une de ces conditions": [
+          "cible_autre_motif_dap_etabli = non",
+          {
+            "toutes ces conditions": [
+              {
+                "est défini": "fait_trajet_maternite_programme"
+              },
+              "fait_trajet_maternite_programme"
+            ]
+          }
+        ]
+      }
+    ]
+  },
   "cible_point_cnam": {
     "une de ces conditions": [
-      "fait_centre15_interetablissements",
+      "cible_reserve_centre15_provisoire",
       "fait_motif_samsah",
       "fait_motif_pension",
-      {
-        "toutes ces conditions": [
-          "fait_htnm_hors_maternite",
-          "fait_htnm_segment_verifie = non"
-        ]
-      },
-      {
-        "toutes ces conditions": [
-          "fait_dap_maternite",
-          {
-            "est défini": "fait_urgence_attestee"
-          },
-          "fait_urgence_attestee"
-        ]
-      },
+      "cible_cumul_maternite_urgence_a_confirmer",
       {
         "toutes ces conditions": [
           "cible_dap_motif_camsp_cmpp",
@@ -713,7 +1119,7 @@
       }
     ]
   },
-  "cible_orientation_sans_urgence_deja_etablie": {
+  "cible_orientation_prioritaire_hors_attestation": {
     "une de ces conditions": [
       {
         "toutes ces conditions": [
@@ -743,14 +1149,7 @@
           "fait_permission_charge_patient"
         ]
       },
-      {
-        "toutes ces conditions": [
-          {
-            "est défini": "fait_centre15_interetablissements"
-          },
-          "fait_centre15_interetablissements"
-        ]
-      },
+      "cible_reserve_centre15_provisoire",
       {
         "toutes ces conditions": [
           {
@@ -767,18 +1166,7 @@
           "fait_motif_pension"
         ]
       },
-      {
-        "toutes ces conditions": [
-          {
-            "est défini": "fait_htnm_hors_maternite"
-          },
-          "fait_htnm_hors_maternite",
-          {
-            "est défini": "fait_htnm_segment_verifie"
-          },
-          "fait_htnm_segment_verifie = non"
-        ]
-      },
+      "cible_htnm_interne",
       {
         "toutes ces conditions": [
           {
@@ -818,7 +1206,12 @@
             ]
           }
         ]
-      },
+      }
+    ]
+  },
+  "cible_orientation_sans_urgence_deja_etablie": {
+    "une de ces conditions": [
+      "cible_orientation_prioritaire_hors_attestation",
       {
         "toutes ces conditions": [
           {
@@ -851,6 +1244,8 @@
   },
   "cible_question_urgence_a_afficher": {
     "toutes ces conditions": [
+      "cible_htnm_couple_a_preciser = non",
+      "cible_maternite_q234_sans_effet = non",
       "cible_dap_requise",
       "cible_mode_coherent",
       "cible_orientation_sans_urgence_deja_etablie = non"
@@ -858,6 +1253,7 @@
   },
   "cible_question_urgence_requise": {
     "toutes ces conditions": [
+      "cible_maternite_q234_sans_effet = non",
       "cible_dap_requise",
       "cible_mode_coherent",
       "cible_motif_transport",
@@ -893,19 +1289,15 @@
         ]
       },
       "fait_permission_charge_patient = non",
-      "fait_centre15_interetablissements = non",
+      "cible_reserve_centre15_provisoire = non",
       "fait_motif_samsah = non",
       "fait_motif_pension = non",
       "cible_preuve_ald_inconnue_decisive = non",
       "cible_reconnaissance_mineur_inconnue_decisive = non",
       "cible_convocation_inconnue_decisive = non",
       "cible_couverture_inconnue_decisive = non",
-      {
-        "une de ces conditions": [
-          "fait_htnm_hors_maternite = non",
-          "fait_htnm_segment_verifie"
-        ]
-      }
+      "cible_htnm_interne = non",
+      "cible_htnm_couple_a_preciser = non"
     ]
   },
   "cible_exception_article80_inconnue_decisive": {
@@ -992,6 +1384,9 @@
   },
   "cible_decision_calculable": {
     "toutes ces conditions": [
+      "cible_precision_centre15 = 'aucune'",
+      "cible_htnm_couple_a_preciser = non",
+      "cible_motif_maternite_urgent_a_preciser = non",
       "cible_convocation_a_preciser = non",
       "fait_p1_complete",
       "fait_p2_complete",
@@ -1046,6 +1441,10 @@
             ]
           },
           "alors": "'ISSUE_NON_ELIGIBLE'"
+        },
+        {
+          "si": "cible_htnm_interne",
+          "alors": "'ISSUE_ETABLISSEMENT'"
         },
         {
           "si": {
@@ -1108,6 +1507,10 @@
             ]
           },
           "alors": "'ISSUE_CAISSE'"
+        },
+        {
+          "si": "cible_maternite_q234_sans_effet",
+          "alors": "'ISSUE_DAP_SANS_URGENCE'"
         },
         {
           "si": {
@@ -1201,6 +1604,10 @@
     "valeur": {
       "variations": [
         {
+          "si": "cible_issue_id = 'ISSUE_DAP_SANS_URGENCE'",
+          "alors": "oui"
+        },
+        {
           "si": {
             "toutes ces conditions": [
               "cible_dap_requise",
@@ -1239,6 +1646,15 @@
   "cible_reason_code": {
     "valeur": {
       "variations": [
+        {
+          "si": {
+            "toutes ces conditions": [
+              "cible_issue_id = 'ISSUE_ETABLISSEMENT'",
+              "cible_htnm_interne"
+            ]
+          },
+          "alors": "'HTNM_ETABLISSEMENT'"
+        },
         {
           "si": {
             "toutes ces conditions": [
@@ -1327,12 +1743,8 @@
           "alors": "'PENSION_MILITAIRE_ACCORD_CIRCUIT_A_QUALIFIER'"
         },
         {
-          "si": "fait_centre15_interetablissements",
+          "si": "cible_reserve_centre15_provisoire",
           "alors": "'CNAM_CENTRE15_INTERETABLISSEMENT'"
-        },
-        {
-          "si": "fait_htnm_hors_maternite",
-          "alors": "'CNAM_HTNM_HORS_MATERNITE'"
         },
         {
           "si": {
@@ -1347,15 +1759,7 @@
           "alors": "'DAP_AUTONOME_URGENCE_NON_VERIFIEE'"
         },
         {
-          "si": {
-            "toutes ces conditions": [
-              "fait_dap_maternite",
-              {
-                "est défini": "fait_urgence_attestee"
-              },
-              "fait_urgence_attestee"
-            ]
-          },
+          "si": "cible_cumul_maternite_urgence_a_confirmer",
           "alors": "'CNAM_ENGAGEMENT_MATERNITE_URGENCE'"
         },
         {
@@ -1459,12 +1863,45 @@
     "valeur": "fait_centre_reference_destination"
   },
   "cible_urgence_appel15": {
-    "valeur": "fait_appel_centre15"
+    "variations": [
+      {
+        "si": {
+          "toutes ces conditions": [
+            {
+              "est défini": "fait_transfert_interetablissements_hospitalise"
+            },
+            "fait_transfert_interetablissements_hospitalise"
+          ]
+        },
+        "alors": {
+          "toutes ces conditions": [
+            "cible_transfert_amu_confirme",
+            {
+              "une de ces conditions": [
+                "cible_support_id = 'S3138g'",
+                {
+                  "toutes ces conditions": [
+                    "cible_support_id = 'S3139h'",
+                    {
+                      "est défini": "fait_urgence_attestee"
+                    },
+                    "fait_urgence_attestee"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "sinon": "fait_appel_centre15"
+      }
+    ]
   },
   "cible_urgence_autre": {
     "toutes ces conditions": [
       "fait_urgence_attestee",
-      "fait_appel_centre15 = non"
+      "cible_urgence_appel15 = non"
     ]
   },
   "fait_type_dialyse_non_verifiable": {

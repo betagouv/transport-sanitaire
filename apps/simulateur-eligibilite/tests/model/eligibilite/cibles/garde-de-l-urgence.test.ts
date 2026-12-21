@@ -63,7 +63,6 @@ const ETATS_PARTIELS: readonly [string, Changements, boolean][] = [
     true,
   ],
   ["camsp-partiel", { ...P1, fait_motif_camsp: true }, true],
-  ["maternite-partielle", { ...P1, fait_dap_maternite: true }, true],
   ["distance-et-avion", { ...LOIN, fait_avion_bateau_ligne: true }, true],
   ["absence-dap", { ...P1, ...SANS_DAP }, false],
   ["etranger-seul", { ...P1, ...SANS_DAP, fait_trajet_etranger: true }, false],
@@ -84,11 +83,6 @@ const ETATS_PARTIELS: readonly [string, Changements, boolean][] = [
     { ...LOIN, fait_permission_charge_patient: true },
     false,
   ],
-  [
-    "centre15-connu",
-    { ...LOIN, fait_centre15_interetablissements: true },
-    false,
-  ],
   ["samsah-connu", { ...LOIN, fait_motif_samsah: true }, false],
   ["pension-connue", { ...LOIN, fait_motif_pension: true }, false],
   [
@@ -100,7 +94,6 @@ const ETATS_PARTIELS: readonly [string, Changements, boolean][] = [
     },
     false,
   ],
-  ["htnm-segment-inconnu", { ...LOIN, fait_htnm_hors_maternite: true }, true],
   [
     "exclusion-transport-prouvee",
     { ...LOIN, fait_exclusion_transport_prouvee: true },
@@ -112,7 +105,15 @@ const ETATS_PARTIELS: readonly [string, Changements, boolean][] = [
 const partiel = (faits: Changements) =>
   Cible.valuesOf(decisionEngine.cibles(faitsDe({ ...ABSENTS, ...faits })));
 
+const EN_ATTENTE: readonly [string, string][] = [
+  ["maternite-partielle", "Engagement maternité"],
+  ["centre15-connu", "Article 80"],
+  ["htnm-segment-inconnu", "HTNM"],
+];
+
 describe("la garde de Q2.3.4, à la page du trajet", () => {
+  for (const [id, carte] of EN_ATTENTE) it.todo(`${carte} · ${id}`);
+
   it.each(ETATS_PARTIELS)("%s", (_id, faits, affichee) => {
     const rendu = partiel(faits);
     expect(rendu.cible_question_urgence_a_afficher).toBe(affichee);

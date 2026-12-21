@@ -62,8 +62,10 @@ function estProuve(
   contexte: Contexte,
 ): boolean {
   if (scenario.params?.kind === "fallback") return false;
-  return parametres(scenario).every(
-    ([nom, valeur]) => contexte[nom] === valeur,
+  const attendus = parametres(scenario);
+  return (
+    attendus.length > 0 &&
+    attendus.every(([nom, valeur]) => contexte[nom] === valeur)
   );
 }
 

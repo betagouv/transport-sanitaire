@@ -60,9 +60,6 @@ export class CartesEtBadges {
         ? [badges.nonShared]
         : []),
       ...(fauteuil ? [badges.criteria["6"]?.[mode === "TPMR" ? 0 : 1]] : []),
-      ...(cibles.cible_ambulance_equipement_bariatrique.isOui()
-        ? [badges.bari]
-        : []),
       ...criteresDeLaCarte(trace)
         .filter((numero) => numero !== 6)
         .map((numero) => badgeDuCritere(badges, numero, mode)),
