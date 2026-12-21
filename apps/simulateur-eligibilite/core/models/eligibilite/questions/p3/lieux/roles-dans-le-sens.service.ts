@@ -6,6 +6,7 @@ import type {
 } from "../../../../../socle/index.ts";
 import { Q1_3 } from "../../p1/questions/q1-3.question.ts";
 import { RolesDesLieux } from "../../p2/lieux/roles-des-lieux.service.ts";
+import { SituationsDesLieux } from "../../p2/lieux/situations-des-lieux.service.ts";
 import type { Orientation } from "../../p2/lieux/situations-des-lieux.types.ts";
 import { Q2_1_G } from "../../p2/questions/q2-1.question.ts";
 import { Q2_2_1 } from "../../p2/questions/q2-2-1.question.ts";
@@ -43,7 +44,9 @@ export class RolesDansLeSens {
     Object.fromEntries(
       Object.entries(LUES).map(([nom, lue]) => [
         nom,
-        given.question(lue).answer(),
+        nom === "situations"
+          ? SituationsDesLieux.lectureDesSituations(lue as Lues["situations"])
+          : given.question(lue).answer(),
       ]),
     ),
   ) as unknown as Reading<Entrees>;

@@ -8,6 +8,7 @@ import { given } from "../../question.ts";
 import type { Inconnu } from "../../question.types.ts";
 import { RolesDesLieux } from "./roles-des-lieux.service.ts";
 import type { Entrees, Lues, Orientation } from "./roles-des-lieux.types.ts";
+import { SituationsDesLieux } from "./situations-des-lieux.service.ts";
 
 type LuesJusquIci = { readonly [Nom in keyof Lues]?: Answered };
 
@@ -125,7 +126,9 @@ function reponsesDe(lues: LuesJusquIci): Reading<Partial<Entrees>> {
     Object.fromEntries(
       Object.entries(lues).map(([nom, lue]) => [
         nom,
-        given.question(lue).answer(),
+        nom === "situations"
+          ? SituationsDesLieux.lectureDesSituations(lue as Lues["situations"])
+          : given.question(lue).answer(),
       ]),
     ),
   ) as unknown as Reading<Partial<Entrees>>;

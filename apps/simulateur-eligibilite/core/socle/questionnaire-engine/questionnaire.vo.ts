@@ -30,7 +30,7 @@ export class Questionnaire<Questions extends AnyQuestions = AnyQuestions> {
     const questions = this.pages.flatMap((page) => page.questions);
     return Reads.union(
       ...questions.map(({ id, guardReads }) =>
-        Reads.ofQuestion(id).with(guardReads),
+        Reads.ofPresence(id).with(guardReads),
       ),
     );
   }
