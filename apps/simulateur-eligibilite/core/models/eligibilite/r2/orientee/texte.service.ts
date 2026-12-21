@@ -110,7 +110,11 @@ function texteDesRaisons(
   const { titles, whyTitles } = issue;
   if (!premier) return { ...SANS_TEXTE, titre: issue.title };
   if (!deuxieme) {
-    return texteDUnScenario(titles.single, premier, whyTitles.single);
+    return texteDUnScenario(
+      premier.prescriberTitle ?? titles.single,
+      premier,
+      whyTitles.single,
+    );
   }
   return {
     titre: titles.multiple,

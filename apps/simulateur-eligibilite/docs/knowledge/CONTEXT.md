@@ -136,6 +136,14 @@ Ce que le prescripteur donne à une question. Elle ne compte qu'une fois sa page
 validée.
 _Chez l'éditeur_: « réponse », le même mot.
 
+**Reconnaissance des soins prolongés du mineur**:
+L'avis du service médical de l'Assurance Maladie qui reconnaît qu'un enfant a
+besoin de soins continus pendant plus de six mois. Distinct de la situation de
+l'enfant que déclare la case 8 de Q1.3 : la case dit le besoin de soins lié au
+déplacement, la reconnaissance est une preuve séparée, posée en Q2.2.4 quand
+elle reste décisive.
+_Chez l'éditeur_: « reconnaissance par le service médical ».
+
 **Brouillon**:
 Ce qui est saisi sur une page avant « Suivant ». Une saisie ne compte qu'une
 fois la page validée.

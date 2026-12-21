@@ -25,19 +25,32 @@ const LA_DAP: Support = {
   reponses: DAP_COURTE,
   champ: "elmedic",
 };
-const SUPPORTS: readonly Support[] = [
-  {
-    nom: "S3138g",
-    cerfa: DOCUMENTS.S3138g,
-    reponses: PMT,
-    champ: "comm évent",
-  },
-  LA_DAP,
-];
+const LA_PMT: Support = {
+  nom: "S3138g",
+  cerfa: DOCUMENTS.S3138g,
+  reponses: PMT,
+  champ: "comm évent",
+};
+const SUPPORTS: readonly Support[] = [LA_PMT, LA_DAP];
 
 describe.each(SUPPORTS)("la cellule médicale, $nom", (support) => {
   it("le texte seul, qui tient", async () => {
     const { texte, overflowing } = await rempli(support, support.reponses);
+
+    expect(texte).toBe(`${SEANCE}.`);
+    expect(overflowing).toEqual([]);
+  });
+});
+
+describe("une hémodialyse seule, avec la case 8 cochée", () => {
+  it("n'écrit que le soin dans le texte médical, sans la mention du mineur", async () => {
+    const reponses: Reponses = {
+      ...PMT,
+      "Q1.3": ["5_DIALYSE", "8_MINEUR_SOINS_CONTINUS"],
+      "Q1.3.a": "1_OUI",
+    };
+
+    const { texte, overflowing } = await rempli(LA_PMT, reponses);
 
     expect(texte).toBe(`${SEANCE}.`);
     expect(overflowing).toEqual([]);

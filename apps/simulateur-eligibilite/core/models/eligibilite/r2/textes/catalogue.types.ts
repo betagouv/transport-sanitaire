@@ -118,6 +118,7 @@ export type ScenarioPrescripteur = {
   readonly intro: string;
   readonly whyTitle?: string;
   readonly whyText?: string;
+  readonly prescriberTitle?: string;
   readonly sourceKeys: readonly string[];
   readonly reason: string;
   readonly actions: readonly string[];

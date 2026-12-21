@@ -109,7 +109,7 @@ describe("le retour en P1", () => {
   const faits = (reponses: Reponses) =>
     new EstablishAPreconisation(model).execute(reponses).faits as Faits;
 
-  it("au retrait du brancard, efface la corpulence et garde l'ALD et le mineur", () => {
+  it("au retrait du brancard, efface la corpulence et garde l'ALD et la case 8 du mineur", () => {
     const sansBrancard = { ...AMBULANCE, "Q1.2": ["1_PAS_AUTONOME"] };
     expect(
       new Questionnaire(pages)
@@ -120,7 +120,7 @@ describe("le retour en P1", () => {
     expect(etabli.fait_bariatrique.value).toBe(false);
     expect(etabli.fait_ald_liee.value).toBe(true);
     expect(etabli.fait_ald_exonerante_3_ou_4.value).toBe(true);
-    expect(etabli.fait_mineur_soins_prolonges_reconnus.value).toBe(true);
+    expect(etabli.fait_mineur_soins_prolonges_reconnus.value).toBeUndefined();
   });
 
   it("passé du professionnel au proche, garde l'ALD sur sa nouvelle preuve", () => {
@@ -128,7 +128,7 @@ describe("le retour en P1", () => {
     const etabli = faits({ ...sansCriteres, "Q1.1": "2_AVEC_UN_PROCHE" });
     expect(etabli.fait_ald_liee.value).toBe(true);
     expect(etabli.fait_ald_liee.provenance).toMatch(/Q1\.1/);
-    expect(etabli.fait_mineur_soins_prolonges_reconnus.value).toBe(true);
+    expect(etabli.fait_mineur_soins_prolonges_reconnus.value).toBeUndefined();
   });
 
   it("passé au patient seul, retire la déficience, pas les réponses", () => {
