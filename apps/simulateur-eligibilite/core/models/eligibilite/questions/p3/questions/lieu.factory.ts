@@ -64,7 +64,7 @@ export class LieuFactory {
     );
     const lecture = lectureDeLArrivee(categorie, depart);
     const categorieDuLieu = categorieRetenue(lieu, categorie);
-    const cotes = cotesDeLArrivee(depart, categorie, categorieDuLieu);
+    const cotes = cotesDeLArrivee(depart, categorieDuLieu);
     const champs = champsDuLieu("arrivee", libelles, cotes.choix, lecture);
     return {
       categorie,
@@ -96,24 +96,14 @@ function lectureDeLArrivee(
 
 function cotesDeLArrivee(
   depart: ReturnType<typeof LieuFactory.deDepart>,
-  categorie: ReturnType<typeof ChampsDuLieuFactory.categorie>,
   categorieDuLieu: Reading<Categorie | NonChoisie>,
 ) {
-  const { usld, ehpad, choix } = CotesDuLieuFactory.cotesDesStructures(
+  return CotesDuLieuFactory.cotesDesStructures(
     depart.categorieDuLieu.computeWith(
       categorieDuLieu,
       (d, arrivee): Choix => ({ categories: { depart: d, arrivee } }),
     ),
   );
-  return {
-    usld: usld
-      .shownUnder(categorie, STRUCTURE)
-      .shownUnder(categorie, AUTRE_LIEU),
-    ehpad: ehpad
-      .shownUnder(categorie, STRUCTURE)
-      .shownUnder(categorie, AUTRE_LIEU),
-    choix,
-  };
 }
 
 type Lecture = {
