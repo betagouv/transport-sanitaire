@@ -14,7 +14,9 @@ export function TypedTextForm({ typed, parts, onEdit }: Props) {
       <legend className="fr-fieldset__legend fr-text--regular">
         {typed.title}
       </legend>
-      <p className="fr-hint-text">{typed.hint}</p>
+      <div className="fr-fieldset__element">
+        <p className="fr-hint-text">{typed.hint}</p>
+      </div>
       {typed.parts.map((part) => (
         <PartField key={part.name} part={part} parts={parts} onEdit={onEdit} />
       ))}
@@ -34,20 +36,22 @@ function PartField({ part, parts, onEdit }: FieldProps) {
   const [touched, setTouched] = useState(false);
   const error = touched ? parts.errorOf(part.name) : undefined;
   return (
-    <div className={`fr-input-group${error ? " fr-input-group--error" : ""}`}>
-      <label className="fr-label" htmlFor={id}>
-        {part.label}
-      </label>
-      <PartInput
-        id={id}
-        part={part}
-        value={parts.values[part.name] ?? ""}
-        error={error}
-        describedBy={errorId}
-        onEdit={onEdit}
-        onBlur={() => setTouched(true)}
-      />
-      <PartMessages error={error} errorId={errorId} />
+    <div className="fr-fieldset__element">
+      <div className={`fr-input-group${error ? " fr-input-group--error" : ""}`}>
+        <label className="fr-label" htmlFor={id}>
+          {part.label}
+        </label>
+        <PartInput
+          id={id}
+          part={part}
+          value={parts.values[part.name] ?? ""}
+          error={error}
+          describedBy={errorId}
+          onEdit={onEdit}
+          onBlur={() => setTouched(true)}
+        />
+        <PartMessages error={error} errorId={errorId} />
+      </div>
     </div>
   );
 }

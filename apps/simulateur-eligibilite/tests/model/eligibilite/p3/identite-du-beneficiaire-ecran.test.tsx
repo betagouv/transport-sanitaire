@@ -84,6 +84,20 @@ describe("l'écran de saisie de l'identité", () => {
     },
   );
 
+  it("place l'aide et chaque champ sur sa propre ligne du fieldset", async () => {
+    await ouvrirSurLIdentite(...PMT);
+
+    const bloc = blocIdentite(PATIENT);
+    const lignes = [
+      within(bloc).getByText(AIDE),
+      ...[NAISSANCE, PRENOM, USAGE].map((label) =>
+        within(bloc).getByLabelText(label),
+      ),
+    ].map((element) => element.closest(".fr-fieldset__element"));
+    for (const ligne of lignes) expect(ligne?.parentElement).toBe(bloc);
+    expect(new Set(lignes).size).toBe(4);
+  });
+
   it("nomme « Identité de l’enfant transporté » même pour un patient de 18 ou 19 ans", async () => {
     const seed = SEEDS.find(({ id }) => id === "issue-s3141");
     if (!seed) throw new Error("Seed S3141 absente.");
