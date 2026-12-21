@@ -62,7 +62,7 @@ describe("le texte médical, en fin de P3 d'une PMT", () => {
   });
 
   it("composé trop long pour le gabarit, retient « Suivant » d'emblée", async () => {
-    await jusquAuTexteMedical("pmt-mineur-soins-continus");
+    await jusquAuTexteMedical("pmt-mineur-reconnu");
     const champ = screen.getByRole("textbox", CHAMP);
 
     const [saisis, maximum] = await compteurDe(champ);

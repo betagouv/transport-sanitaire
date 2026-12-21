@@ -377,7 +377,7 @@ export const SEEDS: readonly Seed<Questions, Cibles>[] = [
     id: "pmt-mineur-soins-continus",
     label: "Résultat : prescription médicale de transport, pour un mineur",
     description:
-      "Ouvre le résultat d'un mineur en soins prolongés, sans ALD à 100 %, qui se rend à une séance d'hémodialyse (cas 8 de Q1.3). L'issue est la PMT (Cerfa S3138g) ; P3 faite, elle coche « ALD non exonérante » et porte la mention du mineur sur le volet médical.",
+      "Ouvre le scénario complet d'hémodialyse avec la case 8 de Q1.3 cochée. La séance est déjà un autre motif : Q2.2.4 ne se pose pas, et aucune mention transitoire du mineur n'est portée. L'issue est la PMT (Cerfa S3138g).",
     answers: {
       ...DIALYSE,
       "Q1.3": [
@@ -389,7 +389,47 @@ export const SEEDS: readonly Seed<Questions, Cibles>[] = [
     expected: {
       cible_issue_id: "ISSUE_PMT",
       cible_support_id: "S3138g",
+    },
+  },
+  {
+    id: "pmt-mineur-reconnu",
+    label: "Résultat : prescription médicale de transport, mineur reconnu",
+    description:
+      "Ouvre le résultat d'un mineur en soins prolongés, avec une déficience établie en P1 et la reconnaissance du service médical vérifiée en Q2.2.4. L'issue est la PMT (Cerfa S3138g) ; P3 faite, elle coche « ALD non exonérante » et porte la mention du mineur sur le volet médical.",
+    answers: {
+      ...TAP_1,
+      "Q1.3": ["8_MINEUR_SOINS_CONTINUS"],
+      "Q2.1": "1_CONSULTATION",
+      "Q2.2.1": ["0_AUCUNE"],
+      "Q2.2.1.b": ["0_AUCUN"],
+      ...TRAJET_COURT,
+      "Q2.2.4": "1_OUI",
+    },
+    expected: {
+      cible_issue_id: "ISSUE_PMT",
+      cible_support_id: "S3138g",
       cible_mineur_ald_non_exonerante_reconnue: true,
+    },
+  },
+  {
+    id: "caisse-mineur-a-verifier",
+    label:
+      "Résultat : la caisse tranche, reconnaissance du mineur non vérifiée",
+    description:
+      "Ouvre le résultat d'un mineur en soins prolongés dont le service médical n'a pas été vérifié en Q2.2.4. La caisse tranche : l'issue renvoie le prescripteur vers elle, sans document.",
+    answers: {
+      ...TAP_1,
+      "Q1.3": ["8_MINEUR_SOINS_CONTINUS"],
+      "Q2.1": "1_CONSULTATION",
+      "Q2.2.1": ["0_AUCUNE"],
+      "Q2.2.1.b": ["0_AUCUN"],
+      ...TRAJET_COURT,
+      "Q2.2.4": "3_A_VERIFIER",
+    },
+    expected: {
+      cible_issue_id: "ISSUE_CAISSE",
+      cible_support_id: "AUCUN",
+      cible_reason_code: "MINEUR_RECONNAISSANCE_NON_VERIFIABLE",
     },
   },
   {
