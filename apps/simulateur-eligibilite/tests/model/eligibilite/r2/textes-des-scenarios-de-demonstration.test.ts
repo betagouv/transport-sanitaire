@@ -44,9 +44,10 @@ function carteDe({ id, template }: Scenario): string | undefined {
   return undefined;
 }
 
-const EN_ATTENTE = SCENARIOS.filter(
-  (scenario) => carteDe(scenario) !== undefined,
-);
+const EN_ATTENTE = SCENARIOS.flatMap((scenario) => {
+  const carte = carteDe(scenario);
+  return carte === undefined ? [] : ([[scenario.id, carte]] as const);
+});
 const comparables = SCENARIOS.filter(
   (scenario) => carteDe(scenario) === undefined,
 ).map((scenario) => [scenario.id, scenario] as const);
@@ -56,8 +57,7 @@ describe("les textes des scénarios de démonstration de l'éditeur", () => {
     expect(SCENARIOS).toHaveLength(124);
   });
 
-  for (const scenario of EN_ATTENTE)
-    it.todo(`${carteDe(scenario) ?? ""} · ${scenario.id}`);
+  for (const [id, carte] of EN_ATTENTE) it.todo(`${carte} · ${id}`);
 
   it.each(comparables)("%s", (_id, scenario) => {
     expect(texteDe(scenario)).toEqual(attenduDe(scenario));
