@@ -12,4 +12,5 @@ export type OfferedPossibleAnswer = {
   readonly blocks?: string;
   readonly offersRestart?: true;
   readonly help?: PossibleAnswerHelp;
+  readonly revealedBy?: string;
 };

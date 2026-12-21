@@ -1,3 +1,4 @@
+import { OpenActions } from "./answers/open-actions.vo.ts";
 import { Address } from "./question/address.vo.ts";
 import type { Dependency } from "./question/dependency.vo.ts";
 import type {
@@ -25,12 +26,17 @@ export class PageCommitService {
         .map((question) => question.id)
         .filter((id) => !waiting.includes(id)),
     );
+    const actions = new Set(
+      [...Object.keys(answers), ...Object.keys(inputs)].filter((id) =>
+        OpenActions.belongsToPage(id, page),
+      ),
+    );
     const changed = [...onThePage].filter(
       (id) => !sameAnswer(answers[id], inputs[id]),
     );
     const stale = dependentsOf(this.#pages, answers, inputs, changed);
     const kept = Object.entries(answers).filter(
-      ([id]) => !onThePage.has(id) && !stale.has(id),
+      ([id]) => !onThePage.has(id) && !actions.has(id) && !stale.has(id),
     );
     return { ...Object.fromEntries(kept), ...inputs };
   }
@@ -54,7 +60,11 @@ export class PageCommitService {
       .filter((question) => forgotten.has(question.id))
       .filter((question) => question.kind === "checkbox")
       .map((question) => [question.id, false]);
-    const kept = Object.entries(draft).filter(([id]) => !forgotten.has(id));
+    const kept = Object.entries(draft).filter(([id]) => {
+      if (forgotten.has(id)) return false;
+      const question = OpenActions.questionOf(id);
+      return question === undefined || !forgotten.has(question);
+    });
     return Object.fromEntries([...kept, ...unchecked]);
   }
 }

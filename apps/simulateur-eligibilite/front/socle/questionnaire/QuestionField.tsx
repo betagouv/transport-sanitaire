@@ -23,6 +23,7 @@ import {
 import { LabelAQuestionService } from "./label-a-question.service";
 import { LayOutAnAddressService } from "./lay-out-an-address.service";
 import { useQuestionIdentifiers } from "./question-identifiers.hook";
+import { RevealedPossibleAnswers } from "./RevealedPossibleAnswers";
 import { WordAProblemService } from "./word-a-problem.service";
 import "./question-field.css";
 
@@ -30,6 +31,7 @@ type Props = {
   question: AskedQuestion;
   answer: Answer | Unanswered;
   onChange: (answer: Answer | Unanswered) => void;
+  onReveal?: (action: string, open: boolean) => void;
   errors?: readonly string[];
   below?: (possibleAnswer?: string) => ReactNode;
   counter?: string;
@@ -191,18 +193,31 @@ function SingleChoiceField(props: FieldProps & { question: SingleChoice }) {
 
 function MultipleChoiceField(props: FieldProps & { question: MultipleChoice }) {
   const { question, answer, onChange } = props;
+  const values = Array.isArray(answer) ? answer : [];
   return (
-    <CheckboxField
-      {...common(props)}
-      options={question.possibleAnswers.map((possibleAnswer) => ({
-        ...possibleAnswer,
-        below: props.below?.(possibleAnswer.value),
-      }))}
-      exclusiveOption={question.exclusivePossibleAnswer}
-      incompatibleOptions={question.incompatiblePossibleAnswers}
-      values={Array.isArray(answer) ? answer : []}
-      onChange={(values) => onChange(values.length > 0 ? values : undefined)}
-    />
+    <>
+      <CheckboxField
+        {...common(props)}
+        options={question.possibleAnswers.map((possibleAnswer) => ({
+          ...possibleAnswer,
+          below: props.below?.(possibleAnswer.value),
+        }))}
+        exclusiveOption={question.exclusivePossibleAnswer}
+        incompatibleOptions={question.incompatiblePossibleAnswers}
+        values={values}
+        onChange={(values) => onChange(values.length > 0 ? values : undefined)}
+      />
+      {props.onReveal && (
+        <RevealedPossibleAnswers
+          question={question}
+          values={values}
+          onReveal={props.onReveal}
+          onChange={(values) =>
+            onChange(values.length > 0 ? values : undefined)
+          }
+        />
+      )}
+    </>
   );
 }
 

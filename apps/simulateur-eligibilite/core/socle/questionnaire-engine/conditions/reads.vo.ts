@@ -10,6 +10,7 @@ type OptionRead = {
 };
 
 type Parts = {
+  readonly questions?: readonly string[];
   readonly wholeQuestions?: readonly string[];
   readonly options?: readonly OptionRead[];
   readonly faits?: readonly string[];
@@ -25,11 +26,14 @@ export class Reads {
   }
 
   static ofQuestion(id: string): Reads {
-    return new Reads({ wholeQuestions: [id] });
+    return new Reads({ questions: [id], wholeQuestions: [id] });
   }
 
   static ofPossibleAnswer(question: string, possibleAnswer: unknown): Reads {
-    return new Reads({ options: [{ question, possibleAnswer }] });
+    return new Reads({
+      questions: [question],
+      options: [{ question, possibleAnswer }],
+    });
   }
 
   static ofFait(nom: string): Reads {
@@ -60,6 +64,7 @@ export class Reads {
   readonly #branches: readonly Branch[];
 
   private constructor({
+    questions = [],
     wholeQuestions = [],
     options = [],
     faits = [],
@@ -68,10 +73,7 @@ export class Reads {
   }: Parts) {
     this.wholeQuestions = wholeQuestions;
     this.options = options;
-    this.questions = union(
-      wholeQuestions,
-      options.map(({ question }) => question),
-    );
+    this.questions = questions;
     this.faits = faits;
     this.cibles = cibles;
     this.#branches = branches;
@@ -84,6 +86,7 @@ export class Reads {
 
   with(other: Reads): Reads {
     return new Reads({
+      questions: union(this.questions, other.questions),
       wholeQuestions: union(this.wholeQuestions, other.wholeQuestions),
       options: unionOptions(this.options, other.options),
       faits: union(this.faits, other.faits),
@@ -93,8 +96,8 @@ export class Reads {
   }
 
   withoutBranches(): Reads {
-    const { wholeQuestions, options, faits, cibles } = this;
-    return new Reads({ wholeQuestions, options, faits, cibles });
+    const { questions, wholeQuestions, options, faits, cibles } = this;
+    return new Reads({ questions, wholeQuestions, options, faits, cibles });
   }
 
   flattened(): Reads {

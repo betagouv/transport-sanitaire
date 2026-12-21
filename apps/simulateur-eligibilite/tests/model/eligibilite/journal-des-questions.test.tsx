@@ -1,3 +1,4 @@
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { journalDeTest } from "../../socle/analytics/envoi/journal-de-test";
 import {
@@ -48,6 +49,38 @@ describe("le journal des questions du modèle", () => {
     );
     expect(indication?.question_id).toBe("Q2.2.1.indication");
     expect(affichageDe(indication)).toBe(affichageDe(situations));
+  });
+
+  it("déplier l'action « Signaler un autre motif » n'émet ni page ni événement", async () => {
+    const { analytics, envoyes } = journalDeTest();
+    const user = afficherLaPage(
+      "P2/contextes-situations",
+      {
+        "Q0.1": "1_VERIFIER",
+        "Q1.1": "3_AVEC_UN_PROFESSIONNEL",
+        "Q1.2": ["1_PAS_AUTONOME"],
+        "Q1.3": ["3_CHIMIOTHERAPIE"],
+      },
+      analytics,
+    );
+    await page(SITUATIONS);
+    const avant = envoyes.length;
+
+    await user.click(
+      screen.getByRole("button", {
+        name: "Signaler un autre motif pour ce trajet",
+      }),
+    );
+
+    expect(
+      await screen.findByRole("checkbox", {
+        name: /^Examen obligatoire du 8ᵉ ou du 9ᵉ mois/,
+      }),
+    ).toBeInTheDocument();
+    expect(envoyes).toHaveLength(avant);
+    expect(expositions(envoyes).filter(([id]) => id === "Q2.2.1")).toHaveLength(
+      1,
+    );
   });
 
   it("l'urgence qui passe d'un panneau à l'autre n'est exposée qu'une fois", async () => {

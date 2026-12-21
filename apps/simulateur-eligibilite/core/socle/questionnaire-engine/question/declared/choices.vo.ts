@@ -167,10 +167,23 @@ export class DeclaredMultipleChoice<
     context: QuestionContext<Questions, Cibles, Faits>,
   ) {
     const { possibleAnswers, exclusive, incompatible } = this.own;
+    const offered = possibleAnswers.offeredIn(context, exclusive);
+    const revealed = offered.filter(
+      (possibleAnswer) => possibleAnswer.revealedBy !== undefined,
+    );
+    const actions = [
+      ...new Set(revealed.map(({ revealedBy }) => revealedBy as string)),
+    ];
     return new AskedMultipleChoice({
       ...common,
       kind: this.kind,
-      possibleAnswers: possibleAnswers.offeredIn(context, exclusive),
+      possibleAnswers: offered.filter(
+        (possibleAnswer) => possibleAnswer.revealedBy === undefined,
+      ),
+      revealedPossibleAnswers: revealed,
+      openedReveals: actions.filter((action) =>
+        context.actionOpen(this.id, action),
+      ),
       exclusivePossibleAnswer:
         exclusive === undefined
           ? undefined

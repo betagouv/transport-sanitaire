@@ -16,6 +16,7 @@ import { type AutoAdvance, useAutoAdvance } from "./advance-alone.hook";
 import { AdvanceAloneService } from "./advance-alone.service";
 import type { Closing, ClosingOf, NoClosing } from "./closing.types";
 import { CountATextService, type CounterOf } from "./count-a-text.service";
+import { DraftAnAnswerService } from "./draft-an-answer.service";
 import { type Move, useOpenedPage } from "./opened-page.hook";
 import { usePlacement } from "./placement.hook";
 import type { Placement } from "./placement.vo";
@@ -51,6 +52,7 @@ type View = {
 
 type Actions = {
   answer: (id: string, answer: Answer | Unanswered) => void;
+  reveal: (question: AskedQuestion, action: string, open: boolean) => void;
   next: () => void;
   back: () => void;
   revisit: (question: string) => void;
@@ -201,6 +203,9 @@ function actions({
     answer: (id, answer) => {
       setDraft(simulation.answerOnPage(view.draft, id, answer));
       tracking.answered(id);
+    },
+    reveal: (question, action, open) => {
+      setDraft(DraftAnAnswerService.reveal(view.draft, question, action, open));
     },
     next: () => {
       if (view.hasPendingQuestions || closing?.blocked) return;
