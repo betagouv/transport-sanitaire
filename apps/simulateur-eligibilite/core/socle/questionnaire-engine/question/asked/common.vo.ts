@@ -20,6 +20,7 @@ export type AskedCommonData = {
   readonly hint?: string;
   readonly reminder?: Reminder;
   readonly optional?: boolean;
+  readonly showsOptionalMention?: boolean;
   readonly under?: readonly ShownUnder[];
   readonly dropsItsAnchorWhenUnanswered?: boolean;
   readonly trackedAs?: string;
@@ -33,6 +34,7 @@ export class AskedCommon {
   readonly hint: string | undefined;
   readonly reminder: Reminder | undefined;
   readonly optional: boolean;
+  readonly showsOptionalMention: boolean;
   readonly under: readonly ShownUnder[];
   readonly dropsItsAnchorWhenUnanswered: boolean;
   readonly trackedAs: string;
@@ -45,6 +47,7 @@ export class AskedCommon {
     this.hint = data.hint;
     this.reminder = data.reminder;
     this.optional = data.optional ?? false;
+    this.showsOptionalMention = data.showsOptionalMention ?? true;
     this.under = data.under ?? [];
     this.dropsItsAnchorWhenUnanswered =
       data.dropsItsAnchorWhenUnanswered ?? false;

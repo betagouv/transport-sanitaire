@@ -74,10 +74,12 @@ export const Q1_3_BARIATRIQUE = question
     "2_NIVEAU_2": "Poids supérieur ou égal à 240 kg.",
   })
   .optional()
+  .withoutOptionalMention()
   .clearable()
   .appliesWhen(given.question(Q1_3).answer().checked("1_FORTE_CORPULENCE"))
   .shownUnder(Q1_3, "1_FORTE_CORPULENCE")
   .dependsOn({ question: Q1_3, possibleAnswers: ["1_FORTE_CORPULENCE"] })
+  .dependsOn({ question: Q1_2, possibleAnswers: CRITERES_D_AMBULANCE })
   .dropsItsAnchorWhenUnanswered()
   .trackedAsItsAnchor();
 

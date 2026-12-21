@@ -52,7 +52,10 @@ export function QuestionField(props: Props) {
       <Reminder reminder={props.question.reminder} />
       {render({
         ...props,
-        label: LabelAQuestionService.displayedLabel(label, question.optional),
+        label: LabelAQuestionService.displayedLabel(
+          label,
+          question.optional && question.showsOptionalMention,
+        ),
       })}
       {props.after}
     </div>

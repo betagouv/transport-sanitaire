@@ -26,6 +26,7 @@ type Props = {
   message?: Message;
   lead?: boolean;
   boldLabels?: boolean;
+  clearable?: boolean;
   onClear?: () => void;
 };
 
@@ -37,7 +38,7 @@ export function ChoiceFieldset(props: Props) {
     <fieldset
       ref={fieldset}
       id={id}
-      tabIndex={onClear ? -1 : undefined}
+      tabIndex={props.clearable ? -1 : undefined}
       className={`fr-fieldset socle-choice-fieldset${error ? " fr-fieldset--error" : ""}`}
       aria-labelledby={`${id}-legend ${id}-messages`}
     >

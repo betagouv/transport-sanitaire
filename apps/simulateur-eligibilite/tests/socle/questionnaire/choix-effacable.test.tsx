@@ -44,6 +44,7 @@ describe("un choix unique effaçable", () => {
     expect(screen.getByRole("radio", { name: "Tranche 1" })).not.toBeChecked();
     expect(effacer()).toBeNull();
     expect(groupe()).toHaveFocus();
+    expect(groupe()).toHaveAttribute("tabindex", "-1");
     expect(screen.queryByRole("textbox", { name: "Une suite ?" })).toBeNull();
   });
 });

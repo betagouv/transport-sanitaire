@@ -22,6 +22,7 @@ export function RadioField(props: Props) {
       hint={props.hint}
       lead={props.lead}
       boldLabels={props.boldLabels}
+      clearable={props.clearable}
       message={
         props.errors?.length
           ? { state: "error", texts: props.errors }
