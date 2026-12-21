@@ -1,8 +1,9 @@
 import { validateAnalyticsEvent } from "../reference/contrat-analytics.mjs";
+import { etatVisible, figerALaCloture } from "./etat-a-la-cloture.mjs";
 import regleR12 from "./regle-r12.json" with { type: "json" };
 import { seuilDeRegle } from "./regle-r12.mjs";
+import { resumerCycle } from "./resume-du-cycle.mjs";
 
-const VERSION_DU_CYCLE = "10.2.3";
 const ACTIVITES = new Set([
   "simulation_started",
   "intent_selected",
@@ -41,7 +42,7 @@ export function reduceLifecycle(
     appliquer(session, e, t);
   }
   const rows = [...sessions.values()].map((s) => ligne(s, at, seuil));
-  return resumer({ rows, regle, seuil, doublons });
+  return resumerCycle({ rows, regle, seuil, doublons });
 }
 
 function dedoublonner(events) {
@@ -115,6 +116,7 @@ function fermerPourInactivite(s, t, seuil) {
   if (s.closed || s.lastActivity === null) return;
   if (t <= s.lastActivity + seuil) return;
   s.closed = { at: s.lastActivity + seuil, reason: "inactivity" };
+  figerALaCloture(s);
 }
 
 function appliquer(s, e, t) {
@@ -133,9 +135,10 @@ function archiver(s, resumedAt) {
     reason: s.closed.reason,
     lastActivity: s.lastActivity,
     resumedAt,
-    unfinished: !aReussi(s),
+    unfinished: !aReussi(etatVisible(s)),
   });
   s.closed = null;
+  delete s.etatALaCloture;
 }
 
 function clore(s, e, t) {
@@ -144,6 +147,7 @@ function clore(s, e, t) {
     archiver(s, null);
   }
   s.closed = { at: t, reason };
+  if (reason === "inactivity") figerALaCloture(s);
 }
 
 function suivreLeParcours(s, e, t) {
@@ -241,12 +245,15 @@ function suivreLeDocument(s, e, t) {
 }
 
 function ligne(s, at, seuil) {
-  s.uncertain = s.started === undefined || (s.p1At !== null && !s.intent);
   if (!s.closed && s.lastActivity !== null && at - s.lastActivity >= seuil) {
     s.closed = { at: s.lastActivity + seuil, reason: "inactivity" };
+    figerALaCloture(s);
   }
-  const status = statut(s);
-  return { ...s, status, p09Page: pageDArret(s, status) };
+  const etat = etatVisible(s);
+  etat.uncertain =
+    etat.started === undefined || (etat.p1At !== null && !etat.intent);
+  const status = statut(etat);
+  return { ...etat, status, p09Page: pageDArret(etat, status) };
 }
 
 function statut(s) {
@@ -271,30 +278,4 @@ function pageDArret(s, status) {
   );
   pages.sort((a, b) => b[1].time - a[1].time);
   return pages[0]?.[0] ?? null;
-}
-
-function resumer({ rows, regle, seuil, doublons }) {
-  const compter = (predicat) => rows.filter(predicat).length;
-  return {
-    version: VERSION_DU_CYCLE,
-    regle: { id: regle.id, seuil_minutes: regle.seuil_minutes },
-    inactivityMs: seuil,
-    rows,
-    duplicatesRemoved: doublons,
-    started: compter((s) => s.started !== undefined),
-    eligibilityReached: compter((s) => s.firstR2 !== null),
-    successful: compter((s) => s.status === "success"),
-    abandoned: compter((s) => s.status === "abandoned"),
-    inProgress: compter((s) => s.status === "in_progress"),
-    uncertain: compter((s) => s.uncertain),
-    stops: compterLesArrets(rows),
-  };
-}
-
-function compterLesArrets(rows) {
-  const stops = {};
-  for (const s of rows) {
-    if (s.p09Page) stops[s.p09Page] = (stops[s.p09Page] ?? 0) + 1;
-  }
-  return stops;
 }

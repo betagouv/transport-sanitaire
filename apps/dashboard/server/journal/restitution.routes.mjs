@@ -173,39 +173,45 @@ function reponse(s, q, cap) {
     comparison: { mode: "consolidated" },
     quality,
   };
-  if (q.block_id === "P09" && s.totals) meta.abandonDetails = s.totals.abandon;
-  if (
-    q.block_id === "P09" &&
-    new Set(s.c.versions.map((v) => profils.profiles[v]?.questionFunnel)).size >
-      1
-  ) {
+  if (q.block_id === "P09" && versionsParProfil(s.c.versions).size > 1)
     return reponseParVersion(s, q, cap, meta);
-  }
+  if (q.block_id === "P09" && s.totals)
+    meta.abandonDetails = abandonDetailsPour(s.totals.abandon, s.c.versions);
   if (["S03", "S04"].includes(q.block_id) && data)
-    meta.abandonDetails = s.totals.abandon;
+    meta.abandonDetails = abandonDetailsPour(s.totals.abandon, s.c.versions);
   return { meta, data };
 }
-function reponseParVersion(s, q, cap, meta) {
-  const questionnaires = Map.groupBy(
-    s.c.versions,
-    (version) => profils.profiles[version]?.questionFunnel,
+function versionsParProfil(versions) {
+  return Map.groupBy(versions, cleDeProfil);
+}
+function cleDeProfil(version) {
+  const profil = profils.profiles[version];
+  return JSON.stringify([
+    profil?.questionFunnel ?? null,
+    profil?.abandonAfterInvalidation ?? null,
+  ]);
+}
+function abandonDetailsPour(abandon, versions) {
+  const signatures = new Set(
+    versions.map(
+      (version) => profils.profiles[version]?.abandonAfterInvalidation,
+    ),
   );
-  const version_payloads = [...questionnaires.values()].map((version_ids) => {
-    const cle = JSON.stringify(version_ids);
-    if (!s.parVersion.has(cle)) {
-      const c = construire(s.source, s.period, { ...s.filters, version_ids });
-      s.parVersion.set(cle, {
-        ...s,
-        c,
-        totals: c.available ? indicateurs(c) : null,
-      });
-    }
-    return {
-      version_id: version_ids.join(" · "),
-      version_ids,
-      ...projection(s.parVersion.get(cle), q, cap),
-    };
-  });
+  if (signatures.size <= 1 && !signatures.has(undefined)) return abandon;
+  return {
+    ...abandon,
+    afterResultInvalidation: {
+      status: "unavailable",
+      value: null,
+      unit: "count",
+      reason_code: "compatibility_missing",
+    },
+  };
+}
+function reponseParVersion(s, q, cap, meta) {
+  const version_payloads = [...versionsParProfil(s.c.versions).values()].map(
+    (version_ids) => payloadDeVersion(s, q, cap, version_ids),
+  );
   meta.comparison = { mode: "by_version" };
   const qualites = version_payloads.map((v) => v.quality);
   meta.quality = {
@@ -217,6 +223,31 @@ function reponseParVersion(s, q, cap, meta) {
     warnings: [...new Set(qualites.flatMap((v) => v.warnings))],
   };
   return { meta, data: null, version_payloads };
+}
+function payloadDeVersion(s, q, cap, version_ids) {
+  const cle = JSON.stringify(version_ids);
+  if (!s.parVersion.has(cle)) {
+    const c = construire(s.source, s.period, { ...s.filters, version_ids });
+    s.parVersion.set(cle, {
+      ...s,
+      c,
+      totals: c.available ? indicateurs(c) : null,
+    });
+  }
+  const source = s.parVersion.get(cle);
+  return {
+    version_id: version_ids.join(" · "),
+    version_ids,
+    ...projection(source, q, cap),
+    ...(q.block_id === "P09" && source.totals
+      ? {
+          abandonDetails: abandonDetailsPour(
+            source.totals.abandon,
+            version_ids,
+          ),
+        }
+      : {}),
+  };
 }
 function projection(s, q, cap) {
   const result = projeterBloc(s, q, cap);

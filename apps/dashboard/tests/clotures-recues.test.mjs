@@ -60,3 +60,94 @@ test("une clôture d'inactivité envoyée par le journal ne compte qu'une pause"
     },
   ]);
 });
+
+const RESULTAT_COMPLETABLE = {
+  screen: "R2",
+  revision: "r1",
+  can_complete: true,
+  issue: "ISSUE_PMT",
+  support: "S3138g",
+  transport_composition: "not_applicable",
+  activity_origin: "user",
+};
+
+function parcoursAvecResultat() {
+  return [
+    ...debutDeParcours(),
+    evenement("simulation:r2", 5, "result_displayed", 10, RESULTAT_COMPLETABLE),
+  ];
+}
+
+function comptesDuDetail(cycle) {
+  const { cards, abandonDetails } = simulationCards(cycle);
+  const carte = (id) => cards.find((candidate) => candidate.id === id);
+  return {
+    detail: abandonDetails.afterResultInvalidation,
+    s03: carte("S03").count,
+    s04: carte("S04").count,
+    s05: carte("S05").count,
+    baseS05: carte("S05").denominator,
+    s06: carte("S06").count,
+  };
+}
+
+test("une invalidation après la clôture d’inactivité sans reprise laisse la simulation en S05", () => {
+  const events = [
+    ...parcoursAvecResultat(),
+    evenement("simulation:invalidation", 6, "result_invalidated", 50, {
+      revision: "r1",
+      activity_origin: "background",
+    }),
+  ];
+  const cycle = reduceLifecycle(events, { now: at(120) });
+  assert.equal(cycle.rows[0].closed.at, echeance(40));
+  assert.deepEqual(comptesDuDetail(cycle), {
+    detail: 0,
+    s03: 1,
+    s04: 0,
+    s05: 1,
+    baseS05: 1,
+    s06: 1,
+  });
+});
+
+test("une invalidation survenue avant la clôture mais reçue après y entre", () => {
+  const events = [
+    ...parcoursAvecResultat(),
+    evenement("simulation:invalidation", 6, "result_invalidated", 20, {
+      revision: "r1",
+      received_at: at(55),
+    }),
+  ];
+  const cycle = reduceLifecycle(events, { now: at(120) });
+  assert.equal(cycle.rows[0].closed.at, echeance(40));
+  assert.deepEqual(comptesDuDetail(cycle), {
+    detail: 1,
+    s03: 1,
+    s04: 0,
+    s05: 0,
+    baseS05: 0,
+    s06: 1,
+  });
+});
+
+test("une reprise après la clôture retrouve l’invalidation survenue pendant la pause", () => {
+  const events = [
+    ...parcoursAvecResultat(),
+    evenement("simulation:invalidation", 6, "result_invalidated", 50, {
+      revision: "r1",
+    }),
+    geste(7, 60),
+  ];
+  const cycle = reduceLifecycle(events, { now: at(120) });
+  assert.equal(cycle.rows[0].closed.at, echeance(90));
+  assert.equal(cycle.rows[0].history[0].resumedAt, echeance(60));
+  assert.deepEqual(comptesDuDetail(cycle), {
+    detail: 1,
+    s03: 1,
+    s04: 0,
+    s05: 0,
+    baseS05: 0,
+    s06: 1,
+  });
+});
