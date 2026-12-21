@@ -1,9 +1,18 @@
-import { describe, expect, it, vi } from "vitest";
-import { R2 } from "../../../../core/models/eligibilite/r2/r2.service";
-import { TextesDeLEditeur } from "../../../../front/models/eligibilite/r2/components/textes-de-l-editeur.service";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+let R2: typeof import("../../../../core/models/eligibilite/r2/r2.service").R2;
+let TextesDeLEditeur: typeof import("../../../../front/models/eligibilite/r2/components/textes-de-l-editeur.service").TextesDeLEditeur;
 
 const lire = () =>
   TextesDeLEditeur.memePromessePourTouteLaSessionSansJamaisRejeter();
+
+beforeEach(async () => {
+  vi.resetModules();
+  ({ R2 } = await import("../../../../core/models/eligibilite/r2/r2.service"));
+  ({ TextesDeLEditeur } = await import(
+    "../../../../front/models/eligibilite/r2/components/textes-de-l-editeur.service"
+  ));
+});
 
 describe("les textes de l'éditeur", () => {
   it("disent l'échec sans rejeter, puis retentent à la lecture suivante", async () => {
