@@ -46,6 +46,21 @@ const ATTENDU: Record<string, readonly [string[], string[]]> = {
     [...P1, "Q1.3.a", "Q2.2.1", "Q2.2.1.b", ...DISTANCE],
     complement("Q3.4.a"),
   ],
+  "pmt-mineur-reconnu": [
+    [...P1, "Q2.1", "Q2.2.1", "Q2.2.1.b", ...DISTANCE, "Q2.2.4"],
+    [
+      "Q3.1.2",
+      "Q3.2.categorie",
+      "Q3.2.adresse",
+      "Q3.3.categorie",
+      "Q3.3.adresse",
+      "Q3.4.a",
+    ],
+  ],
+  "caisse-mineur-a-verifier": [
+    [...P1, "Q2.1", "Q2.2.1", "Q2.2.1.b", ...DISTANCE, "Q2.2.4"],
+    [],
+  ],
   "issue-dap-sans-urgence": [
     [...P1, "Q1.3.a", "Q2.2.1", "Q2.2.1.b", ...DISTANCE, "Q2.3.3", "Q2.3.4"],
     complement("Q3.4.distance", "Q3.4.a"),
