@@ -20,6 +20,18 @@ export type Section = {
 };
 
 export class RelevanceGraph {
+  static sectionsOf(
+    reads: Reads,
+    gates: readonly Gate[] = [],
+  ): readonly Section[] {
+    return [
+      { reads: reads.withoutBranches(), gates },
+      ...reads.branches.flatMap(({ cible, values, reads: inner }) =>
+        RelevanceGraph.sectionsOf(inner, [...gates, { cible, values }]),
+      ),
+    ];
+  }
+
   readonly faits: readonly string[];
   readonly #data: DecisionGraphData;
   readonly #diagram: DecisionDiagram;

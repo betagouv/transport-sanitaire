@@ -12,6 +12,7 @@ type OptionRead = {
 type Parts = {
   readonly questions?: readonly string[];
   readonly wholeQuestions?: readonly string[];
+  readonly presenceQuestions?: readonly string[];
   readonly options?: readonly OptionRead[];
   readonly faits?: readonly string[];
   readonly cibles?: readonly string[];
@@ -27,6 +28,10 @@ export class Reads {
 
   static ofQuestion(id: string): Reads {
     return new Reads({ questions: [id], wholeQuestions: [id] });
+  }
+
+  static ofPresence(id: string): Reads {
+    return new Reads({ questions: [id], presenceQuestions: [id] });
   }
 
   static ofPossibleAnswer(question: string, possibleAnswer: unknown): Reads {
@@ -58,6 +63,7 @@ export class Reads {
 
   readonly questions: readonly string[];
   readonly wholeQuestions: readonly string[];
+  readonly presenceQuestions: readonly string[];
   readonly options: readonly OptionRead[];
   readonly faits: readonly string[];
   readonly cibles: readonly string[];
@@ -66,12 +72,14 @@ export class Reads {
   private constructor({
     questions = [],
     wholeQuestions = [],
+    presenceQuestions = [],
     options = [],
     faits = [],
     cibles = [],
     branches = [],
   }: Parts) {
     this.wholeQuestions = wholeQuestions;
+    this.presenceQuestions = presenceQuestions;
     this.options = options;
     this.questions = questions;
     this.faits = faits;
@@ -88,6 +96,7 @@ export class Reads {
     return new Reads({
       questions: union(this.questions, other.questions),
       wholeQuestions: union(this.wholeQuestions, other.wholeQuestions),
+      presenceQuestions: union(this.presenceQuestions, other.presenceQuestions),
       options: unionOptions(this.options, other.options),
       faits: union(this.faits, other.faits),
       cibles: union(this.cibles, other.cibles),
@@ -96,8 +105,22 @@ export class Reads {
   }
 
   withoutBranches(): Reads {
-    const { questions, wholeQuestions, options, faits, cibles } = this;
-    return new Reads({ questions, wholeQuestions, options, faits, cibles });
+    const {
+      questions,
+      wholeQuestions,
+      presenceQuestions,
+      options,
+      faits,
+      cibles,
+    } = this;
+    return new Reads({
+      questions,
+      wholeQuestions,
+      presenceQuestions,
+      options,
+      faits,
+      cibles,
+    });
   }
 
   flattened(): Reads {

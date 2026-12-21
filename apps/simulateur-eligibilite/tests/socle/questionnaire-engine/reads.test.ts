@@ -11,6 +11,7 @@ describe("ce qu'une valeur lit", () => {
     expect(lu).toEqual({
       questions: ["boisson"],
       wholeQuestions: ["boisson"],
+      presenceQuestions: [],
       options: [],
       faits: ["chaude"],
       cibles: ["cible_sucre"],
@@ -27,6 +28,7 @@ describe("ce qu'une valeur lit", () => {
     expect(lu).toEqual({
       questions: ["boisson"],
       wholeQuestions: ["boisson"],
+      presenceQuestions: [],
       options: [
         { question: "boisson", possibleAnswer: "the" },
         { question: "boisson", possibleAnswer: "cafe" },
@@ -41,6 +43,7 @@ describe("ce qu'une valeur lit", () => {
     expect(Reads.none()).toEqual({
       questions: [],
       wholeQuestions: [],
+      presenceQuestions: [],
       options: [],
       faits: [],
       cibles: [],
@@ -59,11 +62,27 @@ describe("ce qu'une valeur lit", () => {
     expect(lu.flattened()).toEqual({
       questions: ["taille"],
       wholeQuestions: [],
+      presenceQuestions: [],
       options: [{ question: "taille", possibleAnswer: "grand" }],
       faits: [],
       cibles: ["cible_issue"],
     });
     expect(lu.flattened().branches).toEqual([]);
+  });
+
+  it("distingue la présence de la question entière", () => {
+    const lu = Reads.union(
+      Reads.ofPresence("boisson"),
+      Reads.ofQuestion("boisson"),
+    );
+    expect(lu).toEqual({
+      questions: ["boisson"],
+      wholeQuestions: ["boisson"],
+      presenceQuestions: ["boisson"],
+      options: [],
+      faits: [],
+      cibles: [],
+    });
   });
 
   it("ne change pas", () => {

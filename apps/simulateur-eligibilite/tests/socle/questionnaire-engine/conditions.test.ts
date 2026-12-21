@@ -42,6 +42,7 @@ describe("ce que lit une condition", () => {
     expect(chaude.reads).toEqual({
       questions: ["boisson"],
       wholeQuestions: ["boisson"],
+      presenceQuestions: [],
       options: [],
       faits: [],
       cibles: [],
@@ -52,6 +53,7 @@ describe("ce que lit une condition", () => {
     expect(grand.reads).toEqual({
       questions: ["taille"],
       wholeQuestions: [],
+      presenceQuestions: [],
       options: [{ question: "taille", possibleAnswer: "grand" }],
       faits: [],
       cibles: [],
@@ -66,6 +68,24 @@ describe("ce que lit une condition", () => {
     ]);
   });
 
+  it("la présence et la validation lisent la question à part", () => {
+    const answer = given.question("boisson").answer();
+    for (const condition of [
+      answer.isPresent(),
+      answer.isMissing(),
+      answer.isValidated(),
+    ]) {
+      expect(condition.reads).toEqual({
+        questions: ["boisson"],
+        wholeQuestions: [],
+        presenceQuestions: ["boisson"],
+        options: [],
+        faits: [],
+        cibles: [],
+      });
+    }
+  });
+
   it("une composition lit ce que lisent ses parties, chaque chose une fois", () => {
     const composee = chaude
       .and(grand.or(given.fait("chaude").isOui()))
@@ -74,6 +94,7 @@ describe("ce que lit une condition", () => {
     expect(composee.reads).toEqual({
       questions: ["boisson", "taille"],
       wholeQuestions: ["boisson"],
+      presenceQuestions: [],
       options: [{ question: "taille", possibleAnswer: "grand" }],
       faits: ["chaude"],
       cibles: ["cible_sucre"],
@@ -107,6 +128,7 @@ describe("ce que lit une condition", () => {
     expect(commande.reads).toEqual({
       questions: ["boisson"],
       wholeQuestions: ["boisson"],
+      presenceQuestions: [],
       options: [],
       faits: [],
       cibles: ["cible_sucre"],

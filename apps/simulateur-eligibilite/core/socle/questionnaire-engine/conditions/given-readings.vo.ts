@@ -38,15 +38,15 @@ export class AnswerReading<Given extends Answer> extends Reading<
   }
 
   isMissing(): Condition {
-    return this.compute((answer) => !answer.hasAnswer());
+    return this.#ofPresence().compute((answer) => !answer.hasAnswer());
   }
 
   isPresent(): Condition {
-    return this.compute((answer) => answer.hasAnswer());
+    return this.#ofPresence().compute((answer) => answer.hasAnswer());
   }
 
   isValidated(): Condition {
-    return this.compute((answer) => answer.isValidated());
+    return this.#ofPresence().compute((answer) => answer.isValidated());
   }
 
   anyChecked(): Condition {
@@ -72,6 +72,10 @@ export class AnswerReading<Given extends Answer> extends Reading<
 
   #ofPossibleAnswer(possibleAnswer: unknown) {
     return this.withReads(Reads.ofPossibleAnswer(this.#id, possibleAnswer));
+  }
+
+  #ofPresence() {
+    return this.withReads(Reads.ofPresence(this.#id));
   }
 }
 

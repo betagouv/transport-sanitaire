@@ -181,6 +181,39 @@ describe("les options de Q2.2.1 filtrées par le graphe", () => {
     expect(offertes(entree)).toContain("15_HEBERGEMENT_MATERNITE");
   });
 
+  it("juge une option sans effet par le graphe, sans garde à la main", () => {
+    const incoherent: Reponses = {
+      "Q0.1": "1_VERIFIER",
+      "Q1.1": "3_AVEC_UN_PROFESSIONNEL",
+      "Q1.2": [],
+      "Q1.3": ["7_AUCUNE"],
+      "Q2.1": "1_CONSULTATION",
+      "Q2.2.1.b": ["0_AUCUN"],
+    };
+    if (!pageDesSituations) throw new Error("Page des situations absente.");
+    const releve = model.core.relevance;
+    const declaree = pageDesSituations.questions.find(
+      ({ id }) => id === "Q2.2.1",
+    );
+    if (!releve || !declaree) throw new Error("Pertinence ou Q2.2.1 absente.");
+    const lue = new Questionnaire(pagesDuModele, releve).readWith(incoherent);
+    const avant = new Set(
+      pagesDuModele
+        .slice(0, pagesDuModele.indexOf(pageDesSituations))
+        .flatMap((page) => page.questions.map(({ id }) => id)),
+    );
+    const validated = Object.fromEntries(
+      Object.entries(lue.validated.toJSON()).filter(([id]) => avant.has(id)),
+    );
+
+    expect(
+      releve.optionMatters(declaree, "2_ETRANGER", {
+        validated,
+        pending: [],
+      }),
+    ).toBe(false);
+  });
+
   it("garde une réponse positive encore valide", () => {
     const reponses: Reponses = {
       ...CHIMIO,

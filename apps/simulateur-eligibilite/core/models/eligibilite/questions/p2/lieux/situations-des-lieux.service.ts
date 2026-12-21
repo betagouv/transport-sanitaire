@@ -1,8 +1,9 @@
-import type { AnswerOf } from "../../../../../socle/index.ts";
+import { type AnswerOf, Reading } from "../../../../../socle/index.ts";
 import type { Inconnu } from "../../question.types.ts";
+import { given } from "../../reponses.ts";
 import type { Q2_6 } from "../questions/q2-6.question.ts";
 import { NATURES_DU_LIEU, type Nature } from "./natures-du-lieu.constants.ts";
-import type { Entrees } from "./roles-des-lieux.types.ts";
+import type { Entrees, Lues } from "./roles-des-lieux.types.ts";
 import type {
   Bornee,
   Etablie,
@@ -12,6 +13,20 @@ import type {
 } from "./situations-des-lieux.types.ts";
 
 export class SituationsDesLieux {
+  static lectureDesSituations(
+    lue: Lues["situations"],
+  ): Reading<Entrees["situations"]> {
+    const answer = given.question(lue).answer();
+    const reads = answer
+      .checked("1_HOSPITALISATION")
+      .reads.with(answer.checked("5_HTNM").reads)
+      .with(answer.checked("10_RETOUR_PENITENTIAIRE").reads);
+    return new Reading(
+      reads,
+      (context) => context.answer(lue.id) as unknown as Entrees["situations"],
+    );
+  }
+
   static rolesDesSituations(
     entrees: Entrees,
     orientation: Orientation | Inconnu,
