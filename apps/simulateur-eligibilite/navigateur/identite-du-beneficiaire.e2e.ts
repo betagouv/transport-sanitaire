@@ -77,8 +77,20 @@ async function verifierAucuneFuite(
     ...(await stockageDeLaPage(page)),
     page.url(),
     ...page.frames().map((cadre) => cadre.url()),
-  ].join("\n");
-  for (const valeur of VALEURS) expect(traces).not.toContain(valeur);
+  ].map(decoder);
+  for (const valeur of VALEURS) expect(traces.join("\n")).not.toContain(valeur);
+}
+
+function decoder(trace: string): string {
+  return trace
+    .replaceAll("+", " ")
+    .replace(/(?:%[0-9A-Fa-f]{2})+/g, (sequence) => {
+      try {
+        return decodeURIComponent(sequence);
+      } catch {
+        return sequence;
+      }
+    });
 }
 
 async function verifierNouvelleSimulation(simulateur: FrameLocator) {
