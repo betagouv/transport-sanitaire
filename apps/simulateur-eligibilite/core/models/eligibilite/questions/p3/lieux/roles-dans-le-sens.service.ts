@@ -12,6 +12,7 @@ import { Q2_1_G } from "../../p2/questions/q2-1.question.ts";
 import { Q2_2_1 } from "../../p2/questions/q2-2-1.question.ts";
 import { Q2_2_1_A } from "../../p2/questions/q2-2-1-a.question.ts";
 import { Q2_2_1_CADRE } from "../../p2/questions/q2-2-1-cadre.question.ts";
+import { Q2_2_1_HTNM } from "../../p2/questions/q2-2-1-htnm.question.ts";
 import { Q2_5 } from "../../p2/questions/q2-5.question.ts";
 import { Q2_6 } from "../../p2/questions/q2-6.question.ts";
 import { Q2_13_DEPART, Q2_13_SENS } from "../../p2/questions/q2-13.question.ts";
@@ -30,6 +31,7 @@ const LUES: Lues = {
   soins: Q1_3,
   sousType: Q2_1_G,
   situations: Q2_2_1,
+  couple: Q2_2_1_HTNM,
   sejour: Q2_2_1_CADRE,
   enPermission: Q2_2_1_A,
   transfert: Q2_5,

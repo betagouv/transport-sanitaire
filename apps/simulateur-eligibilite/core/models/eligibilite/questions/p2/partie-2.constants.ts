@@ -4,6 +4,7 @@ import { Q2_1, Q2_1_F, Q2_1_G } from "./questions/q2-1.question.ts";
 import { Q2_2_1, Q2_2_1_B } from "./questions/q2-2-1.question.ts";
 import { Q2_2_1_A } from "./questions/q2-2-1-a.question.ts";
 import { Q2_2_1_CADRE } from "./questions/q2-2-1-cadre.question.ts";
+import { Q2_2_1_HTNM } from "./questions/q2-2-1-htnm.question.ts";
 import { Q2_2_1_INDICATION } from "./questions/q2-2-1-indication.question.ts";
 import { Q2_2_5 } from "./questions/q2-2-5.question.ts";
 import { Q2_3_1 } from "./questions/q2-3-1.question.ts";
@@ -43,6 +44,7 @@ export const P2 = {
       Q2_2_1_A,
       Q2_2_1_INDICATION,
       Q2_14_TRAJET,
+      Q2_2_1_HTNM,
       Q2_2_5,
     ),
     ...[

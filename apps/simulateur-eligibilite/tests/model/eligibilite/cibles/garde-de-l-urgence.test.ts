@@ -94,6 +94,7 @@ const ETATS_PARTIELS: readonly [string, Changements, boolean][] = [
     },
     false,
   ],
+  ["htnm-segment-inconnu", { ...LOIN, fait_htnm_hors_maternite: true }, false],
   [
     "exclusion-transport-prouvee",
     { ...LOIN, fait_exclusion_transport_prouvee: true },
@@ -108,7 +109,6 @@ const partiel = (faits: Changements) =>
 const EN_ATTENTE: readonly [string, string][] = [
   ["maternite-partielle", "Engagement maternité"],
   ["centre15-connu", "Article 80"],
-  ["htnm-segment-inconnu", "HTNM"],
 ];
 
 describe("la garde de Q2.3.4, à la page du trajet", () => {

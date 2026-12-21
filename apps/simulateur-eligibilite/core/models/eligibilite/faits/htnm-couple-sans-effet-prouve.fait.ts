@@ -1,6 +1,16 @@
-import { unFait } from "../../../socle/index.ts";
-import { PAS_ENCORE_ETABLI } from "./noms.constants.ts";
+import { unFaitSansEffet } from "../../../socle/index.ts";
 
-export const htnmCoupleSansEffetProuve = unFait(
+export const htnmCoupleSansEffetProuve = unFaitSansEffet(
   "fait_htnm_couple_sans_effet_prouve",
-).sinon(PAS_ENCORE_ETABLI);
+  {
+    fait: "fait_htnm_couple_lieux",
+    cibles: [
+      "cible_issue_id",
+      "cible_reason_code",
+      "cible_financeur",
+      "cible_support_id",
+      "cible_attente_accord",
+      "cible_question_urgence_a_afficher",
+    ],
+  },
+);

@@ -52,12 +52,24 @@ describe("les cadres qui décident sans la distance", () => {
   it.each([
     ["7_SAMSAH", avecDesSoins("7_SAMSAH")],
     ["9_PENSION_MILITAIRE", avecDesSoins("9_PENSION_MILITAIRE")],
-    ["5_HTNM", { ...SEUL, "Q2.2.1": ["5_HTNM"] }],
   ] as const)("%s ne pose de Q2.3 que la ligne régulière", (_, reponses) => {
     const questions = posees(reponses);
 
     expect(questions).toContain("Q2.2.1");
     expect(questions.filter((id) => DISTANCE.includes(id))).toEqual(["Q2.3.2"]);
+  });
+
+  it("5_HTNM relève du droit commun : la distance se pose", () => {
+    const htnm: Reponses = {
+      ...SEUL,
+      "Q2.2.1": ["5_HTNM"],
+      "Q2.2.1.htnm": "1_DOMICILE_HEBERGEMENT",
+    };
+
+    expect(posees(htnm).filter((id) => DISTANCE.includes(id))).toEqual([
+      "Q2.3.1",
+      "Q2.3.2",
+    ]);
   });
 
   it("une question sautée ne donne pas « non » : son fait reste absent", () => {
@@ -133,7 +145,18 @@ describe("le second bloc des situations", () => {
     expect(posees(SANS_SECOND_BLOC)).toContain("Q2.2.1.b");
   });
 
-  it.todo(
-    "HTNM · se pose encore quand le premier bloc décide sans la distance",
-  );
+  it("HTNM · se pose encore quand le premier bloc décide sans la distance", () => {
+    const htnm: Reponses = {
+      ...SANS_SECOND_BLOC,
+      "Q2.2.1": ["5_HTNM"],
+      "Q2.2.1.htnm": "2_HEBERGEMENT_SOINS",
+    };
+    const raison = (soin: Questions["Q2.2.1.b"][number]) =>
+      preconisation({ ...htnm, "Q2.2.1.b": [soin], "Q2.3.2": false }).cibles
+        .cible_reason_code.value;
+
+    expect(posees(htnm)).toContain("Q2.2.1.b");
+    expect(raison("0_AUCUN")).toBe("HTNM_ETABLISSEMENT");
+    expect(raison("7_SAMSAH")).toBe("HTNM_ETABLISSEMENT");
+  });
 });

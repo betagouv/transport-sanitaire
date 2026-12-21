@@ -6,13 +6,19 @@ import {
 } from "../../../../core/models/eligibilite/faits/noms.constants";
 import { Cible, Fait } from "../../../../core/socle";
 
-export type Changements = Partial<Record<keyof Faits, boolean | undefined>>;
+export type Changements = Partial<
+  Record<keyof Faits, boolean | string | undefined>
+>;
 export type Issue = NonNullable<Cibles["cible_issue_id"]["value"]>;
 
 export const ABSENTS = Object.fromEntries(
   FAITS.map((fait) => [fait, undefined]),
 );
-const TOUS_NON = Object.fromEntries(FAITS.map((fait) => [fait, false]));
+const FAITS_A_VALEUR = new Set(["fait_htnm_couple_lieux"]);
+const FAITS_BOOLEENS = FAITS.filter((fait) => !FAITS_A_VALEUR.has(fait));
+const TOUS_NON = Object.fromEntries(
+  FAITS_BOOLEENS.map((fait) => [fait, false]),
+);
 
 export const faitsDe = (valeurs: Changements) =>
   Object.fromEntries(
@@ -22,8 +28,12 @@ export const faitsDe = (valeurs: Changements) =>
     ]),
   ) as unknown as Faits;
 
-function etabliPar(value: boolean | undefined, provenance: string): Fait {
+function etabliPar(
+  value: boolean | string | undefined,
+  provenance: string,
+): Fait<boolean | string> {
   if (value === undefined) return Fait.inconnu(provenance);
+  if (typeof value === "string") return Fait.valant(value, provenance);
   return value ? Fait.oui(provenance) : Fait.non(provenance);
 }
 

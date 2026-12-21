@@ -133,10 +133,10 @@ describe("une situation cochée", () => {
     expect(faits(cochees(premier, second))[fait].value).toBe(true);
   });
 
-  it("5_HTNM laisse son segment non vérifié : la caisse tranche", () => {
+  it("5_HTNM laisse le fait historique du segment vérifié inconnu", () => {
     expect(
       faits(cochees(["5_HTNM"], ["0_AUCUN"])).fait_htnm_segment_verifie.value,
-    ).toBe(false);
+    ).toBeUndefined();
   });
 
   it.each([

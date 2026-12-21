@@ -1,5 +1,10 @@
 import { Module } from "../../../../shared/module.vo.ts";
-import { FaitCatalogue, SocleModule } from "../../../socle/index.ts";
+import {
+  type DecisionGraphData,
+  FaitCatalogue,
+  SocleModule,
+} from "../../../socle/index.ts";
+import graphe from "../rules/regles.graphe.json" with { type: "json" };
 import { accompagnant } from "./accompagnant.fait.ts";
 import { aldExonerante3Ou4 } from "./ald-exonerante-3-ou-4.fait.ts";
 import { aldLiee } from "./ald-liee.fait.ts";
@@ -164,4 +169,5 @@ export const CATALOGUE_DES_FAITS: FaitCatalogue<Faits> = new FaitCatalogue(
     permissionMineurAdmissible,
     typeDialyseNonVerifiable,
   ],
+  graphe as DecisionGraphData,
 );

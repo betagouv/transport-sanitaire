@@ -68,7 +68,17 @@ describe("l'indicateur de parcours ALD", () => {
     });
   });
 
-  it.todo("HTNM · met à part un parcours qui finit à la caisse");
+  it("HTNM · met à part un parcours qui finit à la caisse", () => {
+    expect(
+      verdictDe({
+        ...ALD,
+        "Q2.2.1": ["5_HTNM"],
+        "Q2.2.1.htnm": "3_AUTRE",
+        "Q2.2.1.b": ["7_SAMSAH"],
+        "Q2.3.2": false,
+      }),
+    ).toEqual({ verdict: "parcours_ald_caisse", pages: 6, questions: 7 });
+  });
 
   it("ne compte pas le mineur en soins continus", () => {
     expect(

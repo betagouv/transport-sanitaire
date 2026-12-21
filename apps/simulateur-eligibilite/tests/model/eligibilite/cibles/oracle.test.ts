@@ -34,6 +34,23 @@ const CAS: readonly [id: string, faits: Changements, issue: Issue][] = [
   ["D12", LONGUE_DISTANCE, "ISSUE_DAP_SANS_URGENCE"],
   ["D13", { ...LONGUE_DISTANCE, ...URGENCE }, "ISSUE_DAP_URGENCE_ATTESTEE"],
   ["D14", TRANSFERT, "ISSUE_ETABLISSEMENT"],
+  [
+    "D17",
+    {
+      fait_htnm_hors_maternite: true,
+      fait_htnm_couple_lieux: "hebergement_soins",
+    },
+    "ISSUE_ETABLISSEMENT",
+  ],
+  [
+    "D18",
+    {
+      ...BRANCARD,
+      fait_htnm_hors_maternite: true,
+      fait_htnm_couple_lieux: "domicile_hebergement",
+    },
+    "ISSUE_PMT",
+  ],
   ["D19", MATERNITE, "ISSUE_DAP_SANS_URGENCE"],
   [
     "D21",
@@ -113,8 +130,6 @@ const CAS: readonly [id: string, faits: Changements, issue: Issue][] = [
 const EN_ATTENTE: readonly [string, string][] = [
   ["D15", "Article 80"],
   ["D16", "Article 80"],
-  ["D17", "HTNM"],
-  ["D18", "HTNM"],
   ["D20", "Engagement maternité"],
 ];
 

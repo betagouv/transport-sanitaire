@@ -10,6 +10,7 @@ import {
   MATERNITE_PAR_Q221,
   p2Complete,
   posees,
+  type Reponses,
 } from "./reponses-de-la-branche";
 import {
   PATIENT_SEUL,
@@ -210,7 +211,20 @@ describe("Q2.14, « Aucune » dans un groupe : le dispositif est écarté", () =
 });
 
 describe("le HTNM hors Engagement maternité (Q2.2.1, point 11)", () => {
-  it.todo("HTNM · point à la caisse, sans question sur la page de branche");
+  it("suit le droit commun, sans question sur la page de branche", () => {
+    const htnm: Reponses = {
+      ...SANS_SITUATION,
+      "Q2.2.1": ["5_HTNM"],
+      "Q2.2.1.htnm": "3_AUTRE",
+    };
+    const cibles = ciblesDe(htnm);
+
+    expect(faits(htnm).fait_htnm_hors_maternite.value).toBe(true);
+    expect(faits(htnm).fait_htnm_segment_verifie.value).toBeUndefined();
+    expect(posees(htnm)).toEqual([]);
+    expect(cibles.cible_issue_id.value).toBe("ISSUE_NON_ELIGIBLE");
+    expect(cibles.cible_reason_code.value).toBe("AUCUN_MOTIF_TRANSPORT");
+  });
 });
 
 describe("Q2.13, le départ d'une entrée en établissement", () => {

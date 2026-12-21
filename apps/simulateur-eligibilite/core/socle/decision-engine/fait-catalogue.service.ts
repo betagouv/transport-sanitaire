@@ -37,27 +37,13 @@ export class FaitCatalogue<Faits extends object> {
   readsWith(
     imposed: Partial<Record<keyof Faits & string, Reads>>,
   ): ReadonlyMap<keyof Faits & string, Reads> {
-    const directs = new Map(
-      this.#names.map((name) => {
-        const declare = this.#declares.get(name);
-        return [
-          name,
-          declare?.sansEffet
-            ? Reads.none()
-            : Reads.union(
-                declare?.reading.reads ?? Reads.none(),
-                imposed[name] ?? Reads.none(),
-              ),
-        ] as const;
-      }),
-    );
-    const tousLesFaits = Reads.union(...directs.values());
     return new Map(
       this.#names.map((name) => [
         name,
-        this.#declares.get(name)?.sansEffet
-          ? tousLesFaits
-          : (directs.get(name) ?? Reads.none()),
+        Reads.union(
+          this.#declares.get(name)?.reading.reads ?? Reads.none(),
+          imposed[name] ?? Reads.none(),
+        ),
       ]),
     );
   }

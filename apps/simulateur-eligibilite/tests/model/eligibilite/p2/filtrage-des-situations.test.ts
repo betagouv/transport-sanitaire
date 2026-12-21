@@ -141,14 +141,14 @@ describe("les options de Q2.2.1 filtrées par le graphe", () => {
     );
   });
 
-  it("retire 5 quand les lieux l'excluent, après une dialyse", () => {
+  it("garde 5 après une dialyse : le couple de lieux décidera du côté", () => {
     const dialyse: Reponses = {
       ...CHIMIO,
       "Q1.3": ["5_DIALYSE"],
       "Q1.3.a": "2_AUTRE_DIALYSE",
     };
 
-    expect(offertes(dialyse)).not.toContain("5_HTNM");
+    expect(offertes(dialyse)).toContain("5_HTNM");
   });
 
   it.each([

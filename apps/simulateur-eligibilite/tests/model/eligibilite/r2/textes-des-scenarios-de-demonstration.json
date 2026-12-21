@@ -4085,22 +4085,11 @@
       "precisions": {},
       "textes": {
         "prescriberTitle": "Un point précis reste à vérifier auprès de l’Assurance Maladie",
-        "practitionerIntro": "Le simulateur a identifié le point déterminant qui reste à confirmer : la prise en charge d’un segment vers ou depuis un hébergement temporaire non médicalisé. Cette incertitude peut modifier le financeur ou le document applicable ; une vérification ciblée permet de poursuivre l’orientation en sécurité.",
-        "whyTitle": "Point à confirmer",
-        "whyItems": [
-          {
-            "title": "Le segment d’hébergement temporaire nécessite une qualification",
-            "body": "Le trajet comporte un segment lié à un hébergement temporaire non médicalisé, hors dispositif Engagement maternité. La règle applicable à ce segment exact n’est pas suffisamment vérifiée pour conclure sur son financement."
-          }
-        ],
-        "questions": [
-          "Le trajet entre les lieux indiqués et l’hébergement temporaire non médicalisé est-il pris en charge ?",
-          "Existe-t-il un document ou une condition particulière propre à ce segment ?"
-        ],
-        "actions": [
-          "Contacter l’Assurance Maladie et faire préciser le financeur, l’éventuel accord et la pièce à utiliser.",
-          "Ne pas déduire une prise en charge positive ou un refus du seul point resté incertain."
-        ],
+        "practitionerIntro": null,
+        "whyTitle": null,
+        "whyItems": [],
+        "questions": [],
+        "actions": [],
         "notice": null
       }
     },

@@ -33,16 +33,6 @@ type Cas = readonly [string, Reponses, Reponses["Q2.13.sens"]];
 
 const CINQ_CAS: readonly Cas[] = [
   [
-    "entrée et hébergement",
-    { ...HOSPITALISATION("1_ENTREE"), "Q2.2.1": ["5_HTNM"] },
-    "1_ALLER",
-  ],
-  [
-    "sortie et hébergement",
-    { ...HOSPITALISATION("2_SORTIE"), "Q2.2.1": ["5_HTNM"] },
-    "2_RETOUR",
-  ],
-  [
     "sortie et permission",
     { ...HOSPITALISATION("2_SORTIE"), ...PERMISSION },
     "2_RETOUR",
@@ -119,11 +109,18 @@ describe("Q2.13.sens, le sens qui change la cohérence des lieux", () => {
     },
   );
 
-  it.todo(
-    "HTNM · entrée et hébergement : l'autre sens n'alerte pas, et mène à R2",
-  );
+  it("HTNM · une entrée et un hébergement établis ne demandent pas de sens", () => {
+    const htnm: Reponses = {
+      ...HOSPITALISATION("1_ENTREE"),
+      "Q2.2.1": ["5_HTNM"],
+      "Q2.2.1.htnm": "1_DOMICILE_HEBERGEMENT",
+    };
 
-  it.each(CINQ_CAS.filter(([nom]) => nom !== "entrée et hébergement"))(
+    expect(alertes(htnm)).toEqual([]);
+    expect(sensPose(htnm)).toBeUndefined();
+  });
+
+  it.each(CINQ_CAS)(
     "%s : l'autre sens n'alerte pas, et mène à R2",
     (_, reponses, conflit) => {
       const avecLeSens = { ...reponses, "Q2.13.sens": autreSens(conflit) };

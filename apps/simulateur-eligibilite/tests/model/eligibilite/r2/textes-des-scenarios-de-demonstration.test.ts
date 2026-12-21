@@ -39,7 +39,6 @@ function carteDe({ id, template }: Scenario): string | undefined {
   if (id.endsWith("-bari") && template === "patient-positive")
     return "Bariatrique";
   if (id === "ISSUE_CAISSE--centre15") return "Article 80";
-  if (id === "ISSUE_CAISSE--htnm") return "HTNM";
   if (id === "ISSUE_CAISSE--maternite-urgence") return "Engagement maternité";
   return undefined;
 }

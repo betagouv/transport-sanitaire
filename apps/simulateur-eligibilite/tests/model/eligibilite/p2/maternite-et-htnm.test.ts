@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { EXAMEN, MATERNITE, posees } from "./reponses-de-la-branche";
+import { Simulation } from "../../../../core/socle/simulation";
+import { model } from "../../../../front/models/eligibilite";
+import {
+  BRANCARD_20_KM,
+  ciblesDe,
+  EXAMEN,
+  MATERNITE,
+  posees,
+} from "./reponses-de-la-branche";
 import {
   faits,
   issue,
@@ -55,6 +63,79 @@ describe("la maternité et un HTNM cochés ensemble", () => {
     ).toBe("Ces deux déplacements nécessitent deux simulations distinctes.");
     expect(question?.offersRestartOn("3_DEUX_TRAJETS")).toBe(true);
     expect(question?.offersRestartOn("1_ENGAGEMENT_MATERNITE")).toBe(false);
+  });
+});
+
+describe("le couple de lieux du HTNM", () => {
+  const poseesDuParcours = (reponses: Reponses) => {
+    const simulation = Simulation.resume(model.core, reponses);
+    return simulation
+      .pages()
+      .flatMap((page) => simulation.questionsOn(page).map(({ id }) => id));
+  };
+
+  it("ne se demande pas tant que le déplacement HTNM n'est pas qualifié", () => {
+    expect(poseesDuParcours(EXAMEN_ET_HTNM)).not.toContain("Q2.2.1.htnm");
+  });
+
+  it("se demande quand le déplacement évalué est le HTNM hors maternité", () => {
+    expect(
+      poseesDuParcours({
+        ...EXAMEN_ET_HTNM,
+        "Q2.14.trajet": "2_HTNM_HORS_MATERNITE",
+      }),
+    ).toContain("Q2.2.1.htnm");
+  });
+
+  it("ne demande plus le couple une fois qu'il est établi", () => {
+    expect(
+      ciblesDe({
+        ...EXAMEN,
+        "Q2.2.1": ["5_HTNM"],
+        "Q2.2.1.htnm": "1_DOMICILE_HEBERGEMENT",
+      }).cible_htnm_couple_a_preciser.value,
+    ).toBe(false);
+  });
+
+  it("se demande pour un ancien dossier qui n'a pas de couple", () => {
+    expect(poseesDuParcours({ ...EXAMEN, "Q2.2.1": ["5_HTNM"] })).toContain(
+      "Q2.2.1.htnm",
+    );
+  });
+
+  it.each([
+    ["1_DOMICILE_HEBERGEMENT", "domicile_hebergement"],
+    ["2_HEBERGEMENT_SOINS", "hebergement_soins"],
+    ["3_AUTRE", "autre"],
+  ] as const)("la réponse %s établit le couple %s", (reponse, couple) => {
+    expect(
+      faits({
+        ...EXAMEN,
+        "Q2.2.1": ["5_HTNM"],
+        "Q2.2.1.htnm": reponse,
+      }).fait_htnm_couple_lieux.value,
+    ).toBe(couple);
+  });
+
+  it("sans réponse, le couple reste omis", () => {
+    expect(
+      faits({ ...EXAMEN, "Q2.2.1": ["5_HTNM"] }).fait_htnm_couple_lieux.value,
+    ).toBeUndefined();
+  });
+
+  it("corriger le couple recalcule R2 et garde les faits indépendants", () => {
+    const htnm: Reponses = {
+      ...BRANCARD_20_KM,
+      "Q2.2.1": ["5_HTNM"],
+      "Q2.2.1.htnm": "1_DOMICILE_HEBERGEMENT",
+    };
+    expect(ciblesDe(htnm).cible_issue_id.value).toBe("ISSUE_PMT");
+    const corrige: Reponses = {
+      ...htnm,
+      "Q2.2.1.htnm": "2_HEBERGEMENT_SOINS",
+    };
+    expect(ciblesDe(corrige).cible_issue_id.value).toBe("ISSUE_ETABLISSEMENT");
+    expect(faits(corrige).fait_critere_brancard.value).toBe(true);
   });
 });
 
