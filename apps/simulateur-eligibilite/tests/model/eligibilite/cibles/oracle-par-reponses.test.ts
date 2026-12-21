@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { model } from "../../../../core/models/eligibilite";
+import { Questionnaire } from "../../../../core/socle/questionnaire-engine";
 import {
   BRANCARD_20_KM,
   ciblesDe,
@@ -70,5 +72,86 @@ describe("l'oracle de l'éditeur, par les réponses", () => {
 
   it.each(CAS)("%s", (_ids, reponses, issue) => {
     expect(ciblesDe(reponses).cible_issue_id.value).toBe(issue);
+  });
+});
+
+const ADULTE: Reponses = {
+  "Q0.1": "1_VERIFIER",
+  "Q1.1": "3_AVEC_UN_PROFESSIONNEL",
+  "Q1.2": ["1_PAS_AUTONOME"],
+  "Q1.3": ["7_AUCUNE"],
+  "Q2.1": "1_CONSULTATION",
+  "Q2.2.1": ["0_AUCUNE"],
+  "Q2.2.1.b": ["0_AUCUN"],
+  "Q2.3.1": "1_CINQUANTE_KM_OU_MOINS",
+  "Q2.3.2": false,
+};
+const SERIE_ADULTE: Reponses = {
+  ...ADULTE,
+  "Q2.3.1": "2_PLUS_DE_CINQUANTE_KM",
+  "Q2.3.3": "1_OUI",
+  "Q2.3.4": "2_NON",
+};
+const ALD_QUALIFIANTE: Reponses = {
+  ...SERIE_ADULTE,
+  "Q1.3": ["2_ALD"],
+  "Q1.3.b": "1_LIEN_DIRECT",
+};
+const SANS_SERIE: Reponses = { ...ADULTE };
+const MINEUR_SERIE: Reponses = {
+  ...SERIE_ADULTE,
+  "Q1.3": ["8_MINEUR_SOINS_CONTINUS"],
+};
+
+const posees = (reponses: Reponses) => {
+  const lues = new Questionnaire(
+    Questionnaire.pagesOf(model.questionnaire),
+    model.relevance,
+  ).readWith(reponses);
+  return lues
+    .askedPages()
+    .flatMap((page) => lues.questionsOn(page).map(({ id }) => id));
+};
+
+describe("le lot 8, par les réponses", () => {
+  it.each([
+    [
+      "ALD non exonérante et série",
+      SERIE_ADULTE,
+      "ISSUE_DAP_SANS_URGENCE",
+      "S3139h",
+    ],
+    ["ALD non exonérante seule", ADULTE, "ISSUE_NON_ELIGIBLE", "AUCUN"],
+    [
+      "ALD exonérante qualifiante et série",
+      ALD_QUALIFIANTE,
+      "ISSUE_PMT",
+      "S3138g",
+    ],
+    [
+      "ALD exonérante et 180 km",
+      {
+        ...ALD_QUALIFIANTE,
+        "Q2.3.1": "3_PLUS_DE_CENT_CINQUANTE_KM",
+        "Q2.3.3": "2_NON",
+        "Q2.3.1.finalite": "1_OUI",
+        "Q2.3.4": "2_NON",
+      },
+      "ISSUE_DAP_SANS_URGENCE",
+      "S3139h",
+    ],
+    ["50 km exactement", SANS_SERIE, "ISSUE_NON_ELIGIBLE", "AUCUN"],
+  ] as const)("%s", (_cas, reponses, issue, support) => {
+    const rendu = ciblesDe(reponses);
+    expect(rendu.cible_issue_id.value).toBe(issue);
+    expect(rendu.cible_support_id.value).toBe(support);
+    expect(posees(reponses)).not.toContain("Q2.2.4");
+  });
+
+  it("mineur reconnu et série : Q2.2.4 n'est pas posée", () => {
+    expect(posees(MINEUR_SERIE)).not.toContain("Q2.2.4");
+    expect(ciblesDe(MINEUR_SERIE).cible_issue_id.value).toBe(
+      "ISSUE_DAP_SANS_URGENCE",
+    );
   });
 });
