@@ -7,7 +7,9 @@ export class QuestionnaireEngineModule extends Module {
     "questionnaire est une suite de pages. Une page contient des questions. Lu " +
     "avec des réponses, le questionnaire dit lesquelles sont validées et " +
     "quelles questions restent à poser. Une condition dit quand une question " +
-    "se pose. Le moteur ne connaît ni les faits ni les règles : il déclare ce " +
+    "se pose. Une réponse possible peut se dévoiler derrière une action de " +
+    "l'écran, sous une condition : elle n'est offerte qu'une fois l'action " +
+    "ouverte. Le moteur ne connaît ni les faits ni les règles : il déclare ce " +
     "qu'il en attend, et les autres modules le fournissent.";
   readonly components = [];
   readonly uses = [];
@@ -20,6 +22,7 @@ export {
   type GivenAnswer,
   GivenAnswers,
 } from "./answers/given-answers.vo.ts";
+export { OpenActions } from "./answers/open-actions.vo.ts";
 export {
   type ValidatedAnswer,
   ValidatedAnswers,

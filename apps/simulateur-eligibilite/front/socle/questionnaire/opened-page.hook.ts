@@ -11,6 +11,7 @@ export function useOpenedPage(
 ) {
   const draftOn = (opened: Simulation) =>
     DraftAnAnswerService.draftOf(opened.page, {
+      ...opened.openedActions,
       ...opened.answers,
       ...opened.restoredDraft,
     });

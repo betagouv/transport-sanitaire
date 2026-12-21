@@ -4,6 +4,7 @@ import {
   type AnsweredQuestionnaire,
   type Answers,
   type AskedQuestion,
+  OpenActions,
   type Page,
   Questionnaire,
   type ValidatedAnswers,
@@ -37,7 +38,9 @@ export class Simulation {
     return Simulation.#at(core, complement, lock.answers);
   }
 
-  readonly answers: Answers;
+  readonly #answers: Answers;
+  readonly #visible: Answers;
+  readonly #actions: Answers;
   readonly stage: SimulationStage;
   readonly edits: TextEdits;
   readonly #core: SimulationModel;
@@ -60,10 +63,20 @@ export class Simulation {
     this.#preconisationService = preconisation;
     this.#readingService = new QuestionnaireReadingService(core, preconisation);
     this.stage = stage;
-    this.answers = answers;
+    this.#answers = answers;
+    this.#visible = OpenActions.without(answers);
+    this.#actions = OpenActions.only(answers);
     this.#reading = reading ?? this.#readingService.at(stage, answers);
     this.#opening = opening;
     this.edits = edits;
+  }
+
+  get answers(): Answers {
+    return this.#visible;
+  }
+
+  get openedActions(): Answers {
+    return this.#actions;
   }
 
   get page(): Page {
@@ -179,8 +192,10 @@ export class Simulation {
       .find((candidate) => candidate.id === id);
     if (!page) return undefined;
     const pageDraft = Object.fromEntries(
-      Object.entries(draft).filter(([id]) =>
-        page.questions.some((question) => question.id === id),
+      Object.entries(draft).filter(
+        ([id]) =>
+          page.questions.some((question) => question.id === id) ||
+          OpenActions.belongsToPage(id, page),
       ),
     );
     const restored = this.#reading.restore(page, pageDraft);
@@ -233,6 +248,6 @@ export class Simulation {
     edits = this.edits,
   ): Simulation {
     const [core, reading] = [this.#core, this.#reading];
-    return new Simulation(core, stage, this.answers, opening, reading, edits);
+    return new Simulation(core, stage, this.#answers, opening, reading, edits);
   }
 }

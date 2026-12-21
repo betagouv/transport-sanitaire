@@ -1,9 +1,16 @@
 import { Q1_3 } from "../../p1/questions/q1-3.question.ts";
 import { given, question } from "../../question.ts";
+import { hebergementMaternitePossible } from "../conditions/hebergement-maternite.condition.ts";
+import { uneSeanceEtablie } from "../conditions/seance-etablie.condition.ts";
 import { ConflitDeLieux } from "../lieux/conflit-de-lieux.service.ts";
 import { Q2_1_G } from "./q2-1.question.ts";
 
 const unSejourAProposer = given.question(Q2_1_G).answer().is("1_ENTREE").not();
+const lieuxConnus = { soins: Q1_3, sousType: Q2_1_G };
+
+function compatible(option: string) {
+  return ConflitDeLieux.optionCompatible(option, lieuxConnus);
+}
 
 const situations = question
   .multipleChoice(
@@ -25,8 +32,26 @@ const situations = question
     "0_AUCUNE": "Non, aucune de ces situations",
   })
   .exclusive("0_AUCUNE")
+  .offersOnlyWhatMatters()
   .possibleAnswer("1_HOSPITALISATION", (possibleAnswer) =>
-    possibleAnswer.offeredWhen(unSejourAProposer),
+    possibleAnswer
+      .offeredWhen(unSejourAProposer)
+      .offeredWhen(compatible("1_HOSPITALISATION")),
+  )
+  .possibleAnswer("5_HTNM", (possibleAnswer) =>
+    possibleAnswer.offeredWhen(compatible("5_HTNM")),
+  )
+  .possibleAnswer("10_RETOUR_PENITENTIAIRE", (possibleAnswer) =>
+    possibleAnswer.offeredWhen(compatible("10_RETOUR_PENITENTIAIRE")),
+  )
+  .possibleAnswer("15_HEBERGEMENT_MATERNITE", (possibleAnswer) =>
+    possibleAnswer.offeredWhen(hebergementMaternitePossible),
+  )
+  .possibleAnswer("14_EXAMEN_MATERNITE", (possibleAnswer) =>
+    possibleAnswer.revealedBy(
+      uneSeanceEtablie,
+      "Signaler un autre motif pour ce trajet",
+    ),
   );
 
 export const Q2_2_1 = situations.inconsistentWhen(

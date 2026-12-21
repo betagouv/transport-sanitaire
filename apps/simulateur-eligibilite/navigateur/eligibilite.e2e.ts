@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { expect } from "@playwright/test";
+import { expect, type FrameLocator, type Locator } from "@playwright/test";
 import {
   defautsGraves,
   jusquAuResultat,
@@ -9,6 +9,9 @@ import {
 
 const ELIGIBLE =
   "Votre patient est éligible à une prise en charge de son transport";
+const ACTION = "Signaler un autre motif pour ce trajet";
+const EXAMEN =
+  /^Examen obligatoire du 8ᵉ ou du 9ᵉ mois de grossesse en maternité/;
 
 test.beforeEach(async ({ simulateur }) => {
   await seRattacher(simulateur);
@@ -54,3 +57,106 @@ test("« Compléter la prescription » ouvre la dernière étape", async ({
     }),
   ).toBeVisible();
 });
+
+test("ouvre l'action au clavier et laisse atteindre la case", async ({
+  page,
+  simulateur,
+}) => {
+  await recommencer(simulateur);
+  await ouvrirLesSituationsApresChimio(simulateur);
+  const action = simulateur.getByRole("button", { name: ACTION });
+  const examen = simulateur.getByRole("checkbox", { name: EXAMEN });
+
+  await expect(action).toHaveAttribute("aria-expanded", "false");
+  await action.focus();
+  await page.keyboard.press("Enter");
+
+  await expect(action).toHaveAttribute("aria-expanded", "true");
+  await expect(action).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(examen).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(examen).toBeChecked();
+});
+
+test("tient sur une largeur mobile, avec action", async ({
+  page,
+  simulateur,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await recommencer(simulateur);
+  await ouvrirLesSituationsApresChimio(simulateur);
+
+  await simulateur.getByRole("button", { name: ACTION }).click();
+
+  await expect(
+    simulateur.getByRole("checkbox", { name: EXAMEN }),
+  ).toBeVisible();
+  expect(await defautsGraves(page)).toEqual([]);
+});
+
+test("sans séance, n'affiche aucune action sur mobile", async ({
+  page,
+  simulateur,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await recommencer(simulateur);
+  await ouvrirLesSituationsSansSeance(simulateur);
+
+  await expect(
+    simulateur.getByRole("group", {
+      name: /^L’une de ces situations s’applique-t-elle/,
+    }),
+  ).toBeVisible();
+  await expect(simulateur.getByRole("button", { name: ACTION })).toHaveCount(0);
+});
+
+const radio = (nom: RegExp) => (simulateur: FrameLocator) =>
+  simulateur.getByRole("radio", { name: nom });
+const case_ = (nom: RegExp) => (simulateur: FrameLocator) =>
+  simulateur.getByRole("checkbox", { name: nom });
+const choisir = (reponse: Locator) => reponse.check({ force: true });
+const suivant = (simulateur: FrameLocator) =>
+  simulateur.getByRole("button", { name: "Suivant" }).click();
+
+function recommencer(simulateur: FrameLocator) {
+  return simulateur
+    .getByRole("button", { name: "Faire une nouvelle simulation" })
+    .click();
+}
+
+async function ouvrirLesSituationsApresChimio(simulateur: FrameLocator) {
+  await choisir(
+    radio(/^Vérifier une éligibilité(?! et prescrire)/)(simulateur),
+  );
+  await choisir(radio(/^Nécessite une prise en charge spécifique/)(simulateur));
+  await choisir(case_(/^Nécessite un brancardage/)(simulateur));
+  await suivant(simulateur);
+  await choisir(
+    case_(/^Ce déplacement concerne une séance de chimiothérapie/)(simulateur),
+  );
+  await suivant(simulateur);
+  await situationsVisibles(simulateur);
+}
+
+async function ouvrirLesSituationsSansSeance(simulateur: FrameLocator) {
+  await choisir(
+    radio(/^Vérifier une éligibilité(?! et prescrire)/)(simulateur),
+  );
+  await choisir(radio(/^Peut se déplacer seul/)(simulateur));
+  await choisir(case_(/^Aucune de ces situations/)(simulateur));
+  await suivant(simulateur);
+  await choisir(radio(/^Véhicule personnel/)(simulateur));
+  await suivant(simulateur);
+  await choisir(radio(/^Consultation médicale/)(simulateur));
+  await suivant(simulateur);
+  await situationsVisibles(simulateur);
+}
+
+function situationsVisibles(simulateur: FrameLocator) {
+  return expect(
+    simulateur.getByRole("group", {
+      name: /^L’une de ces situations s’applique-t-elle/,
+    }),
+  ).toBeVisible();
+}

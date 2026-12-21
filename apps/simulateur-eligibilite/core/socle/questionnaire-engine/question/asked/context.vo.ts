@@ -1,4 +1,8 @@
-import type { GivenAnswers } from "../../answers/given-answers.vo.ts";
+import {
+  answersOf,
+  type GivenAnswers,
+} from "../../answers/given-answers.vo.ts";
+import { OpenActions } from "../../answers/open-actions.vo.ts";
 import type {
   ValidatedAnswer,
   ValidatedAnswers,
@@ -65,6 +69,10 @@ export class QuestionContext<
 
   answer(id: string): ValidatedAnswer {
     return this.#seen.answer(id);
+  }
+
+  actionOpen(question: string, action: string): boolean {
+    return OpenActions.isOpen(answersOf(this.answers), question, action);
   }
 
   fait(nom: string): unknown {

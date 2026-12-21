@@ -7,9 +7,8 @@ const MOTIF_DE_LA_DAP = given.question("Q2.14.motif").answer();
 const SITUATIONS = given.question("Q2.2.1").answer();
 const EXAMEN = SITUATIONS.checked("14_EXAMEN_MATERNITE");
 const HEBERGEMENT = SITUATIONS.checked("15_HEBERGEMENT_MATERNITE");
-const DEUX_ECARTEES = SITUATIONS.offered("14_EXAMEN_MATERNITE")
+const SANS_MATERNITE = SITUATIONS.isValidated()
   .and(EXAMEN.not())
-  .and(SITUATIONS.offered("15_HEBERGEMENT_MATERNITE"))
   .and(HEBERGEMENT.not());
 
 export const dapMaternite = unFait("fait_dap_maternite")
@@ -21,5 +20,8 @@ export const dapMaternite = unFait("fait_dap_maternite")
   .nonSi(MOTIF_DE_LA_DAP.checked("3_AUCUNE"), "Aucun motif éligible.")
   .ouiSi(ELOIGNEMENT.isPresent().and(MOTIF_DE_LA_DAP.isPresent().or(EXAMEN)))
   .inconnuSi(EXAMEN.or(HEBERGEMENT), "À qualifier dans sa branche.")
-  .nonSi(DEUX_ECARTEES, "L'examen et l'hébergement proposés, non cochés.")
+  .nonSi(
+    SANS_MATERNITE,
+    "Ni l'examen ni l'hébergement de maternité n'est coché.",
+  )
   .sinon(PAS_ENCORE_ETABLI);

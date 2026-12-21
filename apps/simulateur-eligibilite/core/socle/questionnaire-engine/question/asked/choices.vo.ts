@@ -58,6 +58,8 @@ export class AskedSingleChoice extends AskedCommon {
 export type AskedMultipleChoiceData = AskedCommonData & {
   readonly kind: "multiple choice";
   readonly possibleAnswers: readonly OfferedPossibleAnswer[];
+  readonly revealedPossibleAnswers?: readonly OfferedPossibleAnswer[];
+  readonly openedReveals?: readonly string[];
   readonly exclusivePossibleAnswer?: OfferedPossibleAnswer;
   readonly incompatiblePossibleAnswers?: readonly IncompatiblePossibleAnswers[];
 };
@@ -65,12 +67,16 @@ export type AskedMultipleChoiceData = AskedCommonData & {
 export class AskedMultipleChoice extends AskedCommon {
   readonly kind = "multiple choice";
   readonly possibleAnswers: readonly OfferedPossibleAnswer[];
+  readonly revealedPossibleAnswers: readonly OfferedPossibleAnswer[];
+  readonly openedReveals: readonly string[];
   readonly exclusivePossibleAnswer: OfferedPossibleAnswer | undefined;
   readonly incompatiblePossibleAnswers: readonly IncompatiblePossibleAnswers[];
 
   constructor(data: AskedMultipleChoiceData) {
     super(data);
     this.possibleAnswers = data.possibleAnswers;
+    this.revealedPossibleAnswers = data.revealedPossibleAnswers ?? [];
+    this.openedReveals = data.openedReveals ?? [];
     this.exclusivePossibleAnswer = data.exclusivePossibleAnswer;
     this.incompatiblePossibleAnswers = data.incompatiblePossibleAnswers ?? [];
   }
@@ -86,9 +92,42 @@ export class AskedMultipleChoice extends AskedCommon {
     const exclusive = this.exclusivePossibleAnswer
       ? [this.exclusivePossibleAnswer]
       : [];
-    return [...this.possibleAnswers, ...exclusive].map(
+    const revealed = this.revealedPossibleAnswers.filter(
+      ({ revealedBy }) =>
+        revealedBy !== undefined && this.openedReveals.includes(revealedBy),
+    );
+    return [...this.possibleAnswers, ...revealed, ...exclusive].map(
       (possibleAnswer) => possibleAnswer.value,
     );
+  }
+
+  filtered({
+    possibleAnswers,
+    revealedPossibleAnswers,
+    exclusivePossibleAnswer,
+  }: {
+    readonly possibleAnswers: readonly OfferedPossibleAnswer[];
+    readonly revealedPossibleAnswers: readonly OfferedPossibleAnswer[];
+    readonly exclusivePossibleAnswer: OfferedPossibleAnswer | undefined;
+  }): AskedMultipleChoice {
+    return new AskedMultipleChoice({
+      kind: "multiple choice",
+      id: this.id,
+      label: this.label,
+      hint: this.hint,
+      reminder: this.reminder,
+      optional: this.optional,
+      under: this.under,
+      inconsistencies: this.inconsistencies,
+      revisits: this.revisits,
+      possibleAnswers,
+      revealedPossibleAnswers,
+      openedReveals: this.openedReveals.filter((action) =>
+        revealedPossibleAnswers.some(({ revealedBy }) => revealedBy === action),
+      ),
+      exclusivePossibleAnswer,
+      incompatiblePossibleAnswers: this.incompatiblePossibleAnswers,
+    });
   }
 
   override offersRestartOn(answer: Answer | Unanswered): boolean {

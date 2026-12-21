@@ -31,7 +31,12 @@ export class DeclaredPossibleAnswer<
   }
 
   get guardReads(): Reads {
-    return Reads.union(...this.#settings.conditions.map(({ reads }) => reads));
+    return Reads.union(
+      ...this.#settings.conditions.map(({ reads }) => reads),
+      ...(this.#settings.revealedBy
+        ? [this.#settings.revealedBy.condition.reads]
+        : []),
+    );
   }
 
   description(
@@ -46,6 +51,13 @@ export class DeclaredPossibleAnswer<
     return this.#with({
       conditions: [...this.#settings.conditions, condition],
     });
+  }
+
+  revealedBy(
+    condition: Condition,
+    action: string,
+  ): DeclaredPossibleAnswer<Questions, Cibles, Faits> {
+    return this.#with({ revealedBy: { condition, action } });
   }
 
   labelFrom(
@@ -73,11 +85,15 @@ export class DeclaredPossibleAnswer<
   offeredIn(
     context: Context<Questions, Cibles, Faits>,
   ): OfferedPossibleAnswer | NotOffered {
-    const { value, description, blocks, conditions } = this.#settings;
+    const { value, description, blocks, conditions, revealedBy } =
+      this.#settings;
     const offersRestart = blocks !== undefined && this.#settings.offersRestart;
     if (!conditions.every((condition) => condition.in(context)))
       return undefined;
     const help = this.#settings.helpFrom?.(context);
+    const action = revealedBy?.condition.in(context)
+      ? revealedBy.action
+      : undefined;
     return {
       value,
       label: this.#settings.labelFrom?.(context) ?? this.#settings.label,
@@ -85,6 +101,7 @@ export class DeclaredPossibleAnswer<
       ...(blocks !== undefined && { blocks }),
       ...(offersRestart && { offersRestart }),
       ...(help !== undefined && { help }),
+      ...(action !== undefined && { revealedBy: action }),
     };
   }
 
@@ -182,6 +199,10 @@ type PossibleAnswerSettings<Questions extends AnyQuestions, Cibles, Faits> = {
   readonly value: string;
   readonly label: string;
   readonly conditions: readonly Condition[];
+  readonly revealedBy?: {
+    readonly condition: Condition;
+    readonly action: string;
+  };
   readonly description?: string;
   readonly blocks?: string;
   readonly offersRestart?: true;

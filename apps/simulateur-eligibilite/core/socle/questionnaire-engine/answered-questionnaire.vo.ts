@@ -1,4 +1,5 @@
 import { answersOf, GivenAnswers } from "./answers/given-answers.vo.ts";
+import { OpenActions } from "./answers/open-actions.vo.ts";
 import { ValidatedAnswers } from "./answers/validated-answers.vo.ts";
 import { PageCommitService } from "./page-commit.service.ts";
 import type { AskedQuestion } from "./question/asked/question.vo.ts";
@@ -107,7 +108,11 @@ export class AnsweredQuestionnaire<
   }
 
   restore(page: Page, draft: Answers): Answers {
-    const applicable = this.#onlyApplicable(page, draft);
+    const seeded = {
+      ...OpenActions.forPage(answersOf(this.answers), page),
+      ...draft,
+    };
+    const applicable = this.#onlyApplicable(page, seeded);
     const asked = this.withDraft(page, applicable).questionsOn(page);
     const restored = Object.fromEntries(
       Object.entries(applicable).flatMap(([id, answer]) => {
@@ -123,8 +128,12 @@ export class AnsweredQuestionnaire<
   withDraft(page: Page, draft: Answers): AnsweredQuestionnaire<Questions> {
     const { pages, positions } = this.#questionnaire;
     const rank = pages.indexOf(page);
+    const pageOf = (id: string) => {
+      const question = OpenActions.questionOf(id) ?? id;
+      return positions.of(question)?.page;
+    };
     const others = Object.entries(answersOf(this.answers)).filter(
-      ([id]) => positions.of(id)?.page !== rank,
+      ([id]) => pageOf(id) !== rank,
     );
     const shown = { ...Object.fromEntries(others), ...draft };
     return this.#questionnaire.readWith(
@@ -145,13 +154,17 @@ export class AnsweredQuestionnaire<
 
   #inputsOn(page: Page, draft: Answers, waiting: readonly string[]) {
     const asked = this.questionsOn(page);
-    return page.questions
+    const answers = page.questions
       .filter(({ id }) => !this.#inapplicable.has(id) && !waiting.includes(id))
       .flatMap(({ id }) => {
         const question = asked.find((candidate) => candidate.id === id);
         const answer = question ? question.kept(draft[id]) : draft[id];
         return answer === undefined ? [] : [[id, answer] as const];
       });
+    const actions = Object.entries(draft).filter(
+      ([id, value]) => value === true && OpenActions.belongsToPage(id, page),
+    );
+    return [...answers, ...actions];
   }
 
   #applicable(): Answers {

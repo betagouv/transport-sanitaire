@@ -70,6 +70,9 @@ function controlOf(
         errors={errors}
         counter={counter.text}
         onChange={(answer) => questionnaire.answer(question.id, answer)}
+        onReveal={(action, open) =>
+          questionnaire.reveal(question, action, open)
+        }
         below={below}
         after={recoveryOf(counter.retry, links, questionnaire.revisit)}
       />
