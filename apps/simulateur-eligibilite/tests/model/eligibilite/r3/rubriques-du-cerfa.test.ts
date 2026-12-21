@@ -176,7 +176,7 @@ describe("le trajet", () => {
     });
   });
 
-  it("écrit le HTNM choisi sur une DAP en toutes lettres", () => {
+  it("écrit le sigle HTNM choisi sur une DAP", () => {
     const reponses: Reponses = {
       ...DAP,
       "Q3.2.categorie": "3_AUTRE_LIEU",
@@ -186,7 +186,7 @@ describe("le trajet", () => {
     };
 
     expect(cellules(TRAJET, reponses).depart_autre).toBe(
-      "Hébergement Temporaire Non Médicalisé (HTNM), Maison des familles, 12 avenue Berthelot, 69007 Lyon",
+      "HTNM, Maison des familles, 12 avenue Berthelot, 69007 Lyon",
     );
   });
 

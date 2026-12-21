@@ -71,6 +71,22 @@ describe("la page du soin (Q3.4.distance, Q3.4.a)", () => {
     ]);
   });
 
+  it("un HTNM domicile ↔ hébergement relève du droit commun : un soin peut manquer", () => {
+    const htnm: Reponses = {
+      "Q0.1": "1_VERIFIER",
+      "Q1.1": "3_AVEC_UN_PROFESSIONNEL",
+      "Q1.2": ["8_BRANCARDAGE"],
+      "Q1.3": ["7_AUCUNE"],
+      "Q2.2.1": ["5_HTNM"],
+      "Q2.2.1.htnm": "1_DOMICILE_HEBERGEMENT",
+      "Q2.2.1.b": ["0_AUCUN"],
+      "Q2.3.1": "1_CINQUANTE_KM_OU_MOINS",
+      "Q2.3.2": false,
+    };
+
+    expect(ids("P3/soin", htnm)).toEqual(["Q3.4.nature", "Q3.4.a"]);
+  });
+
   it("l'examen de maternité d'un autre motif est déjà le soin", () => {
     expect(ids("P3/soin", seed("dap-engagement-maternite"))).toEqual([
       "Q3.4.a",

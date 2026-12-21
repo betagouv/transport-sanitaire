@@ -45,8 +45,13 @@ describe("la nature d'un autre lieu (DOC-LIEUX-TROIS-CATEGORIES-20261105)", () =
     ]);
   });
 
-  it("le HTNM que P2 établit ne la redemande pas", () => {
-    const htnm: Reponses = { ...ALLER, "Q2.2.1": ["5_HTNM"] };
+  it("le HTNM déduit du couple ne la redemande pas", () => {
+    const htnm: Reponses = {
+      ...ALLER,
+      "Q2.2.1": ["5_HTNM"],
+      "Q2.2.1.htnm": "1_DOMICILE_HEBERGEMENT",
+      "Q3.2.categorie": "1_DOMICILE",
+    };
     expect(ids("P3/arrivee", htnm)).toEqual(["Q3.3.nom", "Q3.3.adresse"]);
   });
 
@@ -84,6 +89,18 @@ describe("la nature d'un autre lieu (DOC-LIEUX-TROIS-CATEGORIES-20261105)", () =
       ({ id }) => id === "Q3.2.precision",
     );
     expect(precision?.label).toBe("Précisez la nature du lieu");
+  });
+
+  it("le HTNM déduit du couple, sur une DAP, impose son nom sans demander sa nature", () => {
+    const htnm: Reponses = {
+      ...ALLER,
+      "Q2.2.1": ["5_HTNM"],
+      "Q2.2.1.htnm": "1_DOMICILE_HEBERGEMENT",
+      "Q3.2.categorie": "1_DOMICILE",
+    };
+    const questions = posees("P3/arrivee", htnm, DAP);
+    expect(questions.map(({ id }) => id)).toEqual(["Q3.3.nom", "Q3.3.adresse"]);
+    expect(questions.find(({ id }) => id === "Q3.3.nom")?.optional).toBe(false);
   });
 
   it("le HTNM choisi sur une DAP rend son nom obligatoire", () => {

@@ -1,8 +1,5 @@
 import type { Reading } from "../../../../socle/index.ts";
-import {
-  type Categorie,
-  HTNM,
-} from "../../questions/p3/lieux/categories-du-lieu.constants.ts";
+import type { Categorie } from "../../questions/p3/lieux/categories-du-lieu.constants.ts";
 import { CategoriesDuLieu } from "../../questions/p3/lieux/categories-du-lieu.service.ts";
 import { LieuxDuTrajet } from "../../questions/p3/lieux/lieux-du-trajet.service.ts";
 import type { Extremite } from "../../questions/p3/lieux/lieux-du-trajet.types.ts";
@@ -83,7 +80,7 @@ function structure({ nature, nom, service }: Lieu) {
 
 function autreLieu({ htnm, nature, nom, precision }: Lieu) {
   const enLettres = htnm
-    ? HTNM
+    ? "HTNM"
     : CategoriesDuLieu.natureEnLettres(nature) || precision.value?.trim();
   return [enLettres, nom.value];
 }

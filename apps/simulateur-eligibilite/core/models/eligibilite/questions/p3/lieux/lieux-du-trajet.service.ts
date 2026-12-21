@@ -4,6 +4,7 @@ import type {
   Reading,
 } from "../../../../../socle/index.ts";
 import { RolesDesLieux } from "../../p2/lieux/roles-des-lieux.service.ts";
+import { SituationsDesLieux } from "../../p2/lieux/situations-des-lieux.service.ts";
 import { Q2_2_5 } from "../../p2/questions/q2-2-5.question.ts";
 import { CATEGORIES, type Categorie } from "./categories-du-lieu.constants.ts";
 import { CategoriesDuLieu } from "./categories-du-lieu.service.ts";
@@ -28,12 +29,19 @@ export class LieuxDuTrajet {
     depart?: Categorie,
   ): Lieu {
     const etablie = natureEtablie(extremite, entrees);
+    const deduite = roleDeduitDuCouple(extremite, entrees, depart);
     const nature =
       etablie?.nature ??
+      deduite?.nature ??
       CotesDeQ26.natureDeQ26Au(extremite, entrees, { categories: { depart } });
     if (nature !== undefined) {
       const categorie = CategoriesDuLieu.categorieDe(nature);
-      return { etablie, nature, categories: [categorie], fixee: categorie };
+      return {
+        etablie: etablie ?? deduite,
+        nature,
+        categories: [categorie],
+        fixee: categorie,
+      };
     }
     const categories = categoriesPossibles(extremite, entrees, depart);
     const [seule] = categories;
@@ -83,8 +91,45 @@ function natureDuLieu(
 ): Nature | NonProuvee {
   return (
     natureEtablie(extremite, entrees)?.nature ??
-    CotesDeQ26.natureDeQ26Au(extremite, entrees, choix)
+    CotesDeQ26.natureDeQ26Au(extremite, entrees, choix) ??
+    natureDuCoupleChoisi(extremite, entrees, choix)
   );
+}
+
+function roleDeduitDuCouple(
+  extremite: Extremite,
+  entrees: Entrees,
+  depart?: Categorie,
+): Etablie | NonEtablie {
+  if (entrees.couple.value !== "1_DOMICILE_HEBERGEMENT") return undefined;
+  if (extremite !== "arrivee") return undefined;
+  if (depart === "1_DOMICILE")
+    return SituationsDesLieux.roleDuCouple("5_HEBERGEMENT_NON_MEDICALISE");
+  if (depart === "3_AUTRE_LIEU")
+    return SituationsDesLieux.roleDuCouple("1_DOMICILE");
+  return undefined;
+}
+
+function natureDuCoupleChoisi(
+  extremite: Extremite,
+  entrees: Entrees,
+  choix: Choix,
+): Nature | undefined {
+  if (entrees.couple.value !== "1_DOMICILE_HEBERGEMENT") return undefined;
+  const depart = choix.categories?.depart;
+  const arrivee = choix.categories?.arrivee;
+  if (extremite === "depart") {
+    if (depart === "1_DOMICILE") return "1_DOMICILE";
+    if (depart === "3_AUTRE_LIEU") return "5_HEBERGEMENT_NON_MEDICALISE";
+    if (arrivee === "1_DOMICILE") return "5_HEBERGEMENT_NON_MEDICALISE";
+    if (arrivee === "3_AUTRE_LIEU") return "1_DOMICILE";
+    return undefined;
+  }
+  if (arrivee === "1_DOMICILE") return "1_DOMICILE";
+  if (arrivee === "3_AUTRE_LIEU") return "5_HEBERGEMENT_NON_MEDICALISE";
+  if (depart === "1_DOMICILE") return "5_HEBERGEMENT_NON_MEDICALISE";
+  if (depart === "3_AUTRE_LIEU") return "1_DOMICILE";
+  return undefined;
 }
 
 function categoriesPossibles(
