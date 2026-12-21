@@ -32,6 +32,10 @@ export async function testForm(): Promise<Uint8Array> {
   naissance.setMaxLength(8);
   naissance.addToPage(page, { ...box, y: 150 });
   form.createTextField("echeance").addToPage(page, { ...box, y: 125 });
+  const beneficiaire = form.createTextField("beneficiaire");
+  beneficiaire.setMaxLength(50);
+  beneficiaire.addToPage(page, { ...box, y: 95 });
+  beneficiaire.addToPage(volet, { ...box, y: 95 });
 
   return document.save();
 }

@@ -139,6 +139,11 @@ function instructionsOf<Dto extends CerfaDto>(cerfa: Cerfa<Dto>, dto: Dto) {
     dateFields: bound.flatMap(([, binding]) =>
       "date" in binding && binding.date ? [binding.field] : [],
     ),
+    beyondMaxLengthFields: bound.flatMap(([, binding]) =>
+      "beyondMaxLength" in binding && binding.beyondMaxLength
+        ? [binding.field]
+        : [],
+    ),
     marks: bound.flatMap(([key, binding]): Mark[] =>
       "drawn" in binding && binding.drawn && givenValue(key) ? [binding] : [],
     ),

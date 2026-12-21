@@ -20,10 +20,16 @@ export class FillTheFormService {
   static async fill(
     template: PdfBytes,
     entries: readonly FieldEntry[],
-    { singleLineFields = [], dateFields = [] }: FillOptions = {},
+    {
+      singleLineFields = [],
+      dateFields = [],
+      beyondMaxLengthFields = [],
+    }: FillOptions = {},
   ): Promise<Filled> {
     const document = await PDFDocument.load(template);
     BoxAppearancesService.keep(document);
+    for (const field of beyondMaxLengthFields)
+      WriteATextService.fieldOf(document, field).removeMaxLength();
     CheckBoxService.checkAll(document, entries.filter(isBox));
     const texts = entries
       .filter(isText)

@@ -12,6 +12,7 @@ type Fiche = {
   fields: {
     nom?: string;
     motif?: string;
+    beneficiaire?: string;
     en_ald?: boolean;
     avec_lait?: boolean;
     avec_sucre?: boolean;
@@ -31,6 +32,7 @@ async function fiche(): Promise<Cerfa<Fiche>> {
     fields: {
       nom: text("nom"),
       motif: strictText("motif", "Motif"),
+      beneficiaire: text("beneficiaire", { beyondMaxLength: true }),
       en_ald: box("ald", ald ?? ""),
       avec_lait: drawnBox("acc", "lait"),
       avec_sucre: drawnBox("acc", "sucre"),
@@ -205,6 +207,19 @@ describe("générer un cerfa", () => {
     expect(fields).toBe(0);
     expect(texts.length).toBeGreaterThan(1);
     expect(texts.map((line) => line.trim()).join(" ")).toBe(LONG.trim());
+  });
+
+  it("écrit en entier un champ déclaré au-delà de sa longueur native", async () => {
+    const CINQUANTE_CINQ =
+      "Le Goff Martin Anne-Claire, 55 caractères comptés ici !";
+
+    const pdf = await generer({
+      fields: { beneficiaire: CINQUANTE_CINQ },
+      drawings: {},
+    });
+
+    const { texts } = await drawnOn(pdf);
+    expect(texts.join(" ").replace(/\s+/g, " ")).toContain(CINQUANTE_CINQ);
   });
 
   it("date le nom du fichier au jour de Paris", () => {

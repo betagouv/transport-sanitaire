@@ -237,6 +237,39 @@ describe("un texte trop long pour son cadre", () => {
   });
 });
 
+describe("un texte au-delà de la longueur native de son champ", () => {
+  const CINQUANTE_CINQ =
+    "Le Goff Martin Anne-Claire, 55 caractères comptés ici !";
+
+  it("s'écrit en entier sur chacun de ses volets quand le champ le déclare", async () => {
+    const { pdf, read, overflows } = await remplir(
+      await testForm(),
+      [{ field: "beneficiaire", text: CINQUANTE_CINQ }],
+      { beyondMaxLengthFields: ["beneficiaire"] },
+    );
+
+    const sizes = await drawnSizesOf(pdf, "beneficiaire");
+    expect(read).toEqual({ beneficiaire: CINQUANTE_CINQ });
+    expect(overflows).toEqual([]);
+    expect(sizes).toHaveLength(2);
+    expect(sizes[0]).toBeGreaterThan(0);
+    expect(sizes[1]).toBe(sizes[0]);
+  });
+
+  it("se dessine sous son cadre sur chacun de ses volets sans l'option", async () => {
+    const { read, overflows } = await remplir(await testForm(), [
+      { field: "beneficiaire", text: CINQUANTE_CINQ },
+    ]);
+
+    expect(read).toEqual({});
+    expect(overflows).toHaveLength(2);
+    expect(overflows.map(({ text }) => text)).toEqual([
+      CINQUANTE_CINQ,
+      CINQUANTE_CINQ,
+    ]);
+  });
+});
+
 describe("date sur un champ peigné", () => {
   it("s'écrit sans séparateur sur huit cases, avec sur dix", () => {
     expect(FieldDateService.format("2026-10-06", 8)).toBe("06102026");
