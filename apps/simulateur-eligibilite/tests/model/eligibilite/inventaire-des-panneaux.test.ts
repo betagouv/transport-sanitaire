@@ -27,7 +27,7 @@ const INVENTAIRE: Readonly<Record<string, Ligne>> = {
   "Q2.2.1.b": { autonome: ["Q2.2.1.b"] },
   "Q2.2.2": HORS_P2,
   "Q2.2.3": HORS_P2,
-  "Q2.2.4": HORS_P2,
+  "Q2.2.4": { autonome: ["Q2.2.4"] },
   "Q2.2.5": { sous: ["Q2.2.1:2_ETRANGER"], questions: ["Q2.2.5"] },
   "Q2.3.1": { autonome: ["Q2.3.1"] },
   "Q2.3.1.finalite": {
