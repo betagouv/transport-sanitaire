@@ -69,6 +69,38 @@ test("un filtre de service ne reprend aucune simulation sans service identifié"
   assert.deepEqual(simulations({ service_ids: ["service-x"] }), ["identifiee"]);
 });
 
+test("qualifie et filtre la version candidate 10.2.4-rc.1", () => {
+  const rc = {
+    ...demarrage("2026-01-02T08:00:00Z"),
+    event_id: "rc-1",
+    simulation_id: "rc",
+    model_version: "10.2.4-rc.1",
+  };
+  const stable = {
+    ...demarrage("2026-01-02T08:00:00Z"),
+    event_id: "stable-1",
+    simulation_id: "stable",
+  };
+  const events = [rc, stable];
+  const periode = { from: "2026-01-02", to: "2026-01-02" };
+  const sansFiltre = construire(
+    { events, asOf: "2026-01-03T00:00:00Z" },
+    periode,
+    {},
+  );
+  assert.equal(sansFiltre.available, true);
+  assert.deepEqual(sansFiltre.rows.map((r) => r.id).sort(), ["rc", "stable"]);
+  const filtree = construire(
+    { events, asOf: "2026-01-03T00:00:00Z" },
+    periode,
+    { version_ids: ["10.2.4-rc.1"] },
+  );
+  assert.deepEqual(
+    filtree.rows.map((r) => r.id),
+    ["rc"],
+  );
+});
+
 test("n'exige pas l'heure en cours, que le journal n'a pas encore pu couvrir", () => {
   const events = [
     ...signesDeVie(

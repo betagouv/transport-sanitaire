@@ -82,6 +82,21 @@ test("préserve les identifiants en cas d’indisponibilité du référentiel sa
   await dimensions(events, ref);
   assert.equal(tentatives, 3);
 });
+test("range et trie les versions du modèle, préversion comprise", async () => {
+  const evenements = ["10.2.2", "10.2.4-rc.1", "10.2.4", "10.2.3"].map(
+    (model_version) => ({
+      type: "simulation_started",
+      simulation_id: `s-${model_version}`,
+      model_version,
+    }),
+  );
+  const d = await dimensions(evenements);
+  assert.deepEqual(
+    d.versions.map(({ id }) => id),
+    ["10.2.2", "10.2.3", "10.2.4-rc.1", "10.2.4"],
+  );
+});
+
 test("garde le nom du journal pour un établissement que le référentiel ne connaît plus", async () => {
   const supprime = [
     {

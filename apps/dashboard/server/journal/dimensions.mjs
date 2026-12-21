@@ -1,4 +1,5 @@
 import { TYPOGRAPHIC_FIELDS } from "../../../simulateur-eligibilite/shared/analytics/typographic-fields.constants.ts";
+import { comparerVersions } from "./comparer-versions.mjs";
 
 const LECTURES_SIMULTANEES_MAX = 4;
 
@@ -77,12 +78,12 @@ export async function dimensions(events, referentiel = null) {
   return {
     establishments: expEtabs.sort(parLibelle),
     services: expServices.sort(parLibelle),
-    versions: [...versions.values()].sort(parLibelle),
+    versions: [...versions.values()].sort(parVersion),
     intentions: [...intentionsRetenues].sort(parLibelle),
     questions: [...questions.values()]
       .map(({ versions, ...question }) => ({
         ...question,
-        version_ids: [...versions].sort(),
+        version_ids: [...versions].sort(comparerVersions),
       }))
       .sort((a, b) => a.id.localeCompare(b.id, "fr", { numeric: true })),
     document_fields: Object.entries(TYPOGRAPHIC_FIELDS).flatMap(
@@ -258,4 +259,8 @@ function parLibelle(a, b) {
     a.label.localeCompare(b.label, "fr", { numeric: true }) ||
     a.id.localeCompare(b.id, "fr", { numeric: true })
   );
+}
+
+function parVersion(a, b) {
+  return comparerVersions(a.id, b.id);
 }
