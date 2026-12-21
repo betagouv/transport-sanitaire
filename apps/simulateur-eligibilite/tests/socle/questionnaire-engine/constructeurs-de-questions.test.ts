@@ -145,6 +145,12 @@ describe("un constructeur", () => {
     ).toThrow("remarque ne s'affiche sous aucune case");
   });
 
+  it("refuse de suivre une case sans place sous une case", () => {
+    expect(() =>
+      question.text("remarque", "Une remarque ?").trackedAsItsAnchor(),
+    ).toThrow("remarque ne s'affiche sous aucune case");
+  });
+
   it("refuse, au typage, une réponse possible inconnue ou un réglage d'une autre sorte", () => {
     const boisson = question
       .singleChoice("boisson", "Quoi ?")

@@ -70,7 +70,7 @@ export class CartesEtBadges {
   }
 }
 
-const CLE_DU_NIVEAU: Readonly<Record<string, string>> = {
+const CLE_DU_NIVEAU: Readonly<Record<"niveau_1" | "niveau_2", string>> = {
   niveau_1: "1",
   niveau_2: "2",
 };

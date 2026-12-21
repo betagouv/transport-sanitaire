@@ -37,7 +37,7 @@ export function ChoiceFieldset(props: Props) {
     <fieldset
       ref={fieldset}
       id={id}
-      tabIndex={-1}
+      tabIndex={onClear ? -1 : undefined}
       className={`fr-fieldset socle-choice-fieldset${error ? " fr-fieldset--error" : ""}`}
       aria-labelledby={`${id}-legend ${id}-messages`}
     >

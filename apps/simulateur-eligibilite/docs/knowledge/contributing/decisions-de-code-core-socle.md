@@ -35,14 +35,15 @@ fait retirer la case de la parente quand la sous-question reste sans réponse à
 `.trackedAsItsAnchor()` suit la sous-question sous l'identifiant de sa parente.
 
 `answered-questionnaire.vo.ts` — `settle` applique ces retraits au début de
-`commit` et de `restore`, puis ne garde que ce qui s'applique. Une parente vidée
-reste sans réponse : son obligation joue, « Aucune » n'est jamais cochée.
+`commit` et de `restore`, puis ne garde que ce qui s'applique ; le brouillon
+d'une page et « Suivant » passent aussi par `settle`. Une parente vidée reste
+sans réponse : son obligation joue, « Aucune » n'est jamais cochée.
 
 ## `core/socle/simulation/text-edits.vo.ts`
 
-`accept` et `type` gardent le texte composé au moment de la retouche :
-`basisOf` le rend pour comparer une mention avant et après un changement de
-niveau.
+`accept` garde le texte composé au moment de la retouche, `type` le texte saisi
+de l'identité : `basisOf` rend cette base pour comparer une mention avant et
+après un changement de niveau.
 
 ## `core/socle/questionnaire-engine/question/asked/question.vo.ts`
 
