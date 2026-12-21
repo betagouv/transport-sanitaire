@@ -8,15 +8,29 @@ import { Reads } from "./reads.vo.ts";
 export class AnswerReading<Given extends Answer> extends Reading<
   ValidatedAnswer<Given>
 > {
+  readonly #id: string;
+
+  private constructor(
+    id: string,
+    reads: Reads,
+    evaluate: (context: Context) => ValidatedAnswer<Given>,
+  ) {
+    super(reads, evaluate);
+    this.#id = id;
+  }
+
   static of<Given extends Answer>(id: string): AnswerReading<Given> {
     return new AnswerReading(
+      id,
       Reads.ofQuestion(id),
       (context) => context.answer(id) as ValidatedAnswer<Given>,
     );
   }
 
   is(possibleAnswer: Choice<Given>): Condition {
-    return this.compute((answer) => answer.is(possibleAnswer));
+    return this.#ofPossibleAnswer(possibleAnswer).compute((answer) =>
+      answer.is(possibleAnswer),
+    );
   }
 
   isOneOf(...possibleAnswers: readonly Choice<Given>[]): Condition {
@@ -40,11 +54,13 @@ export class AnswerReading<Given extends Answer> extends Reading<
   }
 
   checked(box: Box<Given>): Condition {
-    return this.compute((answer) => answer.checked(box));
+    return this.#ofPossibleAnswer(box).compute((answer) => answer.checked(box));
   }
 
   offered(possibleAnswer: Choice<Given> | Box<Given>): Condition {
-    return this.compute((answer) => answer.offers(possibleAnswer));
+    return this.#ofPossibleAnswer(possibleAnswer).compute((answer) =>
+      answer.offers(possibleAnswer),
+    );
   }
 
   toDate(): DateReading {
@@ -52,6 +68,10 @@ export class AnswerReading<Given extends Answer> extends Reading<
       LocalDateTime.parse(typeof value === "string" ? value : undefined),
     );
     return new DateReading(date.reads, (context) => date.in(context));
+  }
+
+  #ofPossibleAnswer(possibleAnswer: unknown) {
+    return this.withReads(Reads.ofPossibleAnswer(this.#id, possibleAnswer));
   }
 }
 

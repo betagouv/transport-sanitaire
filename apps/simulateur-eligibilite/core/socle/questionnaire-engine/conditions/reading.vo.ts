@@ -42,6 +42,10 @@ export class Reading<Of> {
     return this.#evaluate(context);
   }
 
+  withReads(reads: Reads): Reading<Of> {
+    return new Reading(reads, this.#evaluate);
+  }
+
   compute<Computed>(compute: (value: Of) => Computed): Reading<Computed> {
     return new Reading(this.reads, (context) => compute(this.in(context)));
   }
