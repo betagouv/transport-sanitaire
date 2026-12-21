@@ -18,7 +18,10 @@ function carteDe(id: string): string | undefined {
   return undefined;
 }
 
-const EN_ATTENTE = SCENARIOS.filter(({ id }) => carteDe(id) !== undefined);
+const EN_ATTENTE = SCENARIOS.flatMap((scenario) => {
+  const carte = carteDe(scenario.id);
+  return carte === undefined ? [] : ([[scenario.id, carte]] as const);
+});
 const ACTIFS = SCENARIOS.filter(({ id }) => carteDe(id) === undefined);
 
 describe("les scénarios de démonstration de l'éditeur", () => {
@@ -26,7 +29,7 @@ describe("les scénarios de démonstration de l'éditeur", () => {
     expect(SCENARIOS).toHaveLength(128);
   });
 
-  for (const { id } of EN_ATTENTE) it.todo(`${carteDe(id) ?? ""} · ${id}`);
+  for (const [id, carte] of EN_ATTENTE) it.todo(`${carte} · ${id}`);
 
   it.each(ACTIFS.map((scenario) => [scenario.id, scenario] as const))(
     "%s",

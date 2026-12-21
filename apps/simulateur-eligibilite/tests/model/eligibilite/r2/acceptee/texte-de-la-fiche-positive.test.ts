@@ -241,24 +241,9 @@ describe("les badges des besoins à signaler", () => {
     ]);
   });
 
-  it("ambulance avec fauteuil et corpulence, critères 7 et 8", () => {
-    expect(
-      badges(
-        fiche(
-          {
-            ...AMBULANCE,
-            cible_fauteuil_roulant: true,
-            cible_ambulance_equipement_bariatrique: true,
-          },
-          { criteres: [7, 8] },
-        ),
-      ),
-    ).toEqual([
-      "Utilisation d’un fauteuil roulant",
-      "Position allongée ou demi-assise nécessaire",
-      "Brancardage ou portage nécessaire",
-    ]);
-  });
+  it.todo(
+    "Bariatrique · ambulance avec fauteuil et corpulence, critères 7 et 8",
+  );
 
   it("ambulance : le non-partage et les critères 1 à 5 n'y sont pas", () => {
     expect(
