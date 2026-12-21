@@ -45,7 +45,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "catalog:",
     "@electric-sql/pglite": "^0.6.3",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@testing-library/jest-dom": "catalog:",
     "@testing-library/react": "catalog:",
     "@testing-library/user-event": "catalog:",
