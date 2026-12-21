@@ -151,3 +151,61 @@ test("une reprise après la clôture retrouve l’invalidation survenue pendant 
     s06: 1,
   });
 });
+
+test("une nouvelle simulation après la clôture d’inactivité garde S05 et le détail sans reprise", () => {
+  const events = [
+    ...parcoursAvecResultat(),
+    evenement("simulation:invalidation", 6, "result_invalidated", 50, {
+      revision: "r1",
+      activity_origin: "background",
+    }),
+    evenement("simulation:fermeture", 7, "simulation_closed", 60, {
+      closure_reason: "new_simulation",
+    }),
+  ];
+  const cycle = reduceLifecycle(events, { now: at(120) });
+  assert.deepEqual(cycle.rows[0].closed, {
+    at: echeance(60),
+    reason: "new_simulation",
+  });
+  assert.deepEqual(cycle.rows[0].history, [
+    {
+      at: echeance(40),
+      reason: "inactivity",
+      lastActivity: echeance(10),
+      resumedAt: null,
+      unfinished: true,
+    },
+  ]);
+  assert.deepEqual(comptesDuDetail(cycle), {
+    detail: 0,
+    s03: 1,
+    s04: 0,
+    s05: 1,
+    baseS05: 1,
+    s06: 1,
+  });
+});
+
+test("une seconde clôture d’inactivité ne refige pas l’état invalidé", () => {
+  const events = [
+    ...parcoursAvecResultat(),
+    evenement("simulation:invalidation", 6, "result_invalidated", 50, {
+      revision: "r1",
+      activity_origin: "background",
+    }),
+    evenement("simulation:fermeture", 7, "simulation_closed", 60, {
+      closure_reason: "inactivity",
+    }),
+  ];
+  const cycle = reduceLifecycle(events, { now: at(120) });
+  assert.equal(cycle.rows[0].closed.at, echeance(60));
+  assert.deepEqual(comptesDuDetail(cycle), {
+    detail: 0,
+    s03: 1,
+    s04: 0,
+    s05: 1,
+    baseS05: 1,
+    s06: 1,
+  });
+});

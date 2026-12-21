@@ -15,13 +15,14 @@ const ETATS_A_CONSERVER = [
 ];
 
 export function figerALaCloture(s) {
+  if (s.etatALaCloture) return;
   s.etatALaCloture = structuredClone(
     Object.fromEntries(ETATS_A_CONSERVER.map((cle) => [cle, s[cle]])),
   );
 }
 
 export function etatVisible(s) {
-  if (s.closed?.reason !== "inactivity" || !s.etatALaCloture) return s;
+  if (!s.etatALaCloture) return s;
   const etat = { ...s, ...s.etatALaCloture };
   delete etat.etatALaCloture;
   return etat;
