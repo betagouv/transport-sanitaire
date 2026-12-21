@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { AnalyticsEvent } from "../../../shared/analytics/analytics-event.types";
 import { journalDeTest } from "../analytics/envoi/journal-de-test";
@@ -80,23 +80,25 @@ describe("le journal des questions", () => {
     await user.click(radio("Un thé"));
     await question(ACCOMPAGNEMENTS);
 
-    expect(duType(envoyes, "phase_boundary_displayed")).toEqual([
-      expect.objectContaining({
-        screen: "P1",
-        boundary: "first",
-        page_id: "boisson",
-      }),
-      expect.objectContaining({
-        screen: "P1",
-        boundary: "last",
-        page_id: "boisson",
-      }),
-      expect.objectContaining({
-        screen: "P1",
-        boundary: "last",
-        page_id: "accompagnements",
-      }),
-    ]);
+    await waitFor(() =>
+      expect(duType(envoyes, "phase_boundary_displayed")).toEqual([
+        expect.objectContaining({
+          screen: "P1",
+          boundary: "first",
+          page_id: "boisson",
+        }),
+        expect.objectContaining({
+          screen: "P1",
+          boundary: "last",
+          page_id: "boisson",
+        }),
+        expect.objectContaining({
+          screen: "P1",
+          boundary: "last",
+          page_id: "accompagnements",
+        }),
+      ]),
+    );
   });
 
   it("une limite déjà affichée ne repart pas quand sa page se rouvre", async () => {
