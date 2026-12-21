@@ -22,7 +22,7 @@ fait absent les laisse indéfinis tant que rien ne conclut, et `null` vaut « no
 dans « et ». Une référence à `$SITUATION` ne vaut rien : seuls les faits en
 reçoivent.
 
-`domaines-des-faits.service.ts` — un fait comparé par `=` ou `!=` à une chaîne
+`publicodes-domaines-des-faits.adapter.ts` — un fait comparé par `=` ou `!=` à une chaîne
 constante est un fait à valeurs ; son domaine est l'ensemble trié de ces chaînes.
 Le compilateur refuse qu'un même fait soit lu aussi comme un booléen.
 

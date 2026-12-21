@@ -27,3 +27,24 @@ cible absents du graphe échoue au calcul, plutôt que de conclure. Comme la pre
 recalcule quand un fait encore libre change, la pertinence peut laisser la question
 se poser tant qu'une autre réponse peut départager les valeurs ; une preuve ne
 devient une réponse du patient dans aucun cas.
+
+Le fait prouvé déclare `Reads.none()` : `ChangedFacts` et `Askability` le tiennent
+donc pour figé à sa valeur courante, quelle que soit la question évaluée. C'est sûr
+parce que la preuve compare le graphe restreint aux seuls faits établis, toutes
+valeurs des faits encore libres comprises : une preuve positive reste positive quand
+ces faits changent, une preuve absente reste conservatrice, et une valeur recalculée
+entre dans la clé des caches dès qu'une réponse la change.
+
+Dans la v10.2.4, le graphe porte deux faits à valeurs, `fait_htnm_couple_lieux` et
+`fait_niveau_bariatrique_declare`, mais seul le couple HTNM est déclaré sans effet.
+Aucun parcours par les réponses n'y atteint une preuve positive :
+`fait_exclusion_transport_prouvee` est une constante fausse du modèle chargé, et
+sans elle `cible_issue_id` change selon le couple, car `cible_htnm_interne` précède
+les autres orientations et les deux branches de soins qui la précèdent sont gardées
+par `cible_qualification_soin_decisive_transport`, constante fausse elle aussi. Quand
+la décision est calculable, `cible_reason_code` distingue de surcroît
+`HTNM_ETABLISSEMENT` de `ARTICLE80_ETABLISSEMENT` ou du motif de droit commun. La
+preuve n'y supprime donc la question que si `cible_decision_calculable` est fixée à
+faux par un autre fait, ce qu'aucune réponse d'un parcours valide au moment où
+P2/contextes-situations se pose ne produit : P1 est complet et les faits qui
+pourraient le fixer viennent de questions postérieures.

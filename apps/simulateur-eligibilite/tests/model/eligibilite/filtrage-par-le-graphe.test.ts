@@ -145,7 +145,7 @@ describe("le second bloc des situations", () => {
     expect(posees(SANS_SECOND_BLOC)).toContain("Q2.2.1.b");
   });
 
-  it("HTNM · se pose encore quand le premier bloc décide sans la distance", () => {
+  it("HTNM · un autre trajet pose encore Q2.2.1.b et garde son motif SAMSAH", () => {
     const htnm: Reponses = {
       ...SANS_SECOND_BLOC,
       "Q2.2.1": ["5_HTNM"],

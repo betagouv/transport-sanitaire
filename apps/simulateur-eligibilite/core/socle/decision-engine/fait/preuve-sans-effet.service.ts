@@ -6,6 +6,8 @@ import type {
 import { Fait } from "./fait.vo.ts";
 import type { FaitSansEffet } from "./fait-declare.vo.ts";
 
+const TAILLE_DU_CACHE = 64;
+
 export class PreuveSansEffet {
   readonly #data: DecisionGraphData;
   readonly #diagram: DecisionDiagram;
@@ -33,7 +35,7 @@ export class PreuveSansEffet {
     if (connu) return connu;
     const resultat = this.#calculer(declare, etablis);
     cache.set(cle, resultat);
-    if (cache.size > 64) {
+    if (cache.size > TAILLE_DU_CACHE) {
       const premier = cache.keys().next().value;
       if (premier !== undefined) cache.delete(premier);
     }

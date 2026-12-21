@@ -4,7 +4,11 @@ import type {
   Reading,
 } from "../../../../../socle/index.ts";
 import { RolesDesLieux } from "../../p2/lieux/roles-des-lieux.service.ts";
-import { SituationsDesLieux } from "../../p2/lieux/situations-des-lieux.service.ts";
+import {
+  type NatureDuCouple,
+  opposeeDuCouple,
+  SituationsDesLieux,
+} from "../../p2/lieux/situations-des-lieux.service.ts";
 import { Q2_2_5 } from "../../p2/questions/q2-2-5.question.ts";
 import { CATEGORIES, type Categorie } from "./categories-du-lieu.constants.ts";
 import { CategoriesDuLieu } from "./categories-du-lieu.service.ts";
@@ -110,6 +114,11 @@ function roleDeduitDuCouple(
   return undefined;
 }
 
+const NATURE_DU_COUPLE: Partial<Record<Categorie, NatureDuCouple>> = {
+  "1_DOMICILE": "1_DOMICILE",
+  "3_AUTRE_LIEU": "5_HEBERGEMENT_NON_MEDICALISE",
+};
+
 function natureDuCoupleChoisi(
   extremite: Extremite,
   entrees: Entrees,
@@ -118,18 +127,12 @@ function natureDuCoupleChoisi(
   if (entrees.couple.value !== "1_DOMICILE_HEBERGEMENT") return undefined;
   const depart = choix.categories?.depart;
   const arrivee = choix.categories?.arrivee;
-  if (extremite === "depart") {
-    if (depart === "1_DOMICILE") return "1_DOMICILE";
-    if (depart === "3_AUTRE_LIEU") return "5_HEBERGEMENT_NON_MEDICALISE";
-    if (arrivee === "1_DOMICILE") return "5_HEBERGEMENT_NON_MEDICALISE";
-    if (arrivee === "3_AUTRE_LIEU") return "1_DOMICILE";
-    return undefined;
-  }
-  if (arrivee === "1_DOMICILE") return "1_DOMICILE";
-  if (arrivee === "3_AUTRE_LIEU") return "5_HEBERGEMENT_NON_MEDICALISE";
-  if (depart === "1_DOMICILE") return "5_HEBERGEMENT_NON_MEDICALISE";
-  if (depart === "3_AUTRE_LIEU") return "1_DOMICILE";
-  return undefined;
+  const lue = extremite === "depart" ? depart : arrivee;
+  const opposee = extremite === "depart" ? arrivee : depart;
+  const nature = lue === undefined ? undefined : NATURE_DU_COUPLE[lue];
+  if (nature !== undefined) return nature;
+  const inverse = opposee === undefined ? undefined : NATURE_DU_COUPLE[opposee];
+  return inverse === undefined ? undefined : opposeeDuCouple(inverse);
 }
 
 function categoriesPossibles(

@@ -66,8 +66,15 @@ function visiterUsages(
       visiterOperation(node, faits, usages);
       return;
     default:
-      return;
+      throw genreNonLu(node);
   }
+}
+
+function genreNonLu(node: ASTNode): Error {
+  const genre = String((node as { nodeKind?: unknown }).nodeKind);
+  return new Error(
+    `Le genre de nœud « ${genre} » n'est pas lu par les domaines des faits.`,
+  );
 }
 
 function visiterOperation(

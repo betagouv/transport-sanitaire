@@ -118,7 +118,10 @@ export class DecisionDiagram {
       (node): node is Extract<GraphNode, readonly unknown[]> =>
         isTest(node) && node[0] === fait,
     );
-    const count = (branched?.length ?? 4) - 1;
+    if (!branched) {
+      throw new Error(`Aucun nœud ne teste le fait ${fait} à brancher.`);
+    }
+    const count = branched.length - 1;
     const kids = Array.from({ length: count }, (_, answer) =>
       this.apply(
         operation,

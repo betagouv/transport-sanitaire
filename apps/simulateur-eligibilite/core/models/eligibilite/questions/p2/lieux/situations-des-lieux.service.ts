@@ -251,7 +251,7 @@ function natureUniqueDuCouple(
     : undefined;
 }
 
-function opposeeDuCouple(nature: NatureDuCouple): NatureDuCouple {
+export function opposeeDuCouple(nature: NatureDuCouple): NatureDuCouple {
   return nature === DOMICILE_DU_COUPLE ? HTNM_DU_COUPLE : DOMICILE_DU_COUPLE;
 }
 
