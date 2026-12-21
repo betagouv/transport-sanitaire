@@ -118,7 +118,7 @@
       "S07": "prescribe-current-document-revision/3",
       "S08": "current-prescription-document-per-p1/1",
       "eligibilityFunnel": "actual-first-last-displayed/3",
-      "questionFunnel": "expositions-reelles-10.2.3",
+      "questionFunnel": "expositions-reelles-10.2.4-rc.1",
       "results": "foreign-usual-dap-gated/2",
       "feedback": "actual-exposure-single-click/1",
       "buttonActions": "exposure-artifact-four-buttons/1",

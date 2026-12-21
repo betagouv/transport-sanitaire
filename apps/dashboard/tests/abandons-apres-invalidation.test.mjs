@@ -163,7 +163,7 @@ test("P09 rend l’effectif par version compatible et indisponible pour l’autr
   );
 });
 
-test("P09 compte ensemble 10.2.4-rc.1 et 10.2.3, et la filtre seule", async (t) => {
+test("P09 sépare 10.2.4-rc.1 et 10.2.3, et la filtre seule", async (t) => {
   const source = journalCouvert(
     parcoursApresInvalidation("v-rc", "10.2.3", "10.2.4-rc.1"),
     parcoursApresInvalidation("v-10-2-3", "10.2.3"),
@@ -173,8 +173,15 @@ test("P09 compte ensemble 10.2.4-rc.1 et 10.2.3, et la filtre seule", async (t) 
     intention: "eligibility_document",
   });
   const reponse = await post("/query", { snapshot_id, block_id: "P09" });
-  assert.equal(reponse.meta.comparison.mode, "consolidated");
-  assert.equal(reponse.meta.abandonDetails.afterResultInvalidation.value, 2);
+  assert.equal(reponse.meta.comparison.mode, "by_version");
+  assert.equal(reponse.meta.abandonDetails, undefined);
+  assert.equal(reponse.version_payloads.length, 2);
+  for (const version of ["10.2.3", "10.2.4-rc.1"]) {
+    const payload = reponse.version_payloads.find((v) =>
+      v.version_ids.includes(version),
+    );
+    assert.equal(payload.abandonDetails.afterResultInvalidation.value, 1);
+  }
   const filtree = await figerLe18(post, {
     intention: "eligibility_document",
     version_ids: ["10.2.4-rc.1"],
