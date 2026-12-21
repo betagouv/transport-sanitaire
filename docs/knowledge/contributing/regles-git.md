@@ -211,6 +211,11 @@ La branche s'appelle `<type>/<slug>`, sans préfixe d'outil (`claude/`) ni suffi
 aléatoire. On la renomme avant d'ouvrir la PR : renommer la tête d'une PR
 ouverte la ferme.
 
+**Exception datée du 21 décembre 2026 — v10.2.4.** Jusqu'à la PR finale de
+`feat/modele-10-2-4` vers `main`, les PR des cinq cartes de la v10.2.4 visent
+cette branche d'intégration, qui reçoit `main` par fusion, jamais par rebase.
+Cette exception tombe avec la PR finale.
+
 **Exemples**
 
 ```bash
