@@ -1,6 +1,7 @@
 import type { OrientedIssueId } from "../../cibles/issue.vo.ts";
 import type {
   AffichageDuPrescripteur,
+  AucunTexte,
   CatalogueResultats,
   IssueDeLaCaisse,
   IssueEtranger,
@@ -119,7 +120,8 @@ function sansDoublon(textes: readonly string[]): string[] {
   return [...new Set(textes)];
 }
 
-function elementsDuPourquoi(whyText: string): ElementDuPourquoi[] {
+function elementsDuPourquoi(whyText: AucunTexte | string): ElementDuPourquoi[] {
+  if (whyText === undefined) return [];
   const texte = whyText.trim();
   const parties = texte.startsWith("1. ")
     ? texte.slice(3).split(/(?<=[.!?])\s*\d+\.\s+/)

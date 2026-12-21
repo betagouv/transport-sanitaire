@@ -27,7 +27,7 @@ export type CatalogueResultats = {
   readonly badges: {
     readonly criteria: Readonly<Record<string, readonly string[]>>;
     readonly nonShared: string;
-    readonly bari: string;
+    readonly bariatriqueParNiveau: Readonly<Record<string, string>>;
   };
 };
 
@@ -117,7 +117,7 @@ export type ScenarioPrescripteur = {
   readonly label?: string;
   readonly intro: string;
   readonly whyTitle?: string;
-  readonly whyText: string;
+  readonly whyText?: string;
   readonly sourceKeys: readonly string[];
   readonly reason: string;
   readonly actions: readonly string[];

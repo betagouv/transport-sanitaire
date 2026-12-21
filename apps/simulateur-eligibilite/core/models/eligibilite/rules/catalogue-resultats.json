@@ -1,8 +1,8 @@
 {
   "schema": "resultats-html-patient/2",
-  "packageVersion": "10.2.3",
-  "modelSha256": "09ae0b41ae4a55e3b95a54163b243c36cc92e99b0f535c4139032d65f44d42de",
-  "sourceDate": "2026-11-17",
+  "packageVersion": "10.2.4-rc.1",
+  "modelSha256": "f1f14455942be686f42be441f38b6d136b67d62de450cd4e59bdfc62b5c602d3",
+  "sourceDate": "2026-12-08",
   "issues": {
     "ISSUE_PMT": {
       "titles": {
@@ -255,7 +255,7 @@
             "Ambulance + TPMR + bariatrique"
           ],
           "text": "Une prescription médicale de transport va vous être remise.<br><br>**1. Trouver votre transport**<br>Contactez une entreprise de transport sanitaire.<br>Pour en trouver une, rendez-vous sur [annuairesante.ameli.fr](http://annuairesante.ameli.fr/) et tapez dans Profession “Transport sanitaire”.<br><br>**2. Réserver votre transport**<br>Lors de la réservation, précisez :<br>  • que vous disposez d’une prescription pour un transport en ambulance ;<br>  • que votre transport sera pris en charge par l’Assurance Maladie au titre de [motif_Administratif] ;<br>  • les modalités pratiques (date et heure du rendez-vous, adresses de départ et d’arrivée, trajet retour éventuel) ;<br>  • la présence éventuelle d’un accompagnant, à confirmer avec le transporteur ;<br>  • et les besoins particuliers suivants : [badges].<br><br>Confirmez l’heure à laquelle le véhicule viendra vous chercher et les modalités de l’éventuel retour.<br><br>**3. Le jour du transport**<br>N’oubliez pas votre prescription médicale de transport ! Le transporteur en a besoin pour vous faire bénéficier de la prise en charge par l’Assurance Maladie.",
-          "particularities": "**Badges systématiques selon la variante :**<br>  • Ambulance : aucun badge systématique de fauteuil ou de corpulence.<br>  • Ambulance + Transport de Personnes à Mobilité Réduite (TPMR) : Utilisation d’un fauteuil roulant.<br>  • Ambulance avec équipement bariatrique : Transport bariatrique.<br>  • Ambulance + Transport de Personnes à Mobilité Réduite (TPMR) + bariatrique : Utilisation d’un fauteuil roulant ; Transport bariatrique.<br><br>**Autres badges possibles, uniquement si le fait est établi :**<br>  • Position allongée ou demi-assise nécessaire ;<br>  • Brancardage ou portage nécessaire ;<br>  • Surveillance continue nécessaire ;<br>  • Oxygène pendant le trajet ;<br>  • Conditions d’hygiène renforcées.<br><br>Le badge « Transport bariatrique » correspond au fait établi de forte corpulence de plus de 150 kg, associé à un motif médical d’ambulance. Il n’est pas remplacé par « Forte corpulence (plus de 150 kg) » ou « Équipement adapté à votre corpulence ». Aucun poids individuel n’est affiché dans le badge.<br><br>Les besoins restent regroupés lorsque la réponse source ne distingue pas, par exemple, position allongée et demi-assise. Aucun badge de partage en ambulance.<br><br>Dans les variantes Ambulance + Transport de Personnes à Mobilité Réduite (TPMR), le fauteuil est un besoin associé au transport en ambulance. Les modalités de transport et de transfert sont à confirmer avec le médecin et le transporteur. Ne pas ajouter le badge « Transport en fauteuil roulant, sans transfert »."
+          "particularities": "**Badges systématiques selon la variante :**<br>  • Ambulance : aucun badge systématique de fauteuil ou de corpulence.<br>  • Ambulance + Transport de Personnes à Mobilité Réduite (TPMR) : Utilisation d’un fauteuil roulant.<br>  • Ambulance avec équipement bariatrique : badge du niveau choisi.<br>  • Ambulance + Transport de Personnes à Mobilité Réduite (TPMR) + bariatrique : Utilisation d’un fauteuil roulant ; badge du niveau choisi.<br><br>**Autres badges possibles, uniquement si le fait est établi :**<br>  • Position allongée ou demi-assise nécessaire ;<br>  • Brancardage ou portage nécessaire ;<br>  • Surveillance continue nécessaire ;<br>  • Oxygène pendant le trajet ;<br>  • Conditions d’hygiène renforcées.<br><br>Le niveau explicitement choisi pour la portion ambulance détermine le badge « Transport bariatrique de niveau 1 » ou « Transport bariatrique de niveau 2 ». Sans niveau choisi, aucun badge bariatrique chiffré.<br><br>Les besoins restent regroupés lorsque la réponse source ne distingue pas, par exemple, position allongée et demi-assise. Aucun badge de partage en ambulance.<br><br>Dans les variantes Ambulance + Transport de Personnes à Mobilité Réduite (TPMR), le fauteuil est un besoin associé au transport en ambulance. Les modalités de transport et de transfert sont à confirmer avec le médecin et le transporteur. Ne pas ajouter le badge « Transport en fauteuil roulant, sans transfert »."
         }
       ],
       "cards": [
@@ -3459,6 +3459,15 @@
             "text": "en lien avec un accident du travail ou une maladie professionnelle"
           }
         ]
+      },
+      "conditionVariantesBariatriques": {
+        "carteSiBariVrai": "Ambulance terrestre applicable et niveau 1 ou 2 issu de la tranche explicitement déclarée. Sans niveau validé, utiliser la variante générique.",
+        "badge": "Uniquement le niveau explicitement choisi. Conserver les autres besoins établis.",
+        "reference": "CONTRAT_TRANSPORT_BARIATRIQUE.json"
+      },
+      "transferFundingNote": {
+        "requires": "cible_exception_article80_amu_definitif",
+        "text": "Ce transfert définitif relève de l’Assurance Maladie au tarif conventionnel de l’ambulance."
       }
     },
     "ISSUE_DAP_SANS_URGENCE": {
@@ -3720,7 +3729,7 @@
             "Ambulance + TPMR + bariatrique"
           ],
           "text": "[INTRO]<br><br>**1. Dès votre rendez-vous fixé**<br>Contactez une entreprise de transport sanitaire.<br>Pour en trouver une, rendez-vous sur [annuairesante.ameli.fr](http://annuairesante.ameli.fr/) et tapez dans Profession “Transport sanitaire”.<br><br>Lors de la réservation, précisez :<br>  • que vous disposez d’une prescription pour un transport en ambulance ;<br>  • que votre transport sera pris en charge par l’Assurance Maladie au titre de [motif_Administratif] ;<br>  • les modalités pratiques (date et heure du rendez-vous, adresses de départ et d’arrivée, trajet retour éventuel) ;<br>  • la présence éventuelle d’un accompagnant, à confirmer avec le transporteur ;<br>  • et les besoins particuliers suivants : [badges].<br><br>Confirmez l’heure à laquelle le véhicule viendra vous chercher et les modalités de l’éventuel retour.<br><br>**2. Le jour du transport**<br>N’oubliez pas votre prescription médicale de transport ! Le transporteur en a besoin pour vous faire bénéficier de la prise en charge par l’Assurance Maladie.",
-          "particularities": "**Badges systématiques selon la variante :**<br>  • Ambulance : aucun badge systématique de fauteuil ou de corpulence.<br>  • Ambulance + Transport de Personnes à Mobilité Réduite (TPMR) : Utilisation d’un fauteuil roulant.<br>  • Ambulance avec équipement bariatrique : Transport bariatrique.<br>  • Ambulance + Transport de Personnes à Mobilité Réduite (TPMR) + bariatrique : Utilisation d’un fauteuil roulant ; Transport bariatrique.<br><br>**Autres badges possibles, uniquement si le fait est établi :**<br>  • Position allongée ou demi-assise nécessaire ;<br>  • Brancardage ou portage nécessaire ;<br>  • Surveillance continue nécessaire ;<br>  • Oxygène pendant le trajet ;<br>  • Conditions d’hygiène renforcées.<br><br>Le badge « Transport bariatrique » correspond au fait établi de forte corpulence de plus de 150 kg, associé à un motif médical d’ambulance. Il n’est pas remplacé par « Forte corpulence (plus de 150 kg) » ou « Équipement adapté à votre corpulence ». Aucun poids individuel n’est affiché dans le badge.<br><br>Les besoins restent regroupés lorsque la réponse source ne distingue pas, par exemple, position allongée et demi-assise. Aucun badge de partage en ambulance.<br><br>Dans les variantes Ambulance + Transport de Personnes à Mobilité Réduite (TPMR), le fauteuil est un besoin associé au transport en ambulance. Les modalités de transport et de transfert sont à confirmer avec le médecin et le transporteur. Ne pas ajouter le badge « Transport en fauteuil roulant, sans transfert »."
+          "particularities": "**Badges systématiques selon la variante :**<br>  • Ambulance : aucun badge systématique de fauteuil ou de corpulence.<br>  • Ambulance + Transport de Personnes à Mobilité Réduite (TPMR) : Utilisation d’un fauteuil roulant.<br>  • Ambulance avec équipement bariatrique : badge du niveau choisi.<br>  • Ambulance + Transport de Personnes à Mobilité Réduite (TPMR) + bariatrique : Utilisation d’un fauteuil roulant ; badge du niveau choisi.<br><br>**Autres badges possibles, uniquement si le fait est établi :**<br>  • Position allongée ou demi-assise nécessaire ;<br>  • Brancardage ou portage nécessaire ;<br>  • Surveillance continue nécessaire ;<br>  • Oxygène pendant le trajet ;<br>  • Conditions d’hygiène renforcées.<br><br>Le niveau explicitement choisi pour la portion ambulance détermine le badge « Transport bariatrique de niveau 1 » ou « Transport bariatrique de niveau 2 ». Sans niveau choisi, aucun badge bariatrique chiffré.<br><br>Les besoins restent regroupés lorsque la réponse source ne distingue pas, par exemple, position allongée et demi-assise. Aucun badge de partage en ambulance.<br><br>Dans les variantes Ambulance + Transport de Personnes à Mobilité Réduite (TPMR), le fauteuil est un besoin associé au transport en ambulance. Les modalités de transport et de transfert sont à confirmer avec le médecin et le transporteur. Ne pas ajouter le badge « Transport en fauteuil roulant, sans transfert »."
         },
         {
           "mode": "Avion ou bateau de ligne régulière (type non précisé)",
@@ -7454,7 +7463,16 @@
         "title": "Le saviez-vous ?",
         "text": "Les transports représentent un coût de 6,4 milliards d’euros par an pour l’Assurance Maladie. En respectant les conditions de prescription de transport, nous préservons notre système de santé."
       },
-      "suppressCardsAndStepsForLine": true
+      "suppressCardsAndStepsForLine": true,
+      "conditionVariantesBariatriques": {
+        "carteSiBariVrai": "Ambulance terrestre applicable et niveau 1 ou 2 issu de la tranche explicitement déclarée. Sans niveau validé, utiliser la variante générique.",
+        "badge": "Uniquement le niveau explicitement choisi. Conserver les autres besoins établis.",
+        "reference": "CONTRAT_TRANSPORT_BARIATRIQUE.json"
+      },
+      "transferFundingNote": {
+        "requires": "cible_exception_article80_amu_definitif",
+        "text": "Ce transfert définitif relève de l’Assurance Maladie au tarif conventionnel de l’ambulance."
+      }
     },
     "ISSUE_DAP_URGENCE_ATTESTEE": {
       "titles": {
@@ -7715,7 +7733,7 @@
             "Ambulance + TPMR + bariatrique"
           ],
           "text": "[INTRO]<br><br>**1. Dès votre rendez-vous fixé**<br>Contactez une entreprise de transport sanitaire.<br>Pour en trouver une, rendez-vous sur [annuairesante.ameli.fr](http://annuairesante.ameli.fr/) et tapez dans Profession “Transport sanitaire”.<br><br>Lors de la réservation, précisez :<br>  • que l’urgence de votre transport est attestée par votre médecin ;<br>  • que vous disposez d’une prescription pour un transport en ambulance ;<br>  • que votre transport sera pris en charge par l’Assurance Maladie au titre de [motif_Administratif] ;<br>  • les modalités pratiques (date et heure du rendez-vous, adresses de départ et d’arrivée, trajet retour éventuel) ;<br>  • la présence éventuelle d’un accompagnant, à confirmer avec le transporteur ;<br>  • et les besoins particuliers suivants : [badges].<br><br>Confirmez l’heure à laquelle le véhicule viendra vous chercher et les modalités de l’éventuel retour.<br><br>**2. Le jour du transport**<br>N’oubliez pas votre prescription médicale de transport ! Le transporteur en a besoin pour vous faire bénéficier de la prise en charge par l’Assurance Maladie.",
-          "particularities": "**Badges systématiques selon la variante :**<br>  • Ambulance : aucun badge systématique de fauteuil ou de corpulence.<br>  • Ambulance + Transport de Personnes à Mobilité Réduite (TPMR) : Utilisation d’un fauteuil roulant.<br>  • Ambulance avec équipement bariatrique : Transport bariatrique.<br>  • Ambulance + Transport de Personnes à Mobilité Réduite (TPMR) + bariatrique : Utilisation d’un fauteuil roulant ; Transport bariatrique.<br><br>**Autres badges possibles, uniquement si le fait est établi :**<br>  • Position allongée ou demi-assise nécessaire ;<br>  • Brancardage ou portage nécessaire ;<br>  • Surveillance continue nécessaire ;<br>  • Oxygène pendant le trajet ;<br>  • Conditions d’hygiène renforcées.<br><br>Le badge « Transport bariatrique » correspond au fait établi de forte corpulence de plus de 150 kg, associé à un motif médical d’ambulance. Il n’est pas remplacé par « Forte corpulence (plus de 150 kg) » ou « Équipement adapté à votre corpulence ». Aucun poids individuel n’est affiché dans le badge.<br><br>Les besoins restent regroupés lorsque la réponse source ne distingue pas, par exemple, position allongée et demi-assise. Aucun badge de partage en ambulance.<br><br>Dans les variantes Ambulance + Transport de Personnes à Mobilité Réduite (TPMR), le fauteuil est un besoin associé au transport en ambulance. Les modalités de transport et de transfert sont à confirmer avec le médecin et le transporteur. Ne pas ajouter le badge « Transport en fauteuil roulant, sans transfert »."
+          "particularities": "**Badges systématiques selon la variante :**<br>  • Ambulance : aucun badge systématique de fauteuil ou de corpulence.<br>  • Ambulance + Transport de Personnes à Mobilité Réduite (TPMR) : Utilisation d’un fauteuil roulant.<br>  • Ambulance avec équipement bariatrique : badge du niveau choisi.<br>  • Ambulance + Transport de Personnes à Mobilité Réduite (TPMR) + bariatrique : Utilisation d’un fauteuil roulant ; badge du niveau choisi.<br><br>**Autres badges possibles, uniquement si le fait est établi :**<br>  • Position allongée ou demi-assise nécessaire ;<br>  • Brancardage ou portage nécessaire ;<br>  • Surveillance continue nécessaire ;<br>  • Oxygène pendant le trajet ;<br>  • Conditions d’hygiène renforcées.<br><br>Le niveau explicitement choisi pour la portion ambulance détermine le badge « Transport bariatrique de niveau 1 » ou « Transport bariatrique de niveau 2 ». Sans niveau choisi, aucun badge bariatrique chiffré.<br><br>Les besoins restent regroupés lorsque la réponse source ne distingue pas, par exemple, position allongée et demi-assise. Aucun badge de partage en ambulance.<br><br>Dans les variantes Ambulance + Transport de Personnes à Mobilité Réduite (TPMR), le fauteuil est un besoin associé au transport en ambulance. Les modalités de transport et de transfert sont à confirmer avec le médecin et le transporteur. Ne pas ajouter le badge « Transport en fauteuil roulant, sans transfert »."
         },
         {
           "mode": "Avion ou bateau de ligne régulière (type non précisé)",
@@ -11013,7 +11031,16 @@
         "title": "Le saviez-vous ?",
         "text": "Les transports représentent un coût de 6,4 milliards d’euros par an pour l’Assurance Maladie. En respectant les conditions de prescription de transport, nous préservons notre système de santé."
       },
-      "suppressCardsAndStepsForLine": true
+      "suppressCardsAndStepsForLine": true,
+      "conditionVariantesBariatriques": {
+        "carteSiBariVrai": "Ambulance terrestre applicable et niveau 1 ou 2 issu de la tranche explicitement déclarée. Sans niveau validé, utiliser la variante générique.",
+        "badge": "Uniquement le niveau explicitement choisi. Conserver les autres besoins établis.",
+        "reference": "CONTRAT_TRANSPORT_BARIATRIQUE.json"
+      },
+      "transferFundingNote": {
+        "requires": "cible_exception_article80_amu_definitif",
+        "text": "Ce transfert définitif relève de l’Assurance Maladie au tarif conventionnel de l’ambulance."
+      }
     },
     "ISSUE_S3141": {
       "titles": {
@@ -11102,7 +11129,7 @@
             "Ambulance + TPMR + bariatrique"
           ],
           "text": "Une prescription médicale de transport pour permission de sortie va vous être remise.<br><br>**1. Trouver votre transport**<br>Contactez une entreprise de transport sanitaire.<br>Pour en trouver une, rendez-vous sur [annuairesante.ameli.fr](http://annuairesante.ameli.fr/) et tapez dans Profession “Transport sanitaire”.<br><br>**2. Réserver votre transport**<br>Lors de la réservation, précisez :<br>  • que vous disposez d’une prescription pour un transport en ambulance ;<br>  • que votre transport sera pris en charge par l’Assurance Maladie au titre de [motif_Administratif] ;<br>  • les modalités pratiques (date et heure du rendez-vous, adresses de départ et d’arrivée, trajet retour éventuel) ;<br>  • la présence éventuelle d’un accompagnant, à confirmer avec le transporteur ;<br>  • et les besoins particuliers suivants : [badges].<br><br>Confirmez l’heure à laquelle le véhicule viendra vous chercher et les modalités de l’éventuel retour.<br><br>**3. Le jour du transport**<br>N’oubliez pas votre prescription médicale de transport ! Le transporteur en a besoin pour vous faire bénéficier de la prise en charge par l’Assurance Maladie.",
-          "particularities": "**Badges systématiques selon la variante :**<br>  • Ambulance : aucun badge systématique de fauteuil ou de corpulence.<br>  • Ambulance + Transport de Personnes à Mobilité Réduite (TPMR) : Utilisation d’un fauteuil roulant.<br>  • Ambulance avec équipement bariatrique : Transport bariatrique.<br>  • Ambulance + Transport de Personnes à Mobilité Réduite (TPMR) + bariatrique : Utilisation d’un fauteuil roulant ; Transport bariatrique.<br><br>**Autres badges possibles, uniquement si le fait est établi :**<br>  • Position allongée ou demi-assise nécessaire ;<br>  • Brancardage ou portage nécessaire ;<br>  • Surveillance continue nécessaire ;<br>  • Oxygène pendant le trajet ;<br>  • Conditions d’hygiène renforcées.<br><br>Le badge « Transport bariatrique » correspond au fait établi de forte corpulence de plus de 150 kg, associé à un motif médical d’ambulance. Il n’est pas remplacé par « Forte corpulence (plus de 150 kg) » ou « Équipement adapté à votre corpulence ». Aucun poids individuel n’est affiché dans le badge.<br><br>Les besoins restent regroupés lorsque la réponse source ne distingue pas, par exemple, position allongée et demi-assise. Aucun badge de partage en ambulance.<br><br>Dans les variantes Ambulance + Transport de Personnes à Mobilité Réduite (TPMR), le fauteuil est un besoin associé au transport en ambulance. Les modalités de transport et de transfert sont à confirmer avec le médecin et le transporteur. Ne pas ajouter le badge « Transport en fauteuil roulant, sans transfert ».<br><br>**Spécificités S3141 :** aucun badge « Permission de sortie », « Mineur », « Accompagnant » ou « Permission répétée ». Les badges concernent uniquement les besoins médicaux justifiant l’ambulance et son équipement. Le seuil de 150 kg et le besoin de fauteuil restent vérifiés par la trace médicale courante ; ne jamais les inférer de l’âge, de l’hospitalisation ou de la permission. Les besoins d’ambulance doivent rester cohérents pour l’aller et le retour."
+          "particularities": "**Badges systématiques selon la variante :**<br>  • Ambulance : aucun badge systématique de fauteuil ou de corpulence.<br>  • Ambulance + Transport de Personnes à Mobilité Réduite (TPMR) : Utilisation d’un fauteuil roulant.<br>  • Ambulance avec équipement bariatrique : badge du niveau choisi.<br>  • Ambulance + Transport de Personnes à Mobilité Réduite (TPMR) + bariatrique : Utilisation d’un fauteuil roulant ; badge du niveau choisi.<br><br>**Autres badges possibles, uniquement si le fait est établi :**<br>  • Position allongée ou demi-assise nécessaire ;<br>  • Brancardage ou portage nécessaire ;<br>  • Surveillance continue nécessaire ;<br>  • Oxygène pendant le trajet ;<br>  • Conditions d’hygiène renforcées.<br><br>Le niveau explicitement choisi pour la portion ambulance détermine le badge « Transport bariatrique de niveau 1 » ou « Transport bariatrique de niveau 2 ». Sans niveau choisi, aucun badge bariatrique chiffré.<br><br>Les besoins restent regroupés lorsque la réponse source ne distingue pas, par exemple, position allongée et demi-assise. Aucun badge de partage en ambulance.<br><br>Dans les variantes Ambulance + Transport de Personnes à Mobilité Réduite (TPMR), le fauteuil est un besoin associé au transport en ambulance. Les modalités de transport et de transfert sont à confirmer avec le médecin et le transporteur. Ne pas ajouter le badge « Transport en fauteuil roulant, sans transfert ».<br><br>**Spécificités S3141 :** aucun badge « Permission de sortie », « Mineur », « Accompagnant » ou « Permission répétée ». Les badges concernent uniquement les besoins médicaux justifiant l’ambulance et son équipement. Le niveau choisi et le besoin de fauteuil restent vérifiés séparément par la trace médicale courante ; ne jamais les inférer de l’âge, de l’hospitalisation ou de la permission. Les besoins d’ambulance doivent rester cohérents pour l’aller et le retour."
         }
       ],
       "cards": [
@@ -13957,6 +13984,11 @@
       "finance": {
         "title": "Le saviez-vous ?",
         "text": "Les transports représentent un coût de 6,4 milliards d’euros par an pour l’Assurance Maladie. En respectant les conditions de prescription de transport, nous préservons notre système de santé."
+      },
+      "conditionVariantesBariatriques": {
+        "carteSiBariVrai": "Ambulance terrestre applicable et niveau 1 ou 2 issu de la tranche explicitement déclarée. Sans niveau validé, utiliser la variante générique.",
+        "badge": "Uniquement le niveau explicitement choisi. Conserver les autres besoins établis.",
+        "reference": "CONTRAT_TRANSPORT_BARIATRIQUE.json"
       }
     },
     "ISSUE_CAISSE": {
@@ -14002,9 +14034,9 @@
         {
           "id": "mineur",
           "label": "Mineur - reconnaissance du service médical",
-          "intro": "Le simulateur a identifié le point déterminant qui reste à confirmer : la reconnaissance par le service médical des soins prolongés du mineur. Cette incertitude peut modifier le financeur ou le document applicable ; une vérification ciblée permet de poursuivre l’orientation en sécurité.",
+          "intro": "La reconnaissance des soins prolongés de cet enfant est en cours ou n’a pas pu être vérifiée.",
           "whyTitle": "Point à confirmer",
-          "whyText": "La reconnaissance médicale du mineur reste à confirmer : Une situation de soins prolongés est évoquée pour un patient mineur, mais sa reconnaissance par le service médical de l’Assurance Maladie n’a pas pu être vérifiée. Cette confirmation est déterminante pour la branche concernée.",
+          "whyText": "Reconnaissance du service médical à confirmer : consultez la notification adressée à la famille par la caisse d’assurance maladie. Si la décision reste inconnue, invitez la famille à se rapprocher de sa caisse.",
           "factsReference": "Patient mineur et lien aux soins déclarés ; Reconnaissance du service médical : non vérifiable",
           "sourceKeys": [
             "cible_reconnaissance_mineur_inconnue_decisive",
@@ -14012,8 +14044,8 @@
           ],
           "reason": "MINEUR_RECONNAISSANCE_NON_VERIFIABLE",
           "actions": [
-            "Contacter l’Assurance Maladie et faire préciser le financeur, l’éventuel accord et la pièce à utiliser.",
-            "Ne pas déduire une prise en charge positive ou un refus du seul point resté incertain."
+            "Vérifiez la notification adressée à la famille par la caisse d’assurance maladie.",
+            "Si la décision reste inconnue, invitez la famille à se rapprocher de sa caisse."
           ],
           "params": {
             "scenario_id": "mineur",
@@ -14023,16 +14055,16 @@
             "extra": null,
             "device": null
           },
-          "inactive": true,
+          "inactive": false,
           "codes": [
             "MINEUR_RECONNAISSANCE_NON_VERIFIABLE"
           ],
           "questions": [
-            "La reconnaissance des soins continus de plus de six mois par le service médical est-elle acquise pour ce patient ?",
-            "Quelle pièce ou procédure permet de vérifier cette reconnaissance pour la prescription de transport ?"
+            "Le service médical a-t-il reconnu le besoin de soins continus de plus de six mois pour cet enfant ?"
           ],
-          "compatibilityOnly": true,
-          "currentQuestionnaireScenario": false
+          "compatibilityOnly": false,
+          "currentQuestionnaireScenario": true,
+          "prescriberTitle": "Prise en charge à vérifier auprès de la caisse"
         },
         {
           "id": "appareillage",
@@ -14205,14 +14237,14 @@
         },
         {
           "id": "centre15",
-          "label": "Centre 15 hors Structure Mobile d’Urgence et de Réanimation (SMUR) - transfert",
-          "intro": "Le simulateur a identifié le point déterminant qui reste à confirmer : la règle de financement d’un transport entre établissements demandé par le Centre 15. Cette incertitude peut modifier le financeur ou le document applicable ; une vérification ciblée permet de poursuivre l’orientation en sécurité.",
+          "label": "Centre 15 : transfert provisoire régulé",
+          "intro": "Le Centre 15 a missionné une ambulance pour ce transfert provisoire de moins de 48 h. Le financeur reste à confirmer pour ce trajet.",
           "whyTitle": "Point à confirmer",
-          "whyText": "L’effet de la demande du Centre 15 doit être clarifié : Un transport entre établissements, hors Structure Mobile d’Urgence et de Réanimation (SMUR), a été demandé dans le cadre de l’aide médicale urgente par le Centre 15. Son articulation avec le financement des transferts hospitaliers n’est pas tranchée par le simulateur.",
-          "factsReference": "Transport entre établissements : établi ; Demande du Centre 15 hors Structure Mobile d’Urgence et de Réanimation (SMUR) : établie",
+          "whyText": "Transfert provisoire régulé : la prise en charge de ce segment doit être précisée. La mission réalisée à l’aller ne détermine pas le financement du retour.",
+          "factsReference": "Transfert provisoire de moins de 48 h avec retour prévu et mission effective pour le segment évalué.",
           "sourceKeys": [
-            "fait_centre15_interetablissements",
-            "fait_transfert_article80"
+            "fait_transfert_interetablissements_hospitalise",
+            "fait_mission_ambulance_centre15"
           ],
           "reason": "CNAM_CENTRE15_INTERETABLISSEMENT",
           "actions": [
@@ -14232,8 +14264,7 @@
             "CNAM_CENTRE15_INTERETABLISSEMENT"
           ],
           "questions": [
-            "La demande du Centre 15 hors Structure Mobile d’Urgence et de Réanimation (SMUR) constitue-t-elle, pour ce transfert, une exception au financement par l’établissement ?",
-            "Quel financeur et quel document doivent être retenus pour ce cas précis ?"
+            "Pour ce transfert provisoire et le segment évalué, quel financeur et quel document faut-il retenir ?"
           ]
         },
         {
@@ -14260,7 +14291,7 @@
             "extra": null,
             "device": null
           },
-          "inactive": false,
+          "inactive": true,
           "codes": [
             "CNAM_HTNM_HORS_MATERNITE"
           ],
@@ -14304,15 +14335,14 @@
         },
         {
           "id": "maternite-urgence",
-          "label": "Engagement maternité - effet de l’urgence",
-          "intro": "Le simulateur a identifié le point déterminant qui reste à confirmer : l’effet de l’urgence sur l’accord préalable du dispositif Engagement maternité. Cette incertitude peut modifier le financeur ou le document applicable ; une vérification ciblée permet de poursuivre l’orientation en sécurité.",
+          "label": "Engagement maternité, urgence attestée et autre motif d’accord préalable",
+          "intro": "Le déplacement relève toujours de l’Engagement maternité. Une urgence est attestée et un autre motif d’accord préalable est établi pour ce trajet.",
           "whyTitle": "Point à confirmer",
-          "whyText": "Engagement maternité - effet de l’urgence : L’effet de l’urgence sur la prise en charge de ce transport au titre d’Engagement maternité doit être confirmé auprès de l’Assurance Maladie. Cette vérification administrative ne doit pas retarder la prise en charge médicale urgente.",
-          "factsReference": "Engagement maternité : qualifié ; Urgence attestée : oui",
+          "whyText": "Point à confirmer : la caisse doit préciser si la case d’urgence peut être cochée sur le S3139 et si la prise en charge est possible avant accord dans ce cas de cumul. Cette démarche administrative ne doit pas retarder les soins urgents.",
+          "factsReference": "Motif maternité maintenu après attestation et autre fondement de DAP établi pour le même trajet.",
           "sourceKeys": [
-            "fait_dap_maternite",
-            "fait_urgence_attestee",
-            "cible_dap_fondement_autonome"
+            "fait_maternite_maintenue_apres_attestation",
+            "fait_urgence_attestee"
           ],
           "reason": "CNAM_ENGAGEMENT_MATERNITE_URGENCE",
           "actions": [
@@ -14332,8 +14362,8 @@
             "CNAM_ENGAGEMENT_MATERNITE_URGENCE"
           ],
           "questions": [
-            "L’urgence attestée permet-elle de commencer ce transport sans attendre l’accord au titre de l’Engagement maternité ?",
-            "Quelle procédure est applicable pour ce cas et quel justificatif doit être conservé ?"
+            "Pour ce déplacement et ce cumul de motifs, faut-il cocher l’urgence sur le S3139 ?",
+            "La prise en charge du transport est-elle possible avant la réponse de la caisse ou l’expiration du délai de 15 jours ?"
           ]
         },
         {
@@ -14686,6 +14716,22 @@
             "ARTICLE80_ETABLISSEMENT"
           ],
           "questions": []
+        },
+        {
+          "id": "htnm-etablissement",
+          "label": "Trajet entre l’hébergement et le lieu des soins",
+          "intro": "L’établissement de santé organise et finance ce trajet entre l’hébergement temporaire non médicalisé et le lieu des soins. Aucun formulaire Assurance Maladie n’est à compléter.",
+          "reason": "HTNM_ETABLISSEMENT",
+          "codes": [
+            "HTNM_ETABLISSEMENT"
+          ],
+          "sourceKeys": [
+            "cible_htnm_interne",
+            "cible_financeur"
+          ],
+          "inactive": false,
+          "questions": [],
+          "actions": []
         }
       ],
       "renderPractitionerIntro": false,
@@ -15363,7 +15409,10 @@
       ]
     },
     "nonShared": "Transport non partagé",
-    "bari": "Transport bariatrique"
+    "bariatriqueParNiveau": {
+      "1": "Transport bariatrique de niveau 1",
+      "2": "Transport bariatrique de niveau 2"
+    }
   },
   "patientSheetIntro": "Vous trouverez ci-dessous une fiche explicative officielle de l’Assurance Maladie à remettre à votre patient.",
   "patientFeedback": {
@@ -16128,5 +16177,5 @@
       "sha256": "2a42d24bf5bbc5d0d3d599f3a73f380b01261c846c5368bce3cfb7f39105a6a3"
     }
   },
-  "deliveryStatus": "PRET_INTEGRATION"
+  "deliveryStatus": "CANDIDAT_CINQ_CARTES"
 }

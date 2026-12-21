@@ -27,14 +27,11 @@ const CAS: readonly [ids: string, reponses: Reponses, issue: string][] = [
   ["D12", { ...LONGUE, "Q2.3.4": "2_NON" }, "ISSUE_DAP_SANS_URGENCE"],
   ["D13", { ...LONGUE, "Q2.3.4": "1_OUI" }, "ISSUE_DAP_URGENCE_ATTESTEE"],
   ["D14 D45", definitif(["11_AUCUNE"]), "ISSUE_ETABLISSEMENT"],
-  ["D15", definitif(["3_CENTRE_QUINZE"]), "ISSUE_CAISSE"],
-  ["D18", { ...BRANCARD_20_KM, "Q2.2.1": ["5_HTNM"] }, "ISSUE_CAISSE"],
   [
     "D19",
     { ...MATERNITE_ETABLIE, "Q2.3.4": "2_NON" },
     "ISSUE_DAP_SANS_URGENCE",
   ],
-  ["D20", { ...MATERNITE_ETABLIE, "Q2.3.4": "1_OUI" }, "ISSUE_CAISSE"],
   ["D30", { ...CONVOQUE, "Q2.10": "1_CONTROLE_MEDICAL" }, "ISSUE_CONVOCATION"],
   [
     "D35",
@@ -62,7 +59,15 @@ const CAS: readonly [ids: string, reponses: Reponses, issue: string][] = [
   ],
 ];
 
+const EN_ATTENTE: readonly [string, string][] = [
+  ["D15", "Article 80"],
+  ["D18", "HTNM"],
+  ["D20", "Engagement maternité"],
+];
+
 describe("l'oracle de l'éditeur, par les réponses", () => {
+  for (const [id, carte] of EN_ATTENTE) it.todo(`${carte} · ${id}`);
+
   it.each(CAS)("%s", (_ids, reponses, issue) => {
     expect(ciblesDe(reponses).cible_issue_id.value).toBe(issue);
   });

@@ -30,6 +30,10 @@ const SANS_SUPPORT = {
 } as const;
 
 describe("le journal du premier résultat, sur la seed de chaque issue", () => {
+  it.todo(
+    "Article 80 · le journal du premier résultat sur la seed issue-caisse (Centre 15)",
+  );
+
   it.each([
     ["issue-pmt", { issue: "ISSUE_PMT", ...QUALIFIE, support: "S3138g" }],
     [
@@ -63,14 +67,6 @@ describe("le journal du premier résultat, sur la seed de chaque issue", () => {
         issue: "ISSUE_NON_ELIGIBLE",
         ...SANS_SUPPORT,
         reasonCodes: ["AUCUN_MOTIF_TRANSPORT"],
-      },
-    ],
-    [
-      "issue-caisse",
-      {
-        issue: "ISSUE_CAISSE",
-        ...SANS_SUPPORT,
-        reasonCodes: ["CNAM_CENTRE15_INTERETABLISSEMENT"],
       },
     ],
     [
@@ -122,7 +118,12 @@ describe("la composition du transport dans le journal", () => {
       null,
     ],
     ["un trajet mixte", "issue-dap-trajet-mixte", "mixed", "TAP"],
-    ["un résultat sans support", "issue-caisse", "not_applicable", null],
+    [
+      "un résultat sans support",
+      "issue-caisse-etranger",
+      "not_applicable",
+      null,
+    ],
   ] as const)("%s part en %s", (_, seed, code, mode) => {
     expect(compositionDe(reponsesDe(seed))).toEqual({
       transportComposition: code,

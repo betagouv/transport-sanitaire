@@ -61,7 +61,7 @@ describe("la composition du transport", () => {
   });
 
   it("un résultat sans support est sans objet, sans mode", () => {
-    expect(compositionDe(reponsesDe("issue-caisse"))).toEqual({
+    expect(compositionDe(reponsesDe("issue-caisse-etranger"))).toEqual({
       composition: "sans objet",
       modeTerrestre: null,
     });

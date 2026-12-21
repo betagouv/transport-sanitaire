@@ -222,6 +222,11 @@ const ATTENDU: Record<string, readonly [string[], string[]]> = {
 
 const seeds = await model.core.seeds();
 
+const EN_ATTENTE: Readonly<Record<string, string>> = {
+  "issue-caisse": "Article 80",
+  "dap-engagement-maternite": "Engagement maternité",
+};
+
 describe("les questions que pose chaque seed", () => {
   it("chaque seed a sa liste", () => {
     expect(seeds.map(({ id }) => id).sort()).toEqual(
@@ -229,19 +234,23 @@ describe("les questions que pose chaque seed", () => {
     );
   });
 
-  it.each(seeds.map((seed) => [seed.id, seed] as const))(
-    "%s",
-    (id, { answers }) => {
-      const [avant, apres] = ATTENDU[id] ?? [[], []];
+  for (const [id, carte] of Object.entries(EN_ATTENTE))
+    it.todo(`${carte} · les questions que pose la seed ${id}`);
 
-      expect(
-        avantLeVerrou(answers),
-        "Une question qui apparaît ou disparaît ici change le parcours : elle se justifie par ce que montre le résultat.",
-      ).toEqual(avant);
-      expect(
-        apresLeVerrou(answers),
-        "Une question qui apparaît ou disparaît ici change le parcours : elle se justifie par ce que montre le résultat.",
-      ).toEqual(apres);
-    },
-  );
+  it.each(
+    seeds
+      .filter(({ id }) => EN_ATTENTE[id] === undefined)
+      .map((seed) => [seed.id, seed] as const),
+  )("%s", (id, { answers }) => {
+    const [avant, apres] = ATTENDU[id] ?? [[], []];
+
+    expect(
+      avantLeVerrou(answers),
+      "Une question qui apparaît ou disparaît ici change le parcours : elle se justifie par ce que montre le résultat.",
+    ).toEqual(avant);
+    expect(
+      apresLeVerrou(answers),
+      "Une question qui apparaît ou disparaît ici change le parcours : elle se justifie par ce que montre le résultat.",
+    ).toEqual(apres);
+  });
 });

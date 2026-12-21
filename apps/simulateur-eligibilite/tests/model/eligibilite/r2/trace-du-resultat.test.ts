@@ -50,10 +50,10 @@ const CAS: readonly [
   [4, "issue-non-eligible", [1], undefined, { careFamily: 1 }],
   [
     5,
-    "issue-caisse",
-    [1],
+    "issue-caisse-etranger",
+    [1, 5],
     undefined,
-    { article80Context: { kind: "transfer", duration: "permanent" } },
+    { hospitalisation: "H-SEANCE-HE" },
   ],
   [
     6,

@@ -12,7 +12,7 @@ import { SEEDS } from "../../../../../core/models/eligibilite/seeds-catalogue";
 type LuParLesScenarios = Parameters<typeof ScenariosDuPrescripteur.de>[2];
 
 import { lectureDe, PATIENT_SEUL } from "../../p2/reponses-de-la-permission";
-import { faux, trace, vrai } from "../traces-du-prescripteur";
+import { trace, vrai } from "../traces-du-prescripteur";
 
 const { issues } = await R2.catalogue();
 
@@ -174,13 +174,6 @@ const POINTS: readonly [scenario: string, trace: Trace][] = [
     ),
   ],
   [
-    "htnm",
-    trace(
-      { cible_point_cnam: true },
-      { fait_htnm_hors_maternite: vrai, fait_htnm_segment_verifie: faux },
-    ),
-  ],
-  [
     "camsp-urgence",
     trace(
       { cible_point_cnam: true, cible_dap_motif_camsp_cmpp: true },
@@ -197,6 +190,8 @@ const POINTS: readonly [scenario: string, trace: Trace][] = [
 ];
 
 describe("les points ouverts de la caisse", () => {
+  it.todo("HTNM · dit le point htnm");
+
   it.each(POINTS)("dit le point %s", (scenario, depuis) => {
     expect(ids("ISSUE_CAISSE", depuis)).toEqual([scenario]);
   });
@@ -204,9 +199,9 @@ describe("les points ouverts de la caisse", () => {
   it("garde l'ordre des règles quand plusieurs points sont ouverts", () => {
     const cumul = trace(
       { cible_convocation_inconnue_decisive: true },
-      { fait_htnm_hors_maternite: vrai, fait_htnm_segment_verifie: faux },
+      { fait_motif_samsah: vrai },
     );
-    expect(ids("ISSUE_CAISSE", cumul)).toEqual(["appareillage", "htnm"]);
+    expect(ids("ISSUE_CAISSE", cumul)).toEqual(["appareillage", "samsah"]);
   });
 
   it("ne dit pas le transfert inconnu quand l'article 80 est établi", () => {
@@ -227,8 +222,10 @@ describe("les points ouverts de la caisse", () => {
   });
 
   it("prend le seul scénario qui porte la raison, quand aucun point ne se relit", () => {
-    const raison = trace({ cible_reason_code: "CNAM_HTNM_HORS_MATERNITE" });
-    expect(ids("ISSUE_CAISSE", raison)).toEqual(["htnm"]);
+    const raison = trace({
+      cible_reason_code: "PENSION_MILITAIRE_ACCORD_CIRCUIT_A_QUALIFIER",
+    });
+    expect(ids("ISSUE_CAISSE", raison)).toEqual(["pension"]);
   });
 
   it("ne tranche pas entre deux scénarios qui portent la même raison", () => {

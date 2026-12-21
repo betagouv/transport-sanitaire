@@ -12,6 +12,6 @@ const VERSION = join(
 describe("la version des règles du modèle de l'éditeur", () => {
   it("est celle de rules/VERSION, sans son retour à la ligne", () => {
     expect(model.version).toBe(readFileSync(VERSION, "utf-8").trim());
-    expect(model.version).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(model.version).toMatch(/^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/);
   });
 });

@@ -28,11 +28,6 @@ export const MATERNITE_PAR_Q221: Reponses = {
   "Q2.1": "1_CONSULTATION",
 };
 
-export const HTNM: Reponses = {
-  ...MATERNITE_PAR_Q221,
-  "Q2.2.1": ["5_HTNM"],
-};
-
 export const ENTREE: Reponses = {
   ...SANS_SITUATION,
   "Q2.1": "8_HOSPITALISATION",
