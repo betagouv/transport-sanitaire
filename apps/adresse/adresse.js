@@ -82,8 +82,7 @@ const camel = (s) =>
     .replace(/^Nephrologie /, "Néphrologie ")
     .replace(/pediatri/g, "pédiatri")
     .replace(/hepatique/g, "hépatique")
-    .replace(/therapeutique/g, "thérapeutique")
-    .replace(/consultation$/, "consultation");
+    .replace(/therapeutique/g, "thérapeutique");
 const adresseGeneraleValideeV14 = {
   ej: "210780581",
   voie: "1 boulevard Jeanne d’Arc",

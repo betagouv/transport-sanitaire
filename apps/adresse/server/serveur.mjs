@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import pg from "pg";
@@ -29,10 +30,12 @@ function demarrer() {
 
 function installerRecherche(app) {
   if (process.env.FF_RECHERCHE_NATIONALE !== "true") {
+    const accueil = readFileSync(
+      new URL("../dist/etat.html", import.meta.url),
+      "utf8",
+    );
     app.get(["/", "/index.html"], (_req, res) =>
-      res.sendFile(
-        fileURLToPath(new URL("../dist/etat.html", import.meta.url)),
-      ),
+      res.type("html").send(accueil),
     );
     return;
   }
