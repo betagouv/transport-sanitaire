@@ -1,26 +1,55 @@
 import { fileURLToPath } from "node:url";
 import express from "express";
 import pg from "pg";
+import { Recherche } from "./recherche.mjs";
 import { Sante } from "./sante.mjs";
 
 const NOMBRE_DE_PROXYS_DE_SCALINGO = 1;
 
 function demarrer() {
-  const url = process.env.DATABASE_URL || process.env.SCALINGO_POSTGRESQL_URL;
-  if (!url)
-    throw new Error(
-      "La base PostgreSQL de l'app adresse doit être configurée.",
-    );
-  const base = new pg.Pool({ connectionString: url });
-  const app = express();
-  app.disable("x-powered-by");
-  app.set("trust proxy", NOMBRE_DE_PROXYS_DE_SCALINGO);
-  app.get("/api/sante", new Sante(base).routes());
-  app.use("/api", (_req, res) =>
-    res.status(404).json({ title: "Route inconnue." }),
-  );
-  app.use(express.static(fileURLToPath(new URL("../dist/", import.meta.url))));
-  app.listen(Number(process.env.PORT || 4173), "0.0.0.0");
+	const url = process.env.DATABASE_URL || process.env.SCALINGO_POSTGRESQL_URL;
+	if (!url)
+		throw new Error(
+			"La base PostgreSQL de l'app adresse doit être configurée.",
+		);
+	const base = new pg.Pool({ connectionString: url });
+	const app = express();
+	app.disable("x-powered-by");
+	app.set("trust proxy", NOMBRE_DE_PROXYS_DE_SCALINGO);
+	app.get("/api/sante", new Sante(base).routes());
+	if (process.env.FF_RECHERCHE_NATIONALE === "true") {
+		const connexion = process.env.ADRESSE_RECHERCHE_URL;
+		if (!connexion)
+			throw new Error("Une base de recherche isolée doit être configurée.");
+		const lecture = new pg.Pool({
+			connectionString: connexion,
+			statement_timeout: 5000,
+			query_timeout: 6000,
+		});
+		const recherche = new Recherche(lecture);
+		app.post(
+			"/api/recherche/sites",
+			express.json({ limit: "2kb" }),
+			recherche.sites(),
+		);
+		app.post(
+			"/api/recherche/services",
+			express.json({ limit: "2kb" }),
+			recherche.services(),
+		);
+		app.use("/api/recherche", (erreur, _req, res, _next) => {
+			const statut = erreur.status === 413 ? 413 : 400;
+			res
+				.set("Cache-Control", "no-store")
+				.status(statut)
+				.json({ erreur: "Requête invalide." });
+		});
+	}
+	app.use("/api", (_req, res) =>
+		res.status(404).json({ title: "Route inconnue." }),
+	);
+	app.use(express.static(fileURLToPath(new URL("../dist/", import.meta.url))));
+	app.listen(Number(process.env.PORT || 4173), "0.0.0.0");
 }
 
 demarrer();

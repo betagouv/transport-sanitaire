@@ -32,7 +32,7 @@ Le Procfile et les scripts racine sélectionnent cette app avec
 ## Préparer un lot national en base de recette
 
 Le traitement autonome de `import/` lit les [implantations FINESS+](https://www.data.gouv.fr/datasets/finess-structures-1), les [offres des 18 régions ROR](https://www.data.gouv.fr/datasets/offres-de-sante-sanitaire-medico-social-et-de-ville-en-france-metropolitaine-et-drom-1) et les [activités en libre accès du RPPS](https://www.data.gouv.fr/datasets/annuaire-sante-extractions-des-donnees-en-libre-acces-des-professionnels-intervenant-dans-le-systeme-de-sante-rpps).
-Il prépare les données de travail du futur moteur. L’application Web ne lit pas encore ces tables.
+Il prépare les données de travail du moteur. La recherche serveur de recette est désactivée par défaut.
 
 Utiliser une base de recette isolée avec droit de création de schémas.
 Fournir sa connexion par la variable secrète `ADRESSE_RECETTE_URL`.
@@ -90,3 +90,34 @@ relancer `choisir` avec son nom. Tester la restauration de la base séparément.
   personne, profession et point vérifié, puis à contrôler les règles de
   [réutilisation de l’Annuaire Santé](https://ansforge.github.io/annuaire-sante-fhir-documentation/pages/cgu.html)
   avant de servir des recherches nominatives.
+
+## Recherche nationale : premier raccordement serveur de recette
+
+Le moteur expérimental reste désactivé par défaut. Pour le tester, activer
+`FF_RECHERCHE_NATIONALE=true` et fournir `ADRESSE_RECHERCHE_URL` pointant
+vers la base isolée (compte en lecture seule sur les vues `adresse_recette`).
+Ne jamais utiliser la base du simulateur. La réponse ne contient pas les
+identifiants de connexion et n'est pas mise en cache.
+
+- `POST /api/recherche/sites` : `{ "q": "CHU Dijon", "filtre": "hospital", "offset": 0 }`
+  (`all`, `hospital`, `social` ; ce dernier couvre EHPAD et SAMSAH à ce stade).
+- `POST /api/recherche/services` : `{ "q": "", "eg": "210987558", "offset": 0 }`.
+  Un champ vide ouvre les unités liées à l'établissement sanitaire, regroupées
+  par gestionnaire, sans masquer les implantations et les identifiants distincts.
+  Le regroupement national doit encore être éprouvé.
+
+Chaque réponse de recherche contient le lot courant, le nombre total de
+correspondances et au plus huit résultats. Une réponse vide après recherche
+est distincte d'un lot indisponible (503) ou d'un établissement inconnu (404).
+Les adresses renvoyées sont des données de source non validées avec l'IGN ;
+elles ne permettent pas de valider un lieu. Aucun cabinet nominatif n'est servi.
+Le prochain raccordement doit gérer les cabinets vérifiés et dédoublonnés,
+les autres catégories ville/médico-social, le géocodage IGN en direct,
+la recherche globale de services et l'interface V14.
+
+Les tests de `tests/recherche.test.mjs` portent sur le contrat et les erreurs
+avec une base simulée. Sept scénarios SQL ont également été exécutés sur un
+PostgreSQL embarqué avec des données synthétiques (recherche par nom et FINESS,
+services multisites, pagination, établissement inconnu et absence de lot).
+Les résultats, les plans et les délais d'exécution restent à vérifier avec le lot
+national sur la base de recette dédiée.
