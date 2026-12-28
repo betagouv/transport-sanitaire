@@ -172,3 +172,63 @@ test("distingue la recherche directe et le filtre d’un établissement", async 
   await requete({ body: { q: "Di", offset: 0 } }, réponse());
   assert.equal(base.appels[0].paramètres[1], "(di:* | hemodi:*)");
 });
+
+test("ne demande les adresses alternatives que dans le périmètre indiqué", async () => {
+  const base = baseAvec({ lot: "recette", total: 0, resultats: [] });
+  const recherche = new Recherche(base);
+  const res = réponse();
+  await recherche.implantations()(
+    { body: { ej: "210780581", q: "Champmaillot", offset: 0 } },
+    res,
+  );
+  assert.deepEqual(base.appels[0].paramètres, [
+    "210780581",
+    "champmaillot:*",
+    0,
+  ]);
+  assert.match(base.appels[0].requête, /u.activites > 0/);
+  await recherche.adressesSociales()({ body: { eg: "840022156" } }, res);
+  assert.deepEqual(base.appels[1].paramètres, ["840022156"]);
+  assert.match(base.appels[1].requête, /s.famille = 'SAMSAH'/);
+  for (const traitement of [
+    recherche.implantations(),
+    recherche.adressesSociales(),
+  ]) {
+    const erreur = réponse();
+    await traitement(
+      { body: { q: "", eg: "faux", ej: "123", offset: 0 } },
+      erreur,
+    );
+    assert.equal(erreur.statut, 400);
+    assert.equal(erreur.enTêtes["Cache-Control"], "no-store");
+  }
+  assert.equal(base.appels.length, 2);
+});
+
+test("accepte les FINESS corses et conserve la casse des clés de jointure", async () => {
+  const base = baseAvec({ lot: "test", total: 0, resultats: [] });
+  const recherche = new Recherche(base);
+  const res = réponse();
+  await recherche.sites()(
+    { body: { q: "2a0000014", filtre: "hospital", offset: 0 } },
+    res,
+  );
+  await recherche.services()(
+    { body: { ej: "2a0000014", q: "", offset: 0 } },
+    res,
+  );
+  await recherche.implantations()(
+    { body: { ej: "2b0000014", q: "", offset: 0 } },
+    res,
+  );
+  await recherche.adressesSociales()({ body: { eg: "2a0003281" } }, res);
+  assert.deepEqual(
+    base.appels.map((a) => a.paramètres[0]),
+    ["2A0000014", "2A0000014", "2B0000014", "2A0003281"],
+  );
+  await recherche.services()(
+    { body: { ej: "2C0000014", q: "", offset: 0 } },
+    res,
+  );
+  assert.equal(res.statut, 400);
+});

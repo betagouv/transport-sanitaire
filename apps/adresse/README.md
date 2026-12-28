@@ -11,7 +11,7 @@ La préparation des lots nationaux se teste séparément de l’application Web.
 | `pnpm --filter adresse dev` | démarre Vite pour travailler sur l'interface |
 | `pnpm --filter adresse build` | construit l'interface dans `dist/` |
 | `pnpm --filter adresse start` | sert l'interface et l'API sur `PORT` |
-| `pnpm --filter adresse test` | vérifie la route de santé |
+| `pnpm --filter adresse test` | vérifie la santé, la recherche, les cabinets et le géocodage |
 | `pnpm --filter adresse verifier` | lance Biome, le contrôle des types, les tests et le build |
 
 ## Configuration
@@ -91,7 +91,7 @@ relancer `choisir` avec son nom. Tester la restauration de la base séparément.
   [réutilisation de l’Annuaire Santé](https://ansforge.github.io/annuaire-sante-fhir-documentation/pages/cgu.html)
   avant de servir des recherches nominatives.
 
-## Recherche nationale : premier raccordement serveur de recette
+## Recherche nationale en recette
 
 Le moteur expérimental reste désactivé par défaut. Pour le tester, activer
 `FF_RECHERCHE_NATIONALE=true` et fournir `ADRESSE_RECHERCHE_URL` pointant
@@ -144,3 +144,47 @@ identiques à la V14 sur 39 pages. Le CMP Le Rembrandt à Nice ne renvoie
 que sa propre unité. Ces résultats ne prouvent pas la complétude du ROR.
 Les droits, la restauration, les conditions de réutilisation des données
 et les délais restent à vérifier sur la cible.
+
+### Rejouer le parcours de la V14
+
+Le serveur Express sert Départ, Arrivée et Résumé quand la recherche est
+activée. Construire le front avant le démarrage. Sans activation, la page
+de contrôle reste à la racine et les routes de recherche sont absentes.
+Le serveur de développement Vite seul ne fournit pas les routes de recherche.
+
+Depuis le dossier de l’app, lancer `pnpm build`, puis `pnpm start`.
+Dans un autre terminal, avec le même port local et le même compte de
+lecture, exécuter `import/.venv/bin/python import/verifier_groupes.py`.
+Le contrôle compare, pour chaque FINESS juridique du lot, le nombre de
+sites, le total des unités avec activité et la taille de la première page
+à une agrégation SQL indépendante. Il signale les groupes sans offre et
+ceux qui s’étendent sur plusieurs départements. Il s'arrête à la première
+discordance. Il vérifie la restitution de l’hypothèse de regroupement.
+Il ne peut pas prouver le périmètre fonctionnel d'un hôpital.
+
+- Chercher le CHU Dijon Bourgogne, parcourir les suggestions au clavier,
+  filtrer sur « Dialyse », effacer et parcourir la liste jusqu’à la fin.
+  Vérifier les deux identités distinctes de médecine gériatrique D1.
+- L’adresse générale choisie pour la saisie libre à Dijon provient de la V14.
+  Elle est vérifiée dans les implantations et auprès de l'IGN. Elle ne sert
+  jamais à établir l’appartenance d’un site ou d’une unité. Pour un autre
+  multisite sans adresse générale établie, la sélection d’une adresse reste
+  nécessaire. Ne pas prendre arbitrairement le premier site ou le siège.
+- `POST /api/recherche/implantations` reçoit `ej`, `q` et `offset` pour
+  la correction. L’écran contrôle au plus huit sites à la fois. Tester
+  Champmaillot et le rétablissement de l’adresse initiale.
+- `POST /api/recherche/adresses-sociales` reçoit `eg`. Le SAMSAH avec
+  une seule proposition ROR distincte de celle de FINESS+ présente les
+  deux lieux si les deux adresses sont vérifiées. Tester La Bourguette.
+- Rejouer les deux sens du trajet, une panne, une correction depuis le
+  résumé, une commune seule, un établissement saisi librement et un pays
+  étranger. Vérifier la préservation de l’autre étape et de son complément.
+- Distinguer une correspondance au numéro d'une entrée de bâtiment. Pour
+  un service dont la voie et la ville correspondent à l'adresse générale
+  du site, ne pas annoncer une adresse spécifique à l’unité.
+
+Les contrôles des adresses des cabinets portent sur le lot privé de la
+V14. Pour un autre lot, préparer un index contrôlé et actualiser les
+mentions de provenance après revue. Les fichiers d’origine, les recherches
+nominatives et les textes libres ne doivent pas apparaître dans les journaux.
+Vérifier cette configuration sur l'hébergeur avant l’ouverture.

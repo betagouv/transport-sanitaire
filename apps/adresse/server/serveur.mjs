@@ -28,7 +28,14 @@ function demarrer() {
 }
 
 function installerRecherche(app) {
-  if (process.env.FF_RECHERCHE_NATIONALE !== "true") return;
+  if (process.env.FF_RECHERCHE_NATIONALE !== "true") {
+    app.get(["/", "/index.html"], (_req, res) =>
+      res.sendFile(
+        fileURLToPath(new URL("../dist/etat.html", import.meta.url)),
+      ),
+    );
+    return;
+  }
   const connexion = process.env.ADRESSE_RECHERCHE_URL;
   if (!connexion)
     throw new Error("Une base de recherche isolée doit être configurée.");
@@ -37,10 +44,15 @@ function installerRecherche(app) {
     statement_timeout: 5000,
     query_timeout: 6000,
   });
-  const recherche = new Recherche(lecture);
+  servirRoutes(app, new Recherche(lecture));
+}
+
+function servirRoutes(app, recherche) {
   app.use("/api/recherche", express.json({ limit: "2kb" }));
   app.post("/api/recherche/sites", recherche.sites());
   app.post("/api/recherche/services", recherche.services());
+  app.post("/api/recherche/implantations", recherche.implantations());
+  app.post("/api/recherche/adresses-sociales", recherche.adressesSociales());
   app.post("/api/recherche/services-directs", recherche.servicesDirects());
   app.post("/api/recherche/adresses", new Ign().route());
   app.post(

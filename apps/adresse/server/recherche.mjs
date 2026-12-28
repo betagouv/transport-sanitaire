@@ -1,4 +1,5 @@
 const PAGE = 8;
+const FINESS = /^(?:[0-9]{2}|2[AB])[0-9]{7}$/i;
 const FAMILLES = ["Sanitaire", "EHPAD", "SAMSAH"];
 const MOTS_VIDES = new Set([
   "de",
@@ -69,7 +70,7 @@ WITH candidats AS (
   LEFT JOIN adresse_recette.multisite m ON s.gestionnaire = m.ej AND s.famille = 'Sanitaire'
     AND (s.eg = $1 OR m.ej = $1 OR to_tsvector('simple', m.cle) @@ to_tsquery('simple', $2))
   WHERE s.famille = ANY($3::text[])
-    AND (s.eg = $1 OR m.ej = $1 OR ($1 !~ '^[0-9]+$' AND to_tsvector('simple', s.cle) @@ to_tsquery('simple', $2)))
+    AND (s.eg = $1 OR m.ej = $1 OR ($1 !~ '^([0-9]{2}|2[AB])[0-9]{7}$' AND to_tsvector('simple', s.cle) @@ to_tsquery('simple', $2)))
     AND (length($1) > 1 OR ${CLE_SITE} LIKE $1 || '%' OR m.cle LIKE $5 || '%')
 ), matches AS (
   SELECT eg, ej, nom, nom_court, famille, categorie, voie, cp, ville, commune, rang,
@@ -147,6 +148,33 @@ SELECT (SELECT nom FROM adresse_recette.courant) AS lot,
        (SELECT count(*)::int FROM matches) AS total,
        coalesce((SELECT jsonb_agg(to_jsonb(page) ORDER BY rang, nom NULLS LAST, eg, uid) FROM page), '[]'::jsonb) AS resultats`;
 
+const IMPLANTATIONS = `
+WITH membres AS (
+  SELECT s.eg, s.nom, s.nom_court, s.voie, s.cp, s.ville, s.commune, f.publication AS date_source
+  FROM adresse_recette.perimetre s
+  JOIN adresse_recette.multisite m ON m.ej = s.gestionnaire
+  JOIN adresse_recette.source f ON f.cle = 'finess'
+  WHERE m.ej = $1 AND ($2 = '' OR to_tsvector('simple', s.cle) @@ to_tsquery('simple', $2))
+  AND EXISTS (SELECT 1 FROM adresse_recette.unite u WHERE u.eg = s.eg AND u.activites > 0)
+), page AS (
+  SELECT * FROM membres ORDER BY nom, eg OFFSET $3 LIMIT 8
+)
+SELECT (SELECT nom FROM adresse_recette.courant) AS lot,
+  (SELECT count(*)::int FROM membres) AS total,
+  coalesce((SELECT jsonb_agg(to_jsonb(page) ORDER BY nom, eg) FROM page), '[]'::jsonb) AS resultats`;
+
+const ADRESSES_SOCIALES = `
+WITH propositions AS (
+  SELECT DISTINCT u.voie, u.cp, u.ville, r.publication AS date_source
+  FROM adresse_recette.perimetre s
+  JOIN adresse_recette.unite u ON u.eg = s.eg
+  JOIN adresse_recette.source r ON r.cle = 'ror' || u.region
+  WHERE s.eg = $1 AND s.famille = 'SAMSAH' AND u.activites > 0
+  LIMIT 2
+)
+SELECT (SELECT nom FROM adresse_recette.courant) AS lot,
+  (SELECT count(*)::int FROM propositions) AS total,
+  coalesce((SELECT jsonb_agg(to_jsonb(p)) FROM propositions p),'[]'::jsonb) AS resultats`;
 export class Recherche {
   constructor(base) {
     this.base = base;
@@ -162,7 +190,9 @@ export class Recherche {
       ) {
         return res.status(400).json({ erreur: "Requête invalide." });
       }
-      const q = normaliser(corps.q);
+      const q = FINESS.test(corps.q.trim())
+        ? corps.q.trim().toUpperCase()
+        : normaliser(corps.q);
       if (
         !q ||
         (corps.filtre !== "all" && q.length < 2) ||
@@ -194,18 +224,46 @@ export class Recherche {
         !valide(corps) ||
         "eg" in corps === "ej" in corps ||
         typeof (corps.eg ?? corps.ej) !== "string" ||
-        !/^\d{9}$/.test(corps.eg ?? corps.ej)
+        !FINESS.test(corps.eg ?? corps.ej)
       ) {
         return res.status(400).json({ erreur: "Requête invalide." });
       }
       const q = normaliser(corps.q);
       return this.interroger(res, SERVICES_RATTACHES, [
-        corps.eg ?? corps.ej,
+        (corps.eg ?? corps.ej).toUpperCase(),
         q,
         expression(termes(q)),
         corps.offset,
         "eg" in corps ? "eg" : "ej",
       ]);
+    };
+  }
+
+  implantations() {
+    return async (req, res) => {
+      res.set("Cache-Control", "no-store");
+      const corps = req.body;
+      if (
+        !valide(corps) ||
+        typeof corps.ej !== "string" ||
+        !FINESS.test(corps.ej)
+      )
+        return res.status(400).json({ erreur: "Requête invalide." });
+      return this.interroger(res, IMPLANTATIONS, [
+        corps.ej.toUpperCase(),
+        expression(termes(corps.q)),
+        corps.offset,
+      ]);
+    };
+  }
+
+  adressesSociales() {
+    return async (req, res) => {
+      res.set("Cache-Control", "no-store");
+      const eg = req.body?.eg;
+      if (typeof eg !== "string" || !FINESS.test(eg))
+        return res.status(400).json({ erreur: "Requête invalide." });
+      return this.interroger(res, ADRESSES_SOCIALES, [eg.toUpperCase()]);
     };
   }
 
