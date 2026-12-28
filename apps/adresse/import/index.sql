@@ -11,6 +11,14 @@ CREATE VIEW perimetre AS
     left(commune,2) BETWEEN '01' AND '95' OR left(commune,2) IN ('2A','2B')
     OR left(commune,3) IN ('971','972','973','974','976')
   );
+CREATE TABLE multisite AS
+  SELECT o.ej, o.nom, o.nom_long, o.cle, count(*)::int AS sites
+  FROM organisme o JOIN perimetre p ON p.gestionnaire = o.ej
+  WHERE o.statut IN ('10','11','12','13','14','15')
+  GROUP BY o.ej HAVING count(*) > 1 AND bool_or(p.famille = 'Sanitaire');
+ALTER TABLE multisite ADD PRIMARY KEY(ej);
+CREATE INDEX ON multisite USING gin(to_tsvector('simple',cle));
+ANALYZE multisite;
 CREATE TABLE cabinet_candidat AS
   WITH candidats AS (
     SELECT 'rpps' AS source, NULL::text AS fichier, a.* FROM activite a

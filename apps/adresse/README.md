@@ -102,22 +102,45 @@ identifiants de connexion et n'est pas mise en cache.
 - `POST /api/recherche/sites` : `{ "q": "CHU Dijon", "filtre": "hospital", "offset": 0 }`
   (`all`, `hospital`, `social` ; ce dernier couvre EHPAD et SAMSAH à ce stade).
 - `POST /api/recherche/services` : `{ "q": "", "eg": "210987558", "offset": 0 }`.
-  Un champ vide ouvre les unités liées à l'établissement sanitaire, regroupées
-  par gestionnaire, sans masquer les implantations et les identifiants distincts.
-  Le regroupement national doit encore être éprouvé.
+  `eg` cible le FINESS géographique et `ej` le périmètre d’un établissement
+  hospitalier public multisite. Un seul identifiant par appel. Pour le CHU
+  Dijon Bourgogne, envoyer `{ "q": "", "ej": "210780581", "offset": 0 }`.
+- `POST /api/recherche/services-directs` : `{ "q": "Dialyse Dijon", "offset": 0 }`.
+  Deux lettres sont nécessaires sans établissement. Une commune seule ne
+  suffit pas à identifier un service.
+- `POST /api/recherche/adresses` prend uniquement `q`. Le serveur interroge
+  le géocodeur IGN. La commune permet d’affiner la saisie. Seule une
+  proposition au numéro avec des coordonnées peut être retenue.
+- `POST /api/recherche/cabinets` utilise en recette le lot privé déjà vérifié
+  de la V14, stocké hors du dépôt et de la racine web, chemin serveur
+  `ADRESSE_INDEX_CABINETS_V14`. Sans ce lot, la route signale une
+  indisponibilité. Ne jamais servir les candidats du nouvel import tels quels.
 
-Chaque réponse de recherche contient le lot courant, le nombre total de
-correspondances et au plus huit résultats. Une réponse vide après recherche
-est distincte d'un lot indisponible (503) ou d'un établissement inconnu (404).
-Les adresses renvoyées sont des données de source non validées avec l'IGN ;
-elles ne permettent pas de valider un lieu. Aucun cabinet nominatif n'est servi.
-Le prochain raccordement doit gérer les cabinets vérifiés et dédoublonnés,
-les autres catégories ville/médico-social, le géocodage IGN en direct,
-la recherche globale de services et l'interface V14.
+### Rattachement des services en recette
 
-Les tests de `tests/recherche.test.mjs` portent sur le contrat et les erreurs
-avec une base simulée. Sept scénarios SQL ont également été exécutés sur un
-PostgreSQL embarqué avec des données synthétiques (recherche par nom et FINESS,
-services multisites, pagination, établissement inconnu et absence de lot).
-Les résultats, les plans et les délais d'exécution restent à vérifier avec le lot
-national sur la base de recette dédiée.
+La recherche présente une seule entrée pour le nom d'un établissement
+hospitalier public multisite trouvé dans FINESS+ (statuts 10 à 15 de la
+nomenclature TRE-R72). Elle réunit les sites ouverts de son périmètre via
+leur FINESS juridique. Un numéro géographique explicite conserve le site
+pour son adresse. Un nom propre au site permet de le rechercher sans
+afficher toute l'organisation mère. Un gestionnaire d'établissements privés
+ne suffit pas à relier ses sites entre eux. Le regroupement est une hypothèse
+de recette, avec un risque d'omission ou de regroupement excessif. Une
+relation budgétaire ou une adresse partagée ne prouve aucun rattachement.
+
+Seules les unités ayant une activité et un FINESS géographique exploitable
+sont proposées. Distinguer une liste vide, un lot indisponible (503) et
+une structure inconnue (404). Les huit lignes de chaque page conservent
+le site, la commune et la date de la source.
+
+Le serveur lit les vues `courant`, `source`, `perimetre`, `multisite` et
+`unite` du schéma `adresse_recette`. Ne pas donner au compte web accès à
+`cabinet_candidat`. La commande `choisir` accepte les anciens lots sans
+regroupement et donne alors une vue multisite vide.
+
+En recette locale sur PostgreSQL 16.16 avec les 20 sources disponibles le
+28 décembre 2026, le CHU Dijon Bourgogne donne 307 couples site/unité
+identiques à la V14 sur 39 pages. Le CMP Le Rembrandt à Nice ne renvoie
+que sa propre unité. Ces résultats ne prouvent pas la complétude du ROR.
+Les droits, la restauration, les conditions de réutilisation des données
+et les délais restent à vérifier sur la cible.

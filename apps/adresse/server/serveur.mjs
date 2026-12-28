@@ -1,6 +1,8 @@
 import { fileURLToPath } from "node:url";
 import express from "express";
 import pg from "pg";
+import { Cabinets } from "./cabinets.mjs";
+import { Ign } from "./ign.mjs";
 import { Recherche } from "./recherche.mjs";
 import { Sante } from "./sante.mjs";
 
@@ -36,15 +38,14 @@ function installerRecherche(app) {
     query_timeout: 6000,
   });
   const recherche = new Recherche(lecture);
+  app.use("/api/recherche", express.json({ limit: "2kb" }));
+  app.post("/api/recherche/sites", recherche.sites());
+  app.post("/api/recherche/services", recherche.services());
+  app.post("/api/recherche/services-directs", recherche.servicesDirects());
+  app.post("/api/recherche/adresses", new Ign().route());
   app.post(
-    "/api/recherche/sites",
-    express.json({ limit: "2kb" }),
-    recherche.sites(),
-  );
-  app.post(
-    "/api/recherche/services",
-    express.json({ limit: "2kb" }),
-    recherche.services(),
+    "/api/recherche/cabinets",
+    new Cabinets(process.env.ADRESSE_INDEX_CABINETS_V14).route(),
   );
   app.use("/api/recherche", (erreur, _req, res, _next) => {
     const statut = erreur.status === 413 ? 413 : 400;

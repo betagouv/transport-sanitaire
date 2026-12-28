@@ -50,8 +50,9 @@ test("recherche le nom normalisé, le FINESS et les catégories sans interpolati
     "chu:* & dijon:*",
     ["Sanitaire"],
     0,
+    "chu dijon",
   ]);
-  assert.match(base.appels[0].requête, /adresse_recette\.site/);
+  assert.match(base.appels[0].requête, /adresse_recette\.perimetre/);
   assert.equal(res.enTêtes["Cache-Control"], "no-store");
   assert.deepEqual(res.corps, {
     lot: "test",
@@ -66,7 +67,7 @@ test("recherche le nom normalisé, le FINESS et les catégories sans interpolati
   assert.equal(base.appels[1].paramètres[0], "210987558");
 });
 
-test("parcourt les services du même gestionnaire sans présélection ni fusion", async () => {
+test("parcourt les services de l’organisme demandé sans présélection ni fusion", async () => {
   const resultats = [
     { uid: "27/1418", eg: "210987558" },
     { uid: "27/30208", eg: "210987558" },
@@ -79,9 +80,10 @@ test("parcourt les services du même gestionnaire sans présélection ni fusion"
   });
   const traitement = new Recherche(base).services();
   const res = réponse();
-  await traitement({ body: { q: "", eg: "210987558", offset: 8 } }, res);
-  assert.deepEqual(base.appels[0].paramètres, ["210987558", "", "", 8]);
-  assert.match(base.appels[0].requête, /s\.gestionnaire = a\.gestionnaire/);
+  await traitement({ body: { q: "", ej: "210780581", offset: 8 } }, res);
+  assert.deepEqual(base.appels[0].paramètres, ["210780581", "", "", 8, "ej"]);
+  assert.match(base.appels[0].requête, /s\.gestionnaire = m\.ej/);
+  assert.match(base.appels[0].requête, /u\.activites > 0/);
   assert.deepEqual(res.corps, {
     lot: "test",
     total: 307,
@@ -143,4 +145,30 @@ test("refuse les paramètres malformés et n'exécute aucune requête", async ()
   );
   assert.equal(res.statut, 400);
   assert.equal(base.appels.length, 0);
+});
+
+test("empêche de confondre le site et l’organisme", async () => {
+  const base = baseAvec({ lot: "essai", total: 0, resultats: [] });
+  const requete = new Recherche(base).services();
+  for (const choix of [
+    {},
+    { eg: "060020047", ej: "630786754" },
+    { ej: 630786754 },
+  ]) {
+    const res = réponse();
+    await requete({ body: { ...choix, q: "", offset: 0 } }, res);
+    assert.equal(res.statut, 400);
+  }
+  assert.equal(base.appels.length, 0);
+  await requete({ body: { eg: "060020047", q: "", offset: 0 } }, réponse());
+  assert.equal(base.appels[0].paramètres[4], "eg");
+});
+
+test("distingue la recherche directe et le filtre d’un établissement", async () => {
+  const base = baseAvec({ lot: "test", total: 0, resultats: [] });
+  const requete = new Recherche(base).servicesDirects();
+  await requete({ body: { q: "D", offset: 0 } }, réponse());
+  assert.equal(base.appels.length, 0);
+  await requete({ body: { q: "Di", offset: 0 } }, réponse());
+  assert.equal(base.appels[0].paramètres[1], "(di:* | hemodi:*)");
 });

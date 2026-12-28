@@ -20,6 +20,7 @@ from psycopg.types.json import Jsonb
 DOSSIER = Path(__file__).parent
 TABLES = {
     "site": "sites.csv",
+    "organisme": "entites.csv",
     "rattachement": "org*.csv",
     "offre": "unites*.csv",
     "lieu": "lieux*.csv",
@@ -143,6 +144,9 @@ def installer(connexion, nom, dossier, catalogue, bilan):
                 copier(cur, table, fichier)
         cur.execute((DOSSIER / "index.sql").read_text())
         volumes = controler(cur, bilan)
+        volumes["organismes_multisites"] = cur.execute(
+            "SELECT count(*) FROM multisite"
+        ).fetchone()[0]
         cur.execute("""
             DROP TABLE pg_temp.rattachement, pg_temp.offre, pg_temp.lieu,
                        pg_temp.professionnel, pg_temp.activite
@@ -165,6 +169,21 @@ def choisir(connexion, nom):
             "SELECT 1 FROM adresse_recette.lots WHERE nom=%s", (nom,)
         ).fetchone():
             raise ValueError("Lot non contrôlé")
+        disponible = cur.execute(
+            "SELECT to_regclass(%s)", ("adresse_lot_" + nom + ".multisite",)
+        ).fetchone()[0]
+        if disponible:
+            cur.execute(
+                sql.SQL(
+                    "CREATE OR REPLACE VIEW adresse_recette.multisite AS SELECT * FROM {}.multisite"
+                ).format(schema(nom))
+            )
+        else:
+            cur.execute("""
+                CREATE OR REPLACE VIEW adresse_recette.multisite AS
+                SELECT NULL::text AS ej, NULL::text AS nom, NULL::text AS nom_long,
+                    NULL::text AS cle, NULL::integer AS sites WHERE false
+            """)
         for table in (
             "source",
             "site",

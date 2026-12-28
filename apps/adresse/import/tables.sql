@@ -7,6 +7,9 @@ CREATE TABLE site (
   famille text NOT NULL, nom text, nom_court text, voie text,
   cp text, ville text, commune text, latitude text, longitude text, cle text
 );
+CREATE TABLE organisme (
+  ej text PRIMARY KEY, nom text NOT NULL, nom_long text, cle text NOT NULL, statut text
+);
 CREATE TEMP TABLE rattachement (
   region text, fichier text, eg text NOT NULL, categorie text
 ) ON COMMIT DROP;

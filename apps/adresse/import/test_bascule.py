@@ -20,6 +20,7 @@ def exemple(dossier, nom):
     bilan = {cle: {"sha256": "0" * 64} for cle in sources.ATTENDUS}
     bilan["finess"]["ouverts"] = 1
     bilan["rpps"]["activites"] = 1
+    ecrire(dossier, "entites.csv", ["2", "Test", "Test public", "test public", "13"])
     ecrire(
         dossier,
         "sites.csv",

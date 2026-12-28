@@ -56,10 +56,22 @@ def csvout(p):
 
 def finess(z, dest, date):
     count = Counter()
-    with gzip.open(z, "rb") as src, csvout(dest / "sites.csv") as out:
+    with (
+        gzip.open(z, "rb") as src,
+        csvout(dest / "sites.csv") as out,
+        csvout(dest / "entites.csv") as organismes,
+    ):
         w = csv.writer(out)
+        entites = csv.writer(organismes)
         for pm in ijson.items(src, "pmej.item"):
             p = pm["informationsGeneralesPMEJ"]
+            ej = p.get("numFinessPm")
+            court = p.get("denominationPm")
+            long = p.get("denominationLonguePmSmsse")
+            if ej and (court or long) and (p.get("dateFermeture") or "9999") > date:
+                entites.writerow(
+                    [ej, court or long, long, norm(join(court, long)), p.get("statutJuridique")]
+                )
             for e in pm.get("ege") or []:
                 count["ege_lues"] += 1
                 g = e["informationsGeneralesEGE"]
