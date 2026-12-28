@@ -1,56 +1,56 @@
 const PAGE = 8;
 const FAMILLES = ["Sanitaire", "EHPAD", "SAMSAH"];
 const MOTS_VIDES = new Set([
-	"de",
-	"du",
-	"des",
-	"la",
-	"le",
-	"les",
-	"d",
-	"l",
-	"a",
-	"en",
-	"et",
+  "de",
+  "du",
+  "des",
+  "la",
+  "le",
+  "les",
+  "d",
+  "l",
+  "a",
+  "en",
+  "et",
 ]);
 
 function normaliser(texte) {
-	return texte
-		.toLowerCase()
-		.replaceAll("œ", "oe")
-		.normalize("NFKD")
-		.replace(/\p{M}/gu, "")
-		.replace(/[^a-z0-9]+/g, " ")
-		.trim();
+  return texte
+    .toLowerCase()
+    .replaceAll("œ", "oe")
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 }
 
 function termes(texte) {
-	const mots = normaliser(texte).split(" ").filter(Boolean);
-	const utiles = mots.filter((mot) => !MOTS_VIDES.has(mot));
-	return (utiles.length ? utiles : mots).map((mot) =>
-		mot === "chru" ? "chu" : mot,
-	);
+  const mots = normaliser(texte).split(" ").filter(Boolean);
+  const utiles = mots.filter((mot) => !MOTS_VIDES.has(mot));
+  return (utiles.length ? utiles : mots).map((mot) =>
+    mot === "chru" ? "chu" : mot,
+  );
 }
 
 function expression(mots) {
-	return mots
-		.map((mot) =>
-			mot === "dialyse" ? "(dialyse:* | hemodialyse:*)" : `${mot}:*`,
-		)
-		.join(" & ");
+  return mots
+    .map((mot) =>
+      mot === "dialyse" ? "(dialyse:* | hemodialyse:*)" : `${mot}:*`,
+    )
+    .join(" & ");
 }
 
 function valide(corps) {
-	return (
-		corps &&
-		typeof corps === "object" &&
-		typeof corps.q === "string" &&
-		corps.q.length <= 120 &&
-		Number.isSafeInteger(corps.offset) &&
-		corps.offset >= 0 &&
-		corps.offset <= 500000 &&
-		corps.offset % PAGE === 0
-	);
+  return (
+    corps &&
+    typeof corps === "object" &&
+    typeof corps.q === "string" &&
+    corps.q.length <= 120 &&
+    Number.isSafeInteger(corps.offset) &&
+    corps.offset >= 0 &&
+    corps.offset <= 500000 &&
+    corps.offset % PAGE === 0
+  );
 }
 
 const CLE_SITE = `lower(translate(replace(coalesce(s.nom, ''), 'œ', 'oe'),
@@ -98,82 +98,82 @@ SELECT (SELECT nom FROM adresse_recette.courant) AS lot,
        coalesce((SELECT jsonb_agg(to_jsonb(page) ORDER BY CASE WHEN $2 = '' THEN 0 ELSE rang END, nom NULLS LAST, eg, uid) FROM page), '[]'::jsonb) AS resultats`;
 
 export class Recherche {
-	constructor(base) {
-		this.base = base;
-	}
+  constructor(base) {
+    this.base = base;
+  }
 
-	sites() {
-		return async (req, res) => {
-			res.set("Cache-Control", "no-store");
-			const corps = req.body;
-			if (
-				!valide(corps) ||
-				!["all", "hospital", "social"].includes(corps.filtre)
-			) {
-				return res.status(400).json({ erreur: "Requête invalide." });
-			}
-			const q = normaliser(corps.q);
-			if (
-				!q ||
-				(corps.filtre !== "all" && q.length < 2) ||
-				(/^\d+$/.test(q) && q.length !== 9)
-			) {
-				return res.json({ total: 0, resultats: [], recherche: false });
-			}
-			const familles =
-				corps.filtre === "hospital"
-					? ["Sanitaire"]
-					: corps.filtre === "social"
-						? ["EHPAD", "SAMSAH"]
-						: FAMILLES;
-			return this.interroger(res, RECHERCHE_SITES, [
-				q,
-				expression(termes(q)),
-				familles,
-				corps.offset,
-			]);
-		};
-	}
+  sites() {
+    return async (req, res) => {
+      res.set("Cache-Control", "no-store");
+      const corps = req.body;
+      if (
+        !valide(corps) ||
+        !["all", "hospital", "social"].includes(corps.filtre)
+      ) {
+        return res.status(400).json({ erreur: "Requête invalide." });
+      }
+      const q = normaliser(corps.q);
+      if (
+        !q ||
+        (corps.filtre !== "all" && q.length < 2) ||
+        (/^\d+$/.test(q) && q.length !== 9)
+      ) {
+        return res.json({ total: 0, resultats: [], recherche: false });
+      }
+      const familles =
+        corps.filtre === "hospital"
+          ? ["Sanitaire"]
+          : corps.filtre === "social"
+            ? ["EHPAD", "SAMSAH"]
+            : FAMILLES;
+      return this.interroger(res, RECHERCHE_SITES, [
+        q,
+        expression(termes(q)),
+        familles,
+        corps.offset,
+      ]);
+    };
+  }
 
-	services() {
-		return async (req, res) => {
-			res.set("Cache-Control", "no-store");
-			const corps = req.body;
-			if (
-				!valide(corps) ||
-				typeof corps.eg !== "string" ||
-				!/^\d{9}$/.test(corps.eg)
-			) {
-				return res.status(400).json({ erreur: "Requête invalide." });
-			}
-			const q = normaliser(corps.q);
-			return this.interroger(res, SERVICES_RATTACHES, [
-				corps.eg,
-				q,
-				expression(termes(q)),
-				corps.offset,
-			]);
-		};
-	}
+  services() {
+    return async (req, res) => {
+      res.set("Cache-Control", "no-store");
+      const corps = req.body;
+      if (
+        !valide(corps) ||
+        typeof corps.eg !== "string" ||
+        !/^\d{9}$/.test(corps.eg)
+      ) {
+        return res.status(400).json({ erreur: "Requête invalide." });
+      }
+      const q = normaliser(corps.q);
+      return this.interroger(res, SERVICES_RATTACHES, [
+        corps.eg,
+        q,
+        expression(termes(q)),
+        corps.offset,
+      ]);
+    };
+  }
 
-	async interroger(res, requete, paramètres) {
-		try {
-			const { rows } = await this.base.query(requete, paramètres);
-			const résultat = rows[0];
-			if (!résultat?.lot) {
-				return res.status(503).json({ erreur: "Données indisponibles." });
-			}
-			if (résultat.établissement === false) {
-				return res.status(404).json({ erreur: "Établissement inconnu." });
-			}
-			return res.json({
-				lot: résultat.lot,
-				total: résultat.total,
-				resultats: résultat.resultats,
-				recherche: true,
-			});
-		} catch {
-			return res.status(503).json({ erreur: "Données indisponibles." });
-		}
-	}
+  async interroger(res, requete, paramètres) {
+    try {
+      const { rows } = await this.base.query(requete, paramètres);
+      const résultat = rows[0];
+      if (!résultat?.lot) {
+        return res.status(503).json({ erreur: "Données indisponibles." });
+      }
+      if (résultat.établissement === false) {
+        return res.status(404).json({ erreur: "Établissement inconnu." });
+      }
+      return res.json({
+        lot: résultat.lot,
+        total: résultat.total,
+        resultats: résultat.resultats,
+        recherche: true,
+      });
+    } catch {
+      return res.status(503).json({ erreur: "Données indisponibles." });
+    }
+  }
 }
