@@ -4,6 +4,19 @@ Ce qui change d'une version à l'autre. Le titre renvoie à la release GitHub ;
 chaque ligne renvoie à son commit et commence par un verbe, comme le sujet du
 commit lui-même.
 
+## [0.4.1](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.4.1), 31 décembre 2026
+
+Depuis la 0.4.0, le tableau de bord évite des calculs répétés lors du chargement des courbes de parcours et de fiches patient.
+
+### TL;DR
+
+- Afficher les demandes d’impression ou de téléchargement avec les motifs de transport demande moins de calculs. Les indicateurs restent identiques.
+- Pour faciliter le diagnostic des échecs, des interruptions et des réponses de 10 secondes ou plus, le serveur enregistre uniquement le code du bloc, le statut et la durée.
+
+### 🐛 Corrections
+
+- [7ec0c04](https://github.com/betagouv/transport-sanitaire/commit/7ec0c04ed88fcf4c36c7bd197901a48e355db04a) réutilise les étapes et les résultats déjà calculés pour tracer les courbes et évite de relire le journal quand les motifs sont regroupés.
+
 ## [0.4.0](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.4.0), 31 décembre 2026
 
 Depuis la 0.3.4, le tableau de bord accélère le chargement des courbes et précise le calcul des simulations, de l’adoption et des abandons.
