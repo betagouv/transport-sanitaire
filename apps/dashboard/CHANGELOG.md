@@ -4,6 +4,63 @@ Ce qui change d'une version à l'autre. Le titre renvoie à la release GitHub ;
 chaque ligne renvoie à son commit et commence par un verbe, comme le sujet du
 commit lui-même.
 
+## [0.4.0](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.4.0), 31 décembre 2026
+
+Depuis la 0.3.4, le tableau de bord accélère le chargement des courbes et précise le calcul des simulations, de l’adoption et des abandons.
+
+### TL;DR
+
+- Le filtre Établissement permet de conserver ou de retirer séparément les simulations sans établissement renseigné.
+- Le graphique « Évolution dans le temps » évite de recalculer tous les parcours pour chaque jour affiché.
+- Les taux d’adoption utilisent les dates de déploiement et tiennent compte des établissements et services choisis.
+- Le détail des abandons distingue les résultats invalidés sans remplacement et les reprises après une pause.
+
+### ✨ Nouveautés
+
+- [6839533](https://github.com/betagouv/transport-sanitaire/commit/6839533db25b26fbe8b5c95a76d0357e66bfbac3) limite la base des taux d’adoption aux établissements et services sélectionnés. Les filtres de version et d’intention conservent cette base.
+- [7002205](https://github.com/betagouv/transport-sanitaire/commit/7002205c52b1ed1a4c516fca7a1deb4619b2278c) affiche une ligne à zéro pour chaque établissement déployé sans activité dans les tableaux d’usage et de résultats quand la liste datée est disponible.
+- [d367bd8](https://github.com/betagouv/transport-sanitaire/commit/d367bd8f92856be0cec12030715ec4cd8b566842) calcule l’adoption à partir des dates de déploiement. La catégorie « Libéral / Assurance Maladie / Autre » reste dans les volumes globaux et sort des mesures par établissement.
+- [cf081d9](https://github.com/betagouv/transport-sanitaire/commit/cf081d9f8232661e0605446ba889ec29d49eb353) indique sous les abandons par question combien de simulations se sont terminées après l’invalidation d’un résultat sans remplacement.
+- [ce277c8](https://github.com/betagouv/transport-sanitaire/commit/ce277c8ed2d13cdeaf1a189d9b93f9aa93d133b2) permet de comparer les clôtures et les reprises après 10, 15 ou 30 minutes d’inactivité sur les mêmes parcours, sans modifier le délai appliqué aux indicateurs.
+
+### 🐛 Corrections
+
+- [33133e9](https://github.com/betagouv/transport-sanitaire/commit/33133e997f12051054a4c54a3af34131ce73027b) conserve les simulations sans établissement quand on décoche une autre catégorie. La courbe réutilise les parcours de la sélection pour accélérer le chargement des longues périodes.
+- [425499e](https://github.com/betagouv/transport-sanitaire/commit/425499e1946401f37c695c62f574c9261d062362) respecte les versions choisies même si le filtre d’intention ne retient aucun parcours. Le nombre d’abandons après invalidation reste indisponible sur la 10.2.2 et vaut alors zéro sur la 10.2.3.
+- [8c0654d](https://github.com/betagouv/transport-sanitaire/commit/8c0654d018adb929baa92fda73bfe1ef5d64bbbd) conserve le résultat à la première clôture tant que l’utilisateur n’a pas repris sa simulation, même si une seconde clôture arrive.
+- [3de0861](https://github.com/betagouv/transport-sanitaire/commit/3de0861d638f7f32485c1068aa67f76e03a3bc7f) tient compte des invalidations survenues avant la clôture, même reçues plus tard. Le détail des abandons distingue les versions qui permettent ce calcul.
+- [b30c123](https://github.com/betagouv/transport-sanitaire/commit/b30c123ee80a1ba5a3e7878aa2c0194206739220) emploie le singulier dans l’exemple de lecture quand un seul établissement a utilisé le simulateur.
+- [9ca2a44](https://github.com/betagouv/transport-sanitaire/commit/9ca2a44dae696b7776dca825a16c7fadb7d22541) distingue dans la légende de la courbe une liste de déploiements indisponible d’une sélection sans établissement déployé.
+- [b1ffbde](https://github.com/betagouv/transport-sanitaire/commit/b1ffbde536693fcd34fd25b34dc8bfd9ea4bf7f9) affiche sous le nombre d’établissements actifs le total des établissements déployés et le pourcentage correspondant sur les trois cartes d’adoption.
+- [1959e46](https://github.com/betagouv/transport-sanitaire/commit/1959e46deccb7929ef645c5e2bf7e6a26d1a3a75) vide la base d’adoption quand aucun établissement ne correspond au service demandé.
+- [4c4f605](https://github.com/betagouv/transport-sanitaire/commit/4c4f605d60cad78efab3c1e503e5e970c39f3e1d) retrouve les établissements liés à un identifiant de service pour appliquer le même filtre aux deux termes du taux d’adoption.
+- [f4e8aea](https://github.com/betagouv/transport-sanitaire/commit/f4e8aea60e231865ac0b3ba64eecaacdcf111bcf) réserve l’avertissement sur les dates de déploiement aux tableaux pour lesquels la liste manque réellement.
+- [889e311](https://github.com/betagouv/transport-sanitaire/commit/889e31128b9c7c62283f8748e54da4dd9a87c383) rétablit les contrôles de style et les tests en navigateur après la mise à jour des outils de vérification.
+- [8c7666f](https://github.com/betagouv/transport-sanitaire/commit/8c7666f29503a91630211aba4aec47f24151382c) réserve la comparaison des délais d’inactivité aux parcours complets dont le format, le contrat et le modèle sont pris en charge.
+- [72cee69](https://github.com/betagouv/transport-sanitaire/commit/72cee69db48f2d658cb49cfd8f6782c4cffa300d) évite de compter une pause lorsque l’utilisateur agit à l’instant exact où le délai d’inactivité expire.
+- [4c80153](https://github.com/betagouv/transport-sanitaire/commit/4c80153e062d0f6eafb1b96973433863196f1eb7) compte une seule pause lorsque le journal confirme une clôture déjà déduite du temps écoulé.
+- [e577d10](https://github.com/betagouv/transport-sanitaire/commit/e577d10695cdb9d2c2dca212b0f71693644cb9e7) retrouve dans l’historique les pauses suivies d’une reprise, même si la lecture du journal intervient après le retour de l’utilisateur.
+
+### ♻️ Sous le capot
+
+- [4095301](https://github.com/betagouv/transport-sanitaire/commit/40953013dde14f86468c54db0b3a736c9136361b) actualise les dépendances partagées, dont le moteur de base de données utilisé par les tests du dashboard.
+- [5c7d7ec](https://github.com/betagouv/transport-sanitaire/commit/5c7d7ec92f36ee72e28d987b563d6a791e11b424) regroupe sous un nom explicite les vérifications de la période et des paramètres demandés pour chaque bloc.
+
+### ✅ Tests
+
+- [bb556f4](https://github.com/betagouv/transport-sanitaire/commit/bb556f465cafb0a6419a61178f848c970200b1f1) contrôle que la réponse du serveur fournit le nombre d’abandons après invalidation et la version de son calcul.
+- [f1fef2e](https://github.com/betagouv/transport-sanitaire/commit/f1fef2ebf73fcb2b444feadec2922c45eafbce3d) vérifie la prise en compte des saisies libres et des rattachements absents dans les volumes globaux, les filtres de service et l’adoption.
+- [066f33f](https://github.com/betagouv/transport-sanitaire/commit/066f33f5a678aff9ec620a407387225417319467) vérifie depuis l’API que le taux d’adoption conserve la sélection d’établissements et de services.
+- [8c6db54](https://github.com/betagouv/transport-sanitaire/commit/8c6db54b599512a2525d523bb21535e2e6a5333a) contrôle la nouvelle lecture de la liste des déploiements une minute après un échec.
+- [cc0ce88](https://github.com/betagouv/transport-sanitaire/commit/cc0ce88d042da21d4c5abbe3d935e4cfcb252582) vérifie plus finement les changements de mois, les filtres par service, la dernière question atteinte et les documents invalidés.
+- [37d015a](https://github.com/betagouv/transport-sanitaire/commit/37d015af8bced92683b6538354d1c6e56177c8fb) rejoue les cas du plan de marquage sur des parcours fictifs, des premières tentatives aux résultats, aux documents et aux clics.
+
+### 📝 Documentation
+
+- [0733305](https://github.com/betagouv/transport-sanitaire/commit/073330548d8dfc14a43d4699003610fc502b3457) précise dans l’aide quels établissements entrent dans le taux d’adoption et à partir de quelle date.
+- [eeebbc5](https://github.com/betagouv/transport-sanitaire/commit/eeebbc5da1c274df7d834e015b75e8f9d1c11ca5) explique que la liste datée permet de présenter les établissements déployés même en l’absence d’activité.
+- [9d5a93a](https://github.com/betagouv/transport-sanitaire/commit/9d5a93ae3139bc0598eb521cb5f4f4a11743cdfa) précise comment le serveur du dashboard interprète les événements bruts et où consulter le délai d’inactivité retenu.
+
 ## [0.3.4](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.3.4), 10 décembre 2026
 
 Depuis la 0.3.3, le tableau de bord lit le nouveau format du journal des parcours, qu'écrit la version 1.5.0 du simulateur.
