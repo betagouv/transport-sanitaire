@@ -1,4 +1,4 @@
-import { favorable, measures } from "../reference/calculs.mjs";
+import { favorable, mesuresDuCycle } from "../reference/calculs.mjs";
 import { jourDeParis } from "./cohorte.mjs";
 import { classe, retenu } from "./indicateurs.mjs";
 
@@ -61,7 +61,13 @@ export function projectionIssuesVehicules(c, q, cap) {
 function selection(ids, valeur) {
   return !ids?.length || ids.includes(valeur);
 }
-function couplesSelectionnes(c, filtres) {
+function couplesSelectionnes({ c, filtres, cap, q }) {
+  if (
+    cap.block_id === "ID08" &&
+    (sansFiltreMotif(filtres) ||
+      (q.metric_ids?.length && !q.metric_ids.includes("presented_reason")))
+  )
+    return [];
   const paires = [];
   for (const [issue, codes] of couples(c.data)) {
     if (!selection(filtres.issue_ids, issue)) continue;
@@ -95,7 +101,7 @@ function compterMotifs(records, unit, paires, { filtres, avertissements }) {
   return cells;
 }
 function motifs(lignes, options) {
-  const paires = couplesSelectionnes(options.c, options.filtres);
+  const paires = couplesSelectionnes(options);
   const compter = (records, unit) =>
     compterMotifs(records, unit, paires, options);
   if (options.cap.block_id === "ID07") {
@@ -169,7 +175,7 @@ function serieDesMotifs(lignes, options, paires, compter) {
     })),
   ];
   if (fiches.length)
-    for (const l of lignes) l.fiches = fichesSimulation(l, c.asOf);
+    for (const l of lignes) l.fiches = fichesSimulation(l.r, c.cycle);
   return serie(lignes, options, mesures, (records, unit) => {
     const cells = avecMotifs && !consolide ? compter(records, unit) : new Map();
     if (consolide)
@@ -180,12 +186,10 @@ function serieDesMotifs(lignes, options, paires, compter) {
     return compteFiches(records, fiches, unit, cells);
   });
 }
-function fichesSimulation(l, asOf) {
-  return measures(l.r.events, {
-    asOf,
-    from: l.date,
-    to: l.date,
-    coverage: { cycle: true, sheet: true },
+function fichesSimulation(parcours, cycle = {}) {
+  return mesuresDuCycle([parcours], parcours.events, cycle, {
+    cycle: true,
+    sheet: true,
   }).data;
 }
 function supportDe(groupe, source) {

@@ -268,3 +268,24 @@ test("les lignes à zéro de A08 suivent la barre de filtres et la liste datée"
     ["hopital-a"],
   );
 });
+
+test("les erreurs de courbe ne consignent que le bloc, le statut et le délai", async (t) => {
+  const trace = t.mock.method(console, "warn", () => {});
+  const post = await servirLaRestitution(t, { events: [] }, null);
+  for (const bloc of ["P10", "ID08"]) {
+    const erreur = await post("/query", {
+      snapshot_id: "perime",
+      block_id: bloc,
+      local_filters: { issue_ids: ["filtre-prive"] },
+    });
+    assert.equal(erreur.title, "Période à actualiser.");
+    const appel = trace.mock.calls.at(-1).arguments;
+    const dureeMs = appel[1].dureeMs;
+    assert.ok(Number.isInteger(dureeMs) && dureeMs >= 0);
+    assert.deepEqual(appel, [
+      "Restitution de courbe",
+      { bloc, statut: 409, dureeMs },
+    ]);
+  }
+  assert.equal(trace.mock.callCount(), 2);
+});

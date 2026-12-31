@@ -1,5 +1,9 @@
 import { jourDeParis } from "./cohorte.mjs";
-import { cellule, indicateursDuGroupe } from "./indicateurs.mjs";
+import {
+  cellule,
+  indicateursDuGroupe,
+  indicateursParcours,
+} from "./indicateurs.mjs";
 
 const mesures = {
   S_TIME: ["S01", "S03", "S08"],
@@ -27,7 +31,10 @@ export function evolution(cohorte, requete, cap, totaux) {
   }));
   for (const groupe of grouperParIntervalle(cohorte, grain)) {
     const { period } = groupe;
-    const { values } = indicateursDuGroupe(cohorte.cycle, groupe);
+    const values =
+      cap.block_id === "P10"
+        ? indicateursParcours(groupe)
+        : indicateursDuGroupe(cohorte.cycle, groupe).values;
     for (const s of result) {
       s.points.push(point(values[s.id]?.metrics ?? [], unite, period.from));
     }

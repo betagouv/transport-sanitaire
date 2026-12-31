@@ -122,6 +122,14 @@ function kpi(n, d) {
   };
 }
 function produit(p1, p0) {
+  return {
+    ...indicateursParcours({ p1, p0 }),
+    K02: mediane(p1, "firstR2"),
+    K03: mediane(p1, "firstR3"),
+    K08: intentions(p1),
+  };
+}
+export function indicateursParcours({ p1, p0 }) {
   const count = (fn) => p1.filter(fn).length;
   const hit = count((r) => r.firstR2 !== null),
     complet = count((r) => r.currentR2?.canComplete);
@@ -132,9 +140,6 @@ function produit(p1, p0) {
   );
   return {
     K01: kpi(hit, p1.length),
-    K02: mediane(p1, "firstR2"),
-    K03: mediane(p1, "firstR3"),
-    K08: intentions(p1),
     P01: kpi(p0.filter((r) => r.p1At !== null).length, p0.length),
     P02: kpi(hit, p1.length),
     P03: kpi(
