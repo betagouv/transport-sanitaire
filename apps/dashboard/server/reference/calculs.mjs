@@ -10,6 +10,10 @@ export function measures(events,{asOf,from,to,includeTests=false,coverage,accept
   const visible = events.filter(e=>Date.parse(e.occurred_at)<=stamp && (!e.received_at || Date.parse(e.received_at)<=stamp) && (includeTests || !e.is_test));
   const lifecycle = reduceLifecycle(visible,{now:asOf,includeTests});
   const rows=lifecycle.rows.filter(s => s.p1At!==null && dateParis.format(s.p1At)>=from && dateParis.format(s.p1At)<=to && accept(s));
+  return mesuresDuCycle(rows, visible, lifecycle, coverage);
+}
+
+export function mesuresDuCycle(rows, visible, lifecycle, coverage) {
   const cards=simulationCards({rows});
   const observations=new Map();
   const ids=new Set();

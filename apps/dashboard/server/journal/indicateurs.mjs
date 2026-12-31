@@ -1,4 +1,4 @@
-import { favorable, measures } from "../reference/calculs.mjs";
+import { favorable, mesuresDuCycle } from "../reference/calculs.mjs";
 import { jourDeParis } from "./cohorte.mjs";
 
 const idsModes = [
@@ -28,12 +28,16 @@ export function indicateurs(c, period = c.period) {
     jourDeParis(at) <= period.to;
   const p1 = c.rows.filter((r) => present(r.p1At));
   const p0 = c.rows.filter((r) => present(r.started));
-  const base = measures(c.data, {
-    from: period.from,
-    to: period.to,
-    asOf: c.asOf,
-    coverage: { cycle: true, sheet: true },
-  });
+  return indicateursDuGroupe(c.cycle, { p0, p1 });
+}
+
+export function indicateursDuGroupe(cycle, { p0, p1 }) {
+  const base = mesuresDuCycle(
+    p1,
+    p1.flatMap((r) => r.events),
+    cycle,
+    { cycle: true, sheet: true },
+  );
   const values = base.data;
   values.S01.metrics.push({
     key: "services",

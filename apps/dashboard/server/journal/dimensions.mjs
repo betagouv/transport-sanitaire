@@ -188,7 +188,11 @@ function libelleChamp(id) {
 }
 
 function rattacher(e, etablissements, services) {
-  if (!e.establishment_id) return;
+  if (!e.establishment_id) {
+    if (e.type === "simulation_started")
+      etablissements.set("", { id: "", label: "Sans établissement renseigné" });
+    return;
+  }
   const etab = etablissements.get(e.establishment_id);
   etablissements.set(e.establishment_id, {
     id: e.establishment_id,
