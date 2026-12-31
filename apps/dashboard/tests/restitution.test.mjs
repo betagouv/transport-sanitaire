@@ -4,6 +4,7 @@ import { test } from "node:test";
 import express from "express";
 import { Diffusions } from "../server/journal/diffusions.mjs";
 import { restitutionRoutes } from "../server/journal/restitution.routes.mjs";
+import { suivreRestitution } from "../server/journal/suivi-de-restitution.mjs";
 
 function demarrage(id, etablissement, service) {
   const at = "2026-11-18T10:00:00Z";
@@ -63,6 +64,7 @@ async function servirLaRestitution(
   referentiel = null,
 ) {
   const app = express();
+  app.post("/api/query", suivreRestitution);
   app.use(express.json());
   app.use((_req, res, next) => {
     res.locals.compte = { id: "lecteur" };

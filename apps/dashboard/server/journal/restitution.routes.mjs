@@ -18,7 +18,6 @@ import {
 } from "./issues-vehicules.mjs";
 import { jalonsProduit, produit } from "./produit.mjs";
 import { perimetreValide, requeteValide } from "./requetes-de-restitution.mjs";
-import { suivreCourbe } from "./suivi-des-courbes.mjs";
 
 const pages = new Set(capacites.map((c) => c.page));
 const blocsTransports = new Set(["ID07", "ID08", "V08", "V09", "V10"]);
@@ -39,7 +38,7 @@ export function restitutionRoutes(
     "/snapshots",
     figer(collecte, { references, diffusions, referentiel }, snapshots),
   );
-  r.post(["/query", "/members"], suivreCourbe, interroger(snapshots));
+  r.post(["/query", "/members"], interroger(snapshots));
   return r;
 }
 function creerCatalogue(referentiel) {
