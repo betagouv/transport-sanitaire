@@ -9,6 +9,7 @@ import { LecteurDesDiffusions } from "./journal/diffusions.mjs";
 import { ReferentielLibelles } from "./journal/dimensions.mjs";
 import { JournalClient } from "./journal/journal-client.mjs";
 import { restitutionRoutes } from "./journal/restitution.routes.mjs";
+import { suivreRestitution } from "./journal/suivi-de-restitution.mjs";
 
 const NOMBRE_DE_PROXYS_DE_SCALINGO = 1;
 
@@ -35,6 +36,7 @@ function monterRoutes(app, comptes) {
     process.env.DASHBOARD_ORIGIN ||
       "https://data.transportsanitaire.beta.gouv.fr",
   ).origin;
+  app.post("/api/v1/analytics/query", suivreRestitution);
   app.use("/api/v1", accesRoutes(comptes, origin));
   monterCorpsDesGrandesSelectionsApresLaSession(app);
   app.use("/api/v1/analytics", express.json({ limit: "8kb" }));
