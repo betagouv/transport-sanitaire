@@ -4,6 +4,19 @@ Ce qui change d'une version à l'autre. Le titre renvoie à la release GitHub ;
 chaque ligne renvoie à son commit et commence par un verbe, comme le sujet du
 commit lui-même.
 
+## [0.4.2](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.4.2), 31 décembre 2026
+
+Depuis la 0.4.1, le tableau de bord distingue les erreurs HTTP 503 qui surviennent avant et après la validation de la session.
+
+### TL;DR
+
+- Le serveur mesure la durée de la requête dès son arrivée. Avant validation de la session, il ne consigne que le statut et la durée en cas de réponse 503.
+- Après validation, le serveur peut aussi indiquer le code du bloc concerné. Les chiffres affichés et la relance manuelle restent inchangés.
+
+### 🐛 Corrections
+
+- [d07d8f3](https://github.com/betagouv/transport-sanitaire/commit/d07d8f3acf730f9a35e6fdfec95abc83cc07d481) étend le suivi des erreurs 503 aux autres blocs du tableau de bord, même quand la courbe se charge correctement.
+
 ## [0.4.1](https://github.com/betagouv/transport-sanitaire/releases/tag/dashboard%400.4.1), 31 décembre 2026
 
 Depuis la 0.4.0, le tableau de bord évite des calculs répétés lors du chargement des courbes de parcours et de fiches patient.
