@@ -52,7 +52,7 @@ export function construire({ events, asOf }, period, filters) {
       versions: [...versions],
     };
   const data = groupes.flat(),
-    rows = reduceLifecycle(data, { now: asOf }).rows;
+    { rows, version, regle } = reduceLifecycle(data, { now: asOf });
   const rangJournal = new Map(groupes.map((journal, i) => [journal, i]));
   return {
     available: true,
@@ -62,6 +62,7 @@ export function construire({ events, asOf }, period, filters) {
     joursSansParcoursExploitable: joursExclus.difference(joursObserves),
     versions: [...versions],
     data,
+    cycle: { version, regle },
     rows: rows.map((r) => {
       const events = byId.get(r.id);
       return { ...r, events, rangJournal: rangJournal.get(events) };
@@ -220,7 +221,7 @@ function accepte(e, intent, f, horsContrat) {
   return (
     retenuOuDimensionAbsenteHorsContrat(
       f.establishment_ids,
-      e.establishment_id,
+      horsContrat ? e.establishment_id : (e.establishment_id ?? ""),
     ) &&
     retenuOuDimensionAbsenteHorsContrat(f.service_ids, e.service_id) &&
     serviceSelectionneOuDimensionAbsenteHorsContrat(e, f, horsContrat) &&

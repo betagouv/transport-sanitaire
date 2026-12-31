@@ -1,4 +1,5 @@
-import { cellule, indicateurs } from "./indicateurs.mjs";
+import { jourDeParis } from "./cohorte.mjs";
+import { cellule, indicateursDuGroupe } from "./indicateurs.mjs";
 
 const mesures = {
   S_TIME: ["S01", "S03", "S08"],
@@ -24,14 +25,33 @@ export function evolution(cohorte, requete, cap, totaux) {
     points: [],
     ...(totaux && { period_metrics: totaux[id]?.metrics }),
   }));
-  for (const period of intervalles(cohorte.period, grain)) {
-    const { values } = indicateurs(cohorte, period);
+  for (const groupe of grouperParIntervalle(cohorte, grain)) {
+    const { period } = groupe;
+    const { values } = indicateursDuGroupe(cohorte.cycle, groupe);
     for (const s of result) {
       s.points.push(point(values[s.id]?.metrics ?? [], unite, period.from));
     }
   }
   return { kind: "series", series: result };
 }
+function grouperParIntervalle(cohorte, grain) {
+  const groupes = [];
+  const parJour = new Map();
+  for (const period of intervalles(cohorte.period, grain)) {
+    const groupe = { period, p0: [], p1: [] };
+    groupes.push(groupe);
+    for (const jour of intervalles(period, "day"))
+      parJour.set(jour.from, groupe);
+  }
+  for (const parcours of cohorte.rows) {
+    if (parcours.started != null)
+      parJour.get(jourDeParis(parcours.started))?.p0.push(parcours);
+    if (parcours.p1At != null)
+      parJour.get(jourDeParis(parcours.p1At))?.p1.push(parcours);
+  }
+  return groupes;
+}
+
 export function* intervalles(p, grain) {
   let start = p.from;
   while (start <= p.to) {
