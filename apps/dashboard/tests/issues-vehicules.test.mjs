@@ -261,3 +261,36 @@ function verifierLegendeFiches(r) {
     ],
   );
 }
+
+test("la courbe des fiches suit le résultat courant et dédoublonne les deux actions de la même simulation", async () => {
+  const payload = await readFile(
+    new URL("./temoins/parcours.ndjson", import.meta.url),
+    "utf8",
+  );
+  const events = payload
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line))
+    .filter((e) => e.simulation_id === "avec-document")
+    .map((e) => ({ ...e, is_test: false }));
+  const r = reduceLifecycle(events, { now: asOf }).rows[0];
+  const query = {
+    metric_ids: ["presented_reason", "ID09", "ID10", "ID11"],
+    measure: "count",
+    grain: "day",
+  };
+  const courbes = (rows) =>
+    calcul("ID08", rows, {}, query)
+      .data.series.slice(1)
+      .map((s) => s.period_metrics.map((m) => m.cell.value));
+  assert.deepEqual(courbes([{ ...r, events }]), [
+    [1, 100, 1],
+    [0, null, 0],
+    [1, 100, 1],
+  ]);
+  assert.deepEqual(courbes([{ ...r, currentR2: null, events }]), [
+    [0, null, 0],
+    [0, null, 0],
+    [0, null, 0],
+  ]);
+});
